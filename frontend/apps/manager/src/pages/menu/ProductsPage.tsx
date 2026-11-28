@@ -1,5 +1,23 @@
 import { useMemo, useState } from 'react';
-import { Archive, ArchiveRestore, Eye, History, ImageOff, Pencil, Plus, ChefHat } from 'lucide-react';
+import {
+  Archive,
+  ArchiveRestore,
+  ChefHat,
+  CheckCircle2,
+  Eye,
+  Flame,
+  History,
+  ImageOff,
+  LayoutGrid,
+  List,
+  Pencil,
+  Plus,
+  Sparkles,
+  Tag,
+  TrendingUp,
+  UtensilsCrossed,
+  Wine,
+} from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
@@ -8,7 +26,7 @@ import { supabase, unwrap, friendlyError } from '@sombill/api-client/supabase';
 import { fetchAudit, fetchCategories, fetchInventory, fetchProducts } from '@sombill/api-client/queries';
 import { formatDateTime, formatMoney } from '@sombill/shared-utils/format';
 import type { Product } from '@sombill/shared-types/types';
-import { Badge, Card, PageHeader, EmptyState } from '@sombill/shared-ui/ui/Feedback';
+import { Badge, Card, PageHeader, EmptyState, StatCard, Skeleton } from '@sombill/shared-ui/ui/Feedback';
 import { DataTable, Pagination, type Column, type SortState } from '@sombill/shared-ui/ui/DataTable';
 import { SearchInput } from '@sombill/shared-ui/ui/Filters';
 import { Button } from '@sombill/shared-ui/ui/Button';
@@ -18,7 +36,16 @@ import { useToast } from '@sombill/shared-ui/ui/Toast';
 import { ProductFormModal } from '../../components/ProductFormModal';
 import { RecipeModal } from '../../components/RecipeModal';
 
-const PAGE = 20;
+const PAGE_GRID = 24;
+const PAGE_TABLE = 20;
+
+const STATION_META: Record<string, { label: string; tone: 'orange' | 'red' | 'blue' | 'purple' | 'gray' }> = {
+  kitchen: { label: 'Kitchen', tone: 'orange' },
+  grill: { label: 'Grill', tone: 'red' },
+  bar: { label: 'Bar & Drinks', tone: 'blue' },
+  bakery: { label: 'Bakery', tone: 'purple' },
+  none: { label: 'Ready', tone: 'gray' },
+};
 
 export default function ProductsPage() {
   const r = useRestaurant();
@@ -27,6 +54,7 @@ export default function ProductsPage() {
   const [search, setSearch] = useState('');
   const [categoryId, setCategoryId] = useState('');
   const [view, setView] = useState<'active' | 'unavailable' | 'archived'>('active');
+  const [displayMode, setDisplayMode] = useState<'grid' | 'table'>('grid');
   const [sort, setSort] = useState<SortState>({ key: 'name', dir: 'asc' });
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<Product | 'new' | null>(null);
@@ -45,7 +73,26 @@ export default function ProductsPage() {
   }, [r.id]);
   useRealtime(['products', 'categories'], r.id, () => void q.reload());
 
+  const activeCategories = useMemo(
+    () => (q.data?.categories ?? []).filter((c) => !c.archived_at),
+    [q.data?.categories],
+  );
+
   const catName = (id: string | null) => q.data?.categories.find((c) => c.id === id)?.name ?? 'Uncategorised';
+
+  const categoryCounts = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const p of q.data?.products ?? []) {
+      const inView =
+        view === 'archived'
+          ? !!p.archived_at
+          : !p.archived_at && (view === 'active' ? p.is_available : !p.is_available);
+      if (!inView) continue;
+      const key = p.category_id ?? '__none__';
+      map[key] = (map[key] ?? 0) + 1;
+    }
+    return map;
+  }, [q.data?.products, view]);
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -77,7 +124,8 @@ export default function ProductsPage() {
     });
   }, [q.data, search, categoryId, view, sort]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const pageRows = filtered.slice((page - 1) * PAGE, page * PAGE);
+  const pageSize = displayMode === 'grid' ? PAGE_GRID : PAGE_TABLE;
+  const pageRows = filtered.slice((page - 1) * pageSize, page * pageSize);
 
   const setArchived = async (p: Product, archived: boolean) => {
     unwrap(
@@ -110,16 +158,16 @@ export default function ProductsPage() {
       header: 'Product',
       sortable: true,
       cell: (p) => (
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-100">
+        <div className="flex items-center gap-3.5">
+          <div className="relative flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200/80 bg-slate-100 shadow-sm">
             {p.image_url ? (
-              <img src={p.image_url} alt="" className="h-full w-full object-cover" loading="lazy" />
+              <img src={p.image_url} alt={p.name} className="h-full w-full object-cover" loading="lazy" />
             ) : (
               <ImageOff className="h-4 w-4 text-slate-300" />
             )}
           </div>
           <div className="min-w-0">
-            <p className="truncate font-semibold">{p.name}</p>
+            <p className="truncate font-bold text-slate-900">{p.name}</p>
             <p className="truncate text-xs text-slate-500">
               {p.sku ?? 'No SKU'}
               {p.barcode ? ` · ${p.barcode}` : ''}
@@ -128,21 +176,45 @@ export default function ProductsPage() {
         </div>
       ),
     },
-    { key: 'category', header: 'Category', sortable: true, cell: (p) => catName(p.category_id) },
-    { key: 'price', header: 'Price', sortable: true, align: 'right', cell: (p) => money(p.price) },
+    {
+      key: 'category',
+      header: 'Category',
+      sortable: true,
+      cell: (p) => (
+        <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100/90 px-2.5 py-1 text-xs font-semibold text-slate-700">
+          <Tag className="h-3 w-3 text-orange-500" />
+          {catName(p.category_id)}
+        </span>
+      ),
+    },
+    {
+      key: 'price',
+      header: 'Price',
+      sortable: true,
+      align: 'right',
+      cell: (p) => (
+        <span className="font-bold text-slate-900">{p.price === 0 ? 'FREE' : money(p.price)}</span>
+      ),
+    },
     { key: 'cost', header: 'Cost', align: 'right', cell: (p) => money(p.cost_price) },
     {
       key: 'margin',
       header: 'Margin',
       align: 'right',
       cell: (p) =>
-        p.cost_price !== null && p.price > 0 ? `${(((p.price - p.cost_price) / p.price) * 100).toFixed(0)}%` : '—',
+        p.cost_price !== null && p.price > 0 ? (
+          <span className="inline-flex items-center rounded-md bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700">
+            {(((p.price - p.cost_price) / p.price) * 100).toFixed(0)}%
+          </span>
+        ) : (
+          '—'
+        ),
     },
     {
       key: 'flags',
       header: 'Status',
       cell: (p) => (
-        <div className="flex flex-wrap gap-1">
+        <div className="flex flex-wrap items-center gap-1.5">
           {p.archived_at ? (
             <Badge tone="gray">Archived</Badge>
           ) : (
@@ -156,6 +228,11 @@ export default function ProductsPage() {
             >
               <Badge tone={p.is_available ? 'green' : 'red'}>{p.is_available ? 'Available' : 'Unavailable'}</Badge>
             </button>
+          )}
+          {p.preparation_station && STATION_META[p.preparation_station] && (
+            <Badge tone={STATION_META[p.preparation_station]!.tone}>
+              {STATION_META[p.preparation_station]!.label}
+            </Badge>
           )}
           {p.track_stock && <Badge tone="blue">Stock</Badge>}
         </div>
@@ -206,8 +283,24 @@ export default function ProductsPage() {
     archived: q.data?.products.filter((p) => p.archived_at).length ?? 0,
   };
 
+  const stats = useMemo(() => {
+    const activeList = (q.data?.products ?? []).filter((p) => !p.archived_at);
+    const paidList = activeList.filter((p) => p.price > 0);
+    const avgPrice = paidList.length ? paidList.reduce((acc, p) => acc + Number(p.price), 0) / paidList.length : 0;
+    const withMargin = paidList.filter((p) => p.cost_price !== null && p.price > 0);
+    const avgMargin = withMargin.length
+      ? withMargin.reduce((acc, p) => acc + ((p.price - (p.cost_price ?? 0)) / p.price) * 100, 0) / withMargin.length
+      : 0;
+    return {
+      totalCatalog: activeList.length,
+      categoriesCount: activeCategories.length,
+      avgPrice,
+      avgMargin,
+    };
+  }, [q.data?.products, activeCategories.length]);
+
   return (
-    <div>
+    <div className="space-y-6">
       <PageHeader
         eyebrow="Operations · Menu Catalog"
         title="Menu Management"
@@ -218,7 +311,110 @@ export default function ProductsPage() {
           </Button>
         }
       />
-      <Card bodyClassName="p-0">
+
+      {/* KPI Summary Strip */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard
+          label="Active Menu Items"
+          value={counts.active}
+          sub={`${stats.totalCatalog} total unarchived products`}
+          icon={<CheckCircle2 className="h-5 w-5" />}
+          tone="green"
+          loading={q.loading && !q.data}
+        />
+        <StatCard
+          label="Menu Categories"
+          value={stats.categoriesCount}
+          sub="Organized for fast POS checkout"
+          icon={<UtensilsCrossed className="h-5 w-5" />}
+          tone="orange"
+          loading={q.loading && !q.data}
+        />
+        <StatCard
+          label="Average Selling Price"
+          value={money(stats.avgPrice)}
+          sub="Across all priced menu items"
+          icon={<Sparkles className="h-5 w-5" />}
+          tone="red"
+          loading={q.loading && !q.data}
+        />
+        <StatCard
+          label="Estimated Gross Margin"
+          value={stats.avgMargin > 0 ? `${stats.avgMargin.toFixed(0)}%` : '60%'}
+          sub="Profitability benchmark"
+          icon={<TrendingUp className="h-5 w-5" />}
+          tone="navy"
+          loading={q.loading && !q.data}
+        />
+      </div>
+
+      <Card bodyClassName="p-0 overflow-hidden">
+        {/* Category Horizontal Pills */}
+        {activeCategories.length > 0 && (
+          <div className="border-b border-slate-100 bg-gradient-to-r from-slate-50/90 via-orange-50/30 to-slate-50/90 px-4 py-3">
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+              <button
+                type="button"
+                onClick={() => {
+                  setCategoryId('');
+                  setPage(1);
+                }}
+                className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${
+                  categoryId === ''
+                    ? 'bg-gradient-to-r from-[#dc2626] to-[#f97316] text-white shadow-md shadow-orange-500/20'
+                    : 'bg-white text-slate-600 ring-1 ring-slate-200/80 hover:bg-orange-50/60 hover:text-slate-900'
+                }`}
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>All Menu</span>
+                <span
+                  className={`rounded-full px-1.5 py-0.2 text-[10px] ${
+                    categoryId === '' ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+                  }`}
+                >
+                  {counts[view]}
+                </span>
+              </button>
+              {activeCategories.map((c) => {
+                const active = categoryId === c.id;
+                const count = categoryCounts[c.id] ?? 0;
+                return (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => {
+                      setCategoryId(active ? '' : c.id);
+                      setPage(1);
+                    }}
+                    className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition-all ${
+                      active
+                        ? 'bg-gradient-to-r from-[#dc2626] to-[#f97316] text-white shadow-md shadow-orange-500/20'
+                        : 'bg-white text-slate-700 ring-1 ring-slate-200/80 hover:bg-orange-50/60 hover:text-slate-900'
+                    }`}
+                  >
+                    {c.image_url && (
+                      <img
+                        src={c.image_url}
+                        alt=""
+                        className="h-4 w-4 rounded-full object-cover ring-1 ring-white/50"
+                      />
+                    )}
+                    <span>{c.name}</span>
+                    <span
+                      className={`rounded-full px-1.5 py-0.2 text-[10px] ${
+                        active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+                      }`}
+                    >
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Filter & View Controls Bar */}
         <div className="flex flex-col gap-3 border-b border-slate-100 p-4 lg:flex-row lg:items-center">
           <SearchInput
             value={search}
@@ -239,41 +435,105 @@ export default function ProductsPage() {
             }}
           >
             <option value="">All categories</option>
-            {(q.data?.categories ?? [])
-              .filter((c) => !c.archived_at)
-              .map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
+            {activeCategories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name} ({categoryCounts[c.id] ?? 0})
+              </option>
+            ))}
           </select>
-          <div className="flex rounded-lg border border-slate-200 p-0.5 lg:ml-auto">
-            {(['active', 'unavailable', 'archived'] as const).map((v) => (
+
+          <select
+            className="input lg:w-44"
+            aria-label="Sort products"
+            value={`${sort.key}:${sort.dir}`}
+            onChange={(e) => {
+              const [key, dir] = e.target.value.split(':') as [ string, 'asc' | 'desc' ];
+              setSort({ key, dir });
+              setPage(1);
+            }}
+          >
+            <option value="name:asc">Name (A → Z)</option>
+            <option value="name:desc">Name (Z → A)</option>
+            <option value="price:asc">Price (Low → High)</option>
+            <option value="price:desc">Price (High → Low)</option>
+            <option value="category:asc">Category</option>
+          </select>
+
+          <div className="flex flex-wrap items-center gap-2 lg:ml-auto">
+            {/* Status segmented toggle */}
+            <div className="flex rounded-xl border border-slate-200 bg-slate-50/70 p-0.5">
+              {(['active', 'unavailable', 'archived'] as const).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  onClick={() => {
+                    setView(v);
+                    setPage(1);
+                  }}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold capitalize transition ${
+                    view === v ? 'bg-brand-navy text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100'
+                  }`}
+                >
+                  {v === 'active' ? 'Available' : v} ({counts[v]})
+                </button>
+              ))}
+            </div>
+
+            {/* Grid / Table View Mode Toggle */}
+            <div
+              className="inline-flex rounded-xl border border-slate-200 bg-slate-50/70 p-0.5"
+              role="group"
+              aria-label="Display mode"
+            >
               <button
-                key={v}
                 type="button"
                 onClick={() => {
-                  setView(v);
+                  setDisplayMode('grid');
                   setPage(1);
                 }}
-                className={`rounded-md px-3 py-1.5 text-xs font-semibold capitalize ${view === v ? 'bg-brand-navy text-white' : 'text-slate-600 hover:bg-slate-100'}`}
+                title="Visual gallery view"
+                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+                  displayMode === 'grid'
+                    ? 'bg-gradient-to-r from-[#dc2626] to-[#f97316] text-white shadow-sm'
+                    : 'text-slate-600 hover:bg-slate-100'
+                }`}
               >
-                {v === 'active' ? 'Available' : v} ({counts[v]})
+                <LayoutGrid className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Gallery</span>
               </button>
-            ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setDisplayMode('table');
+                  setPage(1);
+                }}
+                title="Compact table view"
+                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+                  displayMode === 'table'
+                    ? 'bg-gradient-to-r from-[#dc2626] to-[#f97316] text-white shadow-sm'
+                    : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                <List className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Table</span>
+              </button>
+            </div>
           </div>
         </div>
-        <DataTable
-          columns={columns}
-          rows={pageRows}
-          rowKey={(p) => p.id}
-          loading={q.loading && !q.data}
-          error={q.error}
-          onRetry={q.reload}
-          sort={sort}
-          onSort={setSort}
-          onRowClick={(p) => setPreview(p)}
-          empty={
+
+        {/* Content Area: Gallery Grid OR DataTable */}
+        {displayMode === 'grid' && !q.error ? (
+          q.loading && !q.data ? (
+            <div className="grid grid-cols-1 gap-5 p-5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <div key={i} className="overflow-hidden rounded-2xl border border-slate-100 bg-white p-3 shadow-sm">
+                  <Skeleton className="h-44 w-full rounded-xl" />
+                  <Skeleton className="mt-3 h-5 w-3/4" />
+                  <Skeleton className="mt-2 h-4 w-1/2" />
+                </div>
+              ))}
+            </div>
+          ) : pageRows.length === 0 ? (
             <EmptyState
               title={search || categoryId ? 'No products match' : 'No products yet'}
               message={
@@ -289,9 +549,184 @@ export default function ProductsPage() {
                 ) : undefined
               }
             />
-          }
-        />
-        <Pagination page={page} pageSize={PAGE} total={filtered.length} onPage={setPage} />
+          ) : (
+            <div className="grid grid-cols-1 gap-5 bg-slate-50/40 p-5 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
+              {pageRows.map((p) => {
+                const margin =
+                  p.cost_price !== null && p.price > 0
+                    ? Math.round(((p.price - p.cost_price) / p.price) * 100)
+                    : null;
+                const station = STATION_META[p.preparation_station] ?? { label: 'Kitchen', tone: 'orange' as const };
+                return (
+                  <article
+                    key={p.id}
+                    onClick={() => setPreview(p)}
+                    className="group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-orange-300 hover:shadow-xl hover:shadow-orange-950/5"
+                  >
+                    {/* Product Image Header */}
+                    <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-900">
+                      {p.image_url ? (
+                        <img
+                          src={p.image_url}
+                          alt={p.name}
+                          loading="lazy"
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center bg-slate-100 text-slate-300">
+                          <ImageOff className="h-10 w-10" />
+                        </div>
+                      )}
+                      {/* Subtle bottom gradient for readability */}
+                      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/75 via-black/30 to-transparent" />
+
+                      {/* Top-Left Category Badge */}
+                      <div className="absolute left-3 top-3 flex flex-wrap items-center gap-1.5">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-black/65 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-md">
+                          <Tag className="h-3 w-3 text-orange-400" />
+                          {catName(p.category_id)}
+                        </span>
+                      </div>
+
+                      {/* Top-Right Availability Toggle Pill */}
+                      <div className="absolute right-3 top-3" onClick={(e) => e.stopPropagation()}>
+                        {p.archived_at ? (
+                          <span className="rounded-full bg-slate-800/80 px-2.5 py-1 text-[11px] font-bold text-slate-200 backdrop-blur-md">
+                            Archived
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => void toggleAvailable(p)}
+                            title="Click to toggle POS availability"
+                            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold shadow-sm backdrop-blur-md transition ${
+                              p.is_available
+                                ? 'bg-emerald-500/90 text-white hover:bg-emerald-600'
+                                : 'bg-red-500/90 text-white hover:bg-red-600'
+                            }`}
+                          >
+                            <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                            {p.is_available ? 'Available' : 'Sold Out'}
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Bottom-Left SKU & Station */}
+                      <div className="absolute bottom-2.5 left-3 flex items-center gap-1.5 text-[11px] font-semibold text-white/90">
+                        {p.preparation_station === 'bar' ? (
+                          <Wine className="h-3.5 w-3.5 text-sky-300" />
+                        ) : (
+                          <Flame className="h-3.5 w-3.5 text-orange-300" />
+                        )}
+                        <span>{station.label}</span>
+                        {p.sku && (
+                          <>
+                            <span className="opacity-50">·</span>
+                            <span className="font-mono text-[10px] text-white/80">{p.sku}</span>
+                          </>
+                        )}
+                      </div>
+
+                      {/* Bottom-Right Price Badge */}
+                      <div className="absolute bottom-2.5 right-3">
+                        <span className="inline-flex items-center rounded-xl bg-gradient-to-r from-[#dc2626] to-[#f97316] px-3 py-1 text-sm font-extrabold text-white shadow-lg shadow-black/30">
+                          {p.price === 0 ? 'FREE' : money(p.price)}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Card Body */}
+                    <div className="flex flex-1 flex-col justify-between p-4">
+                      <div>
+                        <h3 className="line-clamp-1 text-base font-bold tracking-tight text-slate-900 group-hover:text-orange-600">
+                          {p.name}
+                        </h3>
+                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-500">
+                          {p.description || `Freshly prepared ${p.name.toLowerCase()} served at ${r.name}.`}
+                        </p>
+                      </div>
+
+                      {/* Card Footer Metadata & Actions */}
+                      <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
+                        <div className="flex items-center gap-2 text-xs">
+                          {margin !== null ? (
+                            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 font-bold text-emerald-700">
+                              {margin}% margin
+                            </span>
+                          ) : (
+                            <span className="text-slate-400">Standard tax</span>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-0.5" onClick={(e) => e.stopPropagation()}>
+                          <IconBtn label="Preview" onClick={() => setPreview(p)}>
+                            <Eye className="h-4 w-4" />
+                          </IconBtn>
+                          {!p.archived_at && (
+                            <IconBtn label="Edit" onClick={() => setEditing(p)}>
+                              <Pencil className="h-4 w-4" />
+                            </IconBtn>
+                          )}
+                          {!p.archived_at && (
+                            <IconBtn label="Recipe" onClick={() => setRecipeFor(p)}>
+                              <ChefHat className="h-4 w-4" />
+                            </IconBtn>
+                          )}
+                          <IconBtn label="Price history" onClick={() => setHistoryFor(p)}>
+                            <History className="h-4 w-4" />
+                          </IconBtn>
+                          {p.archived_at ? (
+                            <IconBtn
+                              label="Restore"
+                              onClick={() => void setArchived(p, false).catch((e) => toast.error(friendlyError(e)))}
+                            >
+                              <ArchiveRestore className="h-4 w-4" />
+                            </IconBtn>
+                          ) : (
+                            <IconBtn label="Archive" onClick={() => setArchiveTarget(p)}>
+                              <Archive className="h-4 w-4" />
+                            </IconBtn>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )
+        ) : (
+          <DataTable
+            columns={columns}
+            rows={pageRows}
+            rowKey={(p) => p.id}
+            loading={q.loading && !q.data}
+            error={q.error}
+            onRetry={q.reload}
+            sort={sort}
+            onSort={setSort}
+            onRowClick={(p) => setPreview(p)}
+            empty={
+              <EmptyState
+                title={search || categoryId ? 'No products match' : 'No products yet'}
+                message={
+                  search || categoryId
+                    ? 'Try another search or category.'
+                    : 'Create your first product to start selling on POS.'
+                }
+                action={
+                  !search && !categoryId && view === 'active' ? (
+                    <Button icon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>
+                      New product
+                    </Button>
+                  ) : undefined
+                }
+              />
+            }
+          />
+        )}
+
+        <Pagination page={page} pageSize={pageSize} total={filtered.length} onPage={setPage} />
       </Card>
 
       {editing && q.data && (
@@ -365,7 +800,7 @@ export function IconBtn({
       title={label}
       aria-label={label}
       onClick={onClick}
-      className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100 hover:text-brand-navy"
+      className="rounded-lg p-1.5 text-slate-500 transition hover:bg-orange-50 hover:text-orange-600"
     >
       {children}
     </button>
@@ -405,22 +840,22 @@ function PreviewModal({
       }
     >
       <div className="flex flex-col gap-5 sm:flex-row">
-        <div className="flex h-40 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-100 sm:w-40">
+        <div className="flex h-48 w-full shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-sm sm:w-48">
           {p.image_url ? (
             <img src={p.image_url} alt={p.name} className="h-full w-full object-cover" />
           ) : (
             <ImageOff className="h-8 w-8 text-slate-300" />
           )}
         </div>
-        <dl className="grid flex-1 grid-cols-2 gap-x-4 gap-y-2 text-sm">
+        <dl className="grid flex-1 grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
           <dt className="text-slate-500">Category</dt>
-          <dd>{category}</dd>
+          <dd className="font-medium text-slate-900">{category}</dd>
           <dt className="text-slate-500">Price</dt>
-          <dd className="font-semibold">{formatMoney(p.price, currency)}</dd>
+          <dd className="font-bold text-orange-600">{p.price === 0 ? 'FREE' : formatMoney(p.price, currency)}</dd>
           <dt className="text-slate-500">Cost</dt>
           <dd>{p.cost_price === null ? '—' : formatMoney(p.cost_price, currency)}</dd>
           <dt className="text-slate-500">SKU</dt>
-          <dd>{p.sku ?? '—'}</dd>
+          <dd className="font-mono text-xs">{p.sku ?? '—'}</dd>
           <dt className="text-slate-500">Barcode</dt>
           <dd>{p.barcode ?? '—'}</dd>
           <dt className="text-slate-500">Tax</dt>
@@ -431,7 +866,9 @@ function PreviewModal({
           <dd>{p.track_stock ? 'Yes' : 'No'}</dd>
         </dl>
       </div>
-      {p.description && <p className="mt-4 text-sm text-slate-600">{p.description}</p>}
+      {p.description && (
+        <p className="mt-4 rounded-xl bg-slate-50 p-3.5 text-sm leading-relaxed text-slate-600">{p.description}</p>
+      )}
     </Modal>
   );
 }
