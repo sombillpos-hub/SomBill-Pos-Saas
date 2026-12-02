@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, ChevronDown, ChevronUp, PlayCircle, Search } from 'lucide-react';
 import { Language } from '../../utils/currency';
 import { BLOG_POSTS, CompanySlug, ResourceSlug, WebsitePageRoute } from '../../services/websiteData';
+import { PageFlagshipHero } from '../../sections/PageFlagshipHero';
 import {
   CourseShowcaseCard,
   FeatureCardPremium,
@@ -42,26 +43,49 @@ export const WebsiteCompanyDetailPage: React.FC<Part2Props & { slug: CompanySlug
   };
 
   return (
-    <div className="space-y-16 pb-16 pt-8 sm:pt-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-      {/* Hero Banner — Archetype 8 Wide Glass Card */}
-      <div className="stats-glass-card space-y-4">
-        <div className="section-eyebrow">
-          <span className="eyebrow-line" />
-          <span>SomBill Technologies Co. · Horn of Africa Hospitality OS</span>
-        </div>
-        <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight max-w-3xl text-white [.light-theme_&]:text-slate-900 text-balance">
-          {slug === 'about' && 'Engineering the Digital Future of Horn of Africa Hospitality'}
-          {slug === 'why-sombill' && 'Why Leading Restaurants & Hotels Choose SomBill Over Legacy POS'}
-          {slug === 'contact' && 'Get in Touch with Our Regional Hospitality Engineers'}
-          {slug === 'partners' && 'Our Telecom, Hardware & Hospitality Partner Ecosystem'}
-          {slug === 'careers' && 'Build Mission-Critical Hospitality Technology with Us'}
-          {slug === 'become-partner' && 'Become a Certified SomBill Reseller & Implementation Partner'}
-        </h1>
-        <p className="text-sm sm:text-base text-slate-300 [.light-theme_&]:text-slate-600 max-w-2xl leading-relaxed">
-          Headquartered in Hargeisa with regional deployment teams serving Berbera, Burao, Borama, Mogadishu, and the
-          wider East African hospitality corridor.
-        </p>
-      </div>
+    <div className="space-y-16 pb-16">
+      {/* Company Flagship Hero */}
+      <PageFlagshipHero
+        align="left"
+        eyebrow="SomBill Technologies Co. · Horn of Africa Hospitality OS"
+        title={
+          <>
+            {slug === 'about' && (
+              <>
+                Engineering the Digital Future of <span className="flagship-gradient-word">East African Hospitality</span>
+              </>
+            )}
+            {slug === 'why-sombill' && (
+              <>
+                Why Leading Restaurants &amp; Hotels Choose <span className="flagship-gradient-word">SomBill OS</span>
+              </>
+            )}
+            {slug === 'contact' && (
+              <>
+                Get in Touch with Our <span className="flagship-gradient-word">Regional Engineers</span>
+              </>
+            )}
+            {slug === 'partners' && (
+              <>
+                Our Telecom, Hardware &amp; <span className="flagship-gradient-word">Partner Ecosystem</span>
+              </>
+            )}
+            {slug === 'careers' && (
+              <>
+                Build Mission-Critical <span className="flagship-gradient-word">Hospitality Technology</span>
+              </>
+            )}
+            {slug === 'become-partner' && (
+              <>
+                Become a Certified <span className="flagship-gradient-word">SomBill Implementation Partner</span>
+              </>
+            )}
+          </>
+        }
+        subtitle="Headquartered in Hargeisa with regional deployment teams serving Berbera, Burao, Borama, Mogadishu, and the wider East African hospitality corridor."
+      />
+
+      <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-16">
 
       {/* Tailored Content by Company Slug */}
       {slug === 'why-sombill' ? (
@@ -284,6 +308,7 @@ export const WebsiteCompanyDetailPage: React.FC<Part2Props & { slug: CompanySlug
           <PremiumFaqSection onContactClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} />
         </div>
       )}
+      </div>
     </div>
   );
 };

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, ChevronDown, ChevronUp, PlayCircle, Search } from 'lucide-react';
 import { Language } from '../../utils/currency';
 import { BLOG_POSTS, CompanySlug, ResourceSlug, WebsitePageRoute } from '../../services/websiteData';
+import { PageFlagshipHero } from '../../sections/PageFlagshipHero';
 import {
   CourseShowcaseCard,
   FeatureCardPremium,
@@ -117,69 +118,97 @@ export const WebsiteResourceDetailPage: React.FC<Part2Props & { slug: ResourceSl
   ];
 
   return (
-    <div className="space-y-16 pb-16 pt-8 sm:pt-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-      {/* Resource Header — Archetype 8 Wide Glass Card */}
-      <div className="stats-glass-card space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 relative z-10">
-          <div className="space-y-2 max-w-2xl">
-            <div className="section-eyebrow">
-              <span className="eyebrow-line" />
-              <span>SomBill Knowledge & Resource Center · {slug.replace('-', ' ')}</span>
+    <div className="space-y-16 pb-16">
+      {/* Resource Flagship Hero */}
+      <PageFlagshipHero
+        align="left"
+        eyebrow={`SomBill Knowledge & Resource Center · ${slug.replace('-', ' ')}`}
+        title={
+          <>
+            {slug === 'blog' && (
+              <>
+                Hospitality Engineering &amp; <span className="flagship-gradient-word">Operations Blog</span>
+              </>
+            )}
+            {slug === 'help-center' && (
+              <>
+                24/7 SomBill <span className="flagship-gradient-word">Help Center &amp; Troubleshooting</span>
+              </>
+            )}
+            {slug === 'documentation' && (
+              <>
+                Technical &amp; Operational <span className="flagship-gradient-word">Documentation</span>
+              </>
+            )}
+            {slug === 'video-tutorials' && (
+              <>
+                Interactive <span className="flagship-gradient-word">Video Masterclasses</span> &amp; Training
+              </>
+            )}
+            {slug === 'faqs' && (
+              <>
+                Complete <span className="flagship-gradient-word">Frequently Asked Questions</span>
+              </>
+            )}
+            {slug === 'case-studies' && (
+              <>
+                Horn of Africa <span className="flagship-gradient-word">Operational Blueprints</span>
+              </>
+            )}
+            {slug === 'product-updates' && (
+              <>
+                SomBill OS <span className="flagship-gradient-word">Product Updates &amp; Changelog</span>
+              </>
+            )}
+          </>
+        }
+        bottomSlot={
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-2 border-t border-white/10 [.light-theme_&]:border-stone-200/90">
+            <div className="flex flex-wrap gap-2">
+              {(
+                [
+                  { id: 'blog', label: 'Blog' },
+                  { id: 'help-center', label: 'Help Center' },
+                  { id: 'documentation', label: 'Documentation' },
+                  { id: 'video-tutorials', label: 'Video Tutorials' },
+                  { id: 'faqs', label: 'FAQs' },
+                  { id: 'case-studies', label: 'Case Studies' },
+                  { id: 'product-updates', label: 'Product Updates' },
+                ] as { id: ResourceSlug; label: string }[]
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery('');
+                    onNavigate({ type: 'resource', slug: tab.id });
+                  }}
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    slug === tab.id
+                      ? 'flagship-primary-btn text-white'
+                      : 'bg-white/[0.05] [.light-theme_&]:bg-white border border-white/10 [.light-theme_&]:border-stone-200 text-slate-300 [.light-theme_&]:text-stone-700 hover:border-[#f97316]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
             </div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-white [.light-theme_&]:text-slate-900">
-              {slug === 'blog' && 'Hospitality Engineering & Operations Blog'}
-              {slug === 'help-center' && '24/7 SomBill Help Center & Troubleshooting'}
-              {slug === 'documentation' && 'Technical & Operational Documentation'}
-              {slug === 'video-tutorials' && 'Interactive Video Masterclasses & Staff Training'}
-              {slug === 'faqs' && 'Complete Frequently Asked Questions Directory'}
-              {slug === 'case-studies' && 'Horn of Africa Hospitality Operational Blueprints'}
-              {slug === 'product-updates' && 'SomBill OS Product Updates & Release Changelog'}
-            </h1>
-          </div>
 
-          <div className="w-full sm:w-72 relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search guides, docs, topics..."
-              className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-white/5 [.light-theme_&]:bg-slate-100 border border-white/10 [.light-theme_&]:border-slate-300 text-xs font-medium"
-            />
+            <div className="w-full lg:w-72 relative shrink-0">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search guides, docs, topics..."
+                className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-white/[0.06] [.light-theme_&]:bg-white border border-white/12 [.light-theme_&]:border-stone-300 text-xs font-medium text-white [.light-theme_&]:text-stone-900 focus:outline-none focus:border-[#f97316]"
+              />
+            </div>
           </div>
-        </div>
+        }
+      />
 
-        {/* Sub-navigation across all 7 Resource pages */}
-        <div className="flex flex-wrap gap-2 pt-3 border-t border-white/10 relative z-10">
-          {(
-            [
-              { id: 'blog', label: 'Blog' },
-              { id: 'help-center', label: 'Help Center' },
-              { id: 'documentation', label: 'Documentation' },
-              { id: 'video-tutorials', label: 'Video Tutorials' },
-              { id: 'faqs', label: 'FAQs' },
-              { id: 'case-studies', label: 'Case Studies' },
-              { id: 'product-updates', label: 'Product Updates' },
-            ] as { id: ResourceSlug; label: string }[]
-          ).map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => {
-                setSearchQuery('');
-                onNavigate({ type: 'resource', slug: tab.id });
-              }}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                slug === tab.id
-                  ? 'btn-sombill-grad text-white'
-                  : 'bg-white/5 [.light-theme_&]:bg-slate-100 text-slate-300 [.light-theme_&]:text-slate-700 hover:border-[#f97316]'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-      </div>
+      <div className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-16">
 
       {/* 1. BLOG VIEW — Archetype 2 (.dept-card-premium) + Archetype 8 Reader */}
       {slug === 'blog' && (
@@ -408,6 +437,7 @@ export const WebsiteResourceDetailPage: React.FC<Part2Props & { slug: ResourceSl
           ))}
         </div>
       )}
+      </div>
     </div>
   );
 };

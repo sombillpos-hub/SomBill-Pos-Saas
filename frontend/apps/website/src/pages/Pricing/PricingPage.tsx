@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, ChevronDown, ChevronUp, PlayCircle, Search } from 'lucide-react';
 import { Language } from '../../utils/currency';
 import { BLOG_POSTS, CompanySlug, ResourceSlug, WebsitePageRoute } from '../../services/websiteData';
+import { PageFlagshipHero } from '../../sections/PageFlagshipHero';
 import {
   CourseShowcaseCard,
   FeatureCardPremium,
@@ -108,26 +109,26 @@ export const WebsitePricingPage: React.FC<Part2Props> = ({ exchangeRate, onNavig
 
   return (
     <div className="space-y-20 pb-16">
-      {/* 1. Pricing Hero & Toggles */}
-      <section className="pt-10 sm:pt-14 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10">
-        <div className="text-center max-w-3xl mx-auto space-y-4">
-          <SectionHeader
-            eyebrow="Enterprise-Ready Somali Hospitality Engine"
-            titleBefore="Transparent, Scalable Pricing for"
-            titleGradient="Hospitality Venues of All Sizes"
-            subtitle="Configurable subscription plans built for restaurants, cafés, and hotels across Somaliland and the Horn of Africa—with built-in ZAAD, e-Dahab, and dual-currency ledger support."
-          />
-
-          {/* Billing Period & Display Currency Toggles */}
-          <div className="pt-2 flex flex-wrap items-center justify-center gap-4">
-            <div className="inline-flex items-center p-1.5 rounded-2xl bg-white/5 [.light-theme_&]:bg-slate-100 border border-white/10 [.light-theme_&]:border-slate-200">
+      {/* 1. Flagship Pricing Hero & Live Billing/Currency Controls */}
+      <PageFlagshipHero
+        eyebrow="Enterprise-Ready Somali Hospitality Engine"
+        title={
+          <>
+            Transparent, Scalable Pricing for{' '}
+            <span className="flagship-gradient-word">Hospitality Venues of All Sizes</span>
+          </>
+        }
+        subtitle="Configurable subscription plans built for restaurants, cafés, and hotels across Somaliland and the Horn of Africa—with built-in ZAAD, e-Dahab, and dual-currency ledger support."
+        actions={
+          <div className="flex flex-wrap items-center justify-center gap-3.5">
+            <div className="inline-flex items-center p-1.5 rounded-2xl bg-white/[0.06] [.light-theme_&]:bg-white border border-white/12 [.light-theme_&]:border-stone-200 shadow-sm">
               <button
                 type="button"
                 onClick={() => setBilledAnnually(false)}
                 className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   !billedAnnually
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-400 [.light-theme_&]:text-slate-600'
+                    ? 'bg-white [.light-theme_&]:bg-stone-900 text-slate-900 [.light-theme_&]:text-white shadow-xs'
+                    : 'text-slate-300 [.light-theme_&]:text-stone-600'
                 }`}
               >
                 Billed Monthly
@@ -136,22 +137,22 @@ export const WebsitePricingPage: React.FC<Part2Props> = ({ exchangeRate, onNavig
                 type="button"
                 onClick={() => setBilledAnnually(true)}
                 className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                  billedAnnually ? 'btn-sombill-grad text-white' : 'text-slate-400 [.light-theme_&]:text-slate-600'
+                  billedAnnually ? 'flagship-primary-btn text-white' : 'text-slate-300 [.light-theme_&]:text-stone-600'
                 }`}
               >
                 Billed Annually (Save 20%)
               </button>
             </div>
 
-            <div className="inline-flex items-center gap-2 p-1.5 rounded-2xl bg-white/5 [.light-theme_&]:bg-slate-100 border border-white/10 [.light-theme_&]:border-slate-200 text-xs">
-              <span className="pl-2.5 text-slate-400 font-medium">Display Currency:</span>
+            <div className="inline-flex items-center gap-1.5 p-1.5 rounded-2xl bg-white/[0.06] [.light-theme_&]:bg-white border border-white/12 [.light-theme_&]:border-stone-200 shadow-sm text-xs">
+              <span className="pl-2.5 text-slate-400 [.light-theme_&]:text-stone-500 font-medium">Currency:</span>
               <button
                 type="button"
                 onClick={() => setDisplayCurrency('USD')}
-                className={`px-3 py-1.5 rounded-xl font-mono font-bold cursor-pointer ${
+                className={`px-3 py-1.5 rounded-xl font-mono font-bold cursor-pointer transition-all ${
                   displayCurrency === 'USD'
-                    ? 'btn-sombill-grad text-white'
-                    : 'text-slate-400 [.light-theme_&]:text-slate-600'
+                    ? 'flagship-primary-btn text-white'
+                    : 'text-slate-300 [.light-theme_&]:text-stone-600'
                 }`}
               >
                 USD ($)
@@ -159,19 +160,21 @@ export const WebsitePricingPage: React.FC<Part2Props> = ({ exchangeRate, onNavig
               <button
                 type="button"
                 onClick={() => setDisplayCurrency('SLSH')}
-                className={`px-3 py-1.5 rounded-xl font-mono font-bold cursor-pointer ${
+                className={`px-3 py-1.5 rounded-xl font-mono font-bold cursor-pointer transition-all ${
                   displayCurrency === 'SLSH'
-                    ? 'btn-sombill-grad text-white'
-                    : 'text-slate-400 [.light-theme_&]:text-slate-600'
+                    ? 'flagship-primary-btn text-white'
+                    : 'text-slate-300 [.light-theme_&]:text-stone-600'
                 }`}
               >
                 SLSH (Sh)
               </button>
             </div>
           </div>
-        </div>
+        }
+      />
 
-        {/* 3 Plan Cards — Archetype 5: Pricing & Tier Comparison Cards (.pricing-card) */}
+      {/* 1B. 3 Plan Cards — Archetype 5: Pricing & Tier Comparison Cards (.pricing-card) */}
+      <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
           {[
             {

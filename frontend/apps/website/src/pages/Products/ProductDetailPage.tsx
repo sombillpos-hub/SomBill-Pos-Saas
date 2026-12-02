@@ -4,6 +4,7 @@ import { ArrowRight, CheckCircle2, ChevronDown, ChevronUp } from 'lucide-react';
 import { Language } from '../../utils/currency';
 import { HARDWARE_PERIPHERALS, PRODUCT_PAGES, ProductSlug, WebsitePageRoute } from '../../services/websiteData';
 import { InteractiveNfcPhoneSimulator, LivePosKdsDualSimulator } from '../../sections/WebsiteInteractiveSimulators';
+import { PageFlagshipHero } from '../../sections/PageFlagshipHero';
 import {
   CourseShowcaseCard,
   DeptSolutionCard,
@@ -41,32 +42,24 @@ export const WebsiteProductDetailPage: React.FC<SharedPageProps & { slug: Produc
 
   return (
     <div className="space-y-20 pb-16">
-      {/* Product Hero */}
-      <section className="relative pt-10 sm:pt-14 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10">
-        <div className="text-center max-w-3xl mx-auto space-y-4">
-          <div className="section-eyebrow">
-            <span className="eyebrow-line" />
-            <span>
-              {lang === 'so' ? product.badgeSo : product.badge} · {product.category}
-            </span>
-            <span className="eyebrow-line" />
-          </div>
-
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-white [.light-theme_&]:text-slate-900 leading-[1.1] text-balance">
-            {lang === 'so' ? product.titleSo : product.title}
-          </h1>
-
-          <p className="text-base sm:text-lg text-slate-300 [.light-theme_&]:text-slate-600 leading-relaxed">
-            {lang === 'so' ? product.subtitleSo : product.subtitle}
-          </p>
-
-          <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+      {/* Product Flagship Hero */}
+      <PageFlagshipHero
+        eyebrow={
+          <>
+            {lang === 'so' ? product.badgeSo : product.badge} · {product.category}
+          </>
+        }
+        title={lang === 'so' ? product.titleSo : product.title}
+        subtitle={lang === 'so' ? product.subtitleSo : product.subtitle}
+        actions={
+          <>
             <button
               type="button"
               onClick={onOpenDemoModal}
-              className="btn-sombill-grad px-6 py-3.5 rounded-xl text-white font-bold text-xs sm:text-sm cursor-pointer"
+              className="flagship-primary-btn px-6 py-3.5 rounded-2xl text-white font-bold text-xs sm:text-sm inline-flex items-center gap-2 cursor-pointer"
             >
-              Deploy {product.highlightWord} in Your Venue
+              <span>Deploy {product.highlightWord} in Your Venue</span>
+              <ArrowRight className="w-4 h-4" />
             </button>
             <button
               type="button"
@@ -81,28 +74,30 @@ export const WebsiteProductDetailPage: React.FC<SharedPageProps & { slug: Produc
                         : 'cashier',
                 )
               }
-              className="btn-shimmer-sweep relative overflow-hidden px-5 py-3.5 rounded-xl bg-white/5 [.light-theme_&]:bg-white border border-white/15 [.light-theme_&]:border-slate-300 text-white [.light-theme_&]:text-slate-900 font-bold text-xs sm:text-sm hover:border-[#f97316] transition-colors cursor-pointer"
+              className="flagship-secondary-btn px-5 py-3.5 rounded-2xl font-bold text-xs sm:text-sm cursor-pointer"
             >
               Try Live Interactive Console →
             </button>
+          </>
+        }
+        bottomSlot={
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {product.heroMetrics.map((m, idx) => (
+              <HeroStatCard
+                key={idx}
+                icon={product.iconName}
+                index={idx}
+                label={m.label}
+                sub={m.sub}
+                valueNode={<span className="flagship-gradient-word">{m.value}</span>}
+              />
+            ))}
           </div>
-        </div>
+        }
+      />
 
-        {/* 4 Quantitative Product Metrics — Archetype 1 (.hero-stat-card) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {product.heroMetrics.map((m, idx) => (
-            <HeroStatCard
-              key={idx}
-              icon={product.iconName}
-              index={idx}
-              label={m.label}
-              sub={m.sub}
-              valueNode={<span className="gradient-text">{m.value}</span>}
-            />
-          ))}
-        </div>
-
-        {/* Interactive Product Demonstration */}
+      {/* Interactive Product Demonstration */}
+      <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <div>
           {product.simulatorType === 'nfc-phone' ? (
             <div className="premium-waali-card rounded-3xl p-6 sm:p-10">

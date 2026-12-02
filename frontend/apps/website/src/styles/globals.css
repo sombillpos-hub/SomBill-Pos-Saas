@@ -3888,3 +3888,36 @@
     0 24px 64px -22px rgba(28, 25, 23, 0.09),
     0 1px 0 rgba(255, 255, 255, 0.95) inset;
 }
+
+/* Subpage Flagship Display Headline */
+.flagship-subpage-title {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: clamp(2.1rem, 3.8vw, 3.35rem);
+  font-weight: 800;
+  line-height: 1.09;
+  letter-spacing: -0.035em;
+}
+
+/* Unified Light-Theme Card Surface & Elevation Harmony Across All Landing Pages */
+.light-theme .premium-waali-card,
+.light-theme .stats-glass-card,
+.light-theme .dept-card-premium,
+.light-theme .course-card-premium,
+.light-theme .feature-card-premium,
+.light-theme .pricing-card,
+.light-theme .hero-stat-card {
+  border-color: rgba(28, 25, 23, 0.09);
+  box-shadow:
+    0 16px 40px -22px rgba(28, 25, 23, 0.1),
+    0 1px 0 rgba(255, 255, 255, 0.92) inset;
+}
+
+.light-theme .dept-card-premium:hover,
+.light-theme .course-card-premium:hover,
+.light-theme .feature-card-premium:hover,
+.light-theme .pricing-card:hover {
+  border-color: rgba(234, 88, 12, 0.38);
+  box-shadow:
+    0 24px 52px -20px rgba(234, 88, 12, 0.16),
+    0 1px 0 rgba(255, 255, 255, 0.96) inset;
+}
