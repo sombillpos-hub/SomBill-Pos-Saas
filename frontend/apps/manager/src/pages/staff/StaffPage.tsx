@@ -51,6 +51,7 @@ export default function StaffPage() {
   const [creating, setCreating] = useState(false);
   const [activityFor, setActivityFor] = useState<StaffEntry | null>(null);
   const [confirm, setConfirm] = useState<{ kind: 'suspend' | 'activate' | 'reset'; m: StaffEntry } | null>(null);
+  const [recoveryLink, setRecoveryLink] = useState<{ name: string; email: string; url: string } | null>(null);
   const me = session?.user.id;
 
   const rows = useMemo(() => {
@@ -84,12 +85,21 @@ export default function StaffPage() {
     if (!confirm) return;
     const { kind, m } = confirm;
     if (kind === 'reset') {
-      await staffAction({
+      const res = (await staffAction({
         action: 'reset_password',
         member_id: m.id,
         redirect_to: `${window.location.origin}/reset-password`,
-      });
-      toast.success(`Password reset email sent to ${m.profile?.email}.`);
+      })) as { sent?: boolean; rate_limited?: boolean; action_link?: string };
+      if (res?.action_link) {
+        setRecoveryLink({
+          name: m.profile?.full_name || m.profile?.email || 'Staff member',
+          email: m.profile?.email || '',
+          url: res.action_link,
+        });
+        toast.info('Email rate limit reached — generated a direct one-time reset link to share.');
+      } else {
+        toast.success(`Password reset email sent to ${m.profile?.email}.`);
+      }
     } else {
       await staffAction({
         action: 'set_status',
@@ -309,6 +319,43 @@ export default function StaffPage() {
         onConfirm={runConfirm}
         onClose={() => setConfirm(null)}
       />
+      <Modal
+        open={!!recoveryLink}
+        onClose={() => setRecoveryLink(null)}
+        size="md"
+        title={`Direct Reset Link · ${recoveryLink?.name ?? ''}`}
+        description="Supabase's built-in email rate limit was reached, so we generated a secure one-time password reset link. Copy and send it via WhatsApp or SMS."
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setRecoveryLink(null)}>
+              Close
+            </Button>
+            <Button
+              variant="orange"
+              onClick={() => {
+                if (!recoveryLink) return;
+                void navigator.clipboard?.writeText(recoveryLink.url);
+                toast.success('Reset link copied to clipboard.');
+              }}
+            >
+              Copy reset link
+            </Button>
+          </>
+        }
+      >
+        {recoveryLink && (
+          <div className="space-y-2">
+            <p className="text-xs text-slate-500">Account: {recoveryLink.email}</p>
+            <textarea
+              readOnly
+              rows={3}
+              className="input font-mono text-xs"
+              value={recoveryLink.url}
+              onFocus={(e) => e.currentTarget.select()}
+            />
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

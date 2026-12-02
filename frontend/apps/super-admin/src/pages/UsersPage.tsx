@@ -42,6 +42,7 @@ export default function UsersPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<{ m: StaffRow; kind: 'suspend' | 'activate' | 'reset' } | null>(null);
+  const [recoveryLink, setRecoveryLink] = useState<{ name: string; email: string; url: string } | null>(null);
   const branch = (id: string) => branches.find((b) => b.id === id)?.name ?? '—';
 
   const rows = useMemo(() => {
@@ -66,25 +67,26 @@ export default function UsersPage() {
     if (!confirm) return;
     const { m, kind } = confirm;
     try {
-      if (kind === 'reset')
-        await staffAction({
+      if (kind === 'reset') {
+        const res = (await staffAction({
           action: 'reset_password',
           member_id: m.id,
           redirect_to: `${window.location.origin}/reset-password`,
-        });
-      else
+        })) as { sent?: boolean; rate_limited?: boolean; action_link?: string };
+        if (res?.action_link) {
+          setRecoveryLink({ name: m.full_name, email: m.email ?? '', url: res.action_link });
+          toast.info('Email rate limit reached — generated a direct one-time reset link.');
+        } else {
+          toast.success('Password reset link sent.');
+        }
+      } else {
         await staffAction({
           action: 'set_status',
           member_id: m.id,
           status: kind === 'suspend' ? 'suspended' : 'active',
         });
-      toast.success(
-        kind === 'reset'
-          ? 'Password reset link sent.'
-          : kind === 'suspend'
-            ? `${m.full_name} suspended.`
-            : `${m.full_name} reactivated.`,
-      );
+        toast.success(kind === 'suspend' ? `${m.full_name} suspended.` : `${m.full_name} reactivated.`);
+      }
       setConfirm(null);
       await q.reload();
     } catch (e) {
@@ -341,6 +343,43 @@ export default function UsersPage() {
         onConfirm={doConfirm}
         onClose={() => setConfirm(null)}
       />
+      <Modal
+        open={!!recoveryLink}
+        onClose={() => setRecoveryLink(null)}
+        size="md"
+        title={`Direct Reset Link · ${recoveryLink?.name ?? ''}`}
+        description="Supabase's built-in email limit was reached, so a secure one-time password reset link was generated directly. Copy and share it with the user."
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setRecoveryLink(null)}>
+              Close
+            </Button>
+            <Button
+              variant="orange"
+              onClick={() => {
+                if (!recoveryLink) return;
+                void navigator.clipboard?.writeText(recoveryLink.url);
+                toast.success('Reset link copied to clipboard.');
+              }}
+            >
+              Copy reset link
+            </Button>
+          </>
+        }
+      >
+        {recoveryLink && (
+          <div className="space-y-2">
+            <p className="text-xs text-slate-500">Account: {recoveryLink.email}</p>
+            <textarea
+              readOnly
+              rows={3}
+              className="input font-mono text-xs"
+              value={recoveryLink.url}
+              onFocus={(e) => e.currentTarget.select()}
+            />
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

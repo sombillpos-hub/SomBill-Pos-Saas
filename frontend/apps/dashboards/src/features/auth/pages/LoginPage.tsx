@@ -114,7 +114,14 @@ export function LoginPage() {
       redirectTo: `${window.location.origin}/reset-password`,
     });
     setSending(false);
-    if (e) return setResetErr(friendlyError(e));
+    if (e) {
+      const msg = friendlyError(e);
+      return setResetErr(
+        /rate.?limit|429/i.test(msg)
+          ? 'Email rate limit reached (Supabase free email allows 2 emails/hour). Please wait a few minutes or ask your manager/admin to generate a direct reset link.'
+          : msg,
+      );
+    }
     setCode('');
     setCodeBad(false);
     setLeft(authConfig.resendSeconds);

@@ -131,6 +131,21 @@ const backend: StaffBackend = {
     const { error } = await anon.auth.resetPasswordForEmail(email, { redirectTo });
     if (error) throw new HttpError(400, error.message);
   },
+  async generateRecoveryLink(email, redirectTo) {
+    const { data, error } = await admin.auth.admin.generateLink({
+      type: 'recovery',
+      email,
+      options: redirectTo ? { redirectTo } : undefined,
+    });
+    if (error || !data?.properties?.action_link) {
+      throw new HttpError(400, error?.message ?? 'Could not generate recovery link');
+    }
+    return data.properties.action_link;
+  },
+  async setUserPassword(userId, password) {
+    const { error } = await admin.auth.admin.updateUserById(userId, { password });
+    if (error) throw new HttpError(400, error.message);
+  },
   async audit(e) {
     must(await admin.from('audit_logs').insert({ ...e, entity_type: 'restaurant_members' }));
   },

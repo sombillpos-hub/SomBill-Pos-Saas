@@ -31,6 +31,8 @@ export interface StaffBackend {
   updateMember(memberId: string, patch: Partial<Pick<Member, 'role' | 'status'>>): Promise<Member>;
   getUserEmail(userId: string): Promise<string | null>;
   sendPasswordReset(email: string, redirectTo?: string): Promise<void>;
+  generateRecoveryLink?(email: string, redirectTo?: string): Promise<string>;
+  setUserPassword?(userId: string, password: string): Promise<void>;
   audit(entry: {
     restaurant_id: string;
     actor_id: string;
@@ -201,18 +203,51 @@ export async function handleStaffAction(
       await requireManager(db, target.restaurant_id, callerId);
       const email = await db.getUserEmail(target.user_id);
       if (!email) throw new HttpError(400, 'This account has no email address');
-      // Supabase emails a one-time reset link to the employee. The manager
-      // never sees or sets the password.
-      await db.sendPasswordReset(email, safeRedirect(b.redirect_to, allowedOrigins));
-      await db.audit({
-        restaurant_id: target.restaurant_id,
-        actor_id: callerId,
-        action: 'staff_password_reset',
-        entity_id: memberId,
-        old_data: null,
-        new_data: { email_sent_to: email },
-      });
-      return { status: 200, data: { sent: true } };
+
+      const directPassword = str(b.password, 'Password', { optional: true, min: 6, max: 128 });
+      if (directPassword && db.setUserPassword) {
+        await db.setUserPassword(target.user_id, directPassword);
+        await db.audit({
+          restaurant_id: target.restaurant_id,
+          actor_id: callerId,
+          action: 'staff_password_reset',
+          entity_id: memberId,
+          old_data: null,
+          new_data: { password_updated_directly: true, email },
+        });
+        return { status: 200, data: { sent: false, updated: true } };
+      }
+
+      const redirectTo = safeRedirect(b.redirect_to, allowedOrigins);
+      // Try Supabase email first; if Supabase's built-in 2 emails/hour rate limit is hit,
+      // generate a direct one-time recovery link via the Admin API so the admin can share it immediately.
+      try {
+        await db.sendPasswordReset(email, redirectTo);
+        await db.audit({
+          restaurant_id: target.restaurant_id,
+          actor_id: callerId,
+          action: 'staff_password_reset',
+          entity_id: memberId,
+          old_data: null,
+          new_data: { email_sent_to: email },
+        });
+        return { status: 200, data: { sent: true } };
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        if (/rate.?limit|429/i.test(msg) && db.generateRecoveryLink) {
+          const actionLink = await db.generateRecoveryLink(email, redirectTo);
+          await db.audit({
+            restaurant_id: target.restaurant_id,
+            actor_id: callerId,
+            action: 'staff_password_reset',
+            entity_id: memberId,
+            old_data: null,
+            new_data: { recovery_link_generated_for: email, fallback_reason: 'email_rate_limit' },
+          });
+          return { status: 200, data: { sent: false, rate_limited: true, action_link: actionLink } };
+        }
+        throw err;
+      }
     }
 
     default:
