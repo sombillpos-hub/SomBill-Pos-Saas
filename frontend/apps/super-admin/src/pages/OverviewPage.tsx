@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Coins, CreditCard, Monitor, ReceiptText, ShieldAlert, Users } from 'lucide-react';
+import { Building2, Coins, CreditCard, Monitor, Plus, ReceiptText, ShieldAlert, Users } from 'lucide-react';
 import { Card, EmptyState, ErrorState } from '@sombill/shared-ui/ui/Feedback';
 import { Button } from '@sombill/shared-ui/ui/Button';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
@@ -109,7 +109,24 @@ export default function OverviewPage() {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="sa-h2">Group numbers · {sum.range.label}</h2>
-        <RangeTabs value={key} onChange={setKey} />
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            size="sm"
+            icon={<Plus className="h-4 w-4" />}
+            onClick={() => navigate(`${HQ}/branches?new=1`)}
+          >
+            New Restaurant &amp; Manager
+          </Button>
+          <Button
+            size="sm"
+            variant="secondary"
+            icon={<Building2 className="h-4 w-4" />}
+            onClick={() => navigate(`${HQ}/branches`)}
+          >
+            All Restaurants
+          </Button>
+          <RangeTabs value={key} onChange={setKey} />
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Key figures">

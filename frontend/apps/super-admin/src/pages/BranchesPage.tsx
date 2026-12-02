@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Building2, Pencil, Plus, Zap } from 'lucide-react';
 import { Badge, Card, EmptyState, ErrorState, PageHeader, TableSkeleton } from '@sombill/shared-ui/ui/Feedback';
 import { Button } from '@sombill/shared-ui/ui/Button';
@@ -32,8 +33,18 @@ export default function BranchesPage() {
   const summary = useSummary('today');
   const enter = useEnterBranch();
   const toast = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [adding, setAdding] = useState(false);
   const [form, setForm] = useState(EMPTY);
+
+  useEffect(() => {
+    if (searchParams.get('new') === '1') {
+      setError(null);
+      setAdding(true);
+      searchParams.delete('new');
+      setSearchParams(searchParams, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
   const [edit, setEdit] = useState<Branch | null>(null);
   const [editForm, setEditForm] = useState({ name: '', address: '', phone: '', email: '', timezone: '' });
   const [busy, setBusy] = useState(false);

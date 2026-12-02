@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle2, MessageSquarePlus, Minus, Plus, Printer, Search, Send, Trash2 } from 'lucide-react';
+import { CheckCircle2, MessageSquarePlus, Minus, Pencil, Plus, Printer, Search, Send, Trash2, UserCheck } from 'lucide-react';
 import { CatChip, CustomerPicker, ProductCard } from '@sombill/shared-ui/pos/PosComponents';
 import { KitchenTicketModal, type KitchenTicketData, type KitchenTicketItem } from '../components/KitchenTicket';
 import { useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
@@ -25,8 +25,35 @@ interface Confirmation {
   total: number;
   added: boolean;
   tableNo: number | null;
+  waiterName: string | null;
   items: KitchenTicketItem[];
   orderNotes: string | null;
+}
+
+const DEFAULT_WAITERS = [
+  'Waiter 1',
+  'Waiter 2',
+  'Waiter 3',
+  'Waiter 4',
+  'Waiter 5',
+  'Waiter 6',
+  'Waiter 7',
+  'Waiter 8',
+];
+
+function loadWaiterRoster(storageKey: string): string[] {
+  try {
+    const raw = localStorage.getItem(storageKey);
+    if (raw) {
+      const parsed = JSON.parse(raw) as unknown;
+      if (Array.isArray(parsed) && parsed.length === 8) {
+        return parsed.map((v, i) => (typeof v === 'string' && v.trim() ? v.trim() : DEFAULT_WAITERS[i]!));
+      }
+    }
+  } catch {
+    /* ignore */
+  }
+  return [...DEFAULT_WAITERS];
 }
 
 export default function NewOrderPage() {
@@ -46,6 +73,26 @@ export default function NewOrderPage() {
   const [openNote, setOpenNote] = useState<string | null>(null);
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
   const [ticketPreview, setTicketPreview] = useState<KitchenTicketData | null>(null);
+  const rosterKey = `sombill.waiter.roster.${r.id}`;
+  const [waiterNames, setWaiterNames] = useState<string[]>(() => loadWaiterRoster(rosterKey));
+  const [assignedWaiter, setAssignedWaiter] = useState<string>('');
+  const [editWaitersOpen, setEditWaitersOpen] = useState(false);
+  const [draftWaiterNames, setDraftWaiterNames] = useState<string[]>(waiterNames);
+
+  const saveWaiterRoster = () => {
+    const cleaned = draftWaiterNames.map((n, i) => n.trim() || DEFAULT_WAITERS[i]!);
+    setWaiterNames(cleaned);
+    try {
+      localStorage.setItem(rosterKey, JSON.stringify(cleaned));
+    } catch {
+      /* ignore */
+    }
+    if (assignedWaiter && !cleaned.includes(assignedWaiter)) {
+      setAssignedWaiter('');
+    }
+    setEditWaitersOpen(false);
+    toast.success('8 waiter names saved.');
+  };
 
   const menu = useQuery(async () => {
     const [products, categories] = await Promise.all([fetchProducts(r.id), fetchCategories(r.id)]);
@@ -163,6 +210,12 @@ export default function NewOrderPage() {
       setError('Select a table.');
       return;
     }
+    const rawNotes = cart.orderNotes.trim();
+    const combinedNotes = assignedWaiter
+      ? rawNotes
+        ? `Waiter: ${assignedWaiter} · ${rawNotes}`
+        : `Waiter: ${assignedWaiter}`
+      : rawNotes;
     const res =
       addMode && existingOrderId
         ? await supabase.rpc('add_order_items', {
@@ -174,7 +227,7 @@ export default function NewOrderPage() {
             p_restaurant: r.id,
             p_table: tableId as string,
             p_items: items,
-            p_notes: nullIfEmpty(cart.orderNotes),
+            p_notes: nullIfEmpty(combinedNotes),
             p_customer: cart.customerId,
             p_guest_count: guests,
             p_idempotency_key: cart.idempotencyKey,
@@ -200,13 +253,14 @@ export default function NewOrderPage() {
       quantity: l.quantity,
       notes: l.notes.trim() || null,
     }));
-    const sentOrderNotes = cart.orderNotes.trim() || null;
+    const sentOrderNotes = nullIfEmpty(combinedNotes);
     setConfirmation({
       orderId: data.order_id,
       orderNumber: data.order_number,
       total: Number(data.total),
       added: addMode,
       tableNo: selectedTable?.table_number ?? null,
+      waiterName: assignedWaiter || profile?.full_name || null,
       items: sentItems,
       orderNotes: sentOrderNotes,
     });
@@ -222,7 +276,7 @@ export default function NewOrderPage() {
       restaurantName: r.name,
       orderNumber: addMode ? (order?.order_number ?? null) : null,
       tableLabel: selectedTable ? `Table ${selectedTable.table_number}` : null,
-      waiterName: profile?.full_name ?? null,
+      waiterName: assignedWaiter || profile?.full_name || null,
       orderNotes: cart.orderNotes.trim() || null,
       timezone: r.timezone,
       printedAt: new Date(),
@@ -425,6 +479,59 @@ export default function NewOrderPage() {
                       })}
                     </div>
                   )}
+                </div>
+              )}
+              {!addMode && (
+                <div className="space-y-2 rounded-xl border border-slate-200/80 bg-slate-50/70 p-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="label mb-0 flex items-center gap-1.5">
+                      <UserCheck className="h-3.5 w-3.5 text-brand-orange" /> Assign Waiter (8)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDraftWaiterNames([...waiterNames]);
+                        setEditWaitersOpen(true);
+                      }}
+                      className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-brand-orange hover:bg-orange-50"
+                    >
+                      <Pencil className="h-3 w-3" /> Edit names
+                    </button>
+                  </div>
+                  <select
+                    className="input h-10 text-sm font-semibold"
+                    aria-label="Assign waiter"
+                    value={assignedWaiter}
+                    onChange={(e) => setAssignedWaiter(e.target.value)}
+                  >
+                    <option value="">Select waiter…</option>
+                    {waiterNames.map((name, idx) => (
+                      <option key={idx} value={name}>
+                        {idx + 1}. {name}
+                      </option>
+                    ))}
+                  </select>
+                  <div className="grid grid-cols-4 gap-1" role="group" aria-label="Quick select waiter">
+                    {waiterNames.map((name, idx) => {
+                      const active = assignedWaiter === name;
+                      return (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => setAssignedWaiter(active ? '' : name)}
+                          title={name}
+                          className={cn(
+                            'truncate rounded-lg border px-1.5 py-1.5 text-[11px] font-bold transition',
+                            active
+                              ? 'border-brand-orange bg-brand-orange text-white shadow-sm'
+                              : 'border-slate-200 bg-white text-slate-700 hover:border-brand-orange',
+                          )}
+                        >
+                          {name}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
               {!addMode && (
@@ -678,7 +785,7 @@ export default function NewOrderPage() {
                   restaurantName: r.name,
                   orderNumber: confirmation.orderNumber,
                   tableLabel: confirmation.tableNo ? `Table ${confirmation.tableNo}` : null,
-                  waiterName: profile?.full_name ?? null,
+                  waiterName: confirmation.waiterName ?? profile?.full_name ?? null,
                   orderNotes: confirmation.orderNotes,
                   timezone: r.timezone,
                   printedAt: new Date(),
@@ -715,6 +822,40 @@ export default function NewOrderPage() {
         )}
       </Modal>
       <KitchenTicketModal data={ticketPreview} onClose={() => setTicketPreview(null)} />
+      <Modal
+        open={editWaitersOpen}
+        onClose={() => setEditWaitersOpen(false)}
+        size="sm"
+        title="Edit 8 Waiter Names"
+        description="Customize the 8 waiter names shown in the order cart selector."
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setEditWaitersOpen(false)}>
+              Cancel
+            </Button>
+            <Button variant="orange" onClick={saveWaiterRoster}>
+              Save names
+            </Button>
+          </>
+        }
+      >
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          {draftWaiterNames.map((name, idx) => (
+            <label key={idx} className="block">
+              <span className="label">Waiter {idx + 1}</span>
+              <input
+                className="input h-10 text-sm"
+                maxLength={40}
+                placeholder={`Waiter ${idx + 1}`}
+                value={name}
+                onChange={(e) =>
+                  setDraftWaiterNames((prev) => prev.map((v, i) => (i === idx ? e.target.value : v)))
+                }
+              />
+            </label>
+          ))}
+        </div>
+      </Modal>
     </div>
   );
 }
