@@ -341,10 +341,10 @@ export const ChatBotWidget = ({ currentPathname, onNavigatePath, onOpenDemoModal
                   <div className="flex items-center gap-1.5">
                     <Sparkles size={11} color="#fbbf24" className="shrink-0" />
                     <span className="font-extrabold text-sm text-white truncate">SomBill AI</span>
-                    <span className="lcb-version-pill">v2.0</span>
+                    <span className="lcb-version-pill">v3.0</span>
                   </div>
                   <div className="flex items-center gap-1.5 text-[10.5px] text-emerald-400 font-medium truncate">
-                    <span>POS & Hospitality Engine Active</span>
+                    <span>Agentic Hospitality Copilot Active</span>
                   </div>
                 </div>
               </div>
@@ -398,7 +398,49 @@ export const ChatBotWidget = ({ currentPathname, onNavigatePath, onOpenDemoModal
                   transition={{ duration: 0.2 }}
                   className={msg.sender === 'bot' ? 'lcb-bubble-bot' : 'lcb-bubble-user'}
                 >
+                  {msg.sender === 'bot' && msg.highlightMetric && (
+                    <div className="mb-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-[10px] font-mono font-bold text-emerald-300">
+                      <span>{msg.highlightMetric.label}:</span>
+                      <span className="text-white">{msg.highlightMetric.value}</span>
+                    </div>
+                  )}
                   <div className="space-y-1">{renderMessageBody(msg.text, handleLinkNavigate)}</div>
+                  {msg.sender === 'bot' && Array.isArray(msg.actions) && msg.actions.length > 0 && (
+                    <div className="mt-2.5 flex flex-wrap gap-1.5">
+                      {msg.actions.map((act) => (
+                        <button
+                          key={act.label}
+                          type="button"
+                          onClick={() => {
+                            if (act.type === 'demo') {
+                              onOpenDemoModal?.();
+                              setIsOpen(false);
+                            } else if (act.type === 'scroll' && act.targetId) {
+                              handleLinkNavigate('/');
+                              setTimeout(() => {
+                                document.getElementById(act.targetId)?.scrollIntoView({ behavior: 'smooth' });
+                              }, 180);
+                            } else if (act.type === 'navigate' && act.route) {
+                              const path =
+                                act.route.type === 'pricing'
+                                  ? '/pricing'
+                                  : act.route.type === 'product'
+                                    ? `/product/${act.route.slug}`
+                                    : act.route.type === 'solution'
+                                      ? `/solutions/${act.route.slug}`
+                                      : '/';
+                              handleLinkNavigate(path);
+                            } else if (act.type === 'console') {
+                              handleLinkNavigate('/login');
+                            }
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-[#f97316] border border-white/15 text-[10.5px] font-bold text-white transition-colors cursor-pointer"
+                        >
+                          {act.label} →
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   <div
                     className={`mt-1.5 text-[9.5px] font-mono ${
                       msg.sender === 'bot' ? 'text-slate-400' : 'text-white/80 text-right'

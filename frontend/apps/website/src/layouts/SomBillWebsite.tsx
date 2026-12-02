@@ -24,6 +24,7 @@ import {
   renderMappedLucideIcon,
 } from '../components/ui/PremiumPrimitives';
 import { Footer } from '../components/footer/Footer';
+import { AiSpotlightModal } from '../components/ui/AiSpotlightModal';
 import { parsePathname } from '../services/routing';
 import { SITE_CONFIG } from '../services/siteConfig';
 
@@ -58,6 +59,19 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
   // Modals
   const [demoModalOpen, setDemoModalOpen] = useState(false);
   const [loginModalOpen, setLoginModalOpen] = useState(false);
+  const [spotlightOpen, setSpotlightOpen] = useState(false);
+
+  // Global Cmd+K / Ctrl+K AI Spotlight shortcut
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSpotlightOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   // Demo Modal Form State
   const [demoName, setDemoName] = useState('');
@@ -527,6 +541,20 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
               <div className="nb-action-divider hidden sm:block" aria-hidden="true" />
 
               {/* Group B.1: Launch Live OS Button (Uniform 36px height) */}
+              {/* Universal AI Spotlight Trigger (⌘K) */}
+              <button
+                type="button"
+                onClick={() => setSpotlightOpen(true)}
+                aria-label="Open SomBill AI Spotlight"
+                className="hidden md:inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-white/[0.06] [.light-theme_&]:bg-white border border-white/12 [.light-theme_&]:border-stone-200 hover:border-[#f97316]/60 text-xs font-semibold text-slate-200 [.light-theme_&]:text-stone-700 transition-all cursor-pointer shrink-0"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-[#f97316]" />
+                <span>AI</span>
+                <kbd className="px-1.5 py-0.5 rounded bg-white/10 [.light-theme_&]:bg-stone-100 text-[10px] font-mono text-slate-300 [.light-theme_&]:text-stone-600">
+                  ⌘K
+                </kbd>
+              </button>
+
               <button
                 type="button"
                 onClick={() => setLoginModalOpen(true)}
@@ -1046,6 +1074,26 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
           setDemoSubmitted(false);
           setDemoModalOpen(true);
         }}
+        onToast={onToast}
+      />
+
+      {/* =====================================================================
+          UNIVERSAL ⌘K AI SPOTLIGHT COMMAND PALETTE
+         ===================================================================== */}
+      <AiSpotlightModal
+        open={spotlightOpen}
+        onClose={() => setSpotlightOpen(false)}
+        lang={lang}
+        darkMode={darkMode}
+        exchangeRate={exchangeRate}
+        onToggleLang={onToggleLang}
+        onToggleDarkMode={onToggleDarkMode}
+        onNavigate={handleNavigate}
+        onOpenDemoModal={() => {
+          setDemoSubmitted(false);
+          setDemoModalOpen(true);
+        }}
+        onLaunchLiveApp={onLaunchLiveApp}
         onToast={onToast}
       />
 

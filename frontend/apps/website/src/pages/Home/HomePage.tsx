@@ -16,6 +16,8 @@ import {
   LivePosKdsDualSimulator,
 } from '../../sections/WebsiteInteractiveSimulators';
 import { HeroFlagshipSection } from '../../sections/HeroFlagshipSection';
+import { AiHospitalityArchitect } from '../../sections/AiHospitalityArchitect';
+import { AiMenuVoiceStudio } from '../../sections/AiMenuVoiceStudio';
 import {
   AnimatedCounter,
   CourseShowcaseCard,
@@ -265,6 +267,17 @@ export const WebsiteHomePage: React.FC<SharedPageProps> = ({
           </motion.div>
         </div>
       </section>
+
+      {/* =====================================================================
+          1A-2. PILLAR 1: SOMBILL AI HOSPITALITY ARCHITECT (LIVE BLUEPRINT ENGINE)
+         ===================================================================== */}
+      <AiHospitalityArchitect
+        lang={lang}
+        exchangeRate={exchangeRate}
+        onOpenDemoModal={onOpenDemoModal}
+        onLaunchLiveApp={onLaunchLiveApp}
+        onToast={onToast}
+      />
 
       {/* =====================================================================
           1B. 2026 GOD-LEVEL REGIONAL TRUST & VENUE NETWORK SHOWCASE STAGE
@@ -585,6 +598,16 @@ export const WebsiteHomePage: React.FC<SharedPageProps> = ({
           </div>
         </div>
       </section>
+
+      {/* =====================================================================
+          3B. PILLAR 3: AI MENU DIGITIZER & LIVE VOICE-TO-POS STUDIO
+         ===================================================================== */}
+      <AiMenuVoiceStudio
+        lang={lang}
+        exchangeRate={exchangeRate}
+        onToast={onToast}
+        onOpenDemoModal={onOpenDemoModal}
+      />
 
       {/* =====================================================================
           4. BUILT FROM THE GROUND UP FOR EAST AFRICA (ARCHETYPE 3 .feature-card-premium)

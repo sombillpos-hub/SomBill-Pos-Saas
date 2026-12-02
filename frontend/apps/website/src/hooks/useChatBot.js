@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { DEFAULT_CHIPS, FALLBACK_RESPONSE, KNOWLEDGE_BASE, PAGE_CHIPS, WELCOME_MESSAGE } from '../services/chatData';
+import { queryExternalAiIfConfigured, resolveAiCommand } from '../services/sombillAiEngine';
 
 function formatNowTime() {
   try {
@@ -87,12 +88,18 @@ export function useChatBot({ currentPathname = '/', onBotReply } = {}) {
       const delay = Math.floor(600 + Math.random() * 500);
 
       if (timerRef.current) clearTimeout(timerRef.current);
-      timerRef.current = setTimeout(() => {
-        const replyText = matchKnowledgeBase(text);
+      timerRef.current = setTimeout(async () => {
+        const externalText = await queryExternalAiIfConfigured(text, { currentPathname });
+        const agentic = resolveAiCommand(text);
+        const kbMatch = matchKnowledgeBase(text);
+        const replyText = externalText || (kbMatch !== FALLBACK_RESPONSE ? kbMatch : agentic.text);
+
         const botMessage = {
           id: `bot-${Date.now()}`,
           sender: 'bot',
           text: replyText,
+          actions: agentic.actions || [],
+          highlightMetric: agentic.highlightMetric || null,
           timestamp: formatNowTime(),
         };
 
