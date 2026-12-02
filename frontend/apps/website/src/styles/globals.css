@@ -4092,3 +4092,100 @@
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
+
+/* ============================================================================
+   2026 SPATIAL 3D CARD ENGINE (APPLIED ACROSS ALL 35 WEBSITE PAGES)
+   ============================================================================ */
+
+.card-3d-shell {
+  background: linear-gradient(160deg, rgba(22, 13, 18, 0.9) 0%, rgba(11, 7, 10, 0.95) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow:
+    0 24px 54px -20px rgba(0, 0, 0, 0.78),
+    0 8px 20px -10px rgba(0, 0, 0, 0.55),
+    0 1.5px 0 rgba(255, 255, 255, 0.14) inset,
+    0 -1px 0 rgba(0, 0, 0, 0.5) inset;
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.35s ease;
+}
+
+.card-3d-shell:hover {
+  border-color: color-mix(in srgb, var(--card-accent, #f97316) 55%, rgba(255, 255, 255, 0.18));
+  box-shadow:
+    0 34px 72px -18px rgba(0, 0, 0, 0.88),
+    0 18px 40px -16px color-mix(in srgb, var(--card-accent, #f97316) 36%, transparent),
+    0 1.5px 0 rgba(255, 255, 255, 0.22) inset;
+}
+
+.card-3d-featured {
+  border-color: rgba(249, 115, 22, 0.45);
+  box-shadow:
+    0 30px 70px -18px rgba(234, 88, 12, 0.34),
+    0 1px 0 rgba(255, 255, 255, 0.22) inset;
+}
+
+/* Light Mode — Sculpted Ceramic-Glass 3D Elevation (No Flat White Boxes!) */
+.light-theme .card-3d-shell {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.94) 0%, rgba(250, 247, 243, 0.88) 100%);
+  border: 1px solid rgba(28, 25, 23, 0.1);
+  box-shadow:
+    0 22px 46px -18px rgba(28, 25, 23, 0.16),
+    0 8px 18px -10px color-mix(in srgb, var(--card-accent, #f97316) 16%, transparent),
+    0 2px 0 rgba(255, 255, 255, 1) inset,
+    0 -2px 0 rgba(28, 25, 23, 0.04) inset;
+}
+
+.light-theme .card-3d-shell:hover {
+  border-color: color-mix(in srgb, var(--card-accent, #f97316) 52%, rgba(28, 25, 23, 0.14));
+  box-shadow:
+    0 32px 64px -18px rgba(28, 25, 23, 0.22),
+    0 16px 36px -14px color-mix(in srgb, var(--card-accent, #f97316) 28%, transparent),
+    0 2px 0 rgba(255, 255, 255, 1) inset;
+}
+
+.light-theme .card-3d-featured {
+  border-color: rgba(234, 88, 12, 0.45);
+  box-shadow:
+    0 28px 60px -18px rgba(234, 88, 12, 0.24),
+    0 2px 0 rgba(255, 255, 255, 1) inset;
+}
+
+/* Sculpted 3D Topic Pills Inside Cards */
+.card-3d-topic-pill {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  transition: transform 0.22s ease, border-color 0.22s ease;
+}
+
+.light-theme .card-3d-topic-pill {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(28, 25, 23, 0.08);
+  box-shadow:
+    0 4px 10px -4px rgba(28, 25, 23, 0.07),
+    0 1px 0 #ffffff inset;
+}
+
+.group:hover .card-3d-topic-pill {
+  border-color: color-mix(in srgb, var(--card-accent, #f97316) 28%, transparent);
+}
+
+/* Sculpted 3D Glossy Icon Cube Hover Physics */
+.icon-cube-3d {
+  transition:
+    transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.35s ease;
+  transform: translateZ(20px);
+}
+
+.group:hover .icon-cube-3d {
+  transform: translateY(-3px) rotate(-4deg) scale(1.07);
+}
+
+.card-3d-action-btn:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 10px 24px -8px color-mix(in srgb, var(--card-accent, #f97316) 45%, transparent);
+}

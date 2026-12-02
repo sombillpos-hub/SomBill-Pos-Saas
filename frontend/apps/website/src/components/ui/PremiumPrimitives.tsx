@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import Particles, { ParticlesProvider } from '@tsparticles/react';
 import { loadSlim } from '@tsparticles/slim';
+import { Card3DSurface } from './Card3DSurface';
 import {
   Activity,
   ArrowRight,
@@ -478,7 +479,7 @@ export function renderMappedLucideIcon(name: string, sizeClass = 'w-5 h-5'): Rea
 }
 
 /**
- * Pillar 4: Tinted Glass Icon Container (48px–60px square, border-radius 14px–18px)
+ * Pillar 4: 3D Sculpted Glossy Icon Cube Container
  */
 export const TintedIcon: React.FC<{
   icon: string | React.ReactNode;
@@ -498,15 +499,15 @@ export const TintedIcon: React.FC<{
 
   return (
     <div
-      className={`tinted-icon-box inline-flex items-center justify-center shrink-0 ${dims} ${className}`}
+      className={`icon-cube-3d inline-flex items-center justify-center shrink-0 ${dims} ${className}`}
       style={{
-        color,
-        backgroundColor: `${color}15`,
-        border: `1px solid ${color}30`,
-        boxShadow: `0 6px 20px ${color}18`,
+        color: '#ffffff',
+        background: `linear-gradient(145deg, ${color} 0%, ${color}cc 55%, #0f070a 165%)`,
+        border: `1px solid ${color}88`,
+        boxShadow: `0 12px 26px -8px ${color}66, 0 2px 0 rgba(255,255,255,0.35) inset`,
       }}
     >
-      <span className="inline-flex items-center justify-center" style={{ filter: `drop-shadow(0 0 6px ${color}40)` }}>
+      <span className="inline-flex items-center justify-center drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]">
         {typeof icon === 'string' ? renderMappedLucideIcon(icon, iconSize) : icon}
       </span>
     </div>
@@ -592,7 +593,7 @@ export const SectionHeader: React.FC<{
    ============================================================================ */
 
 /**
- * ARCHETYPE 1: HERO & KPI STAT CARD (.hero-stat-card / .premium-waali-card)
+ * ARCHETYPE 1: 3D HERO & KPI STAT CARD
  */
 export const HeroStatCard: React.FC<{
   icon: string;
@@ -605,34 +606,23 @@ export const HeroStatCard: React.FC<{
 }> = ({ icon, valueNode, label, sub, index = 0, accentColor, className = '' }) => {
   const color = accentColor || getAccentByIndex(index);
   return (
-    <div
-      className={`hero-stat-card premium-waali-card ${className}`}
-      style={{ '--laser-color': color } as React.CSSProperties}
-    >
-      <div className="stat-card-glow" style={{ background: color }} />
-      <div
-        className="stat-icon-wrap"
-        style={{
-          color,
-          backgroundColor: `${color}15`,
-          border: `1px solid ${color}30`,
-        }}
-      >
-        <span style={{ filter: `drop-shadow(0 0 6px ${color}40)` }}>{renderMappedLucideIcon(icon, 'w-5 h-5')}</span>
-      </div>
-      <div className="relative z-10 min-w-0">
-        <div className="text-xl sm:text-2xl font-extrabold font-mono tabular-nums text-white [.light-theme_&]:text-slate-900 leading-tight">
-          {valueNode}
+    <Card3DSurface accentColor={color} tiltMax={5} className={`p-4 sm:p-5 rounded-2xl ${className}`}>
+      <div className="flex items-center gap-3.5">
+        <TintedIcon icon={icon} accentColor={color} size="md" />
+        <div className="min-w-0">
+          <div className="text-xl sm:text-2xl font-extrabold font-mono tabular-nums text-white [.light-theme_&]:text-stone-950 leading-tight">
+            {valueNode}
+          </div>
+          <div className="text-xs font-bold text-slate-200 [.light-theme_&]:text-stone-800 truncate mt-0.5">{label}</div>
+          {sub && <div className="text-[11px] text-slate-400 [.light-theme_&]:text-stone-500 truncate">{sub}</div>}
         </div>
-        <div className="text-xs font-bold text-slate-200 [.light-theme_&]:text-slate-800 truncate mt-0.5">{label}</div>
-        {sub && <div className="text-[11px] text-slate-400 [.light-theme_&]:text-slate-500 truncate">{sub}</div>}
       </div>
-    </div>
+    </Card3DSurface>
   );
 };
 
 /**
- * ARCHETYPE 2: SERVICE / SOLUTION / DEPARTMENT CARD (.dept-card-premium)
+ * ARCHETYPE 2: 3D SERVICE / SOLUTION / FLAGSHIP CARD
  */
 export const DeptSolutionCard: React.FC<{
   icon: string;
@@ -647,46 +637,47 @@ export const DeptSolutionCard: React.FC<{
 }> = ({ icon, badge, title, desc, topics, actionLabel, onClick, index = 0, accentColor }) => {
   const color = accentColor || getAccentByIndex(index);
   return (
-    <div
-      onClick={onClick}
-      className="dept-card-premium h-full cursor-pointer group"
-      style={{ '--card-accent': color } as React.CSSProperties}
-    >
-      <div className="relative z-10">
+    <Card3DSurface accentColor={color} onClick={onClick} tiltMax={6} className="p-6 sm:p-7 rounded-[24px]">
+      <div className="space-y-4">
         <div className="flex items-start justify-between gap-3">
-          <div
-            className="dept-icon-box"
-            style={{
-              color,
-              backgroundColor: `${color}15`,
-              border: `1px solid ${color}30`,
-              boxShadow: `0 8px 24px ${color}18`,
-            }}
-          >
-            <span style={{ filter: `drop-shadow(0 0 6px ${color}40)` }}>{renderMappedLucideIcon(icon, 'w-6 h-6')}</span>
-          </div>
+          <TintedIcon icon={icon} accentColor={color} size="lg" />
           {badge && (
             <span
-              className="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold uppercase"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-extrabold uppercase tracking-wider shadow-sm"
               style={{
                 color,
-                backgroundColor: `${color}15`,
-                border: `1px solid ${color}33`,
+                backgroundColor: `${color}16`,
+                border: `1px solid ${color}42`,
               }}
             >
+              <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: color }} />
               {badge}
             </span>
           )}
         </div>
 
-        <h3 className="text-[1.15rem] font-bold text-white [.light-theme_&]:text-slate-900 leading-snug">{title}</h3>
-        <p className="text-xs sm:text-sm text-[#94a3b8] [.light-theme_&]:text-slate-600 mt-2 leading-relaxed">{desc}</p>
+        <div>
+          <h3 className="text-lg sm:text-[1.2rem] font-extrabold text-white [.light-theme_&]:text-stone-950 leading-snug tracking-tight group-hover:text-[#f97316] transition-colors">
+            {title}
+          </h3>
+          <p className="text-xs sm:text-[13.5px] text-slate-300 [.light-theme_&]:text-stone-600 mt-2 leading-relaxed">
+            {desc}
+          </p>
+        </div>
 
         {topics.length > 0 && (
-          <div className="dept-topics-list">
+          <div className="space-y-2 pt-1">
             {topics.map((topic, i) => (
-              <div key={i} className="dept-topic-row text-slate-300 [.light-theme_&]:text-slate-700">
-                <span className="font-extrabold text-[#f97316] text-sm leading-none">›</span>
+              <div
+                key={i}
+                className="card-3d-topic-pill flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-200 [.light-theme_&]:text-stone-700"
+              >
+                <span
+                  className="w-5 h-5 rounded-md flex items-center justify-center shrink-0 text-[11px] font-black"
+                  style={{ backgroundColor: `${color}1f`, color }}
+                >
+                  ›
+                </span>
                 <span className="truncate">{topic}</span>
               </div>
             ))}
@@ -694,30 +685,30 @@ export const DeptSolutionCard: React.FC<{
         )}
       </div>
 
-      <div className="relative z-10 pt-5 mt-4">
+      <div className="pt-6 mt-2">
         <button
           type="button"
           onClick={(e) => {
             e.stopPropagation();
             onClick();
           }}
-          className="dept-explore-btn w-full cursor-pointer"
+          className="card-3d-action-btn w-full py-3 px-4 rounded-xl text-xs font-extrabold flex items-center justify-between gap-2 cursor-pointer transition-all"
           style={{
-            border: `1px solid ${color}38`,
+            border: `1px solid ${color}48`,
             color,
-            backgroundColor: `${color}0d`,
+            background: `linear-gradient(135deg, ${color}16 0%, ${color}08 100%)`,
           }}
         >
-          <span>{actionLabel}</span>
-          <ArrowRight size={14} className="dept-explore-arrow transition-transform" />
+          <span className="truncate">{actionLabel}</span>
+          <ArrowRight size={15} className="shrink-0 transition-transform duration-300 group-hover:translate-x-1.5" />
         </button>
       </div>
-    </div>
+    </Card3DSurface>
   );
 };
 
 /**
- * ARCHETYPE 3: PLATFORM FEATURE / BENEFIT CARD (.feature-card-premium)
+ * ARCHETYPE 3: 3D PLATFORM FEATURE / BENEFIT / PILLAR CARD
  */
 export const FeatureCardPremium: React.FC<{
   icon: string;
@@ -733,37 +724,35 @@ export const FeatureCardPremium: React.FC<{
 }> = ({ icon, badge, title, desc, bullets, actionLabel, onClick, index = 0, accentColor, className = '' }) => {
   const color = accentColor || getAccentByIndex(index);
   return (
-    <div
-      onClick={onClick}
-      className={`feature-card-premium h-full flex flex-col justify-between gap-4 ${
-        onClick ? 'cursor-pointer' : ''
-      } ${className}`}
-      style={{ '--card-accent': color } as React.CSSProperties}
-    >
-      <div className="feature-corner-glow" />
-      <div className="space-y-4 relative z-10">
+    <Card3DSurface accentColor={color} onClick={onClick} tiltMax={6} className={`p-6 rounded-[24px] ${className}`}>
+      <div className="space-y-4">
         <div className="flex items-center justify-between gap-2">
-          <div
-            className="feature-icon-ring"
-            style={{
-              color,
-              backgroundColor: `${color}12`,
-              border: `1px solid ${color}33`,
-            }}
-          >
-            <span style={{ filter: `drop-shadow(0 0 6px ${color}40)` }}>{renderMappedLucideIcon(icon, 'w-6 h-6')}</span>
-          </div>
-          {badge && <span className="text-[11px] font-mono font-bold text-[#fb923c] uppercase">{badge}</span>}
+          <TintedIcon icon={icon} accentColor={color} size="md" />
+          {badge && (
+            <span
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-extrabold uppercase tracking-wider"
+              style={{
+                color,
+                backgroundColor: `${color}15`,
+                border: `1px solid ${color}38`,
+              }}
+            >
+              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: color }} />
+              {badge}
+            </span>
+          )}
         </div>
 
-        <h3 className="text-base sm:text-lg font-extrabold text-white [.light-theme_&]:text-slate-900">{title}</h3>
-        <p className="text-xs sm:text-sm text-slate-400 [.light-theme_&]:text-slate-600 leading-relaxed">{desc}</p>
+        <h3 className="text-base sm:text-[17px] font-extrabold text-white [.light-theme_&]:text-stone-950 tracking-tight leading-snug group-hover:text-[#f97316] transition-colors">
+          {title}
+        </h3>
+        <p className="text-xs sm:text-[13.5px] text-slate-300 [.light-theme_&]:text-stone-600 leading-relaxed">{desc}</p>
 
         {bullets && bullets.length > 0 && (
-          <div className="pt-3 border-t border-white/10 [.light-theme_&]:border-slate-200 space-y-1.5 text-xs text-slate-300 [.light-theme_&]:text-slate-700">
+          <div className="pt-3 border-t border-white/10 [.light-theme_&]:border-stone-200/80 space-y-1.5 text-xs text-slate-200 [.light-theme_&]:text-stone-700">
             {bullets.map((b, i) => (
               <div key={i} className="flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#10b981] shrink-0" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                 <span>{b}</span>
               </div>
             ))}
@@ -772,19 +761,26 @@ export const FeatureCardPremium: React.FC<{
       </div>
 
       {actionLabel && (
-        <div className="relative z-10 pt-2">
-          <span className="inline-flex items-center gap-1.5 text-xs font-bold" style={{ color }}>
+        <div className="pt-5">
+          <span
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all group-hover:gap-2.5"
+            style={{
+              color,
+              backgroundColor: `${color}12`,
+              border: `1px solid ${color}30`,
+            }}
+          >
             <span>{actionLabel}</span>
-            <ArrowRight size={13} />
+            <ArrowRight size={13} className="transition-transform group-hover:translate-x-0.5" />
           </span>
         </div>
       )}
-    </div>
+    </Card3DSurface>
   );
 };
 
 /**
- * ARCHETYPE 4: MEDIA / PRODUCT / MODULE SHOWCASE CARD (.course-card-premium)
+ * ARCHETYPE 4: 3D HOLOGRAPHIC COMPACT MODULE SHOWCASE CARD (10 Modules & Blueprints)
  */
 export const CourseShowcaseCard: React.FC<{
   categoryChip: string;
@@ -798,110 +794,110 @@ export const CourseShowcaseCard: React.FC<{
   index?: number;
 }> = ({ categoryChip, icon, title, desc, tags, metricBadge, actionLabel = 'Explore →', onClick, index = 0 }) => {
   const color = getAccentByIndex(index);
-  const [mousePos, setMousePos] = useState<{ x: string; y: string }>({
-    x: '50%',
-    y: '50%',
-  });
 
   return (
-    <div
-      onClick={onClick}
-      onMouseMove={(e) => {
-        const rect = e.currentTarget.getBoundingClientRect();
-        setMousePos({
-          x: `${e.clientX - rect.left}px`,
-          y: `${e.clientY - rect.top}px`,
-        });
-      }}
-      className={`course-card-premium h-full ${onClick ? 'cursor-pointer' : ''} group`}
-      style={
-        {
-          '--mouse-x': mousePos.x,
-          '--mouse-y': mousePos.y,
-        } as React.CSSProperties
-      }
-    >
-      <div className="card-accent-line" />
-      <div className="card-spotlight" />
-
-      {/* Top 185px Visual Header with Zoom, Category Chip & Center Hover Action Orb */}
-      <div className="course-card-img-wrap">
+    <Card3DSurface accentColor={color} onClick={onClick} tiltMax={7} className="rounded-[22px] p-0">
+      {/* Top 3D Holographic Stage */}
+      <div
+        className="relative h-[164px] overflow-hidden flex flex-col items-center justify-center p-4"
+        style={{
+          background: `radial-gradient(circle at 72% 20%, ${color}42 0%, #160a0e 58%, #090407 100%)`,
+        }}
+      >
+        {/* Perspective HUD Dot Grid */}
         <div
-          className="course-card-img-inner flex flex-col items-center justify-center p-5 relative"
+          className="absolute inset-0 opacity-35"
           style={{
-            background: `radial-gradient(circle at 75% 25%, ${color}35 0%, rgba(18, 6, 9, 0.96) 72%)`,
+            backgroundImage: `radial-gradient(${color}88 1px, transparent 1px)`,
+            backgroundSize: '16px 16px',
+          }}
+          aria-hidden="true"
+        />
+
+        {/* Animated Orbital Ring Behind 3D Icon */}
+        <div
+          className="pointer-events-none absolute w-28 h-28 rounded-full border border-dashed opacity-25 group-hover:opacity-60 group-hover:scale-110 transition-all duration-500"
+          style={{ borderColor: color }}
+          aria-hidden="true"
+        />
+
+        {/* Category Pill */}
+        <span
+          className="absolute top-3 left-3 z-10 px-2.5 py-0.5 rounded-full text-[9px] font-mono font-extrabold uppercase tracking-wider text-white backdrop-blur-md"
+          style={{
+            backgroundColor: `${color}38`,
+            border: `1px solid ${color}66`,
           }}
         >
-          {/* Subtle HUD grid pattern inside media preview */}
-          <div
-            className="absolute inset-0 opacity-30"
-            style={{
-              backgroundImage: `radial-gradient(${color}55 1px, transparent 1px)`,
-              backgroundSize: '18px 18px',
-            }}
-          />
-          <div
-            className="relative z-10 w-16 h-16 rounded-2xl flex items-center justify-center"
-            style={{
-              color,
-              backgroundColor: `${color}18`,
-              border: `1px solid ${color}40`,
-              boxShadow: `0 12px 32px ${color}30`,
-            }}
-          >
-            {renderMappedLucideIcon(icon, 'w-8 h-8')}
+          {categoryChip}
+        </span>
+
+        {/* Floating 3D Glossy Icon Cube */}
+        <div
+          className="icon-cube-3d relative z-10 w-14 h-14 rounded-2xl flex items-center justify-center mt-2 group-hover:-translate-y-1.5 group-hover:scale-110 transition-all duration-300"
+          style={{
+            color: '#ffffff',
+            background: `linear-gradient(145deg, ${color} 0%, ${color}cc 55%, #0c0609 160%)`,
+            border: `1px solid ${color}99`,
+            boxShadow: `0 16px 34px -6px ${color}80, 0 2px 0 rgba(255,255,255,0.4) inset`,
+          }}
+        >
+          {renderMappedLucideIcon(icon, 'w-7 h-7')}
+        </div>
+
+        {/* Crisp Single-Line Metric Pill */}
+        {metricBadge && (
+          <div className="relative z-10 mt-3 max-w-full px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-md border border-white/12 text-[9.5px] font-mono font-bold text-slate-100 truncate">
+            {metricBadge}
           </div>
-          {metricBadge && (
-            <div className="relative z-10 mt-2.5 px-2.5 py-0.5 rounded-md bg-black/55 border border-white/10 text-[10px] font-mono text-slate-200">
-              {metricBadge}
-            </div>
-          )}
-        </div>
-        <div className="course-card-img-overlay" />
-        <span className="course-category-chip">{categoryChip}</span>
-        <div className="course-hover-orb" aria-hidden="true">
-          <ArrowRight className="w-5 h-5" />
-        </div>
+        )}
       </div>
 
-      {/* Card Body */}
-      <div className="p-5 flex-1 flex flex-col justify-between gap-4 relative z-10">
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-0.5 text-[#f59e0b] text-xs" aria-label="5 out of 5 stars">
-              <Star className="w-3.5 h-3.5 fill-[#f59e0b]" />
-              <Star className="w-3.5 h-3.5 fill-[#f59e0b]" />
-              <Star className="w-3.5 h-3.5 fill-[#f59e0b]" />
-              <Star className="w-3.5 h-3.5 fill-[#f59e0b]" />
-              <Star className="w-3.5 h-3.5 fill-[#f59e0b]" />
-              <span className="ml-1.5 text-[10px] font-mono text-slate-400">5.0</span>
+      {/* Elevated 3D Card Body */}
+      <div className="p-4 flex-1 flex flex-col justify-between gap-3.5">
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between gap-1">
+            <div className="flex items-center gap-0.5 text-amber-400" aria-label="5 out of 5 stars">
+              <Star className="w-3 h-3 fill-amber-400" />
+              <Star className="w-3 h-3 fill-amber-400" />
+              <Star className="w-3 h-3 fill-amber-400" />
+              <Star className="w-3 h-3 fill-amber-400" />
+              <Star className="w-3 h-3 fill-amber-400" />
+              <span className="ml-1 text-[10px] font-mono font-bold text-slate-400 [.light-theme_&]:text-stone-500">
+                5.0
+              </span>
             </div>
-            <span className="text-[10px] font-mono text-emerald-400">Verified OS</span>
+            <span className="inline-flex items-center gap-1 text-[9.5px] font-mono font-bold text-emerald-500">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              Verified OS
+            </span>
           </div>
 
-          <h3 className="font-extrabold text-base text-white [.light-theme_&]:text-slate-900 group-hover:text-[#f97316] transition-colors">
+          <h3 className="font-extrabold text-[15px] text-white [.light-theme_&]:text-stone-950 group-hover:text-[#f97316] transition-colors leading-snug">
             {title}
           </h3>
-          <p className="text-xs text-slate-400 [.light-theme_&]:text-slate-600 line-clamp-2 leading-relaxed">{desc}</p>
+          <p className="text-[11.5px] text-slate-300 [.light-theme_&]:text-stone-600 line-clamp-2 leading-relaxed">
+            {desc}
+          </p>
         </div>
 
-        <div className="pt-3 border-t border-white/10 [.light-theme_&]:border-slate-200 flex items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {tags.slice(0, 2).map((t, i) => (
-              <span
-                key={i}
-                className="px-2.5 py-1 rounded-md bg-white/5 [.light-theme_&]:bg-slate-100 text-[10px] font-mono text-slate-300 [.light-theme_&]:text-slate-700"
-              >
-                {t}
-              </span>
-            ))}
-          </div>
-          <span className="text-xs font-bold text-[#f97316] shrink-0 group-hover:translate-x-1 transition-transform">
+        <div className="pt-3 border-t border-white/10 [.light-theme_&]:border-stone-200/80 flex items-center justify-between gap-2">
+          <span
+            className="px-2 py-1 rounded-md text-[9.5px] font-mono font-bold truncate max-w-[118px]"
+            style={{
+              color,
+              backgroundColor: `${color}14`,
+              border: `1px solid ${color}30`,
+            }}
+          >
+            {tags[1] || tags[0] || 'Real-Time'}
+          </span>
+          <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#f97316] shrink-0 group-hover:translate-x-1 transition-transform">
             {actionLabel}
           </span>
         </div>
       </div>
-    </div>
+    </Card3DSurface>
   );
 };
 
@@ -939,61 +935,63 @@ export const PricingTierCard: React.FC<{
 }) => {
   const color = popular ? '#f97316' : getAccentByIndex(index);
   return (
-    <div className={`pricing-card h-full ${popular ? 'pricing-card-featured' : ''}`}>
+    <Card3DSurface
+      accentColor={color}
+      featured={popular}
+      tiltMax={5}
+      className="p-6 sm:p-7 rounded-[26px]"
+    >
       {popular && (
-        <div className="absolute top-3.5 right-4 z-20 px-3 py-1 rounded-full bg-gradient-to-r from-[#dc2626] to-[#f97316] text-white text-[10px] font-mono font-extrabold uppercase tracking-wider shadow-lg">
+        <div className="absolute top-3.5 right-4 z-20 px-3 py-1 rounded-full bg-gradient-to-r from-[#dc2626] to-[#f97316] text-white text-[10px] font-mono font-extrabold uppercase tracking-wider shadow-[0_8px_20px_rgba(234,88,12,0.45)]">
           MOST POPULAR
         </div>
       )}
 
-      <div className="space-y-4 relative z-10">
-        {/* Top 52x52px Tinted Icon Box + Pill Badge */}
+      <div className="space-y-4">
+        {/* Top 3D Sculpted Icon Cube + Pill Badge */}
         <div className="flex items-center justify-between gap-2 pt-1">
-          <div
-            className="w-[52px] h-[52px] rounded-2xl flex items-center justify-center shrink-0"
+          <TintedIcon icon={icon} accentColor={color} size="md" />
+          <span
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-extrabold uppercase tracking-wider"
             style={{
               color,
               backgroundColor: `${color}15`,
-              border: `1px solid ${color}35`,
+              border: `1px solid ${color}38`,
             }}
           >
-            {renderMappedLucideIcon(icon, 'w-6 h-6')}
-          </div>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 [.light-theme_&]:bg-slate-100 border border-white/10 [.light-theme_&]:border-slate-200 text-[10px] font-mono font-bold text-[#fb923c] uppercase">
             <Lock size={10} />
             <span>{tierBadge}</span>
           </span>
         </div>
 
         <div>
-          <h3 className="text-2xl font-extrabold text-white [.light-theme_&]:text-slate-900">{name}</h3>
-          <p className="text-xs text-slate-400 [.light-theme_&]:text-slate-600 mt-1 leading-relaxed">{desc}</p>
+          <h3 className="text-2xl font-extrabold text-white [.light-theme_&]:text-stone-950 tracking-tight">{name}</h3>
+          <p className="text-xs text-slate-300 [.light-theme_&]:text-stone-600 mt-1 leading-relaxed">{desc}</p>
         </div>
 
-        {/* 1px subtle divider */}
-        <div className="h-[1px] w-full bg-white/10 [.light-theme_&]:bg-slate-200" />
+        <div className="h-[1px] w-full bg-white/10 [.light-theme_&]:bg-stone-200" />
 
         {/* Price Display with Gradient Text on Numbers */}
         <div>
           <div className="flex items-baseline gap-1.5 font-mono tabular-nums">
-            <span className="text-4xl font-extrabold gradient-text">{priceDisplay}</span>
-            <span className="text-xs text-slate-400">{periodSub}</span>
+            <span className="text-4xl font-extrabold flagship-gradient-word">{priceDisplay}</span>
+            <span className="text-xs text-slate-400 [.light-theme_&]:text-stone-500">{periodSub}</span>
           </div>
-          <div className="text-[11px] font-mono text-[#fb923c] mt-1">{secondaryCurrencySub}</div>
+          <div className="text-[11px] font-mono font-bold text-[#f97316] mt-1">{secondaryCurrencySub}</div>
         </div>
 
-        <div className="h-[1px] w-full bg-white/10 [.light-theme_&]:bg-slate-200" />
+        <div className="h-[1px] w-full bg-white/10 [.light-theme_&]:bg-stone-200" />
 
         {/* Feature Checklist */}
-        <ul className="space-y-2.5 text-xs text-slate-200 [.light-theme_&]:text-slate-700 pt-1">
+        <ul className="space-y-2.5 text-xs text-slate-200 [.light-theme_&]:text-stone-700 pt-1">
           {included.map((item, i) => (
             <li key={i} className="flex items-start gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-[#22c55e] shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
               <span>{item}</span>
             </li>
           ))}
           {excluded.map((exc, i) => (
-            <li key={`ex-${i}`} className="flex items-start gap-2.5 text-[#475569] line-through">
+            <li key={`ex-${i}`} className="flex items-start gap-2.5 text-slate-500 line-through">
               <span>—</span>
               <span>{exc}</span>
             </li>
@@ -1004,20 +1002,18 @@ export const PricingTierCard: React.FC<{
       <button
         type="button"
         onClick={onCtaClick}
-        className={`relative z-10 mt-6 w-full py-3.5 px-4 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-          popular
-            ? 'btn-sombill-grad text-white'
-            : 'btn-shimmer-sweep overflow-hidden bg-white/5 [.light-theme_&]:bg-slate-100 border border-white/15 [.light-theme_&]:border-slate-300 hover:border-[#f97316] text-white [.light-theme_&]:text-slate-900'
+        className={`mt-6 w-full py-3.5 px-4 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
+          popular ? 'flagship-primary-btn text-white' : 'flagship-secondary-btn'
         }`}
       >
         {ctaLabel}
       </button>
-    </div>
+    </Card3DSurface>
   );
 };
 
 /**
- * ARCHETYPE 6: TEAM / PARTNER / PROFILE CARD (.instructor-card)
+ * ARCHETYPE 6: 3D TEAM / PARTNER / PROFILE CARD
  */
 export const ProfilePartnerCard: React.FC<{
   iconOrInitials: string;
@@ -1029,57 +1025,36 @@ export const ProfilePartnerCard: React.FC<{
   statRight: string;
   isInitials?: boolean;
 }> = ({ iconOrInitials, name, role, bio, tags, statLeft, statRight, isInitials = false }) => {
-  const [mousePos, setMousePos] = useState<{ x: string; y: string }>({
-    x: '50%',
-    y: '50%',
-  });
-
   return (
-    <div
-      onMouseMove={(e) => {
-        const rect = e.currentTarget.getBoundingClientRect();
-        setMousePos({
-          x: `${e.clientX - rect.left}px`,
-          y: `${e.clientY - rect.top}px`,
-        });
-      }}
-      className="instructor-card h-full flex flex-col justify-between gap-5 group"
-      style={
-        {
-          '--mouse-x': mousePos.x,
-          '--mouse-y': mousePos.y,
-        } as React.CSSProperties
-      }
-    >
-      <div className="inst-card-spotlight" />
-      <div className="space-y-4 relative z-10">
+    <Card3DSurface accentColor="#f97316" tiltMax={6} className="p-6 rounded-[24px]">
+      <div className="space-y-4">
         <div className="flex items-start justify-between gap-3">
-          <div className="inst-avatar-box">
-            <div className="avatar-icon-glow" />
-            {isInitials ? (
-              <span className="font-mono font-extrabold text-lg">{iconOrInitials}</span>
-            ) : (
-              renderMappedLucideIcon(iconOrInitials, 'w-6 h-6')
-            )}
-          </div>
-          <span className="px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[10px] font-mono font-bold text-emerald-400">
+          {isInitials ? (
+            <div className="icon-cube-3d w-14 h-14 rounded-2xl bg-gradient-to-br from-[#dc2626] via-[#f97316] to-[#120609] border border-[#f97316]/60 shadow-[0_12px_26px_-8px_rgba(249,115,22,0.6)] flex items-center justify-center text-white font-mono font-extrabold text-lg">
+              {iconOrInitials}
+            </div>
+          ) : (
+            <TintedIcon icon={iconOrInitials} accentColor="#f97316" size="lg" />
+          )}
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/12 border border-emerald-500/35 text-[10px] font-mono font-bold text-emerald-500">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
             Verified Hub
           </span>
         </div>
 
         <div>
-          <h3 className="text-lg font-extrabold text-white [.light-theme_&]:text-slate-900 group-hover:text-[#fb923c] transition-colors">
+          <h3 className="text-lg font-extrabold text-white [.light-theme_&]:text-stone-950 group-hover:text-[#f97316] transition-colors">
             {name}
           </h3>
-          <div className="text-xs font-mono font-bold text-[#fb923c] mt-0.5">{role}</div>
-          <p className="text-xs text-slate-400 [.light-theme_&]:text-slate-600 mt-2 leading-relaxed">{bio}</p>
+          <div className="text-xs font-mono font-bold text-[#f97316] mt-0.5">{role}</div>
+          <p className="text-xs text-slate-300 [.light-theme_&]:text-stone-600 mt-2 leading-relaxed">{bio}</p>
         </div>
 
         <div className="flex flex-wrap gap-1.5">
           {tags.map((t, i) => (
             <span
               key={i}
-              className="px-2.5 py-1 rounded-md bg-white/5 [.light-theme_&]:bg-slate-100 border border-white/10 [.light-theme_&]:border-slate-200 text-[10px] font-mono text-slate-300 [.light-theme_&]:text-slate-700"
+              className="px-2.5 py-1 rounded-lg bg-white/[0.05] [.light-theme_&]:bg-stone-100 border border-white/10 [.light-theme_&]:border-stone-200 text-[10px] font-mono font-semibold text-slate-200 [.light-theme_&]:text-stone-700"
             >
               {t}
             </span>
@@ -1087,16 +1062,16 @@ export const ProfilePartnerCard: React.FC<{
         </div>
       </div>
 
-      <div className="relative z-10 pt-3.5 border-t border-white/10 [.light-theme_&]:border-slate-200 flex items-center justify-between text-[11px] font-mono">
-        <span className="text-slate-300 [.light-theme_&]:text-slate-700 font-bold">{statLeft}</span>
-        <span className="text-[#f97316] font-bold">{statRight}</span>
+      <div className="pt-4 mt-4 border-t border-white/10 [.light-theme_&]:border-stone-200 flex items-center justify-between text-[11px] font-mono">
+        <span className="text-slate-300 [.light-theme_&]:text-stone-700 font-bold">{statLeft}</span>
+        <span className="text-[#f97316] font-extrabold">{statRight}</span>
       </div>
-    </div>
+    </Card3DSurface>
   );
 };
 
 /**
- * ARCHETYPE 7A: TESTIMONIAL CARD (.testimonial-card-premium)
+ * ARCHETYPE 7A: 3D TESTIMONIAL CARD
  */
 export const TestimonialCardPremium: React.FC<{
   quote: string;
@@ -1106,48 +1081,46 @@ export const TestimonialCardPremium: React.FC<{
   companyBadge: string;
 }> = ({ quote, authorName, authorRole, initials, companyBadge }) => {
   return (
-    <div className="testimonial-card-premium h-full flex flex-col justify-between gap-6">
-      <div className="testimonial-watermark-quote" aria-hidden="true">
+    <Card3DSurface accentColor="#f59e0b" tiltMax={5} className="p-6 sm:p-7 rounded-[24px]">
+      <div className="testimonial-watermark-quote pointer-events-none" aria-hidden="true">
         “
       </div>
 
-      <div className="space-y-4 relative z-10">
-        <div className="flex items-center gap-1 text-[#f59e0b]">
-          <Star className="w-4 h-4 fill-[#f59e0b]" />
-          <Star className="w-4 h-4 fill-[#f59e0b]" />
-          <Star className="w-4 h-4 fill-[#f59e0b]" />
-          <Star className="w-4 h-4 fill-[#f59e0b]" />
-          <Star className="w-4 h-4 fill-[#f59e0b]" />
+      <div className="space-y-4">
+        <div className="flex items-center gap-1 text-amber-400">
+          <Star className="w-4 h-4 fill-amber-400" />
+          <Star className="w-4 h-4 fill-amber-400" />
+          <Star className="w-4 h-4 fill-amber-400" />
+          <Star className="w-4 h-4 fill-amber-400" />
+          <Star className="w-4 h-4 fill-amber-400" />
         </div>
 
-        <p className="text-sm sm:text-base italic text-[#cbd5e1] [.light-theme_&]:text-slate-700 leading-relaxed">
+        <p className="text-sm sm:text-[15px] italic text-slate-200 [.light-theme_&]:text-stone-700 leading-relaxed">
           “{quote}”
         </p>
       </div>
 
-      <div className="relative z-10 pt-4 border-t border-white/10 [.light-theme_&]:border-slate-200 flex flex-wrap items-center justify-between gap-3">
+      <div className="pt-5 mt-5 border-t border-white/10 [.light-theme_&]:border-stone-200 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="p-[2px] rounded-full bg-gradient-to-tr from-[#dc2626] to-[#f97316]">
-            <div className="w-10 h-10 rounded-full bg-[#120609] text-white font-mono font-extrabold text-xs flex items-center justify-center">
-              {initials}
-            </div>
+          <div className="icon-cube-3d w-10 h-10 rounded-full bg-gradient-to-tr from-[#dc2626] to-[#f97316] text-white font-mono font-extrabold text-xs flex items-center justify-center shadow-[0_8px_20px_-4px_rgba(234,88,12,0.55)]">
+            {initials}
           </div>
           <div>
-            <div className="text-sm font-bold text-white [.light-theme_&]:text-slate-900">{authorName}</div>
-            <div className="text-[11px] text-slate-400">{authorRole}</div>
+            <div className="text-sm font-extrabold text-white [.light-theme_&]:text-stone-950">{authorName}</div>
+            <div className="text-[11px] text-slate-400 [.light-theme_&]:text-stone-500">{authorRole}</div>
           </div>
         </div>
 
-        <span className="px-3 py-1 rounded-full bg-[#f97316]/15 border border-[#f97316]/30 text-[11px] font-mono font-bold text-[#fb923c]">
+        <span className="px-3 py-1 rounded-full bg-[#f97316]/15 border border-[#f97316]/35 text-[11px] font-mono font-bold text-[#f97316]">
           {companyBadge}
         </span>
       </div>
-    </div>
+    </Card3DSurface>
   );
 };
 
 /**
- * ARCHETYPE 7B: LIVE ACTIVITY FEED CARD (.activity-item)
+ * ARCHETYPE 7B: 3D LIVE ACTIVITY FEED CARD
  */
 export const LiveActivityItem: React.FC<{
   icon: string;
@@ -1159,31 +1132,24 @@ export const LiveActivityItem: React.FC<{
 }> = ({ icon, venue, actionHighlight, detail, timeAgo, index = 0 }) => {
   const color = getAccentByIndex(index);
   return (
-    <div className="activity-item">
-      <div className="flex items-center gap-3.5 min-w-0">
-        <div
-          className="w-[42px] h-[42px] rounded-full flex items-center justify-center shrink-0"
-          style={{
-            color,
-            backgroundColor: `${color}15`,
-            border: `1px solid ${color}35`,
-          }}
-        >
-          {renderMappedLucideIcon(icon, 'w-4 h-4')}
+    <Card3DSurface accentColor={color} tiltMax={4} className="p-3.5 sm:p-4 rounded-2xl">
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <TintedIcon icon={icon} accentColor={color} size="sm" />
+          <div className="text-xs sm:text-[13px] min-w-0 leading-snug">
+            <span className="font-extrabold text-white [.light-theme_&]:text-stone-950">{venue}</span>{' '}
+            <span className="font-bold text-[#f97316]">{actionHighlight}</span>{' '}
+            <span className="text-slate-300 [.light-theme_&]:text-stone-600">{detail}</span>
+          </div>
         </div>
-        <div className="text-xs sm:text-sm min-w-0">
-          <span className="font-bold text-white [.light-theme_&]:text-slate-900">{venue}</span>{' '}
-          <span className="font-bold text-[#f97316]">{actionHighlight}</span>{' '}
-          <span className="text-slate-400 [.light-theme_&]:text-slate-600">{detail}</span>
-        </div>
+        <span className="text-[10.5px] font-mono font-semibold text-emerald-500 shrink-0">{timeAgo}</span>
       </div>
-      <span className="text-[11px] font-mono text-slate-400 shrink-0">{timeAgo}</span>
-    </div>
+    </Card3DSurface>
   );
 };
 
 /**
- * ARCHETYPE 8: WIDE STATS GLASS BANNER (.stats-glass-card)
+ * ARCHETYPE 8: 3D WIDE STATS GLASS BANNER
  */
 export const StatsGlassBanner: React.FC<{
   items: {
@@ -1194,29 +1160,29 @@ export const StatsGlassBanner: React.FC<{
   }[];
 }> = ({ items }) => {
   return (
-    <div className="stats-glass-card">
+    <Card3DSurface accentColor="#f97316" tiltMax={2.5} className="p-6 sm:p-8 rounded-[26px]">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
         {items.map((item, idx) => (
           <div
             key={idx}
             className={`flex flex-col items-center text-center space-y-2.5 ${
               idx < items.length - 1
-                ? 'lg:border-r lg:border-white/10 [.light-theme_&]:lg:border-slate-200 lg:pr-6'
+                ? 'lg:border-r lg:border-white/10 [.light-theme_&]:lg:border-stone-200 lg:pr-6'
                 : ''
             }`}
           >
-            <div className="stat-icon-bg">{renderMappedLucideIcon(item.icon, 'w-5 h-5')}</div>
-            <div className="text-3xl sm:text-4xl font-extrabold font-mono tabular-nums stat-banner-num">
+            <TintedIcon icon={item.icon} index={idx} size="md" />
+            <div className="text-3xl sm:text-4xl font-extrabold font-mono tabular-nums flagship-gradient-word">
               {item.valueNode}
             </div>
-            <div className="text-xs font-extrabold uppercase tracking-wider text-white [.light-theme_&]:text-slate-900">
+            <div className="text-xs font-extrabold uppercase tracking-wider text-white [.light-theme_&]:text-stone-950">
               {item.label}
             </div>
-            {item.sub && <div className="text-[11px] text-slate-400 [.light-theme_&]:text-slate-500">{item.sub}</div>}
+            {item.sub && <div className="text-[11px] text-slate-400 [.light-theme_&]:text-stone-500">{item.sub}</div>}
           </div>
         ))}
       </div>
-    </div>
+    </Card3DSurface>
   );
 };
 
