@@ -892,4 +892,130 @@
       flex-wrap: wrap;
     }
   }
+
+  /* ---- 2026 Flagship Login Upgrades (Obsidian Ruby 3D Depth & Clean Hierarchy) ----------------------------- */
+  .auth-viewport {
+    background-image:
+      radial-gradient(circle at 22% 18%, rgba(220, 38, 38, 0.18), transparent 46%),
+      radial-gradient(circle at 82% 82%, rgba(249, 115, 22, 0.14), transparent 48%),
+      linear-gradient(to right, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 56px 56px, 56px 56px;
+  }
+
+  .auth-master-card {
+    position: relative;
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    box-shadow:
+      0 36px 96px -24px rgba(0, 0, 0, 0.88),
+      0 0 0 1px rgba(249, 115, 22, 0.08),
+      0 1.5px 0 rgba(255, 255, 255, 0.14) inset;
+  }
+
+  .au-bar-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .au-back-home {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: 10px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: rgba(226, 232, 240, 0.78);
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    text-decoration: none;
+    transition: all 0.2s ease;
+  }
+
+  .au-back-home:hover {
+    color: #ffffff;
+    border-color: rgba(249, 115, 22, 0.5);
+    background: rgba(249, 115, 22, 0.12);
+    transform: translateY(-1px);
+  }
+
+  /* Remove clashing white logo sticker on desktop; keep sleek dark-glass badge on mobile only */
+  .au-logo-mobile-only {
+    display: none;
+  }
+
+  @media (max-width: 960px) {
+    .au-logo-mobile-only {
+      display: flex;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 8px 14px;
+      box-shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.6);
+    }
+  }
+
+  /* Role routing pills inside Left Showcase */
+  .au-role-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 14px;
+  }
+
+  .au-role-pills span {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: rgba(255, 241, 235, 0.9);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(8px);
+  }
+
+  /* Sculpted 3D Left Feature Mini-Cards & Glossy Icon Cubes */
+  .au-features li {
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.09) 0%, rgba(12, 4, 8, 0.35) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+      0 14px 30px -14px rgba(0, 0, 0, 0.55),
+      0 1px 0 rgba(255, 255, 255, 0.16) inset;
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.28s ease;
+  }
+
+  .au-features li:hover {
+    transform: translateY(-4px);
+    border-color: rgba(251, 191, 36, 0.45);
+    box-shadow:
+      0 20px 36px -14px rgba(0, 0, 0, 0.72),
+      0 8px 20px -10px rgba(249, 115, 22, 0.35),
+      0 1px 0 rgba(255, 255, 255, 0.22) inset;
+  }
+
+  .au-feat-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    color: #ffffff;
+    background: linear-gradient(145deg, #f97316 0%, #dc2626 70%, #1a060b 160%);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    box-shadow:
+      0 8px 18px -6px rgba(249, 115, 22, 0.6),
+      0 1px 0 rgba(255, 255, 255, 0.35) inset;
+    margin-bottom: 6px;
+  }
+
+  /* Enhanced Focus Glow on Auth Inputs */
+  .au-field input:focus {
+    border-color: rgba(249, 115, 22, 0.75);
+    box-shadow:
+      0 0 0 3px rgba(249, 115, 22, 0.16),
+      0 8px 20px -10px rgba(249, 115, 22, 0.35);
+  }
 }

@@ -1,6 +1,6 @@
 import { useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
-import { BarChart3, Download, Globe2, Headset, ShieldCheck, UtensilsCrossed, Zap } from 'lucide-react';
+import { ArrowLeft, BarChart3, Download, Globe2, Headset, ShieldCheck, UtensilsCrossed, Zap } from 'lucide-react';
 import { Logo } from '@sombill/shared-ui/Logo';
 import { authConfig, supportHref } from '../config';
 import { LANGS, type AuthLang } from '../i18n';
@@ -81,11 +81,19 @@ export function AuthFrame({ auth, children }: { auth: AuthLang; children: ReactN
             <i className="au-rule" aria-hidden />
             <h2>{t('showcaseTagline')}</h2>
             <p>{t('showcaseBody')}</p>
+            <div className="au-role-pills" aria-label="Supported workspaces">
+              <span>Manager</span>
+              <span>Cashier</span>
+              <span>Waiter</span>
+              <span>Group HQ</span>
+            </div>
           </div>
           <ul className="au-features">
             {features.map(({ Icon, title, text }) => (
               <li key={title}>
-                <Icon className="h-5 w-5" aria-hidden />
+                <span className="au-feat-icon" aria-hidden>
+                  <Icon className="h-4 w-4" />
+                </span>
                 <b>{title}</b>
                 <span>{text}</span>
               </li>
@@ -95,17 +103,21 @@ export function AuthFrame({ auth, children }: { auth: AuthLang; children: ReactN
 
         <section className="au-panel">
           <div className="au-bar">
-            {canInstall ? (
-              <button type="button" className="au-install" onClick={() => void install()}>
-                <Download className="h-4 w-4" aria-hidden /> {t('install')}
-              </button>
-            ) : (
-              <span />
-            )}
+            <div className="au-bar-left">
+              <a href="/" className="au-back-home">
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
+                <span>sombill.com</span>
+              </a>
+              {canInstall && (
+                <button type="button" className="au-install" onClick={() => void install()}>
+                  <Download className="h-4 w-4" aria-hidden /> {t('install')}
+                </button>
+              )}
+            </div>
             <LangSwitch auth={auth} />
           </div>
-          <div className="au-logo">
-            <Logo className="h-11" />
+          <div className="au-logo au-logo-mobile-only">
+            <Logo className="h-10" />
           </div>
           {children}
           <div className="au-help">
