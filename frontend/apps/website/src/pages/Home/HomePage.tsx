@@ -486,20 +486,15 @@ export const WebsiteHomePage: React.FC<SharedPageProps> = ({
           ))}
         </div>
 
-        {/* Remaining 10 Product Modules — Archetype 4 (.course-card-premium) */}
+        {/* Top 5 Essential Core Modules (1 Clean Row of 5) — 3D Holographic Showcase Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
           {(
             [
-              'qr-ordering',
-              'table-management',
-              'menu-management',
-              'order-management',
-              'inventory-management',
               'billing-payments',
+              'table-management',
+              'inventory-management',
               'tax-financial-reports',
-              'staff-management',
               'multi-branch',
-              'business-analytics',
             ] as ProductSlug[]
           ).map((slug, idx) => {
             const p = PRODUCT_PAGES[slug];
