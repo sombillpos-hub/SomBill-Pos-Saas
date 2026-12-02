@@ -245,4 +245,78 @@ export const KNOWLEDGE_BASE = [
   },
 ];
 
-export const FALLBACK_RESPONSE = `Thank you for your question! ✨ As **SomBill AI**, I can help you in **English** or **Af-Soomaali** with:\n\n• **Restaurant & Cafe POS** (Fast billing, KOT, KDS, Table & NFC/QR menus)\n• **Hotel PMS & Room Folios** (Check-in/out & room billing)\n• **Local Mobile Money** (**Zaad**, **EVC Plus**, **eDahab**, **Sahal** & Visa)\n• **Inventory, Recipes & Cloud Owner Reports**\n• **Transparent Plans** on [Pricing](/pricing) or booking a **14-Day Free Trial** via [Contact](/contact)\n\nTry clicking one of the quick chips below or tell me about your restaurant or hotel!`;
+// Complete SomBill Master FAQs (migrated from the landing page directly into SomBill AI v3.0)
+export const CHATBOT_FAQS = [
+  {
+    id: 'faq-offline',
+    category: 'Offline & Hardware',
+    q: 'Does SomBill POS work offline when the internet goes down?',
+    a: '**Yes — 100% Offline-First!**\n\nSomBill features a hybrid **Local-First Offline Engine** (14ms Local LAN Mesh). Your cashiers and waiters can continue taking orders, printing kitchen tickets (KOT), and generating bills without interruption. Everything automatically syncs to the cloud the moment your internet reconnects.',
+    keywords: ['offline', 'internet goes down', 'no internet', 'internetka go', 'lan mesh'],
+  },
+  {
+    id: 'faq-payments',
+    category: 'Payments (Zaad/EVC)',
+    q: 'Which local mobile money and payment methods are supported?',
+    a: '**Native Regional Mobile Money & Cards:**\n\nSomBill natively supports **EVC Plus**, **Zaad Service (*880#)**, **eDahab (*770#)**, **Sahal**, **Premier Wallet**, **Cash (USD & Somaliland Shilling dual-currency)**, and **Visa/Mastercard** — complete with instant split-bill and shift reconciliation.',
+    keywords: ['mobile money', 'payment methods', 'zaad', 'evc plus', 'edahab', 'sahal', 'premier wallet'],
+  },
+  {
+    id: 'faq-hotel-restaurant',
+    category: 'Hotel & Rooms',
+    q: 'Can I manage both my Hotel Rooms and Restaurant from one SomBill account?',
+    a: '**Absolutely — Unified Hotel PMS + Restaurant POS:**\n\nSomBill connects your Front Desk PMS and Restaurant POS seamlessly. Guests can order food or drinks and charge the bill directly to their **Room Folio** for one unified checkout invoice.',
+    keywords: ['hotel rooms', 'one sombill account', 'room folio', 'front desk pms', 'huteel'],
+  },
+  {
+    id: 'faq-hardware',
+    category: 'Offline & Hardware',
+    q: 'What hardware do I need to run SomBill POS?',
+    a: '**Zero Proprietary Lock-In:**\n\nSomBill runs on any **touchscreen POS terminal, Windows/Mac PC, iPad, Android tablet, or smartphone**. It connects plug-and-play with standard **80mm/58mm thermal receipt printers**, kitchen printers, barcode scanners, and cash drawers.',
+    keywords: ['hardware', 'what hardware', 'thermal printer', 'ipad', 'android tablet', 'cash drawer'],
+  },
+  {
+    id: 'faq-setup',
+    category: 'Pricing & Setup',
+    q: 'How long does setup and staff training take?',
+    a: '**Go Live Within 24 Hours:**\n\nMost restaurants, cafes, and hotels launch within **24 hours**. Our onboarding team imports your menu, configures your tables/rooms, and trains your cashiers and waiters in **under 45 minutes**.',
+    keywords: ['how long', 'setup', 'staff training', 'go live', 'onboarding', 'tababar'],
+  },
+  {
+    id: 'faq-nfc-qr',
+    category: 'POS & Restaurant',
+    q: 'How do the NFC & QR Smart Table stands accelerate floor service?',
+    a: '**0.6-Second Tap-to-Order Dining:**\n\nEach handcrafted SomBill table stand encodes a unique **NTAG215 NFC chip** and high-contrast **QR code**. Guests tap their smartphone or scan with their camera to open your bilingual menu in **0.6 seconds** with zero app install, customize dishes, and fire orders straight to your **Kitchen Display System (KDS)**.',
+    keywords: ['nfc', 'qr smart table', 'table stands', 'ntag215', 'accelerate floor'],
+  },
+  {
+    id: 'faq-dual-currency',
+    category: 'Payments (Zaad/EVC)',
+    q: 'How does SomBill handle dual-currency USD and Somaliland Shilling (SLSH) accounting?',
+    a: '**Live Dual-Currency (USD + SLSH) & MOF 4.8% VAT:**\n\nManagers set the daily branch exchange rate in one click. Every POS screen, customer display, and thermal receipt shows **both USD and SLSH simultaneously**, calculates mixed-currency change automatically, and produces **Somaliland Ministry of Finance 4.8% VAT Z-Reports**.',
+    keywords: ['dual-currency', 'somaliland shilling', 'slsh', 'exchange rate', '4.8%', 'vat', 'z-report'],
+  },
+  {
+    id: 'faq-kds-stations',
+    category: 'POS & Restaurant',
+    q: 'Can our kitchen stations separate Grill, Mandi Oven, Bakery, and Barista tickets?',
+    a: '**Yes — Smart Station-Routed Kitchen KDS:**\n\nSomBill routes each item on a waiter order to its dedicated **Kitchen Display Screen (KDS)** or thermal printer over your local **14ms LAN mesh**, complete with prep-time SLA color coding and instant waiter bump notifications.',
+    keywords: ['kitchen stations', 'grill', 'mandi oven', 'bakery', 'barista', 'separate tickets', 'kds'],
+  },
+  {
+    id: 'faq-hotel-pms',
+    category: 'Hotel & Rooms',
+    q: 'Does the Hotel PMS support group bookings, housekeeping status, and corporate folios?',
+    a: '**Full Executive Hotel PMS Suite:**\n\nYour reception desk gets a **live visual room rack** showing Checked-In, Dirty, Inspected, and Reserved rooms, along with **bedside NFC room-service ordering** and monthly **corporate house accounts**.',
+    keywords: ['group bookings', 'housekeeping', 'corporate folios', 'room rack', 'bedside nfc'],
+  },
+  {
+    id: 'faq-free-trial',
+    category: 'Pricing & Setup',
+    q: 'Is there a free trial before we commit to a monthly or annual plan?',
+    a: '**Yes — Full 14-Day Free Pilot Trial!**\n\nEvery restaurant, cafe, and hotel receives a full-featured **14-day pilot trial** including menu digitization, local payment gateway binding, and on-site staff walkthrough in **Hargeisa, Berbera, Burao, Borama, or Mogadishu**. Click [Book a Free Demo](/demo) to start today!',
+    keywords: ['free trial', '14-day', 'commit', 'pilot', 'bilaash', 'tijaabo'],
+  },
+];
+
+export const FALLBACK_RESPONSE = `Thank you for your question! ✨ As **SomBill AI**, I can help you in **English** or **Af-Soomaali** with:\n\n• **Restaurant & Cafe POS** (Fast billing, KOT, KDS, Table & NFC/QR menus)\n• **Hotel PMS & Room Folios** (Check-in/out & room billing)\n• **Local Mobile Money** (**Zaad**, **EVC Plus**, **eDahab**, **Sahal** & Visa)\n• **Inventory, Recipes & Cloud Owner Reports**\n• **Transparent Plans** on [Pricing](/pricing) or booking a **14-Day Free Trial** via [Contact](/contact)\n\nTry clicking **❓ FAQs (10)** above or one of the quick chips below!`;

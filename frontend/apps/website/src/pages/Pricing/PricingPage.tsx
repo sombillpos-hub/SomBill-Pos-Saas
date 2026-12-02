@@ -7,7 +7,6 @@ import { PageFlagshipHero } from '../../sections/PageFlagshipHero';
 import {
   CourseShowcaseCard,
   FeatureCardPremium,
-  PremiumFaqSection,
   PricingTierCard,
   ProfilePartnerCard,
   SectionHeader,
@@ -553,12 +552,6 @@ export const WebsitePricingPage: React.FC<Part2Props> = ({ exchangeRate, onNavig
           </table>
         </div>
       </section>
-
-      {/* 5. 2026 Premium Glass Accordion FAQs (Pricing & Setup) */}
-      <PremiumFaqSection
-        initialCategory="Pricing & Setup"
-        onContactClick={() => onNavigate({ type: 'company', slug: 'contact' })}
-      />
     </div>
   );
 };

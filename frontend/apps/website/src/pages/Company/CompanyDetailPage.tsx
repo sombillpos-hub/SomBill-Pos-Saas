@@ -7,7 +7,6 @@ import { PageFlagshipHero } from '../../sections/PageFlagshipHero';
 import {
   CourseShowcaseCard,
   FeatureCardPremium,
-  PremiumFaqSection,
   PricingTierCard,
   ProfilePartnerCard,
   SectionHeader,
@@ -299,13 +298,6 @@ export const WebsiteCompanyDetailPage: React.FC<Part2Props & { slug: CompanySlug
               </form>
             )}
           </div>
-        </div>
-      )}
-
-      {/* 2026 Premium Glass Accordion FAQs on Contact Page */}
-      {slug === 'contact' && (
-        <div className="pt-6">
-          <PremiumFaqSection onContactClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} />
         </div>
       )}
       </div>

@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion';
 import { Brain, Mic, MicOff, RotateCcw, Send, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
 import { useChatBot } from '../../hooks/useChatBot';
+import { CHATBOT_FAQS } from '../../services/chatData';
 import './ChatBotWidget.css';
 
 // 18 deterministic constellation star coordinates inside the glassmorphic window
@@ -86,6 +87,7 @@ export const ChatBotWidget = ({ currentPathname, onNavigatePath, onOpenDemoModal
   const [voiceMuted, setVoiceMuted] = useState(true);
   const [isListening, setIsListening] = useState(false);
   const [liveTranscript, setLiveTranscript] = useState('');
+  const [showFaqDrawer, setShowFaqDrawer] = useState(false);
   const [trackedPathname, setTrackedPathname] = useState(() => {
     if (typeof window !== 'undefined' && window.location?.pathname) {
       return window.location.pathname;
@@ -380,13 +382,66 @@ export const ChatBotWidget = ({ currentPathname, onNavigatePath, onOpenDemoModal
               </div>
             </div>
 
-            {/* Capability Pills Bar */}
+            {/* Capability Pills Bar + Interactive FAQ Drawer Trigger */}
             <div className="lcb-cap-bar">
+              <button
+                type="button"
+                onClick={() => setShowFaqDrawer((v) => !v)}
+                className="lcb-cap-pill cursor-pointer"
+                style={
+                  showFaqDrawer
+                    ? { background: 'rgba(249, 115, 22, 0.28)', borderColor: '#f97316', color: '#ffffff' }
+                    : undefined
+                }
+              >
+                ❓ FAQs ({CHATBOT_FAQS.length})
+              </button>
               <span className="lcb-cap-pill">⚡ Instant POS Help</span>
               <span className="lcb-cap-pill">🌍 EN & Somali</span>
               <span className="lcb-cap-pill">🎙️ Voice AI</span>
-              <span className="lcb-cap-pill">🧠 Smart Billing</span>
             </div>
+
+            {/* Uploaded Master FAQ Quick-Selector Drawer */}
+            <AnimatePresence>
+              {showFaqDrawer && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.22 }}
+                  className="overflow-hidden border-b border-white/10 bg-[#12070b]/95"
+                >
+                  <div className="p-3 max-h-48 overflow-y-auto space-y-1.5">
+                    <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[#fb923c] px-1 mb-1">
+                      <span>Tap any FAQ to get instant AI answer</span>
+                      <button
+                        type="button"
+                        onClick={() => setShowFaqDrawer(false)}
+                        className="text-slate-400 hover:text-white cursor-pointer"
+                      >
+                        Hide
+                      </button>
+                    </div>
+                    {CHATBOT_FAQS.map((faq, idx) => (
+                      <button
+                        key={faq.id}
+                        type="button"
+                        onClick={() => {
+                          setShowFaqDrawer(false);
+                          sendMessage(faq.q);
+                        }}
+                        className="w-full text-left px-2.5 py-2 rounded-xl bg-white/[0.04] hover:bg-[#f97316]/20 border border-white/[0.08] hover:border-[#f97316]/50 text-[11px] text-slate-200 hover:text-white transition-all flex items-start gap-2 cursor-pointer"
+                      >
+                        <span className="text-[10px] font-mono font-bold text-[#fb923c] shrink-0 mt-0.5">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <span className="leading-snug">{faq.q}</span>
+                      </button>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             {/* Conversation Messages */}
             <div className="lcb-messages">

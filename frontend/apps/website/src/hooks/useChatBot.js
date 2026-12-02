@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { DEFAULT_CHIPS, FALLBACK_RESPONSE, KNOWLEDGE_BASE, PAGE_CHIPS, WELCOME_MESSAGE } from '../services/chatData';
+import {
+  CHATBOT_FAQS,
+  DEFAULT_CHIPS,
+  FALLBACK_RESPONSE,
+  KNOWLEDGE_BASE,
+  PAGE_CHIPS,
+  WELCOME_MESSAGE,
+} from '../services/chatData';
 import { queryExternalAiIfConfigured, resolveAiCommand } from '../services/sombillAiEngine';
 
 function formatNowTime() {
@@ -20,6 +27,28 @@ export function matchKnowledgeBase(queryText) {
   const normalized = (queryText || '').toLowerCase().trim();
   if (!normalized) return FALLBACK_RESPONSE;
 
+  // 1. Exact or high-confidence match against the uploaded 10 Master FAQs
+  const exactFaq = CHATBOT_FAQS.find((f) => f.q.toLowerCase() === normalized);
+  if (exactFaq) return exactFaq.a;
+
+  let bestFaq = null;
+  let bestFaqScore = 0;
+  for (const faq of CHATBOT_FAQS) {
+    let score = 0;
+    for (const kw of faq.keywords || []) {
+      if (normalized.includes(kw.toLowerCase())) {
+        score += kw.length >= 6 ? 4 : 2;
+      }
+    }
+    if (score > bestFaqScore) {
+      bestFaqScore = score;
+      bestFaq = faq;
+    }
+  }
+  if (bestFaq && bestFaqScore >= 4) {
+    return bestFaq.a;
+  }
+
   let bestMatch = null;
   let bestScore = 0;
 
@@ -38,7 +67,7 @@ export function matchKnowledgeBase(queryText) {
     }
   }
 
-  return bestMatch ? bestMatch.response : FALLBACK_RESPONSE;
+  return bestMatch ? bestMatch.response : bestFaq ? bestFaq.a : FALLBACK_RESPONSE;
 }
 
 /**

@@ -25,7 +25,6 @@ import {
   DeptSolutionCard,
   FeatureCardPremium,
   LiveActivityItem,
-  PremiumFaqSection,
   PricingTierCard,
   ScrollReveal,
   SectionHeader,
@@ -928,11 +927,6 @@ export const WebsiteHomePage: React.FC<SharedPageProps> = ({
           })}
         </div>
       </section>
-
-      {/* =====================================================================
-          8. 2026 PREMIUM GLASS ACCORDION FAQ SECTION (SOMBILL POS EDITION)
-         ===================================================================== */}
-      <PremiumFaqSection onContactClick={() => onNavigate({ type: 'company', slug: 'contact' })} />
 
       {/* =====================================================================
           9. ARCHETYPE 8: WIDE FINAL CTA GLASS CARD (.cta-glass-card)
