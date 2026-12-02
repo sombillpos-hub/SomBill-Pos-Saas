@@ -3543,3 +3543,348 @@
   border-color: rgba(249, 115, 22, 0.5);
   box-shadow: 0 10px 24px rgba(249, 115, 22, 0.22);
 }
+
+
+/* ============================================================================
+   2026 FLAGSHIP HERO SECTION & SPATIAL 3D COMMAND DECK (DUAL-THEME LUXURY)
+   ============================================================================ */
+
+@keyframes flagshipGradientFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes spatialConduitFlow {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+@keyframes flagshipSheen {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-22deg);
+  }
+}
+
+/* Main Hero Shell — Obsidian Velvet (Dark) & Warm Alabaster (Light) */
+.flagship-hero-shell {
+  background:
+    radial-gradient(90% 80% at 78% 18%, rgba(220, 38, 38, 0.14) 0%, rgba(249, 115, 22, 0.06) 42%, transparent 72%),
+    radial-gradient(70% 60% at 12% 85%, rgba(249, 115, 22, 0.08) 0%, transparent 65%),
+    linear-gradient(180deg, #070406 0%, #0b0609 65%, #070406 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.light-theme .flagship-hero-shell {
+  background:
+    radial-gradient(75% 75% at 82% 22%, rgba(249, 115, 22, 0.11) 0%, rgba(220, 38, 38, 0.04) 45%, transparent 74%),
+    radial-gradient(60% 55% at 10% 90%, rgba(245, 158, 11, 0.07) 0%, transparent 65%),
+    linear-gradient(180deg, #fbfaf8 0%, #f6f3ee 60%, #faf8f5 100%);
+  border-bottom: 1px solid rgba(28, 25, 23, 0.08);
+}
+
+/* Architectural Perspective Micro-Grid */
+.flagship-hero-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, #000 35%, transparent 92%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, #000 35%, transparent 92%);
+}
+
+.light-theme .flagship-hero-grid {
+  background-image:
+    linear-gradient(to right, rgba(28, 25, 23, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(28, 25, 23, 0.045) 1px, transparent 1px);
+}
+
+/* Tactile Film Grain Overlay */
+.flagship-hero-grain {
+  opacity: 0.032;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.5) 0.5px, transparent 0.5px);
+  background-size: 4px 4px;
+}
+
+.light-theme .flagship-hero-grain {
+  opacity: 0.025;
+  background-image: radial-gradient(rgba(28, 25, 23, 0.35) 0.5px, transparent 0.5px);
+}
+
+/* Ambient Sculptural Orbs */
+.flagship-orb-primary {
+  top: -120px;
+  right: 6%;
+  width: 520px;
+  height: 520px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(220, 38, 38, 0.22) 0%, rgba(249, 115, 22, 0.08) 45%, transparent 72%);
+  filter: blur(85px);
+}
+
+.light-theme .flagship-orb-primary {
+  background: radial-gradient(circle, rgba(249, 115, 22, 0.16) 0%, rgba(220, 38, 38, 0.07) 48%, transparent 72%);
+}
+
+.flagship-orb-secondary {
+  bottom: -140px;
+  left: -80px;
+  width: 440px;
+  height: 440px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.12) 0%, transparent 70%);
+  filter: blur(90px);
+}
+
+/* Precision Live Status Capsule */
+.flagship-status-pill {
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    0 8px 24px -8px rgba(0, 0, 0, 0.45),
+    0 1px 0 rgba(255, 255, 255, 0.09) inset;
+}
+
+.light-theme .flagship-status-pill {
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(28, 25, 23, 0.1);
+  box-shadow:
+    0 6px 20px -8px rgba(28, 25, 23, 0.08),
+    0 1px 0 rgba(255, 255, 255, 0.9) inset;
+}
+
+/* Monumental Editorial Display Title */
+.flagship-display-title {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: clamp(2.45rem, 4.4vw, 3.95rem);
+  font-weight: 800;
+  line-height: 1.07;
+  letter-spacing: -0.04em;
+}
+
+/* Signature Molten Ruby -> Ember Gold Metallic Gradient */
+.flagship-gradient-word {
+  background: linear-gradient(100deg, #ff3b30 0%, #f97316 42%, #fbbf24 72%, #ef4444 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: flagshipGradientFlow 7s ease-in-out infinite;
+}
+
+.light-theme .flagship-gradient-word {
+  background: linear-gradient(100deg, #b91c1c 0%, #ea580c 46%, #d97706 78%, #dc2626 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Primary Magnetic CTA with Specular Sweep */
+.flagship-primary-btn {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #dc2626 0%, #ea580c 58%, #f97316 100%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    0 14px 36px -10px rgba(220, 38, 38, 0.55),
+    0 1px 0 rgba(255, 255, 255, 0.28) inset;
+  transition:
+    box-shadow 0.28s ease,
+    filter 0.28s ease;
+}
+
+.flagship-primary-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.26), transparent);
+  transform: translateX(-140%) skewX(-22deg);
+  transition: transform 0.65s ease;
+  pointer-events: none;
+}
+
+.flagship-primary-btn:hover::after {
+  animation: flagshipSheen 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.flagship-primary-btn:hover {
+  box-shadow:
+    0 20px 44px -10px rgba(234, 88, 12, 0.65),
+    0 1px 0 rgba(255, 255, 255, 0.35) inset;
+  filter: brightness(1.04);
+}
+
+/* Secondary Precision Glass CTA */
+.flagship-secondary-btn {
+  background: rgba(255, 255, 255, 0.05);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.4);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.flagship-secondary-btn:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(249, 115, 22, 0.55);
+}
+
+.light-theme .flagship-secondary-btn {
+  background: #ffffff;
+  color: #1c1917;
+  border: 1px solid rgba(28, 25, 23, 0.14);
+  box-shadow:
+    0 8px 22px -10px rgba(28, 25, 23, 0.12),
+    0 1px 0 rgba(255, 255, 255, 0.9) inset;
+}
+
+.light-theme .flagship-secondary-btn:hover {
+  background: #fffdfb;
+  border-color: #ea580c;
+  box-shadow: 0 12px 26px -10px rgba(234, 88, 12, 0.22);
+}
+
+/* Minimalist Hairline Live Telemetry Rail */
+.flagship-telemetry-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: #cbd5e1;
+  transition: all 0.22s ease;
+}
+
+.flagship-telemetry-item:hover {
+  border-color: rgba(249, 115, 22, 0.5);
+  color: #ffffff;
+  background: rgba(249, 115, 22, 0.08);
+  transform: translateY(-1px);
+}
+
+.light-theme .flagship-telemetry-item {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(28, 25, 23, 0.1);
+  color: #44403c;
+  box-shadow: 0 2px 8px -4px rgba(28, 25, 23, 0.08);
+}
+
+.light-theme .flagship-telemetry-item:hover {
+  border-color: rgba(234, 88, 12, 0.55);
+  color: #1c1917;
+  background: #ffffff;
+}
+
+/* ============================================================================
+   SPATIAL 3D ECOSYSTEM COMMAND DECK (RIGHT HERO COLUMN)
+   ============================================================================ */
+
+.spatial-deck-aura {
+  position: absolute;
+  inset: -16px;
+  border-radius: 36px;
+  background: radial-gradient(
+    ellipse 85% 75% at 50% 50%,
+    rgba(220, 38, 38, 0.18) 0%,
+    rgba(249, 115, 22, 0.09) 48%,
+    transparent 76%
+  );
+  filter: blur(42px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.light-theme .spatial-deck-aura {
+  background: radial-gradient(
+    ellipse 85% 75% at 50% 50%,
+    rgba(234, 88, 12, 0.15) 0%,
+    rgba(220, 38, 38, 0.07) 48%,
+    transparent 76%
+  );
+}
+
+.spatial-conduit {
+  fill: none;
+  stroke: url(#spatialBeamGrad);
+  stroke-width: 1.6;
+  stroke-dasharray: 6 10;
+  opacity: 0.45;
+  animation: spatialConduitFlow 3.2s linear infinite;
+}
+
+.spatial-conduit-surge {
+  stroke-width: 2.6;
+  opacity: 0.95;
+  animation-duration: 0.9s;
+}
+
+/* Floating Satellite Capsules (Obsidian Hardware Aesthetic in Both Themes) */
+.spatial-capsule {
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(20, 12, 16, 0.94) 0%, rgba(11, 7, 10, 0.96) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    0 18px 40px -16px rgba(0, 0, 0, 0.65),
+    0 1px 0 rgba(255, 255, 255, 0.1) inset;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.light-theme .spatial-capsule {
+  background: linear-gradient(180deg, rgba(22, 17, 20, 0.97) 0%, rgba(13, 10, 13, 0.98) 100%);
+  border: 1px solid rgba(28, 25, 23, 0.18);
+  box-shadow:
+    0 18px 36px -14px rgba(28, 25, 23, 0.26),
+    0 1px 0 rgba(255, 255, 255, 0.1) inset;
+}
+
+/* Centerpiece Floating POS Glass Terminal */
+.spatial-terminal {
+  border-radius: 22px;
+  background: #0a0609;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow:
+    0 32px 80px -22px rgba(0, 0, 0, 0.8),
+    0 0 0 1px rgba(249, 115, 22, 0.08),
+    0 1px 0 rgba(255, 255, 255, 0.16) inset;
+}
+
+.light-theme .spatial-terminal {
+  border: 1px solid rgba(28, 25, 23, 0.18);
+  box-shadow:
+    0 32px 72px -20px rgba(28, 25, 23, 0.34),
+    0 12px 30px -12px rgba(234, 88, 12, 0.16),
+    0 1px 0 rgba(255, 255, 255, 0.14) inset;
+}
+
+/* ============================================================================
+   BELOW-THE-FOLD POLISH — REFINED LIGHT/DARK HARMONY
+   ============================================================================ */
+
+.light-theme .horn-trust-stage {
+  background: linear-gradient(180deg, #ffffff 0%, #faf8f5 100%);
+  border-color: rgba(28, 25, 23, 0.09);
+  box-shadow:
+    0 24px 64px -22px rgba(28, 25, 23, 0.09),
+    0 1px 0 rgba(255, 255, 255, 0.95) inset;
+}

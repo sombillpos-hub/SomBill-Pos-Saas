@@ -1,21 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import gsap from 'gsap';
-import {
-  ArrowRight,
-  CheckCircle2,
-  ChevronDown,
-  ChevronUp,
-  PlayCircle,
-  Rocket,
-  ShieldCheck,
-  Sparkles,
-  Wifi,
-  Zap,
-} from 'lucide-react';
+import { CheckCircle2, ShieldCheck, Sparkles } from 'lucide-react';
 import { Language } from '../../utils/currency';
 import {
-  HARDWARE_PERIPHERALS,
   PRODUCT_PAGES,
   ProductSlug,
   SOLUTION_PAGES,
@@ -27,16 +15,14 @@ import {
   InteractiveRoiCalculator,
   LivePosKdsDualSimulator,
 } from '../../sections/WebsiteInteractiveSimulators';
-import { HeroEcosystemShowcase } from '../../sections/HeroEcosystemShowcase';
+import { HeroFlagshipSection } from '../../sections/HeroFlagshipSection';
 import {
   AnimatedCounter,
   CourseShowcaseCard,
   DeptSolutionCard,
   FeatureCardPremium,
-  HeroStatCard,
   LiveActivityItem,
   PremiumFaqSection,
-  PremiumParticles,
   PricingTierCard,
   ScrollReveal,
   SectionHeader,
@@ -92,13 +78,11 @@ export const WebsiteHomePage: React.FC<SharedPageProps> = ({
   onToast,
 }) => {
   const [activeWorkflowStep, setActiveWorkflowStep] = useState<number>(0);
-  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [annualBilling, setAnnualBilling] = useState<boolean>(true);
   const [previewHovered, setPreviewHovered] = useState<boolean>(false);
   const [selectedHornCity, setSelectedHornCity] = useState<string>('All');
 
-  // Mouse-following spotlight states for Hero & CTA
-  const [heroMouse, setHeroMouse] = useState<{ x: number; y: number }>({ x: 600, y: 320 });
+  // Mouse-following spotlight state for Final CTA
   const [ctaMouse, setCtaMouse] = useState<{ x: number; y: number }>({ x: 500, y: 200 });
 
   // Consultation form state
@@ -193,319 +177,92 @@ export const WebsiteHomePage: React.FC<SharedPageProps> = ({
   };
 
   return (
-    <div className="space-y-28 pb-20">
+    <div className="space-y-24 pb-20">
       {/* =====================================================================
-          1. CENTERPIECE 2026 HERO SECTION (PARTICLES, AURORA, TYPEWRITER, 3D TILT)
+          1. 2026 FLAGSHIP HERO SECTION (BUILT FROM SCRATCH — SPATIAL COMMAND DECK)
          ===================================================================== */}
-      <section
-        onMouseMove={(e) => {
-          const rect = e.currentTarget.getBoundingClientRect();
-          setHeroMouse({ x: e.clientX - rect.left, y: e.clientY - rect.top });
-        }}
-        className="relative overflow-hidden pt-10 sm:pt-16 pb-14 px-4 sm:px-6 lg:px-8 border-b border-white/5 [.light-theme_&]:border-slate-200/80"
-      >
-        {/* Ambient Aurora + Radial Dot Grid + Drifting Orbs */}
-        <div className="hero-aurora-bg absolute inset-0 pointer-events-none" aria-hidden="true" />
-        <div className="hero-grid-bg absolute inset-0 pointer-events-none opacity-65" aria-hidden="true" />
+      <HeroFlagshipSection
+        lang={lang}
+        exchangeRate={exchangeRate}
+        onOpenDemoModal={onOpenDemoModal}
+        onLaunchLiveApp={onLaunchLiveApp}
+        onToast={onToast}
+      />
+
+      {/* =====================================================================
+          1A. KINETIC METRICS RIBBON & INTERACTIVE LIVE POS + KDS COMMAND STAGE
+         ===================================================================== */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        <ScrollReveal>
+          <StatsGlassBanner
+            items={[
+              {
+                icon: 'storefront',
+                valueNode: <AnimatedCounter end={128} suffix="+ Venues" />,
+                label: 'Verified Restaurants & Hotels',
+                sub: 'Hargeisa, Berbera, Burao & Borama',
+              },
+              {
+                icon: 'wifi',
+                valueNode: <AnimatedCounter end={14} suffix=" ms" />,
+                label: 'Local LAN Sync Latency',
+                sub: '100% resilient during fiber outages',
+              },
+              {
+                icon: 'trending_up',
+                valueNode: <AnimatedCounter end={28} prefix="+" suffix="%" />,
+                label: 'Average Check Size Lift',
+                sub: 'Via NFC smart table visual upsells',
+              },
+              {
+                icon: 'verified',
+                valueNode: <AnimatedCounter end={99.98} decimals={2} suffix="%" />,
+                label: 'Drawer & VAT Accuracy',
+                sub: 'Automated USD + SLSH Z-Reports',
+              },
+            ]}
+          />
+        </ScrollReveal>
+
         <div
-          className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-[#dc2626]/20 blur-[110px]"
-          style={{ animation: 'orbDrift1 14s ease-in-out infinite' }}
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute top-32 -right-24 w-96 h-96 rounded-full bg-[#f97316]/18 blur-[120px]"
-          style={{ animation: 'orbDrift2 16s ease-in-out infinite' }}
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute bottom-12 left-1/3 w-80 h-80 rounded-full bg-[#f59e0b]/12 blur-[110px]"
-          style={{ animation: 'orbDrift1 18s ease-in-out infinite reverse' }}
-          aria-hidden="true"
-        />
-
-        {/* Mouse-Following Spotlight (600px x 600px) */}
-        <div
-          className="pointer-events-none absolute w-[600px] h-[600px] rounded-full transition-transform duration-150 ease-out"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(249, 115, 22, 0.14) 0%, rgba(220, 38, 38, 0.08) 40%, transparent 70%)',
-            filter: 'blur(50px)',
-            transform: `translate(${heroMouse.x - 300}px, ${heroMouse.y - 300}px)`,
-          }}
-          aria-hidden="true"
-        />
-
-        {/* Layer C: Interactive Particles */}
-        <PremiumParticles id="sombill-hero-particles" />
-
-        <div className="relative z-10 max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            {/* Left 6 Cols: 2026 God-Level Staggered Framer Motion Entrance */}
-            <div className="lg:col-span-6 space-y-6">
-              {/* Step 1 (delay 0s): 2026 God-Level 3D Liquid Glass Kicker Capsule */}
-              <motion.div
-                initial={{ opacity: 0, y: 24, scale: 0.96 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ duration: 0.6, delay: 0, ease: APPLE_EASE }}
-                className="hero-god-kicker"
-              >
-                <span className="hero-god-kicker-badge">
-                  <Sparkles className="w-3.5 h-3.5 text-[#fde047]" />
-                  <span>NEW 2026 OS</span>
-                </span>
-                <span className="hero-god-kicker-text">
-                  {lang === 'so'
-                    ? 'Saaxiibka Lagu Kalsoon Yahay · Geeska Afrika'
-                    : 'Trusted Hospitality Partner · Somaliland & East Africa'}
-                </span>
-                <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 hidden sm:inline-block" />
-              </motion.div>
-
-              {/* Step 2 (delay 0.12s): Monumental 3-Line Hero Title with 3D Typewriter Stage */}
-              <motion.div
-                initial={{ opacity: 0, y: 28 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.65, delay: 0.12, ease: APPLE_EASE }}
-                className="space-y-3"
-              >
-                <h1 className="hero-god-title text-white [.light-theme_&]:text-slate-900">
-                  {lang === 'so' ? (
-                    <>
-                      <span className="block">
-                        Nidaamka Casriga ah
-                        <span className="hero-god-os-pill">ee</span>
-                      </span>
-                      <span className="hero-typewriter-stage">
-                        <Typewriter
-                          words={[
-                            'Huteelada & POS',
-                            'Bixinta ZAAD',
-                            'Dalbashada NFC',
-                            'Shaashadda KDS',
-                            'Laba-Lacagood',
-                          ]}
-                        />
-                      </span>
-                      <span className="block pt-1">
-                        <span className="horn-moving-gradient-alt">Somaliland &amp; Geeska Afrika</span>
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <span className="block">
-                        Next-Gen
-                        <span className="hero-god-os-pill">OS for</span>
-                      </span>
-                      <span className="hero-typewriter-stage">
-                        <Typewriter
-                          words={[
-                            'Restaurant Tech',
-                            'Hospitality & Hotels',
-                            'Billing & Touch POS',
-                            'ZAAD & e-Dahab Pay',
-                            'Smart NFC Dining',
-                            'Guest Experience',
-                          ]}
-                        />
-                      </span>
-                      <span className="block pt-1">
-                        <span className="horn-moving-gradient-alt">Somaliland &amp; East Africa</span>
-                      </span>
-                    </>
-                  )}
-                </h1>
-
-                <div className="pt-1">
-                  <div className="god-headline-laser-bar" aria-hidden="true" />
+          id="live-simulator"
+          className="scroll-mt-24 space-y-5"
+          style={{ perspective: '1400px' }}
+          onMouseEnter={() => setPreviewHovered(true)}
+          onMouseLeave={() => setPreviewHovered(false)}
+        >
+          <ScrollReveal>
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+              <div>
+                <div className="section-eyebrow">
+                  <span className="eyebrow-line" />
+                  <span>Interactive Sandbox</span>
                 </div>
-              </motion.div>
-
-              {/* Step 3 (delay 0.26s): 2026 Editorial Glass Lead Card with Highlighted Capabilities */}
-              <motion.div
-                initial={{ opacity: 0, y: 26 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.65, delay: 0.26, ease: APPLE_EASE }}
-                className="hero-god-lead-box"
-              >
-                {lang === 'so' ? (
-                  <p className="text-base sm:text-[17px] text-slate-200 [.light-theme_&]:text-slate-700 leading-relaxed font-medium">
-                    Casriyee adeegga miisaska adigoo adeegsanaya{' '}
-                    <span className="hero-lead-highlight">Touchscreen POS</span>, dalbashada degdegga ah ee{' '}
-                    <span className="hero-lead-highlight">NFC &amp; QR Menu</span>, shaashadaha jikada{' '}
-                    <span className="hero-lead-highlight">Kitchen KDS</span>, iyo lacag-bixinta tooska ah ee{' '}
-                    <span className="text-[#fbbf24] [.light-theme_&]:text-orange-600 font-extrabold">
-                      Telesom ZAAD &amp; Dahabshiil e-Dahab
-                    </span>{' '}
-                    — xitaa marka internetku go’o.
-                  </p>
-                ) : (
-                  <p className="text-base sm:text-[17px] text-slate-200 [.light-theme_&]:text-slate-700 leading-relaxed font-medium">
-                    Streamline high-volume dining with <span className="hero-lead-highlight">Touchscreen POS</span>,
-                    instant <span className="hero-lead-highlight">NFC / QR Table Ordering</span>, real-time{' '}
-                    <span className="hero-lead-highlight">Kitchen Display Screens (KDS)</span>, multi-branch inventory,
-                    and integrated{' '}
-                    <span className="text-[#fbbf24] [.light-theme_&]:text-orange-600 font-extrabold">
-                      Telesom ZAAD &amp; Dahabshiil e-Dahab
-                    </span>{' '}
-                    checkout—even when local internet disconnects.
-                  </p>
-                )}
-              </motion.div>
-
-              {/* Step 4 (delay 0.38s): Primary & Secondary CTA Row */}
-              <motion.div
-                initial={{ opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.65, delay: 0.38, ease: APPLE_EASE }}
-                className="flex flex-wrap items-center gap-3.5 pt-1"
-              >
-                <button
-                  type="button"
-                  onClick={onOpenDemoModal}
-                  className="btn-sombill-grad px-6 py-4 rounded-2xl text-white font-extrabold text-sm sm:text-[15px] flex items-center gap-2.5 cursor-pointer whitespace-nowrap shadow-[0_12px_34px_rgba(220,38,38,0.45)]"
-                >
-                  <Rocket className="w-4 h-4" />
-                  <span>{lang === 'so' ? 'Ka Hirgeli Xaruntaada' : 'Deploy SomBill in Your Branch'}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => onLaunchLiveApp('cashier')}
-                  className="btn-shimmer-sweep relative overflow-hidden px-5 py-4 rounded-2xl bg-white/[0.06] [.light-theme_&]:bg-white hover:bg-white/10 text-white [.light-theme_&]:text-slate-900 border border-white/15 [.light-theme_&]:border-slate-300 hover:border-[#f97316] font-extrabold text-sm sm:text-[15px] flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap"
-                >
-                  <PlayCircle className="w-4 h-4 text-[#f97316]" />
-                  <span>{lang === 'so' ? 'Tijaabi Nidaamka Tooska ah (Live POS)' : 'Launch Interactive Live POS'}</span>
-                </button>
-              </motion.div>
-
-              {/* Step 5 (delay 0.5s): Non-Colliding 4-Chip Live Telemetry Dock */}
-              <motion.div
-                initial={{ opacity: 0, y: 22 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.65, delay: 0.5, ease: APPLE_EASE }}
-                className="flex flex-wrap items-center gap-2.5 pt-1"
-              >
-                <button
-                  type="button"
-                  onClick={() => onToast('ZAAD *880# & e-Dahab USSD Push — Verified 2.8s average checkout speed')}
-                  className="hero-telemetry-chip cursor-pointer"
-                >
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#10b981] shrink-0" />
-                  <span>ZAAD *880# Push · 2.8s</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => onToast('100% Offline Local LAN Mesh — 14ms sync across POS, Watch & Kitchen KDS')}
-                  className="hero-telemetry-chip cursor-pointer"
-                >
-                  <Wifi className="w-3.5 h-3.5 text-[#f97316] shrink-0" />
-                  <span>Offline LAN Mesh · 14ms</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    onToast(`Live Dual-Currency Ledger: 1 USD = ${exchangeRate.toLocaleString('en-US')} SLSH`)
-                  }
-                  className="hero-telemetry-chip cursor-pointer"
-                >
-                  <Zap className="w-3.5 h-3.5 text-[#fbbf24] shrink-0" />
-                  <span>1 USD = {exchangeRate.toLocaleString('en-US')} SLSH</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => onToast('Automated Somaliland MOF 4.8% VAT & Z-Report Compliance')}
-                  className="hero-telemetry-chip cursor-pointer"
-                >
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#10b981] shrink-0" />
-                  <span>MOF 4.8% VAT Certified</span>
-                </button>
-              </motion.div>
+                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white [.light-theme_&]:text-stone-950 mt-1">
+                  Test the Live <span className="gradient-text">POS &amp; Kitchen KDS</span> Sync
+                </h2>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-400 [.light-theme_&]:text-stone-600 max-w-md">
+                Tap items on the Cashier terminal and watch orders fire directly to the Kitchen KDS in real time.
+              </p>
             </div>
+          </ScrollReveal>
 
-            {/* Right 6 Cols: Live 3D 5-Device SomBill Ecosystem Showcase */}
-            <motion.div
-              initial={{ opacity: 0, y: 30, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.75, delay: 0.3, ease: APPLE_EASE }}
-              className="lg:col-span-6"
-            >
-              <HeroEcosystemShowcase exchangeRate={exchangeRate} onLaunchLiveApp={onLaunchLiveApp} onToast={onToast} />
-            </motion.div>
-          </div>
-
-          {/* Step 6 (delay 0.75s): Archetype 8 Wide Stats Glass Banner (.stats-glass-card) */}
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.75, ease: APPLE_EASE }}
-            className="mt-12"
+            initial={{ rotateX: 8, scale: 0.97, opacity: 0.94 }}
+            animate={
+              previewHovered ? { rotateX: 0, scale: 1, opacity: 1 } : { rotateX: 1.5, scale: 0.99, opacity: 1 }
+            }
+            transition={{ duration: 0.6, ease: APPLE_EASE }}
+            className="rounded-3xl p-[1.5px] bg-gradient-to-br from-[#dc2626]/45 via-[#f97316]/35 to-white/10 [.light-theme_&]:to-stone-300/60 shadow-[0_28px_80px_-20px_rgba(220,38,38,0.22)] [.light-theme_&]:shadow-[0_24px_70px_-24px_rgba(15,23,42,0.18)]"
           >
-            <StatsGlassBanner
-              items={[
-                {
-                  icon: 'storefront',
-                  valueNode: <AnimatedCounter end={128} suffix="+ Venues" />,
-                  label: 'Verified Restaurants & Hotels',
-                  sub: 'Hargeisa, Berbera, Burao & Borama',
-                },
-                {
-                  icon: 'wifi',
-                  valueNode: <AnimatedCounter end={14} suffix=" ms" />,
-                  label: 'Local LAN Sync Latency',
-                  sub: '100% resilient during fiber outages',
-                },
-                {
-                  icon: 'trending_up',
-                  valueNode: <AnimatedCounter end={28} prefix="+" suffix="%" />,
-                  label: 'Average Check Size Lift',
-                  sub: 'Via NFC smart table visual upsells',
-                },
-                {
-                  icon: 'verified',
-                  valueNode: <AnimatedCounter end={99.98} decimals={2} suffix="%" />,
-                  label: 'Drawer & VAT Accuracy',
-                  sub: 'Automated USD + SLSH Z-Reports',
-                },
-              ]}
+            <LivePosKdsDualSimulator
+              lang={lang}
+              exchangeRate={exchangeRate}
+              onToast={onToast}
+              onLaunchLiveApp={onLaunchLiveApp}
             />
           </motion.div>
-
-          {/* 3D Perspective Interactive Mockup Wrapping LivePosKdsDualSimulator */}
-          <div
-            id="live-simulator"
-            className="mt-12 scroll-mt-24"
-            style={{ perspective: '1400px' }}
-            onMouseEnter={() => setPreviewHovered(true)}
-            onMouseLeave={() => setPreviewHovered(false)}
-          >
-            <motion.div
-              initial={{ rotateX: 12, rotateY: -4, scale: 0.95, opacity: 0.92 }}
-              animate={
-                previewHovered
-                  ? { rotateX: 0, rotateY: 0, scale: 1, opacity: 1 }
-                  : { rotateX: 2, rotateY: -1, scale: 0.985, opacity: 1 }
-              }
-              transition={{ duration: 0.65, ease: APPLE_EASE }}
-              className="rounded-3xl p-1.5 bg-gradient-to-r from-[#dc2626]/40 via-[#f97316]/40 to-[#f59e0b]/40 shadow-[0_30px_90px_rgba(220,38,38,0.22)]"
-            >
-              <LivePosKdsDualSimulator
-                lang={lang}
-                exchangeRate={exchangeRate}
-                onToast={onToast}
-                onLaunchLiveApp={onLaunchLiveApp}
-              />
-            </motion.div>
-          </div>
-
-          {/* Scroll Cue */}
-          <div className="mt-8 flex flex-col items-center justify-center gap-1.5 text-slate-400">
-            <span className="text-[10px] font-mono uppercase tracking-widest">Scroll to Explore 13 Modules</span>
-            <ChevronDown className="w-4 h-4 text-[#f97316] animate-scroll-bounce" />
-          </div>
         </div>
       </section>
 
@@ -539,16 +296,16 @@ export const WebsiteHomePage: React.FC<SharedPageProps> = ({
                 <span className="horn-laser-wing wing-right hidden sm:inline-block" />
               </motion.div>
 
-              {/* Monumental God-Level Display Headline with Continuous Moving Color Gradients */}
+              {/* Refined Editorial Display Headline */}
               <motion.h2
                 initial={{ opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.65, delay: 0.08, ease: APPLE_EASE }}
-                className="horn-god-headline text-white [.light-theme_&]:text-slate-900"
+                className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-[-0.03em] leading-[1.12] text-white [.light-theme_&]:text-stone-950 max-w-4xl mx-auto text-balance"
               >
-                Powering <span className="horn-moving-gradient-text">Flagship Hotels, Bustling Mandi Houses,</span>{' '}
-                <span className="horn-moving-gradient-alt">Rooftop Lounges &amp; Multi-City Franchises</span>
+                Powering <span className="flagship-gradient-word">Flagship Hotels, Bustling Mandi Houses,</span>{' '}
+                Rooftop Lounges &amp; Multi-City Franchises
               </motion.h2>
 
               {/* Dynamic Sub-Kicker with Live Typewriter & Regional Telemetry */}
