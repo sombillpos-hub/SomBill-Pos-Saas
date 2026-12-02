@@ -195,6 +195,11 @@ export const LivePosKdsDualSimulator: React.FC<SimulatorProps> = ({ exchangeRate
             <span className="w-3 h-3 rounded-full bg-amber-400"></span>
             <span className="w-3 h-3 rounded-full bg-emerald-500"></span>
           </div>
+          <img
+            src="/images/sombill-logo.jpeg"
+            alt="SomBill"
+            className="w-5 h-5 rounded-md object-cover border border-slate-200 dark:border-slate-700 shrink-0"
+          />
           <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
             Live Terminal: SomBill POS & Kitchen Display Station Sync
           </span>

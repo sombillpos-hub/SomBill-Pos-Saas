@@ -1107,7 +1107,9 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <TintedIcon icon="rocket_launch" index={1} size="sm" />
+                  <div className="w-10 h-10 rounded-xl overflow-hidden border border-white/15 shadow-md shrink-0">
+                    <img src="/images/sombill-logo.jpeg" alt="SomBill" className="w-full h-full object-cover" />
+                  </div>
                   <div>
                     <div className="text-[11px] font-mono font-bold uppercase text-[#f97316]">
                       14-Day Pilot & Live Walkthrough
@@ -1241,14 +1243,19 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
 
               {/* Compact Header */}
               <div className="flex items-center justify-between gap-3">
-                <div>
-                  <div className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-widest text-[#f97316]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    <span>SomBill OS · Live Workspace Portal</span>
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-10 h-10 rounded-xl overflow-hidden border border-white/15 [.light-theme_&]:border-stone-200 shadow-md shrink-0">
+                    <img src="/images/sombill-logo.jpeg" alt="SomBill" className="w-full h-full object-cover" />
                   </div>
-                  <h3 className="text-lg sm:text-xl font-extrabold tracking-tight mt-0.5">
-                    {lang === 'so' ? 'Dooro Console-ka aad Galayso' : 'Select a Live Console to Launch'}
-                  </h3>
+                  <div className="min-w-0">
+                    <div className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-widest text-[#f97316]">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      <span>SomBill OS · Live Workspace Portal</span>
+                    </div>
+                    <h3 className="text-lg sm:text-xl font-extrabold tracking-tight mt-0.5 truncate">
+                      {lang === 'so' ? 'Dooro Console-ka aad Galayso' : 'Select a Live Console to Launch'}
+                    </h3>
+                  </div>
                 </div>
                 <button
                   type="button"

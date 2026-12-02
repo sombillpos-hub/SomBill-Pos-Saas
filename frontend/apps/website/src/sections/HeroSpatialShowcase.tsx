@@ -341,6 +341,11 @@ export const HeroSpatialShowcase: React.FC<HeroSpatialShowcaseProps> = ({
                 <span className="w-2.5 h-2.5 rounded-full bg-[#f59e0b]/90" />
                 <span className="w-2.5 h-2.5 rounded-full bg-[#10b981]/90" />
               </div>
+              <img
+                src="/images/sombill-logo.jpeg"
+                alt="SomBill"
+                className="w-4.5 h-4.5 rounded-[5px] object-cover border border-white/15 shrink-0"
+              />
               <span className="text-[11px] font-mono font-semibold text-slate-200 tracking-tight">
                 SomBill POS OS <span className="text-slate-500">·</span>{' '}
                 <span className="text-slate-400">Terminal #01</span>

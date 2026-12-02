@@ -338,7 +338,12 @@ export const AiSpotlightModal: React.FC<AiSpotlightModalProps> = ({
 
             {/* Footer Hint */}
             <div className="px-4 py-2.5 border-t border-white/[0.08] bg-black/40 flex items-center justify-between text-[10px] font-mono text-slate-400">
-              <span className="inline-flex items-center gap-1.5">
+              <span className="inline-flex items-center gap-2">
+                <img
+                  src="/images/sombill-logo.jpeg"
+                  alt="SomBill"
+                  className="w-4 h-4 rounded-[4px] object-cover border border-white/15 shrink-0"
+                />
                 <Command className="w-3 h-3" />
                 <span>SomBill AI Spotlight · Press Esc to close</span>
               </span>

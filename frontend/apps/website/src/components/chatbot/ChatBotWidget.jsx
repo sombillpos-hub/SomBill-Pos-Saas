@@ -333,8 +333,12 @@ export const ChatBotWidget = ({ currentPathname, onNavigatePath, onOpenDemoModal
                 <div className="lcb-avatar-wrap">
                   <div className="lcb-avatar-ring-1" />
                   <div className="lcb-avatar-ring-2" />
-                  <div className="lcb-avatar-core">
-                    <Brain size={19} />
+                  <div className="lcb-avatar-core overflow-hidden p-0">
+                    <img
+                      src="/images/sombill-logo.jpeg"
+                      alt="SomBill AI"
+                      className="w-full h-full object-cover rounded-full"
+                    />
                   </div>
                   <span className="lcb-avatar-status" />
                 </div>
