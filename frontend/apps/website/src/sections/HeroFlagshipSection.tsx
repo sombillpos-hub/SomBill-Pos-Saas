@@ -11,7 +11,6 @@ import {
   Zap,
 } from 'lucide-react';
 import { Language } from '../utils/currency';
-import { PremiumParticles } from '../components/ui/PremiumPrimitives';
 import { HeroSpatialShowcase } from './HeroSpatialShowcase';
 
 export interface HeroFlagshipSectionProps {
@@ -91,11 +90,6 @@ export const HeroFlagshipSection: React.FC<HeroFlagshipSectionProps> = ({
         style={{ background: spotlightBg }}
         aria-hidden="true"
       />
-
-      {/* Restrained Ambient Particles */}
-      <div className="pointer-events-none absolute inset-0 opacity-45 [.light-theme_&]:opacity-25">
-        <PremiumParticles id="sombill-hero-particles" />
-      </div>
 
       {/* Main Content Container */}
       <div className="relative z-10 max-w-7xl mx-auto">

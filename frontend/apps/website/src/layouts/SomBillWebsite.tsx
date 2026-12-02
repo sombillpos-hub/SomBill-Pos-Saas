@@ -25,6 +25,7 @@ import {
 } from '../components/ui/PremiumPrimitives';
 import { Footer } from '../components/footer/Footer';
 import { AiSpotlightModal } from '../components/ui/AiSpotlightModal';
+import { SiteAmbientBackdrop } from '../components/ui/SiteAmbientBackdrop';
 import { parsePathname } from '../services/routing';
 import { SITE_CONFIG } from '../services/siteConfig';
 
@@ -316,10 +317,13 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
 
   return (
     <div
-      className={`sombill-website-shell min-h-screen flex flex-col selection:bg-[#f97316]/25 selection:text-[#f97316] ${
+      className={`sombill-website-shell relative min-h-screen flex flex-col selection:bg-[#f97316]/25 selection:text-[#f97316] ${
         darkMode ? 'dark-theme' : 'light-theme'
       }`}
     >
+      {/* Site-Wide Interactive Constellation Particles & Sculptural Aurora Canvas */}
+      <SiteAmbientBackdrop darkMode={darkMode} />
+
       {/* Top 3px Shimmering Scroll Progress Bar */}
       <ScrollProgressBar />
 

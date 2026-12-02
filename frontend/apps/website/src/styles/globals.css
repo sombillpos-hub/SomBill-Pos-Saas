@@ -3946,3 +3946,149 @@
     0 28px 72px -24px rgba(28, 25, 23, 0.12),
     0 1px 0 rgba(255, 255, 255, 0.95) inset;
 }
+
+/* ============================================================================
+   SITE-WIDE AMBIENT BACKDROP, CONSTELLATION PARTICLES & SECTION DEPTH
+   ============================================================================ */
+
+@keyframes ambientOrbFloatA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(48px, 34px, 0) scale(1.08);
+  }
+}
+
+@keyframes ambientOrbFloatB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-56px, -30px, 0) scale(1.1);
+  }
+}
+
+@keyframes ambientOrbFloatC {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(32px, -42px, 0) scale(1.06);
+  }
+}
+
+/* Keep main content and footer cleanly layered above the fixed ambient canvas */
+.sombill-website-shell > main,
+.sombill-website-shell > footer {
+  position: relative;
+  z-index: 10;
+}
+
+/* Let Hero sections reveal the global interactive constellation particles behind them */
+.flagship-hero-shell {
+  background:
+    radial-gradient(90% 80% at 78% 18%, rgba(220, 38, 38, 0.16) 0%, rgba(249, 115, 22, 0.07) 42%, transparent 72%),
+    radial-gradient(70% 60% at 12% 85%, rgba(249, 115, 22, 0.09) 0%, transparent 65%),
+    linear-gradient(180deg, rgba(7, 4, 6, 0.42) 0%, rgba(11, 6, 9, 0.25) 65%, transparent 100%);
+}
+
+.light-theme .flagship-hero-shell {
+  background:
+    radial-gradient(75% 75% at 82% 22%, rgba(249, 115, 22, 0.12) 0%, rgba(220, 38, 38, 0.05) 45%, transparent 74%),
+    radial-gradient(60% 55% at 10% 90%, rgba(245, 158, 11, 0.08) 0%, transparent 65%),
+    linear-gradient(180deg, rgba(251, 250, 248, 0.55) 0%, rgba(246, 243, 238, 0.28) 60%, transparent 100%);
+}
+
+/* Full-Site Architectural Dot/Grid Mesh */
+.site-ambient-grid {
+  background-image:
+    radial-gradient(rgba(249, 115, 22, 0.14) 1px, transparent 1px),
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 64px 64px, 64px 64px, 64px 64px;
+  opacity: 0.7;
+}
+
+.light-theme .site-ambient-grid {
+  background-image:
+    radial-gradient(rgba(234, 88, 12, 0.16) 1px, transparent 1px),
+    linear-gradient(to right, rgba(28, 25, 23, 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(28, 25, 23, 0.032) 1px, transparent 1px);
+  opacity: 0.85;
+}
+
+/* Sculptural Drifting Aurora Clouds */
+.site-ambient-orb {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.site-ambient-orb-1 {
+  top: -10%;
+  left: -8%;
+  width: 540px;
+  height: 540px;
+  background: radial-gradient(circle, rgba(220, 38, 38, 0.2) 0%, rgba(249, 115, 22, 0.08) 46%, transparent 72%);
+  filter: blur(90px);
+  animation: ambientOrbFloatA 18s ease-in-out infinite;
+}
+
+.site-ambient-orb-2 {
+  top: 28%;
+  right: -10%;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(249, 115, 22, 0.18) 0%, rgba(251, 191, 36, 0.07) 48%, transparent 74%);
+  filter: blur(100px);
+  animation: ambientOrbFloatB 22s ease-in-out infinite;
+}
+
+.site-ambient-orb-3 {
+  bottom: -14%;
+  left: 28%;
+  width: 560px;
+  height: 560px;
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.14) 0%, rgba(220, 38, 38, 0.07) 48%, transparent 74%);
+  filter: blur(95px);
+  animation: ambientOrbFloatC 20s ease-in-out infinite;
+}
+
+.light-theme .site-ambient-orb-1 {
+  background: radial-gradient(circle, rgba(249, 115, 22, 0.15) 0%, rgba(220, 38, 38, 0.06) 46%, transparent 72%);
+}
+
+.light-theme .site-ambient-orb-2 {
+  background: radial-gradient(circle, rgba(234, 88, 12, 0.13) 0%, rgba(245, 158, 11, 0.07) 48%, transparent 74%);
+}
+
+.light-theme .site-ambient-orb-3 {
+  background: radial-gradient(circle, rgba(220, 38, 38, 0.09) 0%, rgba(249, 115, 22, 0.06) 48%, transparent 74%);
+}
+
+.site-ambient-vignette {
+  background: radial-gradient(ellipse 95% 90% at 50% 45%, transparent 55%, rgba(0, 0, 0, 0.35) 100%);
+}
+
+.light-theme .site-ambient-vignette {
+  background: radial-gradient(ellipse 95% 90% at 50% 45%, transparent 62%, rgba(28, 25, 23, 0.05) 100%);
+}
+
+/* Soft glass translucency on lower section containers so particles softly glow behind cards */
+.light-theme .ai-studio-shell,
+.light-theme .horn-trust-stage {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.84) 0%, rgba(250, 248, 245, 0.8) 100%);
+}
+
+.dark-theme .ai-studio-shell,
+.dark-theme .horn-trust-stage {
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
