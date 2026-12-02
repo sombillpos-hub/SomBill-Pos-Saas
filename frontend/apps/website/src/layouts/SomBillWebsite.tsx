@@ -353,33 +353,28 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
           </div>
 
           <div className="nb-inner">
-            {/* Zone 1: Crisp 3D Brand Emblem */}
-            <button type="button" onClick={() => handleNavigate({ type: 'home' })} className="nb-logo-btn group">
-              <div className="relative w-9 h-9 rounded-xl p-[1.5px] bg-gradient-to-br from-[#dc2626] via-[#f97316] to-[#fbbf24] shadow-[0_8px_20px_-6px_rgba(220,38,38,0.5)] group-hover:scale-105 transition-transform">
+            {/* Zone 1: Brand Wordmark with Spinning Conic Glow Ring */}
+            <button type="button" onClick={() => handleNavigate({ type: 'home' })} className="nb-logo-btn">
+              <div className="nb-logo-icon-wrap">
                 <img
                   src="/images/sombill-logo.jpeg"
                   alt="SomBill Logo"
                   referrerPolicy="no-referrer"
-                  className="w-full h-full rounded-[10px] object-cover block"
+                  className="relative z-10 w-9 h-9 rounded-[10px] object-cover block"
                 />
               </div>
-              <div className="flex flex-col text-left">
-                <span className="flex items-center gap-1.5 text-[19px] font-extrabold tracking-[-0.03em] text-white [.light-theme_&]:text-stone-950 leading-none">
-                  <span>
-                    Som<span className="text-[#f97316]">Bill</span>
-                  </span>
-                  <span className="px-1.5 py-0.5 rounded-md bg-[#f97316]/15 border border-[#f97316]/35 text-[9px] font-mono font-extrabold text-[#f97316] leading-none">
-                    OS
-                  </span>
+              <div className="flex flex-col">
+                <span className="text-xl font-extrabold tracking-tight text-white [.light-theme_&]:text-slate-900 leading-none">
+                  Som<span className="text-[#f97316]">Bill</span>
                 </span>
-                <span className="text-[9.5px] font-mono uppercase tracking-[0.16em] text-slate-400 [.light-theme_&]:text-stone-500 mt-1 leading-none">
-                  Hospitality
+                <span className="text-[10.5px] font-mono uppercase tracking-widest text-slate-400 [.light-theme_&]:text-slate-500 mt-0.5">
+                  Hospitality OS
                 </span>
               </div>
             </button>
 
-            {/* Zone 2: Floating Center Navigation Dock with Framer Motion Sliding Pill */}
-            <nav className="nb-links" aria-label="Primary Navigation">
+            {/* Zone 2: Balanced Center Navigation Links (.nb-links & .nb-link) */}
+            <nav className="nb-links">
               {[
                 {
                   id: 'home' as const,
@@ -390,21 +385,21 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
                 },
                 {
                   id: 'product' as const,
-                  label: lang === 'so' ? 'Adeegyada' : 'Product',
+                  label: lang === 'so' ? 'Adeegyada (13)' : 'Product',
                   hasDropdown: true,
                   onClick: () => setOpenMegaMenu(openMegaMenu === 'product' ? null : 'product'),
                   onEnter: () => setOpenMegaMenu('product'),
                 },
                 {
                   id: 'solutions' as const,
-                  label: lang === 'so' ? 'Xalka' : 'Solutions',
+                  label: lang === 'so' ? 'Xalka Ganacsiga' : 'Solutions',
                   hasDropdown: true,
                   onClick: () => setOpenMegaMenu(openMegaMenu === 'solutions' ? null : 'solutions'),
                   onEnter: () => setOpenMegaMenu('solutions'),
                 },
                 {
                   id: 'resources' as const,
-                  label: lang === 'so' ? 'Agabka' : 'Resources',
+                  label: lang === 'so' ? 'Agabka & Aqoon' : 'Resources',
                   hasDropdown: true,
                   onClick: () => setOpenMegaMenu(openMegaMenu === 'resources' ? null : 'resources'),
                   onEnter: () => setOpenMegaMenu('resources'),
@@ -431,21 +426,25 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
                     type="button"
                     onClick={item.onClick}
                     onMouseEnter={item.onEnter}
-                    className={`nb-flagship-link ${isActive ? 'is-active' : ''}`}
+                    className={`nb-link ${isActive ? 'is-active' : ''}`}
                   >
-                    {isActive && (
-                      <motion.span
-                        layoutId="nb-flagship-pill"
-                        className="nb-flagship-active-pill"
-                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                      />
-                    )}
-                    <span className="relative z-10">{item.label}</span>
+                    <span>{item.label}</span>
                     {item.hasDropdown && (
                       <ChevronDown
-                        className={`relative z-10 w-3.5 h-3.5 transition-transform duration-200 ${
-                          openMegaMenu === item.id ? 'rotate-180 text-[#f97316]' : 'opacity-70'
+                        className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                          openMegaMenu === item.id ? 'rotate-180 text-[#f97316]' : ''
                         }`}
+                      />
+                    )}
+                    {isActive && (
+                      <motion.span
+                        layoutId="nb-underline"
+                        className="absolute left-3 right-3 -bottom-0.5 h-[2px] rounded-full"
+                        style={{
+                          background: 'linear-gradient(90deg, #dc2626, #f97316)',
+                          boxShadow: '0 0 12px rgba(249, 115, 22, 0.8)',
+                        }}
+                        transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                       />
                     )}
                   </button>
@@ -453,88 +452,152 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
               })}
             </nav>
 
-            {/* Zone 3: Precision Unified Action Cluster (All Controls Uniform h-9 / rounded-xl) */}
+            {/* Zone 3 (.nb-actions):
+                Group A (Utility Switchers): [EN / SO Switcher] + [Orbital Theme Toggle]
+                Vertical Glass Divider (.nb-action-divider)
+                Group B (Action CTAs): [Launch Live OS] + [Log In] + [Request Demo]
+            */}
             <div className="nb-actions">
-              {/* Compact Utility Micro-Group: AI ⌘K + EN/SO + Theme Icon */}
-              <div className="hidden md:flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setSpotlightOpen(true)}
-                  aria-label="Open SomBill AI Spotlight"
-                  className="nb-util-btn px-2.5 gap-1.5"
+              {/* Group A.1: Hyper-Glass 3D Liquid Language Switcher (.nb-lang-hyper) */}
+              <div className="nb-lang-hyper" role="group" aria-label="Language Switcher">
+                <motion.span
+                  className="nb-lang-globe-orb"
+                  animate={{ rotate: lang === 'so' ? 180 : 0 }}
+                  transition={{ type: 'spring', stiffness: 320, damping: 22 }}
                 >
-                  <Sparkles className="w-3.5 h-3.5 text-[#f97316]" />
-                  <kbd className="text-[10.5px] font-mono font-bold">⌘K</kbd>
-                </button>
+                  <Globe size={12} />
+                </motion.span>
 
-                <button
-                  type="button"
-                  onClick={onToggleLang}
-                  title={lang === 'so' ? 'Switch to English' : 'U beddel Af-Soomaali'}
-                  aria-label="Toggle Language"
-                  className="nb-util-btn px-2.5 gap-1.5"
-                >
-                  <Globe className="w-3.5 h-3.5 text-[#f97316]" />
-                  <span className="text-[11px] font-mono font-extrabold">{lang.toUpperCase()}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={onToggleDarkMode}
-                  title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-                  aria-label={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-                  className="nb-util-btn w-9 px-0 justify-center"
-                >
-                  <motion.span
-                    key={darkMode ? 'moon' : 'sun'}
-                    initial={{ rotate: -60, scale: 0.7, opacity: 0 }}
-                    animate={{ rotate: 0, scale: 1, opacity: 1 }}
-                    transition={{ type: 'spring', stiffness: 360, damping: 22 }}
-                    className="inline-flex items-center justify-center"
-                  >
-                    {darkMode ? (
-                      <Moon className="w-4 h-4 text-amber-300" />
-                    ) : (
-                      <Sun className="w-4 h-4 text-[#ea580c]" />
-                    )}
-                  </motion.span>
-                </button>
+                {(['en', 'so'] as const).map((code) => {
+                  const isActive = lang === code;
+                  return (
+                    <button
+                      key={code}
+                      type="button"
+                      onClick={() => {
+                        if (lang !== code) onToggleLang();
+                      }}
+                      className={`nb-lang-option ${isActive ? 'is-active' : ''}`}
+                      data-no-gradient
+                    >
+                      {isActive && (
+                        <motion.span
+                          layoutId="sombill-lang-active"
+                          className="nb-lang-active-pill"
+                          transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                        />
+                      )}
+                      <span>{code.toUpperCase()}</span>
+                    </button>
+                  );
+                })}
               </div>
 
-              {/* Hairline Divider */}
-              <div className="hidden md:block w-px h-5 bg-white/12 [.light-theme_&]:bg-stone-300/80 mx-0.5" aria-hidden="true" />
+              {/* Group A.2: Contained Crazy Orbital Theme Toggle (.nb-theme-crazy) */}
+              <button
+                type="button"
+                className={`nb-theme-crazy ${!darkMode ? 'nb-theme-crazy--light' : ''}`}
+                onClick={onToggleDarkMode}
+                title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                aria-label={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                data-no-gradient
+              >
+                <div className="nb-tc-bg" />
+                <span className="nb-tc-track">
+                  <motion.span
+                    className="nb-tc-orb"
+                    animate={{
+                      x: !darkMode ? 32 : 0,
+                      rotate: !darkMode ? 180 : 0,
+                    }}
+                    transition={{ type: 'spring', stiffness: 350, damping: 25 }}
+                  >
+                    {darkMode ? (
+                      <Moon
+                        size={12}
+                        style={{
+                          color: '#fff',
+                          filter: 'drop-shadow(0 0 4px #f97316)',
+                        }}
+                      />
+                    ) : (
+                      <Sun
+                        size={12}
+                        style={{
+                          color: '#fff',
+                          filter: 'drop-shadow(0 0 4px #fef08a)',
+                        }}
+                      />
+                    )}
+                    <div className="nb-tc-ring ring-1" />
+                    <div className="nb-tc-ring ring-2" />
+                  </motion.span>
+                </span>
+                <span className="nb-tc-icon nb-tc-moon">
+                  <Moon size={12} />
+                </span>
+                <span className="nb-tc-icon nb-tc-sun">
+                  <Sun size={12} />
+                </span>
+              </button>
 
-              {/* Unified Live OS / Log In Portal Button */}
+              {/* Subtle Vertical Glass Divider */}
+              <div className="nb-action-divider hidden sm:block" aria-hidden="true" />
+
+              {/* Group B.1: Launch Live OS Button (Uniform 36px height) */}
+              {/* Universal AI Spotlight Trigger (⌘K) */}
+              <button
+                type="button"
+                onClick={() => setSpotlightOpen(true)}
+                aria-label="Open SomBill AI Spotlight"
+                className="hidden md:inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-white/[0.06] [.light-theme_&]:bg-white border border-white/12 [.light-theme_&]:border-stone-200 hover:border-[#f97316]/60 text-xs font-semibold text-slate-200 [.light-theme_&]:text-stone-700 transition-all cursor-pointer shrink-0"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-[#f97316]" />
+                <span>AI</span>
+                <kbd className="px-1.5 py-0.5 rounded bg-white/10 [.light-theme_&]:bg-stone-100 text-[10px] font-mono text-slate-300 [.light-theme_&]:text-stone-600">
+                  ⌘K
+                </kbd>
+              </button>
+
               <button
                 type="button"
                 onClick={() => setLoginModalOpen(true)}
-                title="Open Live POS Consoles & Staff Log In"
-                className="nb-util-btn px-3.5 gap-2 font-bold text-xs"
+                className="nb-live-os-btn btn-shimmer-sweep"
               >
-                <span className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_#10b981] animate-pulse shrink-0" />
-                <span>{lang === 'so' ? 'Live OS' : 'Live OS'}</span>
+                <span className="w-2 h-2 rounded-full bg-[#10b981] shadow-[0_0_8px_#10b981] animate-pulse shrink-0" />
+                <span>{lang === 'so' ? 'Live OS' : 'Launch Live OS'}</span>
               </button>
 
-              {/* Signature Primary CTA */}
+              {/* Group B.2: Log In Button (.nb-login-btn, Uniform 36px height) */}
+              <button
+                type="button"
+                onClick={() => setLoginModalOpen(true)}
+                className="nb-login-btn hidden sm:inline-flex"
+              >
+                <span>{lang === 'so' ? 'Gal (Log In)' : 'Log In'}</span>
+              </button>
+
+              {/* Group B.3: Request Demo Button (.nb-signup-btn, Uniform 36px height) */}
               <button
                 type="button"
                 onClick={() => {
                   setDemoSubmitted(false);
                   setDemoModalOpen(true);
                 }}
-                className="flagship-primary-btn h-9 px-4 rounded-xl text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap shrink-0"
+                className="nb-signup-btn"
               >
-                <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                <span>{lang === 'so' ? 'Dalbo Demo' : 'Request Demo'}</span>
+                <span className="nb-signup-shine" />
+                <Sparkles className="w-3.5 h-3.5 relative z-10 shrink-0" />
+                <span className="relative z-10">{lang === 'so' ? 'Dalbo Demo' : 'Request Demo'}</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen((v) => !v)}
                 aria-label="Toggle Mobile Menu"
-                className="xl:hidden w-9 h-9 rounded-xl nb-util-btn justify-center shrink-0"
+                className="xl:hidden p-2 rounded-xl bg-white/5 border border-white/10 text-white [.light-theme_&]:text-slate-900 cursor-pointer shrink-0"
               >
-                {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+                {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
             </div>
           </div>
