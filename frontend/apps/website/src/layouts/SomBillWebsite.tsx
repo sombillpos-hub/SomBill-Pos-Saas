@@ -545,20 +545,6 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
               <div className="nb-action-divider hidden sm:block" aria-hidden="true" />
 
               {/* Group B.1: Launch Live OS Button (Uniform 36px height) */}
-              {/* Universal AI Spotlight Trigger (⌘K) */}
-              <button
-                type="button"
-                onClick={() => setSpotlightOpen(true)}
-                aria-label="Open SomBill AI Spotlight"
-                className="hidden md:inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-white/[0.06] [.light-theme_&]:bg-white border border-white/12 [.light-theme_&]:border-stone-200 hover:border-[#f97316]/60 text-xs font-semibold text-slate-200 [.light-theme_&]:text-stone-700 transition-all cursor-pointer shrink-0"
-              >
-                <Sparkles className="w-3.5 h-3.5 text-[#f97316]" />
-                <span>AI</span>
-                <kbd className="px-1.5 py-0.5 rounded bg-white/10 [.light-theme_&]:bg-stone-100 text-[10px] font-mono text-slate-300 [.light-theme_&]:text-stone-600">
-                  ⌘K
-                </kbd>
-              </button>
-
               <button
                 type="button"
                 onClick={() => setLoginModalOpen(true)}
