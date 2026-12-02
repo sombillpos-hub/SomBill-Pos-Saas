@@ -4189,3 +4189,111 @@
   filter: brightness(1.08);
   box-shadow: 0 10px 24px -8px color-mix(in srgb, var(--card-accent, #f97316) 45%, transparent);
 }
+
+/* ============================================================================
+   2026 3D ELEVATION FOR ALL REMAINING SECTIONS (FAQ, CTA, MARQUEE, WAALI, SIMULATORS)
+   ============================================================================ */
+
+/* Sculpted 3D Glass Finish for All .premium-waali-card & .cta-glass-card Containers */
+.premium-waali-card,
+.cta-glass-card {
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    0 28px 70px -22px rgba(0, 0, 0, 0.8),
+    0 1.5px 0 rgba(255, 255, 255, 0.14) inset;
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.35s ease;
+}
+
+.light-theme .premium-waali-card,
+.light-theme .cta-glass-card {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.92) 0%, rgba(250, 247, 243, 0.86) 100%);
+  border: 1px solid rgba(28, 25, 23, 0.1);
+  box-shadow:
+    0 26px 60px -22px rgba(28, 25, 23, 0.16),
+    0 8px 24px -14px rgba(234, 88, 12, 0.12),
+    0 2px 0 #ffffff inset;
+}
+
+/* Marquee Venue Cards & Inline Stat Cards — 3D Floating Bevel */
+.hero-stat-card {
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition:
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.hero-stat-card:hover {
+  transform: translateY(-4px) scale(1.015);
+  border-color: rgba(249, 115, 22, 0.5);
+  box-shadow:
+    0 22px 44px -16px rgba(0, 0, 0, 0.5),
+    0 10px 24px -10px rgba(249, 115, 22, 0.28);
+}
+
+.light-theme .hero-stat-card {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.94) 0%, rgba(250, 247, 243, 0.88) 100%);
+  border: 1px solid rgba(28, 25, 23, 0.1);
+  box-shadow:
+    0 16px 34px -16px rgba(28, 25, 23, 0.14),
+    0 2px 0 #ffffff inset;
+}
+
+/* 3D Sculpted FAQ Accordion Items & Support Callout */
+.faq-item-premium,
+.faq-support-callout {
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition:
+    transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.28s ease,
+    box-shadow 0.3s ease;
+}
+
+.faq-item-premium:hover {
+  transform: translateY(-3px);
+  border-color: rgba(249, 115, 22, 0.45);
+}
+
+.faq-item-premium.open {
+  border-color: rgba(249, 115, 22, 0.55);
+  box-shadow:
+    0 24px 52px -18px rgba(0, 0, 0, 0.65),
+    0 10px 28px -12px rgba(249, 115, 22, 0.25);
+}
+
+.light-theme .faq-item-premium,
+.light-theme .faq-support-callout {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.94) 0%, rgba(250, 247, 243, 0.88) 100%);
+  border: 1px solid rgba(28, 25, 23, 0.1);
+  box-shadow:
+    0 16px 38px -18px rgba(28, 25, 23, 0.14),
+    0 2px 0 #ffffff inset;
+}
+
+.light-theme .faq-item-premium.open {
+  border-color: rgba(234, 88, 12, 0.5);
+  box-shadow:
+    0 22px 48px -18px rgba(28, 25, 23, 0.18),
+    0 10px 26px -12px rgba(234, 88, 12, 0.2),
+    0 2px 0 #ffffff inset;
+}
+
+/* 3D Pill Depth for City Filters & FAQ Category Filters */
+.horn-city-pill,
+.faq-filter-pill {
+  transition:
+    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.22s ease,
+    border-color 0.22s ease;
+}
+
+.horn-city-pill:hover,
+.faq-filter-pill:hover {
+  transform: translateY(-2px);
+}

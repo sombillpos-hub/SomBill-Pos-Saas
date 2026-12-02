@@ -18,6 +18,7 @@ import {
 import { HeroFlagshipSection } from '../../sections/HeroFlagshipSection';
 import { AiHospitalityArchitect } from '../../sections/AiHospitalityArchitect';
 import { AiMenuVoiceStudio } from '../../sections/AiMenuVoiceStudio';
+import { Card3DSurface } from '../../components/ui/Card3DSurface';
 import {
   AnimatedCounter,
   CourseShowcaseCard,
@@ -557,20 +558,19 @@ export const WebsiteHomePage: React.FC<SharedPageProps> = ({
                     icon: 'payments',
                   },
                 ].map((item, idx) => (
-                  <div
-                    key={item.num}
-                    className="hero-stat-card"
-                    style={{ '--laser-color': getAccentByIndex(idx) } as React.CSSProperties}
-                  >
-                    <div className="stat-card-glow" style={{ background: getAccentByIndex(idx) }} />
-                    <TintedIcon icon={item.icon} index={idx} size="sm" />
-                    <div className="relative z-10">
-                      <div className="font-bold text-sm text-white [.light-theme_&]:text-slate-900">
-                        {item.num}. {item.title}
+                  <Card3DSurface key={item.num} accentColor={getAccentByIndex(idx)} tiltMax={4} className="p-4 rounded-2xl">
+                    <div className="flex items-start gap-3.5">
+                      <TintedIcon icon={item.icon} index={idx} size="sm" />
+                      <div className="min-w-0">
+                        <div className="font-extrabold text-sm text-white [.light-theme_&]:text-stone-950">
+                          {item.num}. {item.title}
+                        </div>
+                        <p className="text-xs text-slate-300 [.light-theme_&]:text-stone-600 mt-1 leading-relaxed">
+                          {item.desc}
+                        </p>
                       </div>
-                      <p className="text-xs text-slate-400 [.light-theme_&]:text-slate-600 mt-1">{item.desc}</p>
                     </div>
-                  </div>
+                  </Card3DSurface>
                 ))}
               </div>
 
