@@ -649,3 +649,187 @@ html[data-sb-net='slow'] *::after {
   animation-duration: 0.01ms !important;
   transition-duration: 0.01ms !important;
 }
+
+/* ---- 8. 2026 God-Level Sidebar (Zero-Clipping Rhythm, 3D Sculpted Icon Cubes & Obsidian Ruby Active Pill) ---- */
+.sb-sidebar {
+  isolation: isolate;
+}
+
+.sb-sidebar-head {
+  z-index: 3;
+  flex-shrink: 0;
+}
+
+[data-sb-theme='light'] .sb-sidebar-head {
+  background:
+    radial-gradient(ellipse 90% 120% at 0% 0%, rgba(220, 38, 38, 0.09), transparent 70%),
+    #ffffff !important;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 4px 16px -8px rgba(15, 23, 42, 0.08);
+}
+
+[data-sb-theme='obsidian'] .sb-sidebar-head {
+  background:
+    radial-gradient(ellipse 90% 120% at 0% 0%, rgba(220, 38, 38, 0.24), transparent 70%),
+    #110509 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.6);
+}
+
+.sb-nav {
+  padding: 10px 10px 12px !important;
+  gap: 2px !important;
+}
+
+.sb-nav-section {
+  gap: 2px !important;
+}
+
+.sb-nav-group {
+  margin: 8px 8px 3px !important;
+  font-size: 0.6rem !important;
+  letter-spacing: 0.16em !important;
+}
+
+.sb-nav-group-btn {
+  margin-top: 7px !important;
+  margin-bottom: 2px !important;
+  padding: 4px 8px !important;
+  font-size: 0.6rem !important;
+}
+
+.sb-nav-divider {
+  margin: 7px 8px !important;
+}
+
+.sb-nav-link {
+  padding: 5px 9px !important;
+  gap: 9px !important;
+  border-radius: 12px !important;
+  font-size: 0.82rem !important;
+  font-weight: 600 !important;
+}
+
+/* 3D Sculpted Ceramic-Glass / Obsidian Icon Cubes */
+[data-sb-theme='light'] .sb-nav-ico {
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 9px !important;
+  background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%) !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  color: #475569 !important;
+  box-shadow:
+    0 3px 8px -2px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 #ffffff !important;
+}
+
+[data-sb-theme='obsidian'] .sb-nav-ico {
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 9px !important;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: rgba(248, 250, 252, 0.78) !important;
+  box-shadow:
+    0 4px 10px -4px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+
+[data-sb-theme='light'] .sb-nav-link:hover .sb-nav-ico {
+  background: linear-gradient(145deg, #fff7ed 0%, #ffedd5 100%) !important;
+  border-color: rgba(249, 115, 22, 0.35) !important;
+  color: #ea580c !important;
+  transform: translateY(-1px) scale(1.04);
+}
+
+[data-sb-theme='obsidian'] .sb-nav-link:hover .sb-nav-ico {
+  background: linear-gradient(145deg, rgba(249, 115, 22, 0.25) 0%, rgba(220, 38, 38, 0.16) 100%) !important;
+  border-color: rgba(249, 115, 22, 0.45) !important;
+  color: #fdba74 !important;
+  transform: translateY(-1px) scale(1.04);
+}
+
+/* Unified 2026 Obsidian Ruby 3D Active Pill + Left Glowing Indicator Bar (All 4 Dashboards) */
+[data-sb-theme='light'] .sb-app-root .sb-nav-link.active,
+[data-sb-theme='obsidian'] .sb-app-root .sb-nav-link.active {
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  background:
+    radial-gradient(90% 140% at 100% 0%, rgba(249, 115, 22, 0.32), transparent 65%),
+    linear-gradient(135deg, #21070e 0%, #14050a 58%, #2b0912 100%) !important;
+  border: 1px solid rgba(249, 115, 22, 0.44) !important;
+  box-shadow:
+    0 10px 24px -8px rgba(20, 5, 9, 0.46),
+    0 4px 14px -6px rgba(220, 38, 38, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+}
+
+.sb-nav-link.active::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fbbf24 0%, #f97316 55%, #dc2626 100%);
+  box-shadow: 0 0 10px rgba(251, 191, 36, 0.85);
+}
+
+[data-sb-theme='light'] .sb-app-root .sb-nav-link.active .sb-nav-ico,
+[data-sb-theme='obsidian'] .sb-app-root .sb-nav-link.active .sb-nav-ico {
+  background: linear-gradient(145deg, #ef4444 0%, #f97316 100%) !important;
+  border-color: rgba(253, 186, 116, 0.55) !important;
+  color: #ffffff !important;
+  box-shadow:
+    0 6px 14px -4px rgba(220, 38, 38, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+}
+
+/* Dedicated Logout Action Pill */
+.sb-nav-logout {
+  margin-top: 2px;
+}
+
+[data-sb-theme='light'] .sb-nav-logout {
+  color: #b91c1c !important;
+  background: rgba(220, 38, 38, 0.04) !important;
+  border-color: rgba(220, 38, 38, 0.12) !important;
+}
+
+[data-sb-theme='light'] .sb-nav-logout .sb-nav-ico {
+  background: linear-gradient(145deg, #fff1f2 0%, #ffe4e6 100%) !important;
+  border-color: rgba(220, 38, 38, 0.18) !important;
+  color: #dc2626 !important;
+}
+
+[data-sb-theme='light'] .sb-nav-logout:hover {
+  background: rgba(220, 38, 38, 0.1) !important;
+  border-color: rgba(220, 38, 38, 0.28) !important;
+}
+
+/* Sleek Control-Dock Footer */
+.sb-sidebar-foot {
+  padding: 8px 10px 10px !important;
+}
+
+[data-sb-theme='light'] .sb-sidebar-foot .sb-nav-link {
+  background: rgba(15, 23, 42, 0.035);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  justify-content: center;
+  font-weight: 700;
+}
+
+[data-sb-theme='obsidian'] .sb-sidebar-foot .sb-nav-link {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  justify-content: center;
+  font-weight: 700;
+}
+
+.sb-sidebar-note {
+  margin-top: 6px !important;
+  font-size: 0.62rem !important;
+  letter-spacing: 0.02em;
+  opacity: 0.78;
+}

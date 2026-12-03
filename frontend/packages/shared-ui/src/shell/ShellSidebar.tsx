@@ -132,7 +132,7 @@ export function ShellSidebar({
           className={cn('sb-nav-link sb-nav-logout', collapsed && 'sb-nav-link--collapsed')}
         >
           <span className="sb-nav-ico" aria-hidden>
-            <LogOut className="h-[16px] w-[16px]" />
+            <LogOut className="h-[15px] w-[15px]" />
           </span>
           {!collapsed && <span>Logout</span>}
         </button>
