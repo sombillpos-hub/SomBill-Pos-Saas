@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { revealIfStacked } from '@sombill/shared-hooks/useMediaQuery';
 import { useSearchParams } from 'react-router-dom';
-import { BellRing, Printer, Undo2 } from 'lucide-react';
+import { BellRing, CheckCircle2, Printer, Receipt, Undo2 } from 'lucide-react';
 import { useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
@@ -11,7 +11,7 @@ import { formatDateTime, formatMoney, PAYMENT_METHOD_LABEL } from '@sombill/shar
 import { orderBalance } from '@sombill/shared-utils/reports';
 import { cn } from '@sombill/shared-utils/cn';
 import type { Order, OrderItem, Payment } from '@sombill/shared-types/types';
-import { Badge, Card, EmptyState, ErrorState, PageHeader, Skeleton, type Tone } from '@sombill/shared-ui/ui/Feedback';
+import { Badge, Card, EmptyState, ErrorState, PageHeader, Skeleton, StatCard, type Tone } from '@sombill/shared-ui/ui/Feedback';
 import { Button } from '@sombill/shared-ui/ui/Button';
 import { ConfirmDialog } from '@sombill/shared-ui/ui/ConfirmDialog';
 import { useToast } from '@sombill/shared-ui/ui/Toast';
@@ -105,6 +105,11 @@ export default function BillsPage() {
     await Promise.all([detail.reload(), list.reload()]);
   };
 
+  const openOrders = list.data?.orders ?? [];
+  const requestedCount = openOrders.filter((x) => billState(x) === 'requested').length;
+  const openUnpaidCount = openOrders.filter((x) => x.payment_status !== 'paid').length;
+  const openBalanceTotal = openOrders.reduce((s, x) => s + orderBalance(x), 0);
+
   return (
     <div>
       <PageHeader
@@ -112,6 +117,34 @@ export default function BillsPage() {
         title="Bills"
         description="Request bills and follow the cashier’s progress. Payments are recorded only by the cashier."
       />
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <StatCard
+          loading={list.loading && !list.data}
+          label="Open unpaid bills"
+          value={openUnpaidCount}
+          tone="red"
+          icon={<Receipt className="h-5 w-5" />}
+        />
+        <StatCard
+          loading={list.loading && !list.data}
+          label="Bill requested"
+          value={requestedCount}
+          tone="orange"
+          icon={<BellRing className="h-5 w-5" />}
+        />
+        <StatCard
+          loading={list.loading && !list.data}
+          label="Total due on floor"
+          value={formatMoney(openBalanceTotal, r.currency)}
+          sub={
+            r.currency === 'USD'
+              ? `≈ ${Math.round(openBalanceTotal * 11800).toLocaleString('en-US')} SLSH`
+              : `${openOrders.length} active check${openOrders.length === 1 ? '' : 's'}`
+          }
+          tone="green"
+          icon={<CheckCircle2 className="h-5 w-5" />}
+        />
+      </div>
       {list.error ? (
         <div className="card">
           <ErrorState message={list.error} onRetry={list.reload} />
@@ -137,8 +170,10 @@ export default function BillsPage() {
                       }}
                       aria-current={x.id === selectedId}
                       className={cn(
-                        'flex min-h-[64px] w-full items-center justify-between gap-2 px-4 py-3 text-left',
-                        x.id === selectedId ? 'bg-orange-50' : 'hover:bg-slate-50',
+                        'flex min-h-[64px] w-full items-center justify-between gap-2 px-4 py-3 text-left transition',
+                        x.id === selectedId
+                          ? 'bg-orange-50 dark:bg-orange-500/15'
+                          : 'hover:bg-slate-50 dark:hover:bg-white/[0.04]',
                       )}
                     >
                       <span className="min-w-0">

@@ -29,6 +29,9 @@ import {
   fetchOpenShift,
   fetchOrdersBetween,
 } from '@sombill/api-client/orderData';
+import { AiFloorPulse } from '../components/AiFloorPulse';
+
+const SLSH_PER_USD = 11800;
 
 export default function WaiterDashboardPage() {
   const r = useRestaurant();
@@ -87,6 +90,12 @@ export default function WaiterDashboardPage() {
 
   const totalTables = (d?.available ?? 0) + (d?.occupied ?? 0);
   const floorPct = totalTables > 0 ? Math.round(((d?.occupied ?? 0) / totalTables) * 100) : 0;
+  const openBalance = (d?.mine ?? []).reduce(
+    (s, o) => s + Number(o.total) - Number(o.amount_paid) + Number(o.amount_refunded),
+    0,
+  );
+  const dualSlsh = (usd: number) =>
+    r.currency === 'USD' ? `≈ ${Math.round(usd * SLSH_PER_USD).toLocaleString('en-US')} SLSH` : undefined;
 
   return (
     <div>
@@ -179,6 +188,14 @@ export default function WaiterDashboardPage() {
         </div>
       ) : (
         <>
+          <AiFloorPulse
+            onShift={Boolean(d?.shift)}
+            readyCount={ready.length}
+            kitchenCount={pending.length}
+            billRequestsCount={bills.length}
+            availableTables={d?.available ?? 0}
+            occupiedTables={d?.occupied ?? 0}
+          />
           <section aria-label="My figures" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <StatCard
               loading={loading}
@@ -189,14 +206,19 @@ export default function WaiterDashboardPage() {
             />
             <StatCard
               loading={loading}
-              tone="orange"
+              tone="green"
               icon={<CheckCircle2 className="h-5 w-5" />}
               label="Completed today"
               value={d?.completedToday.length ?? 0}
-              sub={formatMoney(salesToday, r.currency)}
+              sub={
+                dualSlsh(salesToday)
+                  ? `${formatMoney(salesToday, r.currency)} · ${dualSlsh(salesToday)}`
+                  : formatMoney(salesToday, r.currency)
+              }
             />
             <StatCard
               loading={loading}
+              tone="green"
               icon={<LayoutGrid className="h-5 w-5" />}
               label="Available tables"
               value={d?.available ?? 0}
@@ -232,13 +254,8 @@ export default function WaiterDashboardPage() {
               loading={loading}
               icon={<Receipt className="h-5 w-5" />}
               label="My open balance"
-              value={formatMoney(
-                (d?.mine ?? []).reduce(
-                  (s, o) => s + Number(o.total) - Number(o.amount_paid) + Number(o.amount_refunded),
-                  0,
-                ),
-                r.currency,
-              )}
+              value={formatMoney(openBalance, r.currency)}
+              sub={dualSlsh(openBalance)}
             />
           </section>
           <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">

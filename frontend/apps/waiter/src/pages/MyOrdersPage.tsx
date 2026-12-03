@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { PlusCircle } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Flame, PlusCircle, Wallet } from 'lucide-react';
 import { useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
@@ -9,7 +9,7 @@ import { presetRange, rangeToIso, type DateRange } from '@sombill/shared-utils/d
 import { fetchTables } from '@sombill/api-client/queries';
 import { formatDate, formatMoney } from '@sombill/shared-utils/format';
 import type { Customer, Order, OrderStatus } from '@sombill/shared-types/types';
-import { Card, EmptyState, PageHeader } from '@sombill/shared-ui/ui/Feedback';
+import { Card, EmptyState, PageHeader, StatCard } from '@sombill/shared-ui/ui/Feedback';
 import { DataTable, Pagination, type Column } from '@sombill/shared-ui/ui/DataTable';
 import { DateRangeFilter, SearchInput, Tabs } from '@sombill/shared-ui/ui/Filters';
 import { OrderStatusBadge, PaymentStatusBadge } from '@sombill/shared-ui/ui/StatusBadges';
@@ -130,6 +130,16 @@ export default function MyOrdersPage() {
     { key: 'pay', header: 'Payment', cell: (o) => <PaymentStatusBadge s={o.payment_status} /> },
   ];
 
+  const allMine = q.data?.orders ?? [];
+  const activeCount = allMine.filter((o) =>
+    ['new', 'pending', 'accepted', 'preparing', 'ready', 'served'].includes(o.status),
+  ).length;
+  const readyCount = allMine.filter((o) => o.status === 'ready').length;
+  const unpaidCount = allMine.filter((o) => o.status !== 'cancelled' && o.payment_status !== 'paid').length;
+  const totalValue = allMine
+    .filter((o) => o.status !== 'cancelled')
+    .reduce((sum, o) => sum + Number(o.total || 0), 0);
+
   return (
     <div>
       <PageHeader
@@ -142,6 +152,40 @@ export default function MyOrdersPage() {
           </Button>
         }
       />
+      <div className="mb-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <StatCard
+          loading={q.loading && !q.data}
+          label="Active orders"
+          value={activeCount}
+          icon={<Flame className="h-5 w-5" />}
+        />
+        <StatCard
+          loading={q.loading && !q.data}
+          label="Ready to serve"
+          value={readyCount}
+          tone="green"
+          icon={<CheckCircle2 className="h-5 w-5" />}
+        />
+        <StatCard
+          loading={q.loading && !q.data}
+          label="Unpaid / partial"
+          value={unpaidCount}
+          tone="red"
+          icon={<AlertCircle className="h-5 w-5" />}
+        />
+        <StatCard
+          loading={q.loading && !q.data}
+          label="Order value"
+          value={formatMoney(totalValue, r.currency)}
+          sub={
+            r.currency === 'USD'
+              ? `≈ ${Math.round(totalValue * 11800).toLocaleString('en-US')} SLSH`
+              : `${allMine.length} orders in range`
+          }
+          tone="orange"
+          icon={<Wallet className="h-5 w-5" />}
+        />
+      </div>
       <Card bodyClassName="p-0">
         <div className="flex flex-col gap-3 border-b border-slate-100 p-4 xl:flex-row xl:items-center xl:justify-between">
           <SearchInput

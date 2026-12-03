@@ -123,6 +123,7 @@ export default function WaiterOrderDetailPage() {
         </Link>
       </div>
       <PageHeader
+        eyebrow="Table Service · Order Detail"
         title={`Order #${o.order_number}`}
         description={`${table ? `Table ${table.table_number}${table.name ? ` · ${table.name}` : ''} · ` : ''}${formatDateTime(o.created_at, r.timezone)} · ${staff.nameOf(o.waiter_id)}`}
         actions={

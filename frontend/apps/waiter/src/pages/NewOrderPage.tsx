@@ -287,6 +287,7 @@ export default function NewOrderPage() {
   return (
     <div className="flex flex-col">
       <PageHeader
+        eyebrow={addMode ? `Table Service · Order #${order?.order_number ?? ''}` : 'Table Service · New Order'}
         title={addMode ? `Add items to order #${order?.order_number ?? ''}` : 'New Order'}
         description={
           addMode

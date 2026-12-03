@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ConciergeBell } from 'lucide-react';
+import { CheckCircle2, ChefHat, Clock, ConciergeBell, Flame } from 'lucide-react';
 import { useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
@@ -9,7 +9,7 @@ import { fetchTables } from '@sombill/api-client/queries';
 import { formatDuration, ORDER_STATUS_LABEL } from '@sombill/shared-utils/format';
 import { cn } from '@sombill/shared-utils/cn';
 import type { Order, OrderStatus } from '@sombill/shared-types/types';
-import { EmptyState, ErrorState, PageHeader, Skeleton } from '@sombill/shared-ui/ui/Feedback';
+import { EmptyState, ErrorState, PageHeader, Skeleton, StatCard } from '@sombill/shared-ui/ui/Feedback';
 import { Button } from '@sombill/shared-ui/ui/Button';
 import { useToast } from '@sombill/shared-ui/ui/Toast';
 import { fetchActiveOrders, fetchItemsFor, itemsByOrder } from '@sombill/api-client/orderData';
@@ -64,7 +64,10 @@ export default function KitchenStatusPage() {
         title="Kitchen Status"
         description="Live preparation progress. Only kitchen staff change preparation status."
         actions={
-          <div className="flex rounded-lg border border-slate-200 bg-white p-0.5" data-sb="seg">
+          <div
+            className="flex rounded-xl border border-white/20 bg-white/10 p-0.5 backdrop-blur-md"
+            data-sb="seg"
+          >
             {[true, false].map((v) => (
               <button
                 key={String(v)}
@@ -73,8 +76,10 @@ export default function KitchenStatusPage() {
                 aria-pressed={mineOnly === v}
                 data-sb="seg-btn"
                 className={cn(
-                  'h-10 rounded-md px-4 text-sm font-semibold',
-                  mineOnly === v ? 'bg-brand-navy text-white' : 'text-slate-600',
+                  'h-10 rounded-lg px-4 text-sm font-semibold transition',
+                  mineOnly === v
+                    ? 'bg-gradient-to-r from-[#dc2626] to-[#f97316] text-white shadow-sm'
+                    : 'text-white/80 hover:text-white',
                 )}
               >
                 {v ? 'My orders' : 'All orders'}
@@ -83,6 +88,35 @@ export default function KitchenStatusPage() {
           </div>
         }
       />
+      <div className="mb-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <StatCard
+          loading={q.loading && !q.data}
+          label="Queued / accepted"
+          value={col('new').length + col('accepted').length}
+          icon={<Clock className="h-5 w-5" />}
+        />
+        <StatCard
+          loading={q.loading && !q.data}
+          label="Preparing"
+          value={col('preparing').length}
+          tone="orange"
+          icon={<Flame className="h-5 w-5" />}
+        />
+        <StatCard
+          loading={q.loading && !q.data}
+          label="Ready for pickup"
+          value={col('ready').length}
+          tone="green"
+          icon={<ChefHat className="h-5 w-5" />}
+        />
+        <StatCard
+          loading={q.loading && !q.data}
+          label="Served"
+          value={col('served').length}
+          tone="green"
+          icon={<CheckCircle2 className="h-5 w-5" />}
+        />
+      </div>
       {q.error ? (
         <div className="card">
           <ErrorState message={q.error} onRetry={q.reload} />
