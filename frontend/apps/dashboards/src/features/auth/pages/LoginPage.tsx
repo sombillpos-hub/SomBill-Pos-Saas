@@ -53,6 +53,20 @@ export function LoginPage() {
   const [caps, setCaps] = useState(false);
   const [remember, setRemember] = useState(true);
   const [emailFocus, setEmailFocus] = useState(false);
+  const [failCount, setFailCount] = useState(0);
+  const [lockUntil, setLockUntil] = useState(0);
+  const [lockLeft, setLockLeft] = useState(0);
+
+  useEffect(() => {
+    if (lockUntil <= Date.now()) {
+      setLockLeft(0);
+      return;
+    }
+    const update = () => setLockLeft(Math.max(0, Math.ceil((lockUntil - Date.now()) / 1000)));
+    update();
+    const id = setInterval(update, 1000);
+    return () => clearInterval(id);
+  }, [lockUntil]);
   const {
     register,
     handleSubmit,
@@ -88,12 +102,27 @@ export function LoginPage() {
 
   const onSubmit = async (v: LoginForm) => {
     setError(null);
+    if (lockLeft > 0) {
+      setError(`Too many failed attempts. Please wait ${lockLeft}s before trying again.`);
+      return;
+    }
     try {
       await signIn(v.email, v.password);
+      setFailCount(0);
+      setLockUntil(0);
       applyRememberMe(remember);
-      const from = (location.state as { from?: string } | null)?.from;
-      navigate(from && from !== '/login' ? from : '/', { replace: true });
+      const rawFrom = (location.state as { from?: string } | null)?.from;
+      const safeFrom =
+        typeof rawFrom === 'string' && rawFrom.startsWith('/') && !rawFrom.startsWith('//') && rawFrom !== '/login'
+          ? rawFrom
+          : '/';
+      navigate(safeFrom, { replace: true });
     } catch (e) {
+      const nextFails = failCount + 1;
+      setFailCount(nextFails);
+      if (nextFails >= 5) {
+        setLockUntil(Date.now() + 30_000);
+      }
       setError(e instanceof Error ? e.message : String(e));
     }
   };
