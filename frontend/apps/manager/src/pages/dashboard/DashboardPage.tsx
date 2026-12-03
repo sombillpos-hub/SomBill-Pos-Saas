@@ -47,6 +47,7 @@ import { Card, DashboardHero, ErrorState, StatCard, Badge, EmptyState } from '@s
 import { Button } from '@sombill/shared-ui/ui/Button';
 import { DateRangeFilter, Tabs } from '@sombill/shared-ui/ui/Filters';
 import { BarChart, ShareBars } from '@sombill/manager/components/BarChart';
+import { AiOperationsDigest } from '@sombill/manager/components/AiOperationsDigest';
 import { OrderStatusBadge, PaymentStatusBadge } from '@sombill/shared-ui/ui/StatusBadges';
 
 type ChartMode = 'daily' | 'weekly' | 'monthly';
@@ -56,6 +57,7 @@ export default function DashboardPage() {
   const navigate = useNavigate();
   const tz = r.timezone;
   const money = (n: number) => formatMoney(n, r.currency);
+  const slsh = (usd: number) => `≈ ${Math.round(usd * 11800).toLocaleString('en-US')} SLSH`;
   const [range, setRange] = useState<DateRange>(() => presetRange('today', tz));
   const [chartMode, setChartMode] = useState<ChartMode>('daily');
   const staff = useStaffDirectory(r.id);
@@ -219,7 +221,7 @@ export default function DashboardPage() {
               icon={<TrendingUp className="h-5 w-5" />}
               label="Gross sales"
               value={money(s?.gross_sales ?? 0)}
-              sub="Order totals, excl. cancelled"
+              sub={`${slsh(s?.gross_sales ?? 0)} · excl. cancelled`}
             />
             <StatCard
               loading={loading}
@@ -227,7 +229,7 @@ export default function DashboardPage() {
               icon={<Wallet className="h-5 w-5" />}
               label="Payments collected"
               value={money(s?.collected ?? 0)}
-              sub={`Net of refunds: ${money(s?.net_collected ?? 0)}`}
+              sub={`Net: ${money(s?.net_collected ?? 0)} · ${slsh(s?.collected ?? 0)}`}
             />
             <StatCard
               loading={loading}
@@ -235,7 +237,7 @@ export default function DashboardPage() {
               icon={<HandCoins className="h-5 w-5" />}
               label="Outstanding balances"
               value={money(s?.outstanding ?? 0)}
-              sub="Unpaid on orders in this period"
+              sub={`${slsh(s?.outstanding ?? 0)} unpaid`}
             />
             <StatCard
               loading={loading}
@@ -246,6 +248,20 @@ export default function DashboardPage() {
               sub="Recorded separately from sales"
             />
           </section>
+
+          {!loading && d && (
+            <AiOperationsDigest
+              summary={s}
+              orders={d.orders}
+              payments={d.payments}
+              lowStock={inv?.lowStock ?? []}
+              topDish={
+                popular[0] ? { name: popular[0].name, qty: popular[0].quantity, revenue: popular[0].revenue } : null
+              }
+              collectionPct={collectionPct}
+              money={money}
+            />
+          )}
 
           <section aria-label="Orders" className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
             <StatCard

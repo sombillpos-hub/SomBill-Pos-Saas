@@ -598,7 +598,7 @@ export default function ProductsPage() {
                           <button
                             type="button"
                             onClick={() => void toggleAvailable(p)}
-                            title="Click to toggle POS availability"
+                            title="Toggle availability"
                             className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold shadow-sm backdrop-blur-md transition ${
                               p.is_available
                                 ? 'bg-emerald-500/90 text-white hover:bg-emerald-600'

@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { Download, Printer } from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
+import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import { useStaffDirectory } from '@sombill/shared-hooks/useStaffDirectory';
 import { fetchAll, supabase } from '@sombill/api-client/supabase';
 import { presetRange, rangeToIso, type DateRange } from '@sombill/shared-utils/dates';
@@ -108,6 +109,7 @@ export default function ReportsPage() {
     ]);
     return { orders, payments, items, expenses, products, categories, inventory, tables, movements };
   }, [r.id, range.from, range.to, tz]);
+  useRealtime(['orders', 'payments', 'inventory_items', 'refunds'], r.id, () => void q.reload());
 
   const built = useMemo<Built | null>(() => {
     const d = q.data;

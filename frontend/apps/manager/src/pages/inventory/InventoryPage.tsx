@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -44,6 +45,7 @@ const PAGE = 25;
 
 export default function InventoryPage() {
   const r = useRestaurant();
+  const navigate = useNavigate();
   const toast = useToast();
   const money = (n: number) => formatMoney(n, r.currency);
   const [tab, setTab] = useState<'items' | 'movements'>('items');
@@ -167,9 +169,20 @@ export default function InventoryPage() {
         title="Inventory"
         description="Every stock change is recorded as a movement. Quantities can only change through receiving, adjustments, wastage, transfers or sales."
         actions={
-          <Button icon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>
-            New item
-          </Button>
+          <>
+            {val.lowStock.length > 0 && (
+              <Button
+                variant="secondary"
+                icon={<AlertTriangle className="h-4 w-4 text-brand-orange" />}
+                onClick={() => navigate('/manager/purchase-orders')}
+              >
+                Draft PO ({val.lowStock.length} low)
+              </Button>
+            )}
+            <Button icon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>
+              New item
+            </Button>
+          </>
         }
       />
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
