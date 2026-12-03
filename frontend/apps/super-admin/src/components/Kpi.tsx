@@ -16,19 +16,36 @@ export interface KpiProps {
   index?: number;
 }
 
+const CUBE_TONE: Record<NonNullable<KpiProps['tone']>, 'red' | 'orange' | 'green' | 'navy'> = {
+  red: 'red',
+  orange: 'orange',
+  amber: 'orange',
+  green: 'green',
+  purple: 'navy',
+  sky: 'navy',
+};
+
 export function Kpi({ label, value, sub, icon, tone = 'orange', trend, loading, index = 0 }: KpiProps) {
+  const cubeTone = CUBE_TONE[tone];
   return (
     <motion.div
-      className="sa-kpi card card-glass-archetype"
-      data-tone={tone}
+      className="sa-kpi sb-stat-3d card card-glass-archetype relative overflow-hidden"
+      data-tone={cubeTone}
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.05, duration: 0.35 }}
+      whileHover={{ y: -3 }}
+      transition={{ delay: index * 0.04, duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
     >
-      <div className="sa-kpi-icon" aria-hidden>
+      <span className="sb-stat-top-beam" aria-hidden />
+      <span className="sb-stat-corner-glow" aria-hidden />
+      <div
+        className="sb-icon-cube-3d relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
+        data-tone={cubeTone}
+        aria-hidden
+      >
         {icon}
       </div>
-      <div className="min-w-0 flex-1">
+      <div className="relative z-10 min-w-0 flex-1">
         <p className="sa-kpi-label">{label}</p>
         {loading ? (
           <Skeleton className="mt-2 h-7 w-28" />

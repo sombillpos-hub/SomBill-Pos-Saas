@@ -89,14 +89,16 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <PageHeader
         eyebrow="Security & Infra · Governance"
         title="Platform Controls"
         description="Group-wide settings. Each branch keeps its own Settings page for everything else."
       />
-      <Card
-        title="Group & exchange rates"
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+        <div className="xl:col-span-5">
+          <Card
+            title="Group & exchange rates"
         action={
           <Button icon={<Save className="h-4 w-4" />} loading={busy} onClick={saveGroup}>
             Save
@@ -161,10 +163,12 @@ export default function SettingsPage() {
             {error}
           </p>
         )}
-      </Card>
+          </Card>
+        </div>
 
-      <Card
-        title="Apply defaults to branches"
+        <div className="xl:col-span-7">
+          <Card
+            title="Apply defaults to branches"
         action={
           <Button
             variant="secondary"
@@ -284,7 +288,9 @@ export default function SettingsPage() {
             </div>
           </fieldset>
         </div>
-      </Card>
+          </Card>
+        </div>
+      </div>
       <ConfirmDialog
         open={confirm}
         title="Apply to branches?"
