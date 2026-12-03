@@ -104,7 +104,7 @@ export default function KitchenDisplayPage() {
   return (
     <div className="sb-app-root min-h-screen bg-[#0c0407] text-slate-100" data-sb-theme="obsidian">
       <AmbientBackdrop />
-      <div className="relative z-10 mx-auto max-w-[1600px] p-4 sm:p-6">
+      <div className="sb-page-enter relative z-10 mx-auto max-w-[1600px] p-4 sm:p-6">
         <PageHeader
           eyebrow={
             <span className="inline-flex items-center gap-2">

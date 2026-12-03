@@ -1094,6 +1094,11 @@ html[data-sb-net='slow'] *::after {
   animation: sb-row-glide 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.sa-gauge-bar > i {
+  transform-origin: left center;
+  animation: sb-bar-grow-x 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .sb-loader-orbit {
   border: 2px solid rgba(249, 115, 22, 0.35);
   box-shadow: 0 0 22px rgba(220, 38, 38, 0.28);
@@ -1112,10 +1117,27 @@ html[data-sb-net='slow'] *::after {
   .sb-page-enter .sa-kpi-grid > *,
   .sb-page-enter table tbody tr,
   .sb-chart-bar,
+  .sa-gauge-bar > i,
   .sb-num-reveal,
   .sb-skeleton-shimmer,
   .sb-skeleton-row,
-  .sb-loader-orbit {
+  @keyframes sb-bar-grow-x {
+  from {
+    opacity: 0.3;
+    transform: scaleX(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+.sa-gauge-bar > i {
+  transform-origin: left center;
+  animation: sb-bar-grow-x 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sb-loader-orbit {
     animation: none !important;
     transition: none !important;
   }

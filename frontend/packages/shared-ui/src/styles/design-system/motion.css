@@ -80,6 +80,16 @@
     transform: translateY(0) scale(1);
   }
 }
+@keyframes sb-bar-grow-x {
+  from {
+    opacity: 0.3;
+    transform: scaleX(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
 @keyframes sb-particle-drift {
   0% {
     transform: translate3d(0, 0, 0) scale(0.85);

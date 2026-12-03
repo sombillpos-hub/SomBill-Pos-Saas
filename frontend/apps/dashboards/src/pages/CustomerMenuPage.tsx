@@ -413,7 +413,7 @@ export default function CustomerMenuPage() {
         {q.loading && !q.data ? (
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className={cn('h-40 animate-pulse rounded-2xl', dark ? 'bg-white/5' : 'bg-slate-200/70')} />
+              <div key={i} className="sb-skeleton-shimmer h-40 rounded-2xl" />
             ))}
           </div>
         ) : filteredProducts.length === 0 ? (

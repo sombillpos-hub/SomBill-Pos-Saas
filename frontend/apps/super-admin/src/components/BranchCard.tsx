@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { BarChart3, MapPin, Phone, Zap } from 'lucide-react';
 import { Button } from '@sombill/shared-ui/ui/Button';
+import { AnimatedValue } from '@sombill/shared-ui/ui/AnimatedValue';
 import { formatMoney, formatNumber } from '@sombill/shared-utils/format';
 import { formatDuration } from '@sombill/shared-utils/format';
 import type { BranchSummary } from '../features/types';
@@ -41,7 +42,9 @@ export function BranchCard({ b, color, index = 0, onSwitch, onAudit }: Props) {
       )}
       <div className="sa-branch-rev">
         <span>Revenue</span>
-        <strong>{formatMoney(b.gross, b.currency)}</strong>
+        <strong>
+          <AnimatedValue value={formatMoney(b.gross, b.currency)} />
+        </strong>
         <small>
           {formatNumber(b.orders_count)} order{b.orders_count === 1 ? '' : 's'}
         </small>

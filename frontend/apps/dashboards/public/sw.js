@@ -4,7 +4,7 @@
  * - Uses Network-First for HTML navigation with cached shell fallback when offline.
  * - Never intercepts API mutations (/api/), Supabase realtime websockets, or Vite HMR sockets.
  */
-const CACHE_NAME = 'sombill-shell-v8';
+const CACHE_NAME = 'sombill-shell-v9';
 const STATIC_DESTINATIONS = new Set(['style', 'script', 'font', 'image']);
 const READ_CATALOG_PATHS = ['/rest/v1/categories', '/rest/v1/products', '/rest/v1/restaurant_tables'];
 
