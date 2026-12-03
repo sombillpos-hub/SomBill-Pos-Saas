@@ -85,6 +85,7 @@ export default function SupplierDetailPage() {
         </Link>
       </div>
       <PageHeader
+        eyebrow="Suppliers · Profile"
         title={s.name}
         description={[s.contact_person, s.phone, s.email].filter(Boolean).join(' · ') || 'No contact details'}
         actions={
@@ -110,21 +111,42 @@ export default function SupplierDetailPage() {
         <StatCard label="Paid to supplier" value={money(bal.paid)} tone="green" />
         <StatCard label="Outstanding balance" value={money(bal.balance)} tone="red" />
       </div>
-      {(s.address || s.notes) && (
-        <Card className="mt-6" title="Details">
-          <p className="text-sm text-slate-600">{s.address}</p>
-          {s.notes && <p className="mt-2 whitespace-pre-wrap text-sm text-slate-600">{s.notes}</p>}
+      <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
+        <Card title="Supplier details">
+          <dl className="space-y-2.5 text-sm">
+            <div className="flex justify-between gap-2">
+              <dt className="text-slate-500">Contact</dt>
+              <dd className="text-right font-medium">{s.contact_person || '—'}</dd>
+            </div>
+            <div className="flex justify-between gap-2">
+              <dt className="text-slate-500">Phone</dt>
+              <dd className="text-right font-medium">{s.phone || '—'}</dd>
+            </div>
+            <div className="flex justify-between gap-2">
+              <dt className="text-slate-500">Email</dt>
+              <dd className="truncate text-right font-medium">{s.email || '—'}</dd>
+            </div>
+            <div className="flex justify-between gap-2">
+              <dt className="text-slate-500">Address</dt>
+              <dd className="text-right font-medium">{s.address || '—'}</dd>
+            </div>
+          </dl>
+          {s.notes && (
+            <p className="mt-4 whitespace-pre-wrap rounded-xl bg-slate-50 p-3 text-xs text-slate-600 dark:bg-white/[0.04] dark:text-slate-300">
+              {s.notes}
+            </p>
+          )}
         </Card>
-      )}
-      <Card className="mt-6" title="Purchase history" bodyClassName="p-0">
-        <DataTable
-          columns={columns}
-          rows={pos}
-          rowKey={(p) => p.id}
-          onRowClick={(p) => navigate(`/purchase-orders/${p.id}`)}
-          empty={<EmptyState title="No purchase orders yet" />}
-        />
-      </Card>
+        <Card title="Purchase history" bodyClassName="p-0" className="xl:col-span-2">
+          <DataTable
+            columns={columns}
+            rows={pos}
+            rowKey={(p) => p.id}
+            onRowClick={(p) => navigate(`/purchase-orders/${p.id}`)}
+            empty={<EmptyState title="No purchase orders yet" />}
+          />
+        </Card>
+      </div>
       {editing && (
         <SupplierModal
           supplier={s}

@@ -74,9 +74,13 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="max-w-4xl">
-      <PageHeader title="My Profile" />
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+    <div className="w-full">
+      <PageHeader
+        eyebrow="Account · Security & Identity"
+        title="My Profile"
+        description="Manage your personal details, branch membership, and account security."
+      />
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card title="Employee">
           <dl className="space-y-2.5 text-sm">
             <div className="flex justify-between gap-2">
@@ -121,57 +125,55 @@ export default function ProfilePage() {
             Log out
           </Button>
         </Card>
-        <div className="space-y-6">
-          <Card title="Edit details">
-            <form onSubmit={pf.handleSubmit(saveProfile)} className="space-y-4" noValidate>
-              <Input
-                label="Full name"
-                {...pf.register('full_name')}
-                error={pf.formState.errors.full_name?.message}
-                className="h-11"
-              />
-              <Input
-                label="Phone"
-                type="tel"
-                {...pf.register('phone')}
-                error={pf.formState.errors.phone?.message}
-                className="h-11"
-              />
-              <p className="text-xs text-slate-500">Email, role and restaurant are managed by your manager.</p>
-              <Button
-                type="submit"
-                className="h-11"
-                loading={pf.formState.isSubmitting}
-                disabled={!pf.formState.isDirty}
-              >
-                Save
-              </Button>
-            </form>
-          </Card>
-          <Card title="Change password">
-            <form onSubmit={pw.handleSubmit(savePassword)} className="space-y-4" noValidate>
-              <Input
-                label="New password"
-                type="password"
-                autoComplete="new-password"
-                {...pw.register('password')}
-                error={pw.formState.errors.password?.message}
-                className="h-11"
-              />
-              <Input
-                label="Confirm password"
-                type="password"
-                autoComplete="new-password"
-                {...pw.register('confirm')}
-                error={pw.formState.errors.confirm?.message}
-                className="h-11"
-              />
-              <Button type="submit" variant="navy" className="h-11" loading={pw.formState.isSubmitting}>
-                Change password
-              </Button>
-            </form>
-          </Card>
-        </div>
+        <Card title="Edit details">
+          <form onSubmit={pf.handleSubmit(saveProfile)} className="space-y-4" noValidate>
+            <Input
+              label="Full name"
+              {...pf.register('full_name')}
+              error={pf.formState.errors.full_name?.message}
+              className="h-11"
+            />
+            <Input
+              label="Phone"
+              type="tel"
+              {...pf.register('phone')}
+              error={pf.formState.errors.phone?.message}
+              className="h-11"
+            />
+            <p className="text-xs text-slate-500">Email, role and restaurant are managed by your manager.</p>
+            <Button
+              type="submit"
+              className="h-11 w-full sm:w-auto"
+              loading={pf.formState.isSubmitting}
+              disabled={!pf.formState.isDirty}
+            >
+              Save
+            </Button>
+          </form>
+        </Card>
+        <Card title="Change password">
+          <form onSubmit={pw.handleSubmit(savePassword)} className="space-y-4" noValidate>
+            <Input
+              label="New password"
+              type="password"
+              autoComplete="new-password"
+              {...pw.register('password')}
+              error={pw.formState.errors.password?.message}
+              className="h-11"
+            />
+            <Input
+              label="Confirm password"
+              type="password"
+              autoComplete="new-password"
+              {...pw.register('confirm')}
+              error={pw.formState.errors.confirm?.message}
+              className="h-11"
+            />
+            <Button type="submit" variant="navy" className="h-11 w-full sm:w-auto" loading={pw.formState.isSubmitting}>
+              Change password
+            </Button>
+          </form>
+        </Card>
       </div>
       <ConfirmDialog
         open={confirmLogout}
