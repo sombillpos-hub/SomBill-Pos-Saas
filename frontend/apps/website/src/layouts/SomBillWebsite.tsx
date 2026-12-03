@@ -19,7 +19,6 @@ import { WebsiteResourceDetailPage } from '../pages/Resources/ResourceDetailPage
 import { WebsiteCompanyDetailPage } from '../pages/Company/CompanyDetailPage';
 import {
   ScrollProgressBar,
-  TintedIcon,
   getAccentByIndex,
   renderMappedLucideIcon,
 } from '../components/ui/PremiumPrimitives';
@@ -59,7 +58,6 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
 
   // Modals
   const [demoModalOpen, setDemoModalOpen] = useState(false);
-  const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [spotlightOpen, setSpotlightOpen] = useState(false);
 
   // Global Cmd+K / Ctrl+K AI Spotlight shortcut
@@ -545,23 +543,21 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
               <div className="nb-action-divider hidden sm:block" aria-hidden="true" />
 
               {/* Group B.1: Launch Live OS Button (Uniform 36px height) */}
-              <button
-                type="button"
-                onClick={() => setLoginModalOpen(true)}
+              <a
+                href={SITE_CONFIG.signInUrl}
                 className="nb-live-os-btn btn-shimmer-sweep"
               >
                 <span className="w-2 h-2 rounded-full bg-[#10b981] shadow-[0_0_8px_#10b981] animate-pulse shrink-0" />
                 <span>{lang === 'so' ? 'Live OS' : 'Launch Live OS'}</span>
-              </button>
+              </a>
 
               {/* Group B.2: Log In Button (.nb-login-btn, Uniform 36px height) */}
-              <button
-                type="button"
-                onClick={() => setLoginModalOpen(true)}
+              <a
+                href={SITE_CONFIG.signInUrl}
                 className="nb-login-btn hidden sm:inline-flex"
               >
                 <span>{lang === 'so' ? 'Gal (Log In)' : 'Log In'}</span>
-              </button>
+              </a>
 
               {/* Group B.3: Request Demo Button (.nb-signup-btn, Uniform 36px height) */}
               <button
@@ -761,14 +757,13 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
                       browser.
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setLoginModalOpen(true)}
+                  <a
+                    href={SITE_CONFIG.signInUrl}
                     className="nb-mega-footer-cta mt-4 w-full justify-center"
                   >
-                    <span>Open Role Switcher Portal</span>
+                    <span>{lang === 'so' ? 'Gal Akoonkaaga SomBill' : 'Sign In to SomBill'}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
+                  </a>
                 </div>
               </div>
             </motion.div>
@@ -875,13 +870,12 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
                 >
                   Pricing
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setLoginModalOpen(true)}
-                  className="btn-sombill-grad px-3 py-1.5 rounded-lg text-white text-xs font-bold"
+                <a
+                  href={SITE_CONFIG.signInUrl}
+                  className="btn-sombill-grad px-3 py-1.5 rounded-lg text-white text-xs font-bold inline-flex items-center"
                 >
-                  Launch Live POS / Apps
-                </button>
+                  {lang === 'so' ? 'Gal (Log In)' : 'Log In'}
+                </a>
                 {/* On phones the navbar has no room for "Request Demo", so it lives here (see .nb-signup-btn in globals.css). */}
                 <button
                   type="button"
@@ -1210,158 +1204,6 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
                   </button>
                 </form>
               )}
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* =====================================================================
-          MODAL 2: COMPACT FLAGSHIP LOG IN / LIVE WORKSPACE PORTAL
-         ===================================================================== */}
-      <AnimatePresence>
-        {loginModalOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setLoginModalOpen(false)}
-            className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4"
-          >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 14 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 14 }}
-              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-              onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-xl overflow-hidden rounded-[24px] p-5 sm:p-6 space-y-4 bg-[#0d070a]/95 [.light-theme_&]:bg-white/95 border border-white/12 [.light-theme_&]:border-stone-200/90 shadow-[0_32px_80px_-20px_rgba(0,0,0,0.8)] [.light-theme_&]:shadow-[0_32px_70px_-20px_rgba(28,25,23,0.28)] backdrop-blur-2xl text-white [.light-theme_&]:text-stone-950"
-            >
-              {/* Top Luminous Accent Rim */}
-              <div
-                className="pointer-events-none absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#dc2626] via-[#f97316] to-[#fbbf24]"
-                aria-hidden="true"
-              />
-
-              {/* Compact Header */}
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-xl overflow-hidden border border-white/15 [.light-theme_&]:border-stone-200 shadow-md shrink-0">
-                    <img src="/images/sombill-logo.jpeg" alt="SomBill" className="w-full h-full object-cover" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-widest text-[#f97316]">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                      <span>SomBill OS · Live Workspace Portal</span>
-                    </div>
-                    <h3 className="text-lg sm:text-xl font-extrabold tracking-tight mt-0.5 truncate">
-                      {lang === 'so' ? 'Dooro Console-ka aad Galayso' : 'Select a Live Console to Launch'}
-                    </h3>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setLoginModalOpen(false)}
-                  aria-label="Close portal modal"
-                  className="w-8 h-8 rounded-xl bg-white/[0.06] [.light-theme_&]:bg-stone-100 hover:bg-white/12 [.light-theme_&]:hover:bg-stone-200 border border-white/10 [.light-theme_&]:border-stone-200 text-slate-300 [.light-theme_&]:text-stone-600 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              {/* Primary Sign-In Action Banner (Compact Single Row) */}
-              <a
-                href={SITE_CONFIG.signInUrl}
-                className="flagship-primary-btn group flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl text-white transition-all"
-              >
-                <div className="min-w-0">
-                  <div className="font-extrabold text-sm leading-tight">
-                    {lang === 'so' ? 'Gal akoonkaaga SomBill' : 'Sign in to your SomBill account'}
-                  </div>
-                  <div className="text-[11px] text-white/80 mt-0.5 truncate">
-                    {lang === 'so'
-                      ? 'Maamulaha, khasnajiga, kabalaha iyo Group HQ'
-                      : 'Manager, Cashier, Waiter & Group HQ dashboards'}
-                  </div>
-                </div>
-                <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/18 backdrop-blur-sm text-xs font-extrabold shrink-0 group-hover:bg-white/25 transition-colors">
-                  <span>{lang === 'so' ? 'Gal' : 'Sign In'}</span>
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                </span>
-              </a>
-
-              {/* Subtle Divider */}
-              <div className="flex items-center gap-3">
-                <div className="h-px flex-1 bg-white/10 [.light-theme_&]:bg-stone-200" />
-                <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-400 [.light-theme_&]:text-stone-500">
-                  {lang === 'so' ? 'Ama tijaabi muuqaalada' : 'Or try interactive previews'}
-                </span>
-                <div className="h-px flex-1 bg-white/10 [.light-theme_&]:bg-stone-200" />
-              </div>
-
-              {/* Compact 2x2 3D Role Preview Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {[
-                  {
-                    mode: 'cashier' as const,
-                    title: 'Cashier POS',
-                    user: 'Hassan Bare · Terminal #02',
-                    desc: 'ZAAD/e-Dahab push, VAT & Z-Reports',
-                    icon: 'point_of_sale',
-                  },
-                  {
-                    mode: 'waiter' as const,
-                    title: 'Waiter & Floor POS',
-                    user: 'Mahamud Warsame · #04',
-                    desc: 'Visual floor map & guest buzzers',
-                    icon: 'table_restaurant',
-                  },
-                  {
-                    mode: 'manager' as const,
-                    title: 'Super Manager',
-                    user: 'Mohamed Sheikh · Branch',
-                    desc: 'KPIs, shifts, menu & staff roles',
-                    icon: 'storefront',
-                  },
-                  {
-                    mode: 'admin' as const,
-                    title: 'Main Admin HQ',
-                    user: 'Mahad · Sole Main Admin',
-                    desc: 'Multi-branch control & billing',
-                    icon: 'admin_panel_settings',
-                  },
-                ].map((app, idx) => {
-                  const accent = getAccentByIndex(idx);
-                  return (
-                    <button
-                      key={app.mode}
-                      type="button"
-                      onClick={() => {
-                        setLoginModalOpen(false);
-                        onLaunchLiveApp(app.mode);
-                      }}
-                      className="group relative text-left p-3.5 rounded-2xl bg-white/[0.04] [.light-theme_&]:bg-stone-50/90 hover:bg-white/[0.08] [.light-theme_&]:hover:bg-white border border-white/10 [.light-theme_&]:border-stone-200/90 hover:-translate-y-0.5 hover:shadow-lg transition-all cursor-pointer overflow-hidden"
-                      style={{ ['--card-accent' as string]: accent }}
-                    >
-                      <div
-                        className="pointer-events-none absolute inset-x-0 top-0 h-[2px] opacity-70 group-hover:opacity-100 transition-opacity"
-                        style={{ background: `linear-gradient(90deg, transparent, ${accent}, transparent)` }}
-                      />
-                      <div className="flex items-center justify-between gap-2 mb-2">
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <TintedIcon icon={app.icon} index={idx} size="sm" />
-                          <div className="min-w-0">
-                            <div className="font-extrabold text-[13px] text-white [.light-theme_&]:text-stone-950 truncate group-hover:text-[#f97316] transition-colors">
-                              {app.title}
-                            </div>
-                            <div className="text-[10px] font-mono text-[#f97316] truncate">{app.user}</div>
-                          </div>
-                        </div>
-                        <ArrowRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-[#f97316] group-hover:translate-x-0.5 transition-all shrink-0" />
-                      </div>
-                      <p className="text-[11px] text-slate-400 [.light-theme_&]:text-stone-600 truncate">{app.desc}</p>
-                    </button>
-                  );
-                })}
-              </div>
             </motion.div>
           </motion.div>
         )}
