@@ -45,6 +45,8 @@ export const OwnerRoute = () => <RoleRoute allow={['owner']} hq />;
 export const WaiterRoute = () => <RoleRoute allow={['waiter', 'manager']} />;
 // Managers may also use the Cashier POS (and approve refunds there).
 export const CashierRoute = () => <RoleRoute allow={['cashier', 'manager']} />;
+// Kitchen Display System (KDS) for kitchen staff and managers.
+export const KitchenRoute = () => <RoleRoute allow={['kitchen', 'manager', 'owner']} />;
 
 /** "/" – send each signed-in member to their app. */
 export function RoleHome() {

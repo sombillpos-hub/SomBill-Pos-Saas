@@ -6,6 +6,7 @@ import { AppLayout } from '@sombill/manager/layouts/AppLayout';
 import {
   CashierRoute,
   FullPageLoader,
+  KitchenRoute,
   ManagerRoute,
   OwnerRoute,
   RoleHome,
@@ -61,6 +62,7 @@ const ReceiptsPage = lazy(() => import('@sombill/cashier/pages/ReceiptsPage'));
 const RefundsPage = lazy(() => import('@sombill/cashier/pages/RefundsPage'));
 const ShiftPage = lazy(() => import('@sombill/cashier/pages/ShiftPage'));
 const PrintPage = lazy(() => import('@sombill/cashier/pages/PrintPage'));
+const KitchenDisplayPage = lazy(() => import('@/pages/KitchenDisplayPage'));
 const CustomerMenuPage = lazy(() => import('@/pages/CustomerMenuPage'));
 
 // Super Admin / Group HQ
@@ -105,6 +107,11 @@ export function AppRoutes() {
             <Route path="profile" element={<ProfilePage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
+        </Route>
+
+        {/* Kitchen Display System (KDS) */}
+        <Route element={<KitchenRoute />}>
+          <Route path="/kitchen" element={<KitchenDisplayPage />} />
         </Route>
 
         {/* Cashier POS */}
@@ -184,6 +191,8 @@ export function AppRoutes() {
             <Route path="/manager/expenses" element={<ExpensesPage />} />
             <Route path="/manager/reports" element={<ReportsPage />} />
             <Route path="/manager/settings" element={<SettingsPage />} />
+            <Route path="/manager/notifications" element={<NotificationsPage />} />
+            <Route path="/manager/profile" element={<ProfilePage />} />
 
             <Route path="/dashboard" element={<Navigate to="/manager" replace />} />
             <Route path="/orders" element={<OrdersPage />} />

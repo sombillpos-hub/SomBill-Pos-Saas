@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import {
   BellRing,
@@ -17,10 +17,11 @@ import {
   X,
 } from 'lucide-react';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
+import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import { friendlyError, supabase } from '@sombill/api-client/supabase';
-import { formatMoney } from '@sombill/shared-utils/format';
+import { formatMoney, ORDER_STATUS_LABEL } from '@sombill/shared-utils/format';
 import { cn } from '@sombill/shared-utils/cn';
-import type { Category, Product, RestaurantTable } from '@sombill/shared-types/types';
+import type { Category, OrderStatus, Product, RestaurantTable } from '@sombill/shared-types/types';
 import { Button } from '@sombill/shared-ui/ui/Button';
 import { useToast } from '@sombill/shared-ui/ui/Toast';
 
@@ -56,6 +57,18 @@ export default function CustomerMenuPage() {
     itemCount: number;
     placedAt: string;
   } | null>(null);
+
+  const orderStatusQ = useQuery(async () => {
+    if (!placedOrder?.id) return null;
+    const { data } = await supabase.from('orders').select('status').eq('id', placedOrder.id).maybeSingle();
+    return (data?.status as OrderStatus | undefined) ?? null;
+  }, [placedOrder?.id]);
+  const reloadOrderStatus = useCallback(() => void orderStatusQ.reload(), [orderStatusQ]);
+  useRealtime(['orders'], placedOrder?.id, reloadOrderStatus, {
+    filter: placedOrder?.id ? `id=eq.${placedOrder.id}` : undefined,
+    debounceMs: 300,
+  });
+  const liveOrderStatus: OrderStatus = orderStatusQ.data ?? 'new';
 
   const q = useQuery(async () => {
     const tablesRes = await supabase.from('restaurant_tables').select('*').is('archived_at', null);
@@ -333,8 +346,8 @@ export default function CustomerMenuPage() {
                     dark ? 'text-slate-300' : 'text-slate-600',
                   )}
                 >
-                  <span className="inline-flex items-center gap-1">
-                    <ChefHat className="h-3.5 w-3.5 text-orange-500" /> Preparing now
+                  <span className="inline-flex items-center gap-1 font-semibold text-orange-600 dark:text-amber-300">
+                    <ChefHat className="h-3.5 w-3.5 text-orange-500" /> {ORDER_STATUS_LABEL[liveOrderStatus]}
                   </span>
                   <span>·</span>
                   <span className="inline-flex items-center gap-1">

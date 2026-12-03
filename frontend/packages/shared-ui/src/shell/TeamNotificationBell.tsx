@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Popover } from 'radix-ui';
-import { Bell, CheckCheck, Radio, Send } from 'lucide-react';
+import { Bell, CheckCheck, Radio, Send, Volume2, VolumeX } from 'lucide-react';
 import { useAuth } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import { friendlyError, supabase, unwrap } from '@sombill/api-client/supabase';
 import { formatDateTime } from '@sombill/shared-utils/format';
+import { isSoundMuted, playNotificationChime, setSoundMuted } from '@sombill/shared-utils/sound';
 import { cn } from '@sombill/shared-utils/cn';
 import type { AppNotification, AppRole } from '@sombill/shared-types/types';
 import { Modal } from '../ui/Modal';
@@ -172,6 +173,7 @@ export function TeamNotificationBell({
   const navigate = useNavigate();
   const [pingOpen, setPingOpen] = useState(false);
   const [seenId, setSeenId] = useState<string | null>(null);
+  const [muted, setMuted] = useState(() => isSoundMuted());
 
   const q = useQuery(async () => {
     if (!uid) return [] as AppNotification[];
@@ -194,7 +196,10 @@ export function TeamNotificationBell({
     }
     if (first.id !== seenId) {
       setSeenId(first.id);
-      if (!first.read_at) toast.info(first.title);
+      if (!first.read_at) {
+        playNotificationChime(first.type === 'order_ready' ? 'ready' : 'alert');
+        toast.info(first.title);
+      }
     }
   }, [q.data]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -244,6 +249,19 @@ export function TeamNotificationBell({
             <div className="mb-2 flex items-center justify-between gap-2 px-1">
               <h3 className="!m-0">Live notifications</h3>
               <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !muted;
+                    setMuted(next);
+                    setSoundMuted(next);
+                  }}
+                  className="inline-flex items-center rounded-md p-1 text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10"
+                  title={muted ? 'Unmute notification chime' : 'Mute notification chime'}
+                  aria-label={muted ? 'Unmute notification chime' : 'Mute notification chime'}
+                >
+                  {muted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
+                </button>
                 {unread.length > 0 && (
                   <button
                     type="button"

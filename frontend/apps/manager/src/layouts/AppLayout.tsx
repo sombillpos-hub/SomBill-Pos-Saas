@@ -4,7 +4,7 @@ import { useHotkeys } from 'react-hotkeys-hook';
 import '@fontsource-variable/outfit';
 import '@fontsource-variable/jetbrains-mono';
 import { Link } from 'react-router-dom';
-import { BarChart3, Crown, Keyboard, Settings, Users } from 'lucide-react';
+import { BarChart3, Bell, Crown, Keyboard, Settings, UserCircle, Users } from 'lucide-react';
 import { HQ_HOME, useAuth } from '@sombill/shared-hooks/AuthContext';
 import { useSbTheme } from '@sombill/shared-hooks/useSbTheme';
 import { NAV_ITEMS, breadcrumbsFor } from './navigation';
@@ -153,6 +153,18 @@ export function AppLayout() {
               description: `Quick jump anywhere (${IS_MAC ? '⌘K' : 'Ctrl K'})`,
               icon: Keyboard,
               onClick: () => setPaletteOpen(true),
+            },
+            {
+              label: 'Live Notifications',
+              description: 'Alerts, broadcasts & team pings',
+              icon: Bell,
+              onClick: () => navigate('/manager/notifications'),
+            },
+            {
+              label: 'My Profile',
+              description: 'Account details & password',
+              icon: UserCircle,
+              onClick: () => navigate('/manager/profile'),
             },
             ...(isOwner
               ? [

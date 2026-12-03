@@ -48,7 +48,15 @@ const ROLE_PRIORITY: AppRole[] = ['manager', 'cashier', 'waiter', 'kitchen'];
 /** Home route for each role. */
 export const HQ_HOME = '/dashboard/super-admin';
 export function roleHome(role: SessionRole | null | undefined): string {
-  return role === 'owner' ? HQ_HOME : role === 'waiter' ? '/waiter' : role === 'cashier' ? '/cashier' : '/manager';
+  return role === 'owner'
+    ? HQ_HOME
+    : role === 'waiter'
+      ? '/waiter'
+      : role === 'cashier'
+        ? '/cashier'
+        : role === 'kitchen'
+          ? '/kitchen'
+          : '/manager';
 }
 const BRANCH_KEY = 'sombill.hq.branch';
 const isDev = Boolean(import.meta.env?.DEV) && import.meta.env?.MODE !== 'test' && !supabaseConfigured;
