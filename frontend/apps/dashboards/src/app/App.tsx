@@ -234,3 +234,20 @@ export default function App() {
     </ErrorBoundary>
   );
 }
+
+// Auto-recover seamlessly if a user's open tab requests a deleted JS chunk right after a new deployment.
+if (typeof window !== 'undefined') {
+  window.addEventListener('vite:preloadError', (event) => {
+    event.preventDefault();
+    try {
+      const key = 'sombill_chunk_reload_at';
+      const last = Number(sessionStorage.getItem(key) ?? 0);
+      if (Date.now() - last > 15_000) {
+        sessionStorage.setItem(key, String(Date.now()));
+        window.location.reload();
+      }
+    } catch {
+      window.location.reload();
+    }
+  });
+}

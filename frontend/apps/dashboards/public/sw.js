@@ -4,7 +4,7 @@
  * - Uses Network-First for HTML navigation with cached shell fallback when offline.
  * - Never intercepts API mutations (/api/), Supabase realtime websockets, or Vite HMR sockets.
  */
-const CACHE_NAME = 'sombill-shell-v12';
+const CACHE_NAME = 'sombill-shell-v13';
 const STATIC_DESTINATIONS = new Set(['style', 'script', 'font', 'image']);
 const READ_CATALOG_PATHS = ['/rest/v1/categories', '/rest/v1/products', '/rest/v1/restaurant_tables'];
 
@@ -41,7 +41,7 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         }),
-        new Promise<Response>((resolve, reject) => {
+        new Promise((resolve, reject) => {
           setTimeout(() => {
             void caches.match(request).then((cached) => (cached ? resolve(cached) : reject(new Error('timeout'))));
           }, 4000);
@@ -87,7 +87,10 @@ self.addEventListener('fetch', (event) => {
       caches.match(request).then((cached) => {
         const networkFetch = fetch(request)
           .then((res) => {
-            if (res.ok) {
+            const ct = res.headers.get('content-type') || '';
+            const isWrongHtml =
+              (request.destination === 'script' || request.destination === 'style') && ct.includes('text/html');
+            if (res.ok && !isWrongHtml) {
               const copy = res.clone();
               void caches.open(CACHE_NAME).then((c) => c.put(request, copy));
             }

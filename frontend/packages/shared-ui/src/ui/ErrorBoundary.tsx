@@ -11,6 +11,23 @@ interface State {
   message: string;
 }
 
+const CHUNK_ERROR_RE =
+  /Failed to fetch dynamically imported module|Importing a module script failed|Loading chunk .* failed|error loading dynamically imported module/i;
+const RELOAD_KEY = 'sombill_chunk_reload_at';
+
+function tryAutoRecoverChunkError(error: Error): boolean {
+  if (typeof window === 'undefined' || !CHUNK_ERROR_RE.test(error?.message ?? '')) return false;
+  try {
+    const last = Number(sessionStorage.getItem(RELOAD_KEY) ?? 0);
+    if (Date.now() - last < 15_000) return false;
+    sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
+    window.location.reload();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Global runtime ErrorBoundary so an unexpected exception on any POS tablet or browser
  * renders a clean recovery screen instead of a blank page.
@@ -23,6 +40,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
+    if (tryAutoRecoverChunkError(error)) return;
     captureException(error, { componentStack: info.componentStack });
     if (import.meta.env.DEV) {
       console.error('SomBill ErrorBoundary caught:', error, info);
