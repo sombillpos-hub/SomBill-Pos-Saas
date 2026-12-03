@@ -34,45 +34,205 @@
   filter: blur(85px);
 }
 
-/* ---- 2. 3D Spatial Hero & Page Banners -------------------------------------------------------------------------- */
+/* ---- 2. 2026 GOD-LEVEL OBSIDIAN RUBY 3D BANNERS (ALL 13 SECTIONS — RAZOR-SHARP CONTRAST) ------------------------ */
+@keyframes sbBannerComet {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(320%);
+  }
+}
+
+@keyframes sbBannerFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate3d(10px, -16px, 0) scale(1.35);
+    opacity: 0.95;
+  }
+}
+
+@keyframes sbBannerOrbDrift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-24px, 14px, 0) scale(1.12);
+  }
+}
+
+@keyframes sbBannerSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .sb-hero-3d {
   position: relative;
   overflow: hidden;
-  border-radius: 24px;
-  backdrop-filter: blur(20px) saturate(140%);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
-  transition: box-shadow 0.3s ease, border-color 0.3s ease;
-}
-
-[data-sb-theme='light'] .sb-hero-3d {
+  border-radius: 26px;
+  color: #ffffff;
   background:
-    radial-gradient(80% 100% at 92% 0%, rgba(249, 115, 22, 0.13) 0%, rgba(220, 38, 38, 0.04) 48%, transparent 74%),
-    linear-gradient(155deg, rgba(255, 255, 255, 0.94) 0%, rgba(250, 247, 243, 0.88) 100%);
-  border: 1px solid rgba(28, 25, 23, 0.09);
+    radial-gradient(65% 120% at 88% 12%, rgba(249, 115, 22, 0.38) 0%, rgba(220, 38, 38, 0.22) 38%, transparent 72%),
+    radial-gradient(55% 110% at 8% 92%, rgba(220, 38, 38, 0.3) 0%, transparent 65%),
+    linear-gradient(135deg, #1b070c 0%, #120509 48%, #0a0306 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
   box-shadow:
-    0 24px 56px -22px rgba(28, 25, 23, 0.15),
-    0 8px 22px -12px rgba(234, 88, 12, 0.12),
-    0 2px 0 #ffffff inset;
+    0 28px 68px -20px rgba(15, 5, 10, 0.55),
+    0 12px 30px -14px rgba(220, 38, 38, 0.32),
+    0 1.5px 0 rgba(255, 255, 255, 0.2) inset !important;
+  transition:
+    box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.35s ease;
 }
 
-[data-sb-theme='obsidian'] .sb-hero-3d {
-  background:
-    radial-gradient(80% 100% at 92% 0%, rgba(220, 38, 38, 0.2) 0%, rgba(249, 115, 22, 0.08) 48%, transparent 76%),
-    linear-gradient(155deg, rgba(22, 12, 17, 0.92) 0%, rgba(11, 6, 9, 0.96) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.11);
+.sb-hero-3d:hover {
+  border-color: rgba(249, 115, 22, 0.52) !important;
   box-shadow:
-    0 28px 70px -22px rgba(0, 0, 0, 0.82),
-    0 1.5px 0 rgba(255, 255, 255, 0.14) inset;
+    0 34px 78px -18px rgba(15, 5, 10, 0.68),
+    0 18px 40px -14px rgba(249, 115, 22, 0.42),
+    0 1.5px 0 rgba(255, 255, 255, 0.28) inset !important;
 }
 
+/* Crisp White Typography & Luminous Glass Buttons Inside All Banners (Light & Dark Modes) */
+.sb-hero-3d .sb-hero-title {
+  color: #ffffff !important;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+}
+
+.sb-hero-3d .sb-hero-desc {
+  color: rgba(241, 245, 249, 0.84) !important;
+}
+
+.sb-hero-3d .sb-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(251, 191, 36, 0.32) !important;
+  color: #fde68a !important;
+  backdrop-filter: blur(10px);
+}
+
+.sb-hero-3d [data-variant='secondary'] {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  backdrop-filter: blur(10px);
+}
+
+.sb-hero-3d [data-variant='secondary']:hover {
+  background: rgba(255, 255, 255, 0.2) !important;
+  border-color: rgba(251, 191, 36, 0.6) !important;
+  transform: translateY(-1px);
+}
+
+.sb-hero-3d .sb-hero-aside {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  backdrop-filter: blur(16px);
+  border-radius: 18px;
+  padding: 16px 18px;
+  box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.5);
+}
+
+/* Traveling Top Laser Beam + Comet */
 .sb-hero-top-beam {
   position: absolute;
   inset-inline: 0;
   top: 0;
   height: 2.5px;
-  background: linear-gradient(90deg, transparent 4%, #dc2626 32%, #f97316 58%, #fbbf24 82%, transparent 96%);
-  opacity: 0.9;
+  background: linear-gradient(90deg, transparent 4%, #dc2626 30%, #f97316 55%, #fbbf24 80%, transparent 96%);
+  overflow: hidden;
   pointer-events: none;
+  z-index: 20;
+}
+
+.sb-hero-top-beam::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 32%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, #ffffff, #fde047, transparent);
+  animation: sbBannerComet 4.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Inside-Banner Perspective Grid, Drifting Aurora Orbs, Orbital Ring & Floating Particles */
+.sb-banner-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(rgba(251, 191, 36, 0.24) 1px, transparent 1px),
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 32px 32px, 32px 32px, 32px 32px;
+  mask-image: radial-gradient(ellipse 90% 90% at 65% 50%, #000 40%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 90% at 65% 50%, #000 40%, transparent 100%);
+  z-index: 1;
+}
+
+.sb-banner-orb {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  z-index: 1;
+  animation: sbBannerOrbDrift 10s ease-in-out infinite;
+}
+
+.sb-banner-orb--a {
+  top: -70px;
+  right: 8%;
+  width: 260px;
+  height: 260px;
+  background: radial-gradient(circle, rgba(249, 115, 22, 0.42) 0%, rgba(220, 38, 38, 0.14) 52%, transparent 74%);
+  filter: blur(42px);
+}
+
+.sb-banner-orb--b {
+  bottom: -90px;
+  left: 14%;
+  width: 240px;
+  height: 240px;
+  background: radial-gradient(circle, rgba(220, 38, 38, 0.34) 0%, rgba(251, 191, 36, 0.12) 52%, transparent 74%);
+  filter: blur(46px);
+  animation-delay: -5s;
+}
+
+.sb-banner-ring {
+  position: absolute;
+  right: -48px;
+  top: -68px;
+  width: 260px;
+  height: 260px;
+  border-radius: 9999px;
+  border: 1px dashed rgba(251, 191, 36, 0.22);
+  pointer-events: none;
+  z-index: 1;
+  animation: sbBannerSpin 34s linear infinite;
+}
+
+.sb-banner-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.sb-banner-dot {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #ffffff 0%, #fbbf24 55%, #f97316 100%);
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.85);
+  animation: sbBannerFloat 8s ease-in-out infinite;
 }
 
 .sb-eyebrow-dot {
@@ -81,8 +241,8 @@
   height: 7px;
   border-radius: 9999px;
   background: #10b981;
-  box-shadow: 0 0 10px rgba(16, 185, 129, 0.8);
-  margin-right: 6px;
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.9);
+  margin-right: 7px;
   flex-shrink: 0;
 }
 

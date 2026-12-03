@@ -172,6 +172,45 @@ export function StatCard({
   );
 }
 
+const BANNER_PARTICLES = [
+  { left: '8%', top: '24%', size: 5, delay: '0s', dur: '7s' },
+  { left: '19%', top: '76%', size: 4, delay: '1.2s', dur: '9s' },
+  { left: '34%', top: '18%', size: 6, delay: '2.4s', dur: '8s' },
+  { left: '49%', top: '82%', size: 4, delay: '0.7s', dur: '10s' },
+  { left: '64%', top: '22%', size: 5, delay: '1.9s', dur: '7.5s' },
+  { left: '78%', top: '72%', size: 6, delay: '3.1s', dur: '8.5s' },
+  { left: '89%', top: '28%', size: 4, delay: '0.4s', dur: '9.5s' },
+  { left: '94%', top: '64%', size: 5, delay: '2.1s', dur: '7s' },
+] as const;
+
+function BannerAtmosphere() {
+  return (
+    <>
+      <span className="sb-hero-top-beam" aria-hidden />
+      <span className="sb-banner-grid" aria-hidden />
+      <span className="sb-banner-orb sb-banner-orb--a" aria-hidden />
+      <span className="sb-banner-orb sb-banner-orb--b" aria-hidden />
+      <span className="sb-banner-ring" aria-hidden />
+      <div className="sb-banner-particles" aria-hidden>
+        {BANNER_PARTICLES.map((p, i) => (
+          <span
+            key={i}
+            className="sb-banner-dot"
+            style={{
+              left: p.left,
+              top: p.top,
+              width: `${p.size}px`,
+              height: `${p.size}px`,
+              animationDelay: p.delay,
+              animationDuration: p.dur,
+            }}
+          />
+        ))}
+      </div>
+    </>
+  );
+}
+
 export function PageHeader({
   title,
   description,
@@ -185,13 +224,14 @@ export function PageHeader({
 }) {
   return (
     <motion.section
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
+      whileHover={{ y: -2 }}
       transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-      className="sb-page-banner sb-hero-3d mb-6"
+      className="sb-page-banner sb-hero-3d group mb-6"
       aria-label={title}
     >
-      <span className="sb-hero-top-beam" aria-hidden />
+      <BannerAtmosphere />
       <div className="sb-hero-main relative z-10">
         <div className="sb-hero-eyebrow">
           <span className="sb-eyebrow-dot" aria-hidden />
@@ -220,13 +260,14 @@ export function DashboardHero({
 }) {
   return (
     <motion.section
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
+      whileHover={{ y: -2 }}
       transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-      className="sb-hero sb-hero-3d mb-6"
+      className="sb-hero sb-hero-3d group mb-6"
       aria-label={title}
     >
-      <span className="sb-hero-top-beam" aria-hidden />
+      <BannerAtmosphere />
       <div className="sb-hero-main relative z-10">
         {eyebrow && (
           <div className="sb-hero-eyebrow">
@@ -236,7 +277,7 @@ export function DashboardHero({
         )}
         <h1 className="sb-hero-title">{title}</h1>
         {description && <p className="sb-hero-desc">{description}</p>}
-        {actions && <div className="no-print mt-4 flex flex-wrap items-center gap-2">{actions}</div>}
+        {actions && <div className="no-print mt-4 flex flex-wrap items-center gap-2.5">{actions}</div>}
       </div>
       {aside && <div className="sb-hero-aside relative z-10">{aside}</div>}
     </motion.section>
