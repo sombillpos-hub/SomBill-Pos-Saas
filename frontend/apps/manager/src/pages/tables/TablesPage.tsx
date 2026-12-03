@@ -58,6 +58,7 @@ export default function TablesPage() {
   const staff = useStaffDirectory(r.id);
   const [view, setView] = useState<'floor' | 'list'>('floor');
   const [floor, setFloor] = useState('');
+  const [section, setSection] = useState('all');
   const [editing, setEditing] = useState<RestaurantTable | 'new' | null>(null);
   const [qrTarget, setQrTarget] = useState<QrTableTarget | null>(null);
   const [archiveTarget, setArchiveTarget] = useState<RestaurantTable | null>(null);
@@ -78,6 +79,8 @@ export default function TablesPage() {
     if (floors.length && !floors.includes(floor)) setFloor(floors[0]!);
   }, [floors, floor]);
   const onFloor = (q.data?.status ?? []).filter((t) => t.floor === floor);
+  const sections = useMemo(() => [...new Set(onFloor.map((t) => t.section).filter(Boolean))].sort(), [onFloor]);
+  const visibleOnFloor = section === 'all' ? onFloor : onFloor.filter((t) => t.section === section);
   const statusCounts = (q.data?.status ?? []).reduce<Record<string, number>>(
     (m, t) => ({ ...m, [t.status]: (m[t.status] ?? 0) + 1 }),
     {},
@@ -300,7 +303,45 @@ export default function TablesPage() {
         <Card bodyClassName="p-0">
           {floors.length > 1 && (
             <div className="border-b border-slate-100 px-4 pt-2 dark:border-white/10">
-              <Tabs value={floor} onChange={setFloor} tabs={floors.map((f) => ({ id: f, label: f }))} />
+              <Tabs
+                value={floor}
+                onChange={(f) => {
+                  setFloor(f);
+                  setSection('all');
+                }}
+                tabs={floors.map((f) => ({ id: f, label: f }))}
+              />
+            </div>
+          )}
+          {sections.length > 1 && (
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-4 py-3 dark:border-white/10">
+              <button
+                type="button"
+                onClick={() => setSection('all')}
+                className={cn(
+                  'rounded-full px-3 py-1 text-xs font-bold transition cursor-pointer',
+                  section === 'all'
+                    ? 'bg-brand-red text-white shadow-sm'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-white/10 dark:text-slate-300',
+                )}
+              >
+                All Zones ({onFloor.length})
+              </button>
+              {sections.map((sec) => (
+                <button
+                  key={sec}
+                  type="button"
+                  onClick={() => setSection(sec)}
+                  className={cn(
+                    'rounded-full px-3 py-1 text-xs font-bold transition cursor-pointer',
+                    section === sec
+                      ? 'bg-brand-orange text-white shadow-sm'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-white/10 dark:text-slate-300',
+                  )}
+                >
+                  {sec} ({onFloor.filter((t) => t.section === sec).length})
+                </button>
+              ))}
             </div>
           )}
           <div
@@ -311,7 +352,7 @@ export default function TablesPage() {
             }}
           >
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {onFloor.map((t) => {
+              {visibleOnFloor.map((t) => {
                 const rawTable = q.data?.tables.find((x) => x.id === t.id) ?? null;
                 return (
                   <div

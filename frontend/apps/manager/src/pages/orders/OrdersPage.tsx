@@ -169,6 +169,25 @@ export default function OrdersPage() {
   };
 
   const money = (n: number) => formatMoney(n, r.currency);
+  const nextStatusOf = (s: OrderStatus): OrderStatus | null => {
+    if (s === 'pending') return 'accepted';
+    if (s === 'accepted') return 'preparing';
+    if (s === 'preparing') return 'ready';
+    if (s === 'ready') return 'served';
+    return null;
+  };
+  const advanceStatus = async (o: Order) => {
+    const next = nextStatusOf(o.status);
+    if (!next) return;
+    try {
+      unwrap(await supabase.from('orders').update({ status: next }).eq('id', o.id).select('id').single());
+      toast.success(`Order #${o.order_number} → ${ORDER_STATUS_LABEL[next]}`);
+      void list.reload();
+      void counts.reload();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : String(e));
+    }
+  };
   const columns: Column<Order>[] = useMemo(
     () => [
       {
@@ -195,6 +214,27 @@ export default function OrdersPage() {
       { key: 'payment', header: 'Payment', cell: (o) => <PaymentStatusBadge s={o.payment_status} /> },
       { key: 'total', header: 'Total', sortable: true, align: 'right', cell: (o) => money(o.total) },
       { key: 'balance', header: 'Balance', align: 'right', cell: (o) => money(orderBalance(o)) },
+      {
+        key: 'quick',
+        header: 'Kitchen',
+        align: 'right',
+        cell: (o) => {
+          const next = nextStatusOf(o.status);
+          if (!next) return <span className="text-xs text-slate-400">—</span>;
+          return (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                void advanceStatus(o);
+              }}
+              className="inline-flex items-center gap-1 rounded-lg border border-orange-500/35 bg-orange-500/10 px-2.5 py-1 text-[11px] font-bold text-orange-600 transition hover:bg-orange-500 hover:text-white cursor-pointer"
+            >
+              → {ORDER_STATUS_LABEL[next]}
+            </button>
+          );
+        },
+      },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [tz, list.data, staff.nameOf, tables.data],

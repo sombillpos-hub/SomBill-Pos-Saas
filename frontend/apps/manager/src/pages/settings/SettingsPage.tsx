@@ -54,6 +54,7 @@ export default function SettingsPage() {
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors, isSubmitting, isDirty },
   } = useForm<RestaurantForm>({
     resolver: zodResolver(restaurantSchema),
@@ -245,6 +246,72 @@ export default function SettingsPage() {
                 <p className="mt-4 text-xs text-slate-500">
                   Each order stores the tax rate in force when it was created, so changing it never alters past orders.
                 </p>
+
+                {/* Live 80mm Thermal Receipt Preview */}
+                <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50/90 p-5 dark:border-white/15 dark:bg-black/30">
+                  <div className="mb-3 flex items-center justify-between">
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-brand-orange">
+                      Live 80mm Thermal Receipt Preview
+                    </span>
+                    <span className="font-mono text-[10px] text-slate-500">80mm · Dual USD/SLSH</span>
+                  </div>
+                  <div className="mx-auto max-w-[300px] rounded-xl border border-slate-200 bg-white p-4 font-mono text-[11px] text-slate-900 shadow-lg">
+                    <div className="text-center">
+                      <img
+                        src={logo || '/branding/sombill-logo.png'}
+                        alt={watch('name') || r.name}
+                        className="mx-auto mb-1.5 h-9 w-9 rounded-lg object-cover"
+                      />
+                      <p className="text-xs font-extrabold uppercase tracking-wide">{watch('name') || r.name}</p>
+                      {(watch('receipt_header') || '').trim() && (
+                        <p className="mt-0.5 whitespace-pre-line text-[10px] text-slate-600">
+                          {watch('receipt_header')}
+                        </p>
+                      )}
+                    </div>
+                    <div className="my-2.5 border-t border-dashed border-slate-300" />
+                    <div className="space-y-1 text-[10.5px]">
+                      <div className="flex justify-between">
+                        <span>1x Camel Steak</span>
+                        <span>$12.00</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>1x Spiced Mandi</span>
+                        <span>$9.50</span>
+                      </div>
+                    </div>
+                    <div className="my-2 border-t border-dashed border-slate-300" />
+                    {(() => {
+                      const sub = 21.5;
+                      const rate = Number(watch('tax_rate_percent') || 0);
+                      const inc = Boolean(watch('tax_inclusive'));
+                      const tax = inc ? sub - sub / (1 + rate / 100) : sub * (rate / 100);
+                      const total = inc ? sub : sub + tax;
+                      return (
+                        <div className="space-y-0.5 text-[10.5px]">
+                          <div className="flex justify-between text-slate-600">
+                            <span>
+                              {watch('tax_label') || 'VAT'} ({rate.toFixed(2)}%{inc ? ' incl.' : ''})
+                            </span>
+                            <span>${tax.toFixed(2)}</span>
+                          </div>
+                          <div className="flex justify-between text-xs font-extrabold">
+                            <span>TOTAL</span>
+                            <span>${total.toFixed(2)}</span>
+                          </div>
+                          <div className="flex justify-between text-[10px] text-slate-600">
+                            <span>SLSH (11,800)</span>
+                            <span>{Math.round(total * 11800).toLocaleString('en-US')} SLSH</span>
+                          </div>
+                        </div>
+                      );
+                    })()}
+                    <div className="my-2.5 border-t border-dashed border-slate-300" />
+                    <p className="whitespace-pre-line text-center text-[10px] text-slate-600">
+                      {(watch('receipt_footer') || '').trim() || 'Thank you for dining with us!'}
+                    </p>
+                  </div>
+                </div>
               </Card>
             )}
             {serverError && (

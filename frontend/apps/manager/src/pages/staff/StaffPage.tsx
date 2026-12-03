@@ -54,6 +54,16 @@ export default function StaffPage() {
   const [recoveryLink, setRecoveryLink] = useState<{ name: string; email: string; url: string } | null>(null);
   const me = session?.user.id;
 
+  const activeShifts = useQuery(async () => {
+    const res = await supabase
+      .from('staff_shifts')
+      .select('user_id')
+      .eq('restaurant_id', r.id)
+      .is('ended_at', null);
+    if (res.error || !res.data) return new Set<string>();
+    return new Set((res.data as { user_id: string }[]).map((row) => row.user_id));
+  }, [r.id]);
+
   const rows = useMemo(() => {
     const t = search.trim().toLowerCase();
     return (staff.data ?? [])
@@ -117,17 +127,28 @@ export default function StaffPage() {
     {
       key: 'name',
       header: 'Employee',
-      cell: (m) => (
-        <div className="min-w-0">
-          <p className="font-semibold">
-            {m.profile?.full_name || '—'} {m.user_id === me && <Badge tone="blue">You</Badge>}
-          </p>
-          <p className="truncate text-xs text-slate-500">
-            {m.profile?.email}
-            {m.profile?.phone ? ` · ${m.profile.phone}` : ''}
-          </p>
-        </div>
-      ),
+      cell: (m) => {
+        const onShift = activeShifts.data?.has(m.user_id) ?? false;
+        return (
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <p className="font-semibold">
+                {m.profile?.full_name || '—'} {m.user_id === me && <Badge tone="blue">You</Badge>}
+              </p>
+              {onShift && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/12 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-600 ring-1 ring-emerald-500/30">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  On Shift
+                </span>
+              )}
+            </div>
+            <p className="truncate text-xs text-slate-500">
+              {m.profile?.email}
+              {m.profile?.phone ? ` · ${m.profile.phone}` : ''}
+            </p>
+          </div>
+        );
+      },
     },
     {
       key: 'role',

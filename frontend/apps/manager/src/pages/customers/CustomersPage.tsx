@@ -112,15 +112,28 @@ export default function CustomersPage() {
       key: 'name',
       header: 'Customer',
       sortable: true,
-      cell: (c) => (
-        <div>
-          <p className="font-semibold">{c.name}</p>
-          <p className="text-xs text-slate-500">
-            {c.phone ?? ''}
-            {c.email ? ` · ${c.email}` : ''}
-          </p>
-        </div>
-      ),
+      cell: (c) => {
+        const tier =
+          c.spent >= 500
+            ? { label: 'VIP Gold', tone: 'orange' as const }
+            : c.spent >= 200
+              ? { label: 'VIP Silver', tone: 'purple' as const }
+              : c.orders >= 3
+                ? { label: 'Regular', tone: 'green' as const }
+                : null;
+        return (
+          <div>
+            <div className="flex items-center gap-2">
+              <p className="font-semibold">{c.name}</p>
+              {tier && <Badge tone={tier.tone}>{tier.label}</Badge>}
+            </div>
+            <p className="text-xs text-slate-500">
+              {c.phone ?? ''}
+              {c.email ? ` · ${c.email}` : ''}
+            </p>
+          </div>
+        );
+      },
     },
     { key: 'orders', header: 'Orders', sortable: true, align: 'right', cell: (c) => c.orders },
     { key: 'spent', header: 'Total purchases', sortable: true, align: 'right', cell: (c) => money(c.spent) },
