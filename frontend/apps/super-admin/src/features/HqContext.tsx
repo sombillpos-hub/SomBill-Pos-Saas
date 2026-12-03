@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useAuth } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
+import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import { auditFeed, auditReviews, branchSummary, listBranches } from '../services/hq';
 import { flagAll } from './lib/risk';
 import { fxFrom, type Fx } from './lib/money';
@@ -83,6 +84,16 @@ function Inner({ org, children }: { org: Organization; children: ReactNode }) {
     const t = setInterval(() => void liveQ.reload(), 30000);
     return () => clearInterval(t);
   }, [liveQ]);
+
+  const reloadLive = useCallback(() => {
+    void liveQ.reload();
+  }, [liveQ]);
+  useRealtime(
+    ['orders', 'payments', 'cashier_shifts', 'staff_shifts', 'restaurant_tables', 'refunds', 'audit_reviews'],
+    org.id,
+    reloadLive,
+    { filter: null, debounceMs: 500 },
+  );
 
   const value = useMemo<HqValue>(
     () => ({

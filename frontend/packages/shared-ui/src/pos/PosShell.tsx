@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Bell, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Wifi, WifiOff, X } from 'lucide-react';
+import { Bell, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Radio, Wifi, WifiOff, X } from 'lucide-react';
 import { cn } from '@sombill/shared-utils/cn';
 import { useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
@@ -10,6 +10,7 @@ import { useSbTheme } from '@sombill/shared-hooks/useSbTheme';
 import { supabase } from '@sombill/api-client/supabase';
 import { Logo } from '@sombill/shared-ui/Logo';
 import { ConfirmDialog } from '@sombill/shared-ui/ui/ConfirmDialog';
+import { TeamPingModal } from '@sombill/shared-ui/shell/TeamNotificationBell';
 import { useToast } from '@sombill/shared-ui/ui/Toast';
 import { ShellSidebar } from '@sombill/shared-ui/shell/ShellSidebar';
 import { PosTopbar } from '@sombill/shared-ui/shell/PosTopbar';
@@ -81,6 +82,7 @@ export function PosShell({
   // The POS needs the width on 1024px tablets: compact the sidebar there automatically.
   const compact = collapsed || (!wide && compactPaths.some((p) => location.pathname.startsWith(p)));
   const [confirmLogout, setConfirmLogout] = useState(false);
+  const [pingOpen, setPingOpen] = useState(false);
   useEffect(() => {
     setMobileOpen(false);
   }, [location.pathname]);
@@ -243,6 +245,16 @@ export function PosShell({
             accountItems={accountItems}
             onLogout={() => setConfirmLogout(true)}
           >
+            <button
+              type="button"
+              onClick={() => setPingOpen(true)}
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-orange-500/30 bg-orange-500/10 px-3 text-xs font-bold text-brand-orange transition hover:bg-orange-500/20"
+              title="Send live alert to Waiters, Cashiers, Kitchen, or Manager"
+              aria-label="Ping team"
+            >
+              <Radio className="h-3.5 w-3.5" aria-hidden />
+              <span className="hidden sm:inline">Ping Team</span>
+            </button>
             {topbarExtra}
           </PosTopbar>
           <main className="min-w-0 flex-1 p-4 sm:p-6">
@@ -268,6 +280,7 @@ export function PosShell({
           onConfirm={doLogout}
           onClose={() => setConfirmLogout(false)}
         />
+        <TeamPingModal open={pingOpen} onClose={() => setPingOpen(false)} restaurantId={r.id} />
       </div>
     );
   }

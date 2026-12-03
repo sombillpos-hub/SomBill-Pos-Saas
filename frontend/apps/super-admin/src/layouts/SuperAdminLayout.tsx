@@ -13,6 +13,7 @@ import { ShellTopbar } from '@sombill/shared-ui/shell/ShellTopbar';
 import { ShellFooter } from '@sombill/shared-ui/shell/ShellFooter';
 import { CommandPalette } from '@sombill/shared-ui/shell/CommandPalette';
 import { ThemeToggle } from '@sombill/shared-ui/shell/ThemeToggle';
+import { TeamNotificationBell } from '@sombill/shared-ui/shell/TeamNotificationBell';
 import { HqProvider, useHq } from '../features/HqContext';
 import { HQ, SUPER_ADMIN_NAV, crumbsFor } from './navigation';
 import { BranchSwitcher } from '../components/BranchSwitcher';
@@ -154,6 +155,7 @@ function Shell() {
               >
                 <Radio className="h-4 w-4" aria-hidden /> <span className="sa-btn-label">Broadcast</span>
               </button>
+              <TeamNotificationBell homePath={HQ} />
               <ThemeToggle mode={themeMode} onToggle={toggleTheme} />
             </>
           }

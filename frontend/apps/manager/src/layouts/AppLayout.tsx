@@ -15,6 +15,7 @@ import { ShellFooter } from '@sombill/shared-ui/shell/ShellFooter';
 import { AmbientBackdrop } from '@sombill/shared-ui/shell/AmbientBackdrop';
 import { CommandPalette } from '@sombill/shared-ui/shell/CommandPalette';
 import { ThemeToggle } from '@sombill/shared-ui/shell/ThemeToggle';
+import { TeamNotificationBell } from '@sombill/shared-ui/shell/TeamNotificationBell';
 import { AttentionBell } from '../components/AttentionBell';
 
 const COLLAPSE_KEY = 'sombill.sidebar.collapsed';
@@ -115,6 +116,7 @@ export function AppLayout() {
                 </Link>
               )}
               <ThemeToggle mode={themeMode} onToggle={toggleTheme} />
+              <TeamNotificationBell restaurantId={restaurant?.id} homePath="/manager" timeZone={restaurant?.timezone} />
               <AttentionBell />
             </>
           }

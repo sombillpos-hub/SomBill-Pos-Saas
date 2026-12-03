@@ -38,7 +38,7 @@ export function AttentionBell() {
           <h3>Needs attention</h3>
           {count === 0 && <p className="sb-pop-empty">All clear. No tables are waiting.</p>}
           {billRequests.map((t) => (
-            <Link key={t.id} to="/tables">
+            <Link key={t.id} to="/manager/tables">
               <span className="sb-pop-icon">
                 <Receipt className="h-4 w-4" aria-hidden />
               </span>
@@ -49,7 +49,7 @@ export function AttentionBell() {
             </Link>
           ))}
           {paymentPending.map((t) => (
-            <Link key={t.id} to="/tables">
+            <Link key={t.id} to="/manager/tables">
               <span className="sb-pop-icon">
                 <HandCoins className="h-4 w-4" aria-hidden />
               </span>

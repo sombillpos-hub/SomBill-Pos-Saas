@@ -12,6 +12,8 @@ export type RealtimeTable =
   | 'notifications'
   | 'refunds'
   | 'cashier_shifts'
+  | 'staff_shifts'
+  | 'audit_reviews'
   | 'receipts';
 
 export type RealtimeHealth = 'live' | 'connecting' | 'offline';
@@ -49,7 +51,8 @@ export function useRealtimeHealth(): RealtimeHealth {
 
 interface Options {
   debounceMs?: number;
-  filter?: string;
+  /** Custom Postgres changes filter, or `null` to subscribe without a row filter (RLS still applies). */
+  filter?: string | null;
 }
 
 /**
@@ -94,11 +97,15 @@ export function useRealtime(
       // emits CLOSED synchronously, which must not trigger another teardown/retry.
       let closedByUs = false;
       for (const table of key.split(',')) {
-        ch.on(
-          'postgres_changes',
-          { event: '*', schema: 'public', table, filter: filter ?? `restaurant_id=eq.${restaurantId}` },
-          fire,
-        );
+        const cfg: { event: '*'; schema: 'public'; table: string; filter?: string } = {
+          event: '*',
+          schema: 'public',
+          table,
+        };
+        if (filter !== null) {
+          cfg.filter = filter ?? `restaurant_id=eq.${restaurantId}`;
+        }
+        ch.on('postgres_changes', cfg, fire);
       }
       ch.subscribe((status: string) => {
         if (disposed || closedByUs) return;

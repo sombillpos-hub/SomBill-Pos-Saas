@@ -2082,6 +2082,18 @@ export type Database = {
         };
         Returns: number;
       };
+      send_team_notification: {
+        Args: {
+          p_body?: string | null;
+          p_order?: string | null;
+          p_restaurant: string;
+          p_roles: Database['public']['Enums']['app_role'][];
+          p_table?: string | null;
+          p_title: string;
+          p_type?: string;
+        };
+        Returns: number;
+      };
       org_create_branch: {
         Args: {
           p_address?: string | null;
