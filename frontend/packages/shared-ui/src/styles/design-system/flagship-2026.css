@@ -679,39 +679,63 @@ html[data-sb-net='slow'] *::after {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
-  border-radius: 9px;
+  border-radius: 10px;
   border: 1px solid transparent;
   cursor: pointer;
-  transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sb-collapse-chevron {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sb-collapse-btn:hover .sb-collapse-chevron {
+  transform: translateX(-1.5px);
+}
+
+.sb-sidebar[data-collapsed='true'] .sb-collapse-btn:hover .sb-collapse-chevron {
+  transform: translateX(1.5px);
 }
 
 [data-sb-theme='light'] .sb-collapse-btn {
-  background: rgba(15, 23, 42, 0.04);
-  border-color: rgba(15, 23, 42, 0.08);
-  color: #64748b;
+  background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
+  border-color: rgba(15, 23, 42, 0.09);
+  color: #475569;
+  box-shadow:
+    0 3px 8px -2px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 #ffffff;
 }
 
 [data-sb-theme='light'] .sb-collapse-btn:hover {
-  background: rgba(249, 115, 22, 0.1);
-  border-color: rgba(249, 115, 22, 0.32);
-  color: #ea580c;
-  transform: scale(1.04);
+  background: linear-gradient(135deg, #21070e 0%, #dc2626 55%, #f97316 100%);
+  border-color: rgba(249, 115, 22, 0.55);
+  color: #ffffff;
+  box-shadow:
+    0 6px 14px -4px rgba(220, 38, 38, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transform: translateY(-1px);
 }
 
 [data-sb-theme='obsidian'] .sb-collapse-btn {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.1);
-  color: rgba(248, 250, 252, 0.72);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 100%);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: rgba(248, 250, 252, 0.8);
+  box-shadow:
+    0 4px 10px -4px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 [data-sb-theme='obsidian'] .sb-collapse-btn:hover {
-  background: rgba(249, 115, 22, 0.22);
-  border-color: rgba(249, 115, 22, 0.45);
-  color: #fdba74;
-  transform: scale(1.04);
+  background: linear-gradient(135deg, #dc2626 0%, #f97316 100%);
+  border-color: rgba(253, 186, 116, 0.55);
+  color: #ffffff;
+  box-shadow:
+    0 6px 16px -4px rgba(220, 38, 38, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  transform: translateY(-1px);
 }
 
 [data-sb-theme='light'] .sb-sidebar-head {

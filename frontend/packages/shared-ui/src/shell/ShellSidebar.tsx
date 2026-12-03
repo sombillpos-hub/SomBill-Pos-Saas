@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import { ChevronDown, LogOut, PanelLeftClose, PanelLeftOpen, X, type LucideIcon } from 'lucide-react';
+import { ChevronDown, LogOut, X, type LucideIcon } from 'lucide-react';
 import { cn } from '@sombill/shared-utils/cn';
 import { BrandMark } from './BrandMark';
 
@@ -30,6 +30,68 @@ interface Props {
   badge?: (to: string) => number;
   /** Gold crown on the brand mark (Super Admin). */
   crown?: boolean;
+}
+
+function SidebarToggleIcon({ collapsed }: { collapsed: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden="true"
+      className="h-[17px] w-[17px] sb-collapse-svg"
+    >
+      {/* Sculpted sidebar dock rail */}
+      <rect
+        x="2.5"
+        y="3.5"
+        width="4"
+        height="13"
+        rx="1.8"
+        fill="currentColor"
+        fillOpacity="0.24"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+      {/* Kinetic double-chevron */}
+      {collapsed ? (
+        <g className="sb-collapse-chevron">
+          <path
+            d="M9.5 6.5L13 10L9.5 13.5"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M13.5 6.5L17 10L13.5 13.5"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeOpacity="0.6"
+          />
+        </g>
+      ) : (
+        <g className="sb-collapse-chevron">
+          <path
+            d="M13 6.5L9.5 10L13 13.5"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M17 6.5L13.5 10L17 13.5"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeOpacity="0.6"
+          />
+        </g>
+      )}
+    </svg>
+  );
 }
 
 /** Floating glass sidebar: grouped navigation, glowing active state, collapse control. */
@@ -75,7 +137,7 @@ export function ShellSidebar({
             title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             className="sb-collapse-btn"
           >
-            {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
+            <SidebarToggleIcon collapsed={collapsed} />
           </button>
         )}
         {variant === 'drawer' && (
