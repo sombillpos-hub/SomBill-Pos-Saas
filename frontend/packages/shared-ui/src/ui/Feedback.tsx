@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { AlertCircle, Inbox, RefreshCw } from 'lucide-react';
 import { cn } from '@sombill/shared-utils/cn';
@@ -173,29 +173,48 @@ export function StatCard({
 }
 
 const BANNER_PARTICLES = [
-  { left: '8%', top: '24%', size: 5, delay: '0s', dur: '7s' },
-  { left: '19%', top: '76%', size: 4, delay: '1.2s', dur: '9s' },
-  { left: '34%', top: '18%', size: 6, delay: '2.4s', dur: '8s' },
-  { left: '49%', top: '82%', size: 4, delay: '0.7s', dur: '10s' },
-  { left: '64%', top: '22%', size: 5, delay: '1.9s', dur: '7.5s' },
-  { left: '78%', top: '72%', size: 6, delay: '3.1s', dur: '8.5s' },
-  { left: '89%', top: '28%', size: 4, delay: '0.4s', dur: '9.5s' },
-  { left: '94%', top: '64%', size: 5, delay: '2.1s', dur: '7s' },
+  { left: '6%', top: '22%', size: 5, delay: '0s', dur: '6.5s', kind: 'dot' },
+  { left: '14%', top: '76%', size: 4, delay: '1.1s', dur: '8.2s', kind: 'ember' },
+  { left: '23%', top: '36%', size: 6, delay: '2.2s', dur: '7.4s', kind: 'dot' },
+  { left: '31%', top: '82%', size: 5, delay: '0.6s', dur: '9.1s', kind: 'ember' },
+  { left: '40%', top: '16%', size: 7, delay: '1.8s', dur: '7.8s', kind: 'dot' },
+  { left: '48%', top: '68%', size: 4, delay: '2.9s', dur: '8.6s', kind: 'ember' },
+  { left: '56%', top: '28%', size: 5, delay: '0.4s', dur: '7.1s', kind: 'dot' },
+  { left: '64%', top: '80%', size: 6, delay: '1.5s', dur: '8.9s', kind: 'ember' },
+  { left: '72%', top: '19%', size: 5, delay: '2.6s', dur: '6.8s', kind: 'dot' },
+  { left: '79%', top: '62%', size: 7, delay: '0.9s', dur: '8.1s', kind: 'dot' },
+  { left: '86%', top: '30%', size: 4, delay: '2.0s', dur: '7.5s', kind: 'ember' },
+  { left: '92%', top: '74%', size: 6, delay: '1.3s', dur: '7.0s', kind: 'dot' },
+  { left: '96%', top: '24%', size: 4, delay: '3.0s', dur: '9.0s', kind: 'ember' },
+  { left: '27%', top: '14%', size: 3, delay: '1.6s', dur: '6.2s', kind: 'dot' },
+  { left: '68%', top: '44%', size: 3, delay: '2.4s', dur: '7.7s', kind: 'dot' },
+  { left: '83%', top: '84%', size: 5, delay: '0.2s', dur: '8.4s', kind: 'ember' },
 ] as const;
+
+function handleBannerMouseMove(e: MouseEvent<HTMLElement>) {
+  const rect = e.currentTarget.getBoundingClientRect();
+  const x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100;
+  const y = ((e.clientY - rect.top) / Math.max(1, rect.height)) * 100;
+  e.currentTarget.style.setProperty('--sb-mx', `${x.toFixed(1)}%`);
+  e.currentTarget.style.setProperty('--sb-my', `${y.toFixed(1)}%`);
+}
 
 function BannerAtmosphere() {
   return (
     <>
       <span className="sb-hero-top-beam" aria-hidden />
+      <span className="sb-banner-spotlight" aria-hidden />
       <span className="sb-banner-grid" aria-hidden />
       <span className="sb-banner-orb sb-banner-orb--a" aria-hidden />
       <span className="sb-banner-orb sb-banner-orb--b" aria-hidden />
-      <span className="sb-banner-ring" aria-hidden />
+      <span className="sb-banner-orb sb-banner-orb--c" aria-hidden />
+      <span className="sb-banner-ring sb-banner-ring--a" aria-hidden />
+      <span className="sb-banner-ring sb-banner-ring--b" aria-hidden />
       <div className="sb-banner-particles" aria-hidden>
         {BANNER_PARTICLES.map((p, i) => (
           <span
             key={i}
-            className="sb-banner-dot"
+            className={p.kind === 'ember' ? 'sb-banner-dot sb-banner-ember' : 'sb-banner-dot'}
             style={{
               left: p.left,
               top: p.top,
@@ -226,8 +245,10 @@ export function PageHeader({
     <motion.section
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      whileHover={{ y: -2 }}
+      whileHover={{ y: -3 }}
       transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+      onMouseMove={handleBannerMouseMove}
+      data-banner-surface="obsidian-ruby"
       className="sb-page-banner sb-hero-3d group mb-6"
       aria-label={title}
     >
@@ -262,8 +283,10 @@ export function DashboardHero({
     <motion.section
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      whileHover={{ y: -2 }}
+      whileHover={{ y: -3 }}
       transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+      onMouseMove={handleBannerMouseMove}
+      data-banner-surface="obsidian-ruby"
       className="sb-hero sb-hero-3d group mb-6"
       aria-label={title}
     >
