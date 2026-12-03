@@ -404,21 +404,23 @@
 }
 
 .sb-stat-top-beam {
-  position: absolute;
+  position: absolute !important;
   inset-inline: 0;
   top: 0;
   height: 2.5px;
+  z-index: 1;
   background: linear-gradient(90deg, transparent 8%, var(--sb-accent) 50%, transparent 92%);
   opacity: 0.85;
   pointer-events: none;
 }
 
 .sb-stat-corner-glow {
-  position: absolute;
+  position: absolute !important;
   top: -36px;
   right: -36px;
   width: 112px;
   height: 112px;
+  z-index: 0;
   border-radius: 9999px;
   background: var(--sb-accent);
   filter: blur(42px);
