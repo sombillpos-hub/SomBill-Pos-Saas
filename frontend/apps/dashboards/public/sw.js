@@ -4,8 +4,9 @@
  * - Uses Network-First for HTML navigation with cached shell fallback when offline.
  * - Never intercepts API mutations (/api/), Supabase realtime websockets, or Vite HMR sockets.
  */
-const CACHE_NAME = 'sombill-shell-v2';
+const CACHE_NAME = 'sombill-shell-v3';
 const STATIC_DESTINATIONS = new Set(['style', 'script', 'font', 'image']);
+const READ_CATALOG_PATHS = ['/rest/v1/categories', '/rest/v1/products', '/rest/v1/restaurant_tables'];
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -28,6 +29,28 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+
+  // Network-first with 4s fallback to cache for read-only POS catalog/tables on slow 1G/2G connections.
+  if (READ_CATALOG_PATHS.some((p) => url.pathname.endsWith(p))) {
+    event.respondWith(
+      Promise.race([
+        fetch(request).then((res) => {
+          if (res.ok) {
+            const copy = res.clone();
+            void caches.open(CACHE_NAME).then((c) => c.put(request, copy));
+          }
+          return res;
+        }),
+        new Promise<Response>((resolve, reject) => {
+          setTimeout(() => {
+            void caches.match(request).then((cached) => (cached ? resolve(cached) : reject(new Error('timeout'))));
+          }, 4000);
+        }),
+      ]).catch(() => caches.match(request).then((cached) => cached || fetch(request))),
+    );
+    return;
+  }
+
   if (url.origin !== self.location.origin) return;
   // Never intercept local dev servers or unhashed Vite module paths so fresh CSS/TSX edits appear immediately.
   if (

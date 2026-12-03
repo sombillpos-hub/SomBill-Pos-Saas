@@ -2,6 +2,17 @@ import { createClient, type PostgrestError, type SupabaseClient } from '@supabas
 import type { Database } from '@sombill/shared-types/database.types';
 import { createDevPreviewSupabase } from './devPreviewSupabase';
 
+const REQUEST_TIMEOUT_MS = 25_000;
+
+function timeoutFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  if (typeof AbortController === 'undefined' || init?.signal) {
+    return fetch(input, init);
+  }
+  const ctrl = new AbortController();
+  const id = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
+  return fetch(input, { ...init, signal: ctrl.signal }).finally(() => clearTimeout(id));
+}
+
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 
@@ -15,6 +26,7 @@ export const supabase: SupabaseClient<Database> = useDevPreview
   ? (createDevPreviewSupabase() as unknown as SupabaseClient<Database>)
   : createClient<Database>(url ?? 'http://localhost:54321', anonKey ?? 'missing-anon-key', {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+      global: { fetch: timeoutFetch },
     });
 
 export class AppError extends Error {

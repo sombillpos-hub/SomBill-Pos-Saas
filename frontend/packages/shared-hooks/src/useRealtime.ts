@@ -1,5 +1,6 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { supabase } from '@sombill/api-client/supabase';
+import { getAdaptiveDebounce } from '@sombill/shared-utils/network';
 
 export type RealtimeTable =
   | 'products'
@@ -72,7 +73,7 @@ export function useRealtime(
   const cb = useRef(onChange);
   cb.current = onChange;
   const key = tables.join(',');
-  const debounceMs = opts.debounceMs ?? 400;
+  const debounceMs = getAdaptiveDebounce(opts.debounceMs ?? 400);
   const filter = opts.filter;
 
   useEffect(() => {

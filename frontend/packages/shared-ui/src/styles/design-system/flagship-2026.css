@@ -631,3 +631,21 @@ textarea,
     font-size: max(16px, 1em);
   }
 }
+
+/* ---- 7. 1G / 2G / Save-Data Lightweight Mode (Zero Heavy Blurs, Instant Paint) ------------------------------ */
+html[data-sb-net='slow'] .sb-orb,
+html[data-sb-net='slow'] .sb-particle,
+html[data-sb-net='slow'] .sb-banner-orb,
+html[data-sb-net='slow'] .sb-banner-ring,
+html[data-sb-net='slow'] .sb-banner-particles {
+  display: none !important;
+}
+
+html[data-sb-net='slow'] *,
+html[data-sb-net='slow'] *::before,
+html[data-sb-net='slow'] *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
