@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from '@sombill/shared-hooks/AuthContext';
 import { ToastProvider } from '@sombill/shared-ui/ui/Toast';
+import { ErrorBoundary } from '@sombill/shared-ui/ui/ErrorBoundary';
 import { AppLayout } from '@sombill/manager/layouts/AppLayout';
 import {
   CashierRoute,
@@ -222,12 +223,14 @@ export function AppRoutes() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <ToastProvider>
-        <AuthProvider>
-          <AppRoutes />
-        </AuthProvider>
-      </ToastProvider>
-    </BrowserRouter>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <ToastProvider>
+          <AuthProvider>
+            <AppRoutes />
+          </AuthProvider>
+        </ToastProvider>
+      </BrowserRouter>
+    </ErrorBoundary>
   );
 }

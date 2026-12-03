@@ -2,7 +2,7 @@
   "name": "SomBill Hospitality OS",
   "short_name": "SomBill",
   "description": "Manager, Cashier POS, Waiter POS, and Group HQ dashboards by SomLink Technology.",
-  "start_url": "/manager",
+  "start_url": "/",
   "display": "standalone",
   "background_color": "#080305",
   "theme_color": "#dc2626",
