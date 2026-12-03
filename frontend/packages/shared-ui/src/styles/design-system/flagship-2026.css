@@ -1312,3 +1312,32 @@ html[data-sb-net='slow'] *::after {
 [data-sb-theme='obsidian'] .sb-confirm-cancel:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.12) !important;
 }
+
+/* ---- 11. Browser Autofill / Paste Fix (Login & Dark-Mode Inputs) ---- */
+.au-control input:-webkit-autofill,
+.au-control input:-webkit-autofill:hover,
+.au-control input:-webkit-autofill:focus,
+.au-control input:-webkit-autofill:active,
+.au-control input:autofill {
+  -webkit-text-fill-color: #ffffff !important;
+  color: #ffffff !important;
+  caret-color: #ffffff !important;
+  -webkit-box-shadow: 0 0 0 1000px #160a0e inset !important;
+  box-shadow: 0 0 0 1000px #160a0e inset !important;
+  background-color: transparent !important;
+  transition: background-color 9999s ease-in-out 0s !important;
+}
+
+[data-sb-theme='obsidian'] input:-webkit-autofill,
+[data-sb-theme='obsidian'] input:-webkit-autofill:hover,
+[data-sb-theme='obsidian'] input:-webkit-autofill:focus,
+[data-sb-theme='obsidian'] input:-webkit-autofill:active,
+[data-sb-theme='obsidian'] textarea:-webkit-autofill,
+[data-sb-theme='obsidian'] select:-webkit-autofill {
+  -webkit-text-fill-color: #f8fafc !important;
+  color: #f8fafc !important;
+  caret-color: #f8fafc !important;
+  -webkit-box-shadow: 0 0 0 1000px #160a0e inset !important;
+  box-shadow: 0 0 0 1000px #160a0e inset !important;
+  transition: background-color 9999s ease-in-out 0s !important;
+}
