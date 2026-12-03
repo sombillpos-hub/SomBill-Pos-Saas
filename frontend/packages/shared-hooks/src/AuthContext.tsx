@@ -59,55 +59,6 @@ export function roleHome(role: SessionRole | null | undefined): string {
           : '/manager';
 }
 const BRANCH_KEY = 'sombill.hq.branch';
-const isDev = Boolean(import.meta.env?.DEV) && import.meta.env?.MODE !== 'test' && !supabaseConfigured;
-
-const DEV_MOCK_PROFILE: Profile = {
-  id: 'dev-user-001',
-  full_name: 'Ahmed Hassan (SomBill)',
-  email: 'admin@sombill.com',
-  phone: '+252 63 4408910',
-  avatar_url: null,
-  last_login_at: new Date().toISOString(),
-  created_at: new Date().toISOString(),
-  updated_at: new Date().toISOString(),
-};
-
-const DEV_MOCK_RESTAURANT: Restaurant = {
-  id: 'dev-restaurant-001',
-  name: 'SomBill Grand Restaurant & Cafe',
-  currency: 'USD',
-  timezone: 'Africa/Mogadishu',
-  tax_rate: 0.05,
-  tax_inclusive: false,
-  tax_label: 'VAT',
-  receipt_header: 'SomBill Restaurant',
-  receipt_footer: 'Thank you for your visit!',
-  address: '150 Independence Ave, Hargeisa',
-  phone: '+252 63 4408910',
-  email: 'info@sombill.com',
-  logo_url: null,
-  organization_id: 'dev-org-001',
-  order_seq: 0,
-  po_seq: 0,
-  txn_seq: 0,
-  receipt_seq: 0,
-  settings: normalizeSettings({}),
-  created_at: new Date().toISOString(),
-  updated_at: new Date().toISOString(),
-};
-
-const DEV_MOCK_ORG: Organization = {
-  id: 'dev-org-001',
-  name: 'SomBill Hospitality Group HQ',
-  plan: 'enterprise',
-  max_branches: 10,
-  max_staff: 100,
-  license_status: 'active',
-  license_expires_at: null,
-  settings: { reporting_currency: 'USD', fx_rates: { SLS: 11800, SOS: 26000 } },
-  created_at: new Date().toISOString(),
-  updated_at: new Date().toISOString(),
-};
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
@@ -139,24 +90,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const load = useCallback(async (s: Session | null) => {
     setError(null);
-    if (!s) {
-      if (isDev) {
-        setProfile(DEV_MOCK_PROFILE);
-        setMembership({
-          id: 'dev-member-001',
-          restaurant_id: DEV_MOCK_RESTAURANT.id,
-          user_id: 'dev-user-001',
-          role: 'manager',
-          status: 'active',
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        });
-        setRestaurant(DEV_MOCK_RESTAURANT);
-        setOrganization(DEV_MOCK_ORG);
-        setViewingBranch(true);
-        setAccess('member');
-        return;
-      }
+    if (!s?.user?.id) {
       setProfile(null);
       setMembership(null);
       setRestaurant(null);
@@ -166,6 +100,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
     try {
+      // Server-side JWT verification when running against real Supabase Auth (prevents forged/revoked localStorage tokens).
+      if (supabaseConfigured && typeof supabase.auth.getUser === 'function') {
+        const { data: verified, error: userErr } = await supabase.auth.getUser();
+        if (userErr || !verified?.user || verified.user.id !== s.user.id) {
+          await supabase.auth.signOut().catch(() => undefined);
+          setSession(null);
+          setProfile(null);
+          setMembership(null);
+          setRestaurant(null);
+          setOrganization(null);
+          setViewingBranch(false);
+          setAccess('signed_out');
+          return;
+        }
+      }
       const uid = s.user.id;
       const [p, members, owned] = await Promise.all([
         supabase
@@ -240,23 +189,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setAccess('member');
     } catch (e) {
       setError(friendlyError(e));
-      if (isDev) {
-        setProfile(DEV_MOCK_PROFILE);
-        setMembership({
-          id: 'dev-member-001',
-          restaurant_id: DEV_MOCK_RESTAURANT.id,
-          user_id: 'dev-user-001',
-          role: 'manager',
-          status: 'active',
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        });
-        setRestaurant(DEV_MOCK_RESTAURANT);
-        setOrganization(DEV_MOCK_ORG);
-        setViewingBranch(true);
-        setAccess('member');
-        return;
-      }
+      setProfile(null);
+      setMembership(null);
+      setRestaurant(null);
+      setOrganization(null);
+      setViewingBranch(false);
       setAccess('signed_out');
     }
   }, []);
@@ -278,10 +215,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signOut();
     try {
       sessionStorage.removeItem(BRANCH_KEY);
+      sessionStorage.removeItem('sombill.session.temp');
+      localStorage.removeItem('sombill.session.temp');
+      for (const k of Object.keys(localStorage)) {
+        if (k.startsWith('sb-') && k.endsWith('-auth-token')) localStorage.removeItem(k);
+      }
     } catch {
       /* storage unavailable */
     }
     setSession(null);
+    setProfile(null);
+    setMembership(null);
+    setRestaurant(null);
+    setOrganization(null);
+    setViewingBranch(false);
+    setAccess('signed_out');
   }, []);
 
   const reload = useCallback(() => load(session), [load, session]);

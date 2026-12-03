@@ -8,10 +8,10 @@ const API_BASE_URL = (import.meta.env.VITE_API_URL ?? '/api/v1').replace(/\/+$/,
 export const DASHBOARD_ROUTES = {
   login: `${DASHBOARDS_URL}/login`,
   resetPassword: `${DASHBOARDS_URL}/reset-password`,
-  manager: `${DASHBOARDS_URL}/manager`,
-  cashier: `${DASHBOARDS_URL}/cashier`,
-  waiter: `${DASHBOARDS_URL}/waiter`,
-  superAdmin: `${DASHBOARDS_URL}/dashboard/super-admin`,
+  manager: `${DASHBOARDS_URL}/login`,
+  cashier: `${DASHBOARDS_URL}/login`,
+  waiter: `${DASHBOARDS_URL}/login`,
+  superAdmin: `${DASHBOARDS_URL}/login`,
 } as const;
 
 export const SITE_CONFIG = {

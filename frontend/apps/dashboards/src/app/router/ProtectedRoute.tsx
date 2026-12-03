@@ -22,24 +22,34 @@ export function FullPageLoader() {
   );
 }
 
-const isDev = import.meta.env.DEV && import.meta.env.MODE !== 'test';
+function hasActiveSession(session: { user?: { id?: string } | null; expires_at?: number } | null | undefined): boolean {
+  if (!session?.user?.id) return false;
+  if (typeof session.expires_at === 'number' && session.expires_at * 1000 <= Date.now() - 5_000) {
+    return false;
+  }
+  return true;
+}
 
 /**
- * Frontend guard for UX only. Real authorization is enforced by RLS and RPC checks.
- * In development preview mode (npm run dev), routes are freely viewable without blocking.
+ * Strict frontend authentication & role gate (backed by Supabase RLS & RPC checks).
+ * Under NO circumstances can any dashboard route render without a valid authenticated session.
  */
 function RoleRoute({ allow, hq = false }: { allow: SessionRole[]; hq?: boolean }) {
-  const { access, role, restaurant } = useAuth();
+  const { session, access, role, restaurant, organization } = useAuth();
   const location = useLocation();
-  // Pages read the restaurant as soon as they render, so even the development preview waits for it to load.
   if (access === 'loading') return <FullPageLoader />;
-  if (isDev) return <Outlet />;
-  if (access === 'signed_out') return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  if (access === 'signed_out' || !hasActiveSession(session)) {
+    return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  }
   if (access === 'no_restaurant') return <SetupRestaurantPage />;
   if (access === 'suspended') return <AccessDeniedPage reason="suspended" />;
   // A group owner may use the Manager app only while looking inside a branch.
   if (role === 'owner' && !hq && !restaurant) return <Navigate to={HQ_HOME} replace />;
-  if (role && allow.includes(role)) return <Outlet />;
+  if (access === 'member' && role && allow.includes(role)) {
+    if (hq && !organization) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+    if (!hq && !restaurant) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+    return <Outlet />;
+  }
   if (role === 'owner') return <Navigate to={HQ_HOME} replace />;
   if (role === 'waiter') return <Navigate to="/waiter" replace />;
   if (role === 'cashier') return <Navigate to="/cashier" replace />;
@@ -57,10 +67,10 @@ export const CashierRoute = () => <RoleRoute allow={['cashier', 'manager']} />;
 // Kitchen Display System (KDS) for kitchen staff and managers.
 export const KitchenRoute = () => <RoleRoute allow={['kitchen', 'manager', 'owner']} />;
 
-/** "/" – send each signed-in member to their app. */
+/** "/" – send each signed-in member to their app, otherwise strictly to /login. */
 export function RoleHome() {
-  const { access, role } = useAuth();
+  const { session, access, role } = useAuth();
   if (access === 'loading') return <FullPageLoader />;
-  if (access === 'signed_out') return <Navigate to="/login" replace />;
+  if (access === 'signed_out' || !hasActiveSession(session)) return <Navigate to="/login" replace />;
   return <Navigate to={roleHome(role)} replace />;
 }

@@ -5,7 +5,7 @@
  *   and prevents stale SW cache from ever serving HTML or deleted chunks).
  * - Never intercepts API mutations (/api/), Supabase realtime websockets, or Vite HMR sockets.
  */
-const CACHE_NAME = 'sombill-shell-v14';
+const CACHE_NAME = 'sombill-shell-v15';
 const SAFE_MEDIA_DESTINATIONS = new Set(['font', 'image']);
 const READ_CATALOG_PATHS = ['/rest/v1/categories', '/rest/v1/products', '/rest/v1/restaurant_tables'];
 
@@ -67,18 +67,18 @@ self.addEventListener('fetch', (event) => {
   }
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/health') || url.pathname.includes('__hmr')) return;
 
-  // Navigation requests: Network-first with cache: 'no-store' so fresh deployments ALWAYS load the latest HTML shell.
+  // Navigation requests: Network-first with cache: 'no-store' so fresh deployments & auth guards ALWAYS run live.
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request, { cache: 'no-store' })
         .then((res) => {
-          if (res.ok) {
+          if (res.ok && url.pathname === '/login') {
             const copy = res.clone();
             void caches.open(CACHE_NAME).then((c) => c.put(request, copy));
           }
           return res;
         })
-        .catch(() => caches.match(request).then((cached) => cached || caches.match('/'))),
+        .catch(() => caches.match('/login').then((cached) => cached || caches.match(request))),
     );
     return;
   }

@@ -3,7 +3,7 @@ import { CheckCircle2 } from 'lucide-react';
 import { DEFAULT_EXCHANGE_RATE, Language } from './utils/currency';
 import { SomBillWebsite } from './layouts/SomBillWebsite';
 import { ChatBotWidget } from './components/chatbot/ChatBotWidget';
-import { DASHBOARD_ROUTES } from './services/siteConfig';
+import { SITE_CONFIG } from './services/siteConfig';
 
 export default function App() {
   // Default Theme & Language: White / Light Mode + English
@@ -29,22 +29,9 @@ export default function App() {
     }, 3400);
   };
 
-  const handleLaunchLivePreview = (mode: 'cashier' | 'waiter' | 'manager' | 'admin') => {
-    const targetMap: Record<typeof mode, string> = {
-      cashier: DASHBOARD_ROUTES.cashier,
-      waiter: DASHBOARD_ROUTES.waiter,
-      manager: DASHBOARD_ROUTES.manager,
-      admin: DASHBOARD_ROUTES.superAdmin,
-    };
-    const labelMap: Record<typeof mode, string> = {
-      cashier: 'Cashier POS Workspace',
-      waiter: 'Waiter & Floor POS',
-      manager: 'Manager Dashboard',
-      admin: 'Super Admin / Group HQ Console',
-    };
-
-    showToast(`Opening ${labelMap[mode]}…`);
-    window.location.assign(targetMap[mode]);
+  const handleLaunchLivePreview = () => {
+    showToast('Redirecting to SomBill Sign In…');
+    window.location.assign(SITE_CONFIG.signInUrl);
   };
 
   return (

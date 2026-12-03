@@ -148,7 +148,11 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
         return;
       }
       if (DASHBOARD_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`))) {
-        window.location.assign(`${SITE_CONFIG.dashboardsUrl}${rawPath}`);
+        const authOnly =
+          path === '/reset-password' || path === '/forgot-password'
+            ? `${SITE_CONFIG.dashboardsUrl}${rawPath}`
+            : SITE_CONFIG.signInUrl;
+        window.location.assign(authOnly);
         return;
       }
       handleNavigate(parsePathname(path));

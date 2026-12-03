@@ -1,6 +1,5 @@
 import { createClient, type PostgrestError, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@sombill/shared-types/database.types';
-import { createDevPreviewSupabase } from './devPreviewSupabase';
 
 const REQUEST_TIMEOUT_MS = 25_000;
 
@@ -19,15 +18,15 @@ const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 const isPlaceholder = (v?: string) => !v || /YOUR-PROJECT|YOUR-ANON-KEY/i.test(v);
 export const supabaseConfigured = Boolean(!isPlaceholder(url) && !isPlaceholder(anonKey));
 
-const useDevPreview = Boolean(import.meta.env?.DEV) && import.meta.env?.MODE !== 'test' && !supabaseConfigured;
-
 // The anon key is public by design; authorization is enforced by RLS.
-export const supabase: SupabaseClient<Database> = useDevPreview
-  ? (createDevPreviewSupabase() as unknown as SupabaseClient<Database>)
-  : createClient<Database>(url ?? 'http://localhost:54321', anonKey ?? 'missing-anon-key', {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
-      global: { fetch: timeoutFetch },
-    });
+export const supabase: SupabaseClient<Database> = createClient<Database>(
+  url ?? 'http://localhost:54321',
+  anonKey ?? 'missing-anon-key',
+  {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+    global: { fetch: timeoutFetch },
+  },
+);
 
 export class AppError extends Error {
   constructor(
