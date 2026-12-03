@@ -125,8 +125,8 @@ export default function NotificationsPage() {
                   type="button"
                   onClick={() => void open(n)}
                   className={cn(
-                    'flex w-full items-start gap-3 px-5 py-4 text-left hover:bg-slate-50',
-                    !n.read_at && 'bg-orange-50/50',
+                    'flex w-full items-start gap-3 px-5 py-4 text-left transition hover:bg-slate-50 dark:hover:bg-white/[0.04]',
+                    !n.read_at && 'bg-orange-50/50 dark:bg-orange-500/10',
                   )}
                   aria-label={`${n.read_at ? '' : 'Unread: '}${n.title}`}
                 >

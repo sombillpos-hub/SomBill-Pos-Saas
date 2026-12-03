@@ -69,10 +69,10 @@ export default function WaiterMenuPage() {
               onClick={() => setCatId(c.id)}
               aria-pressed={catId === c.id}
               className={cn(
-                'h-10 rounded-full border px-4 text-sm font-semibold',
+                'h-10 rounded-full border px-4 text-sm font-semibold transition',
                 catId === c.id
-                  ? 'border-brand-navy bg-brand-navy text-white'
-                  : 'border-slate-300 bg-white text-slate-700',
+                  ? 'border-brand-navy bg-brand-navy text-white dark:border-brand-orange dark:bg-brand-orange'
+                  : 'border-slate-300 bg-white text-slate-700 hover:border-brand-orange dark:border-white/15 dark:bg-white/[0.05] dark:text-slate-200',
               )}
             >
               {c.name}
@@ -120,7 +120,16 @@ export default function WaiterMenuPage() {
                   {p.description && <p className="mt-0.5 line-clamp-2 text-xs text-slate-600">{p.description}</p>}
                 </button>
                 <div className="mt-auto flex items-center justify-between gap-2 pt-2">
-                  <span className="font-bold tabular-nums text-brand-navy">{formatMoney(p.price, r.currency)}</span>
+                  <div>
+                    <span className="font-bold tabular-nums text-brand-navy dark:text-white">
+                      {formatMoney(p.price, r.currency)}
+                    </span>
+                    {r.currency === 'USD' && (
+                      <span className="block font-mono text-[10px] text-slate-500">
+                        {Math.round(Number(p.price) * 11800).toLocaleString('en-US')} SLSH
+                      </span>
+                    )}
+                  </div>
                   {p.is_available ? (
                     <Button
                       size="sm"

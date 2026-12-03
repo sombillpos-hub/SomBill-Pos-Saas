@@ -1,21 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { revealIfStacked } from '@sombill/shared-hooks/useMediaQuery';
 import { useNavigate } from 'react-router-dom';
-import { History, PlusCircle, Receipt, RefreshCw, Users, Eye } from 'lucide-react';
+import { CheckCircle2, Eye, History, LayoutGrid, PlusCircle, Receipt, RefreshCw, Sparkles, Users } from 'lucide-react';
 import { useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import { useStaffDirectory } from '@sombill/shared-hooks/useStaffDirectory';
-import { supabase, unwrap } from '@sombill/api-client/supabase';
+import { friendlyError, supabase, unwrap } from '@sombill/api-client/supabase';
 import { fetchTableStatus } from '@sombill/api-client/queries';
 import { formatDateTime, formatDuration, formatMoney, TABLE_STATUS_LABEL } from '@sombill/shared-utils/format';
 import { cn } from '@sombill/shared-utils/cn';
 import type { Order, TableStatus, TableStatusRow } from '@sombill/shared-types/types';
-import { Card, EmptyState, ErrorState, PageHeader, Skeleton } from '@sombill/shared-ui/ui/Feedback';
+import { Card, EmptyState, ErrorState, PageHeader, Skeleton, StatCard } from '@sombill/shared-ui/ui/Feedback';
 import { OrderStatusBadge, PaymentStatusBadge, TableStatusBadge } from '@sombill/shared-ui/ui/StatusBadges';
 import { Button } from '@sombill/shared-ui/ui/Button';
 import { Modal } from '@sombill/shared-ui/ui/Modal';
 import { useCart } from '@sombill/shared-hooks/cart';
+import { useToast } from '@sombill/shared-ui/ui/Toast';
 import { canActOnOrder, canAddItems } from '@sombill/shared-utils/posRules';
 
 const STYLE: Record<TableStatus, string> = {
@@ -33,10 +34,12 @@ export default function WaiterTablesPage() {
   const uid = session?.user.id;
   const navigate = useNavigate();
   const cart = useCart();
+  const toast = useToast();
   const staff = useStaffDirectory(r.id);
   const [section, setSection] = useState('');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [historyFor, setHistoryFor] = useState<TableStatusRow | null>(null);
+  const [cleaningBusy, setCleaningBusy] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const [, tick] = useState(0);
 
@@ -71,6 +74,28 @@ export default function WaiterTablesPage() {
     cart.startExistingOrder(o.id, o.table_id);
     navigate('/waiter/new-order');
   };
+  const toggleCleaning = async (t: TableStatusRow) => {
+    setCleaningBusy(true);
+    try {
+      unwrap(
+        await supabase
+          .from('restaurant_tables')
+          .update({ needs_cleaning: !t.needs_cleaning })
+          .eq('id', t.id)
+          .select('id')
+          .single(),
+      );
+      toast.success(t.needs_cleaning ? `Table ${t.table_number} marked available.` : `Table ${t.table_number} flagged for cleaning.`);
+      await q.reload();
+    } catch (e) {
+      toast.error(friendlyError(e));
+    } finally {
+      setCleaningBusy(false);
+    }
+  };
+  const allTables = q.data?.tables ?? [];
+  const totalSeats = allTables.reduce((s, t) => s + Number(t.capacity || 0), 0);
+  const occupiedCount = allTables.filter((t) => t.status !== 'available' && t.status !== 'cleaning').length;
 
   return (
     <div>
@@ -84,6 +109,36 @@ export default function WaiterTablesPage() {
           </Button>
         }
       />
+      <div className="mb-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <StatCard
+          loading={q.loading && !q.data}
+          label="Available"
+          value={counts.available ?? 0}
+          tone="green"
+          icon={<CheckCircle2 className="h-5 w-5" />}
+        />
+        <StatCard
+          loading={q.loading && !q.data}
+          label="Occupied"
+          value={occupiedCount}
+          tone="orange"
+          icon={<LayoutGrid className="h-5 w-5" />}
+        />
+        <StatCard
+          loading={q.loading && !q.data}
+          label="Needs cleaning"
+          value={counts.cleaning ?? 0}
+          tone="red"
+          icon={<Sparkles className="h-5 w-5" />}
+        />
+        <StatCard
+          loading={q.loading && !q.data}
+          label="Total seats"
+          value={totalSeats}
+          sub={`${allTables.length} active tables`}
+          icon={<Users className="h-5 w-5" />}
+        />
+      </div>
       <div className="mb-4 flex flex-wrap items-center gap-2" data-sb="status-pills">
         {WAITER_STATUSES.map((s) => (
           <span
@@ -264,6 +319,17 @@ export default function WaiterTablesPage() {
                         onClick={() => navigate(`/waiter/bills?order=${selOrder.id}`)}
                       >
                         Bill
+                      </Button>
+                    )}
+                    {r.settings.tables.cleaning_enabled && !selected.order_id && (
+                      <Button
+                        variant="secondary"
+                        className="h-12"
+                        icon={<Sparkles className="h-5 w-5" />}
+                        loading={cleaningBusy}
+                        onClick={() => void toggleCleaning(selected)}
+                      >
+                        {selected.needs_cleaning ? 'Mark clean & available' : 'Flag for cleaning'}
                       </Button>
                     )}
                     <Button
