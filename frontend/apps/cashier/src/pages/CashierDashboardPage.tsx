@@ -1,9 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  AlertCircle,
   Banknote,
+  CheckCircle2,
   ClipboardList,
+  Clock,
   CreditCard,
+  Flame,
   Hourglass,
   PlusCircle,
   Receipt,
@@ -27,6 +31,9 @@ import { OrderStatusBadge, PaymentStatusBadge } from '@sombill/shared-ui/ui/Stat
 import { Button } from '@sombill/shared-ui/ui/Button';
 import { computeCashierStats } from '../features/stats';
 import { useOpenShift } from '../hooks/useShift';
+import { AiShiftPulse } from '../components/AiShiftPulse';
+
+const SLSH_PER_USD = 11800;
 
 export default function CashierDashboardPage() {
   const r = useRestaurant();
@@ -70,6 +77,8 @@ export default function CashierDashboardPage() {
     .slice(0, 8);
 
   const collectPct = stats.grossSales > 0 ? Math.min(100, Math.round((stats.collected / stats.grossSales) * 100)) : 0;
+  const dualSlsh = (usd: number) =>
+    r.currency === 'USD' ? `≈ ${Math.round(usd * SLSH_PER_USD).toLocaleString('en-US')} SLSH` : undefined;
 
   return (
     <div className="space-y-6">
@@ -143,23 +152,36 @@ export default function CashierDashboardPage() {
         </div>
       ) : (
         <>
+          <AiShiftPulse
+            currency={r.currency}
+            shiftOpen={Boolean(shift.shift)}
+            shiftRequired={shift.required}
+            pendingVerification={stats.pendingVerification}
+            unpaidOrders={stats.unpaidOrders}
+            partialOrders={stats.partialOrders}
+            collectPct={collectPct}
+            activeOrders={stats.activeOrders}
+          />
           <div
-            className="mb-4 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm"
+            className="card mb-4 flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-sm"
             data-testid="current-shift"
           >
             {shift.shift ? (
-              <>
-                Shift open since <b>{formatDateTime(shift.shift.opened_at, r.timezone)}</b> · opening cash{' '}
-                {money(shift.shift.opening_cash)} ·{' '}
-                <Link
-                  className="inline-flex min-h-[44px] items-center font-semibold text-brand-red hover:underline"
-                  to="/cashier/shift"
-                >
-                  Manage shift
-                </Link>
-              </>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
+                <span>
+                  Shift open since <b>{formatDateTime(shift.shift.opened_at, r.timezone)}</b> · opening cash{' '}
+                  <b>{money(shift.shift.opening_cash)}</b> ·{' '}
+                  <Link
+                    className="inline-flex min-h-[44px] items-center font-semibold text-brand-red hover:underline"
+                    to="/cashier/shift"
+                  >
+                    Manage shift
+                  </Link>
+                </span>
+              </div>
             ) : (
-              <span className={shift.required ? 'text-amber-800' : 'text-slate-600'}>
+              <span className={shift.required ? 'text-amber-700 dark:text-amber-300' : 'text-slate-600 dark:text-slate-300'}>
                 No open shift.{shift.required ? ' You must open a shift before taking payments.' : ''}{' '}
                 <Link
                   className="inline-flex min-h-[44px] items-center font-semibold text-brand-red hover:underline"
@@ -175,14 +197,18 @@ export default function CashierDashboardPage() {
               loading={loading}
               label="Gross sales"
               value={<span data-testid="stat-gross">{money(stats.grossSales)}</span>}
-              sub="Value of orders (not all collected)"
+              sub={dualSlsh(stats.grossSales) ?? 'Value of orders (not all collected)'}
               icon={<TrendingUp className="h-5 w-5" />}
             />
             <StatCard
               loading={loading}
               label="Collected"
               value={<span data-testid="stat-collected">{money(stats.collected)}</span>}
-              sub={`Net of refunds ${money(stats.net)}`}
+              sub={
+                dualSlsh(stats.collected)
+                  ? `${dualSlsh(stats.collected)} · Net ${money(stats.net)}`
+                  : `Net of refunds ${money(stats.net)}`
+              }
               tone="green"
               icon={<Wallet className="h-5 w-5" />}
             />
@@ -190,6 +216,7 @@ export default function CashierDashboardPage() {
               loading={loading}
               label="Cash"
               value={<span data-testid="stat-cash">{money(stats.cash)}</span>}
+              sub={dualSlsh(stats.cash)}
               tone="green"
               icon={<Banknote className="h-5 w-5" />}
             />
@@ -197,13 +224,14 @@ export default function CashierDashboardPage() {
               loading={loading}
               label="Card"
               value={<span data-testid="stat-card">{money(stats.card)}</span>}
+              sub={dualSlsh(stats.card)}
               icon={<CreditCard className="h-5 w-5" />}
             />
             <StatCard
               loading={loading}
               label="Mobile money (verified)"
               value={<span data-testid="stat-mobile">{money(stats.mobile)}</span>}
-              sub="EVC Plus · Zaad · Somtel"
+              sub={dualSlsh(stats.mobile) ? `EVC · Zaad · Somtel · ${dualSlsh(stats.mobile)}` : 'EVC Plus · Zaad · Somtel'}
               tone="orange"
               icon={<Smartphone className="h-5 w-5" />}
             />
@@ -236,23 +264,27 @@ export default function CashierDashboardPage() {
               label="Paid orders"
               value={<span data-testid="stat-paid">{stats.paidOrders}</span>}
               tone="green"
+              icon={<CheckCircle2 className="h-5 w-5" />}
             />
             <StatCard
               loading={loading}
               label="Partially paid"
               value={<span data-testid="stat-partial">{stats.partialOrders}</span>}
               tone="orange"
+              icon={<Clock className="h-5 w-5" />}
             />
             <StatCard
               loading={loading}
               label="Unpaid orders"
               value={<span data-testid="stat-unpaid">{stats.unpaidOrders}</span>}
               tone="red"
+              icon={<AlertCircle className="h-5 w-5" />}
             />
             <StatCard
               loading={loading}
               label="Active orders"
               value={<span data-testid="stat-active">{stats.activeOrders}</span>}
+              icon={<Flame className="h-5 w-5" />}
             />
           </div>
           <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-2">

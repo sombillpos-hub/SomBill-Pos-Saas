@@ -1,5 +1,16 @@
 import { useState } from 'react';
-import { ArrowDownToLine, ArrowUpFromLine, Lock, Printer, Unlock } from 'lucide-react';
+import {
+  ArrowDownToLine,
+  ArrowUpFromLine,
+  Banknote,
+  Coins,
+  Lock,
+  Printer,
+  RotateCcw,
+  ShieldCheck,
+  Unlock,
+  Wallet,
+} from 'lucide-react';
 import { useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
@@ -90,53 +101,91 @@ export default function ShiftPage() {
         description="Your cash drawer session: opening float, cash in and out, and reconciliation at close."
       />
       {!open ? (
-        <Card title="Open shift" className="max-w-xl">
-          <div className="space-y-4">
-            <Input
-              label={`Opening cash in drawer (${r.currency})`}
-              name="opening-cash"
-              inputMode="decimal"
-              value={opening}
-              onChange={(e) => setOpening(e.target.value)}
-            />
-            <Textarea
-              label="Notes (optional)"
-              name="opening-notes"
-              value={openNotes}
-              maxLength={300}
-              onChange={(e) => setOpenNotes(e.target.value)}
-            />
-            {err && (
-              <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
-                {err}
-              </p>
-            )}
-            <Button
-              variant="orange"
-              className="h-12"
-              icon={<Unlock className="h-5 w-5" />}
-              loading={busy}
-              onClick={() => {
-                const v = parseMoney(opening || '');
-                if (v === null) {
-                  setErr('Enter the opening cash (e.g. 50 or 50.00).');
-                  return;
-                }
-                void run(
-                  () =>
-                    supabase.rpc('open_cashier_shift', {
-                      p_restaurant: r.id,
-                      p_opening_cash: v,
-                      p_notes: openNotes.trim() || null,
-                    }),
-                  'Shift opened.',
-                );
-              }}
-            >
-              Open shift
-            </Button>
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
+          <div className="xl:col-span-7">
+            <Card title="Open shift">
+              <div className="space-y-4">
+                <Input
+                  label={`Opening cash in drawer (${r.currency})`}
+                  name="opening-cash"
+                  inputMode="decimal"
+                  value={opening}
+                  onChange={(e) => setOpening(e.target.value)}
+                />
+                {r.currency === 'USD' && parseMoney(opening || '') !== null && (
+                  <p className="font-mono text-xs text-slate-500">
+                    ≈ {Math.round((parseMoney(opening || '') ?? 0) * 11800).toLocaleString('en-US')} SLSH opening float
+                  </p>
+                )}
+                <Textarea
+                  label="Notes (optional)"
+                  name="opening-notes"
+                  value={openNotes}
+                  maxLength={300}
+                  onChange={(e) => setOpenNotes(e.target.value)}
+                />
+                {err && (
+                  <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+                    {err}
+                  </p>
+                )}
+                <Button
+                  variant="orange"
+                  className="h-12"
+                  icon={<Unlock className="h-5 w-5" />}
+                  loading={busy}
+                  onClick={() => {
+                    const v = parseMoney(opening || '');
+                    if (v === null) {
+                      setErr('Enter the opening cash (e.g. 50 or 50.00).');
+                      return;
+                    }
+                    void run(
+                      () =>
+                        supabase.rpc('open_cashier_shift', {
+                          p_restaurant: r.id,
+                          p_opening_cash: v,
+                          p_notes: openNotes.trim() || null,
+                        }),
+                      'Shift opened.',
+                    );
+                  }}
+                >
+                  Open shift
+                </Button>
+              </div>
+            </Card>
           </div>
-        </Card>
+          <div className="xl:col-span-5">
+            <Card title="Cash Drawer & Shift Readiness" action={<ShieldCheck className="h-4 w-4 text-emerald-500" />}>
+              <div className="space-y-3 text-xs text-slate-600 dark:text-slate-300">
+                <div className="flex items-center justify-between rounded-xl border border-slate-200/70 bg-slate-50/80 px-3.5 py-2.5 dark:border-white/10 dark:bg-white/[0.03]">
+                  <span className="text-slate-500">Branch currency</span>
+                  <span className="font-mono font-bold text-brand-text">{r.currency}</span>
+                </div>
+                <div className="flex items-center justify-between rounded-xl border border-slate-200/70 bg-slate-50/80 px-3.5 py-2.5 dark:border-white/10 dark:bg-white/[0.03]">
+                  <span className="text-slate-500">Shift policy</span>
+                  <span className="font-semibold text-brand-text">
+                    {r.settings.permissions.require_open_shift ? 'Required before payment' : 'Optional'}
+                  </span>
+                </div>
+                {shifts[0] && (
+                  <div className="flex items-center justify-between rounded-xl border border-slate-200/70 bg-slate-50/80 px-3.5 py-2.5 dark:border-white/10 dark:bg-white/[0.03]">
+                    <span className="text-slate-500">Last shift closed</span>
+                    <span className="font-mono font-medium text-brand-text">
+                      {shifts[0].closed_at ? formatDateTime(shifts[0].closed_at, r.timezone) : '—'}
+                    </span>
+                  </div>
+                )}
+                <ul className="space-y-1.5 pt-1 text-slate-500">
+                  <li>• Count physical bills & coins before opening your drawer.</li>
+                  <li>• Record any mid-shift cash drops or float top-ups as Cash Out / Cash In.</li>
+                  <li>• Print an X-Report mid-shift or Z-Report at close for manager reconciliation.</li>
+                </ul>
+              </div>
+            </Card>
+          </div>
+        </div>
       ) : (
         s && (
           <div className="space-y-6">
@@ -155,13 +204,24 @@ export default function ShiftPage() {
               </Button>
             </div>
             <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-              <StatCard label="Opening cash" value={money(s.opening_cash)} />
-              <StatCard label="Cash sales" value={money(s.cash_sales)} tone="green" />
-              <StatCard label="Cash refunds" value={money(s.cash_refunds)} tone="red" />
+              <StatCard label="Opening cash" value={money(s.opening_cash)} icon={<Wallet className="h-5 w-5" />} />
+              <StatCard
+                label="Cash sales"
+                value={money(s.cash_sales)}
+                tone="green"
+                icon={<Banknote className="h-5 w-5" />}
+              />
+              <StatCard
+                label="Cash refunds"
+                value={money(s.cash_refunds)}
+                tone="red"
+                icon={<RotateCcw className="h-5 w-5" />}
+              />
               <StatCard
                 label="Expected cash"
                 value={<span data-testid="expected-cash">{money(s.expected_cash)}</span>}
                 tone="navy"
+                icon={<Coins className="h-5 w-5" />}
                 sub={`+${money(s.pay_in)} in · −${money(s.pay_out)} out`}
               />
             </div>

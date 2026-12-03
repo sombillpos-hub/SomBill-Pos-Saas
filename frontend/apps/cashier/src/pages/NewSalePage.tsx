@@ -481,6 +481,7 @@ export default function NewSalePage() {
   return (
     <div className="flex flex-col">
       <PageHeader
+        eyebrow={addMode ? `Point of Sale · Order #${ex?.order_number ?? ''}` : 'Point of Sale · Counter Terminal'}
         title={addMode ? `Add items to order #${ex?.order_number ?? ''}` : 'New Sale'}
         description="1. Select Table & Add Items → 2. Preview & Print Receipt → 3. Choose Zaad, e-Dahab or Cash & Confirm."
         actions={
