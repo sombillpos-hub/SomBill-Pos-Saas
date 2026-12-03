@@ -970,9 +970,18 @@ html[data-sb-net='slow'] *::after {
   animation: sb-page-glide 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Top-to-bottom sequential cascade of page sections */
+/* Top-to-bottom sequential cascade of page sections (supports both wrapper-div and fragment roots) */
+.sb-page-enter > :not([role='dialog']):not(.fixed):not(.no-cascade),
 .sb-page-enter > :is(div, section, main) > :not([role='dialog']):not(.fixed):not(.no-cascade) {
   animation: sb-cascade-in 0.46s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Cards, panels & banners also animate smoothly when async data replaces skeletons */
+.sb-page-enter .card:not(.sb-stat-3d),
+.sb-page-enter .sa-panel,
+.sb-page-enter .sb-page-banner,
+.sb-page-enter .sb-hero {
+  animation: sb-cascade-in 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .sb-page-enter > :is(div, section, main) > :nth-child(1) { animation-delay: 0ms; }
@@ -1036,14 +1045,77 @@ html[data-sb-net='slow'] *::after {
   animation: sb-num-pop 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* 2026 Glass Shimmer Skeletons & Branded Loader Orbit */
+@keyframes sb-shimmer-sweep {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes sb-orbit-pulse {
+  0%,
+  100% {
+    transform: scale(0.95);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.9;
+  }
+}
+
+.sb-skeleton-shimmer {
+  background: linear-gradient(
+    105deg,
+    rgba(148, 163, 184, 0.16) 25%,
+    rgba(249, 115, 22, 0.14) 45%,
+    rgba(255, 255, 255, 0.42) 50%,
+    rgba(148, 163, 184, 0.16) 75%
+  );
+  background-size: 220% 100%;
+  animation: sb-shimmer-sweep 1.5s ease-in-out infinite;
+}
+
+[data-sb-theme='obsidian'] .sb-skeleton-shimmer {
+  background: linear-gradient(
+    105deg,
+    rgba(255, 255, 255, 0.06) 25%,
+    rgba(249, 115, 22, 0.16) 45%,
+    rgba(255, 255, 255, 0.14) 50%,
+    rgba(255, 255, 255, 0.06) 75%
+  );
+  background-size: 220% 100%;
+}
+
+.sb-skeleton-row {
+  animation: sb-row-glide 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sb-loader-orbit {
+  border: 2px solid rgba(249, 115, 22, 0.35);
+  box-shadow: 0 0 22px rgba(220, 38, 38, 0.28);
+  animation: sb-orbit-pulse 1.6s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sb-page-enter,
+  .sb-page-enter > *,
   .sb-page-enter > :is(div, section, main) > *,
+  .sb-page-enter .card,
+  .sb-page-enter .sa-panel,
+  .sb-page-enter .sb-page-banner,
+  .sb-page-enter .sb-hero,
   .sb-page-enter .grid > *,
   .sb-page-enter .sa-kpi-grid > *,
   .sb-page-enter table tbody tr,
   .sb-chart-bar,
-  .sb-num-reveal {
+  .sb-num-reveal,
+  .sb-skeleton-shimmer,
+  .sb-skeleton-row,
+  .sb-loader-orbit {
     animation: none !important;
     transition: none !important;
   }

@@ -6,14 +6,14 @@ import { AnimatedValue } from './AnimatedValue';
 import { Button } from './Button';
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={cn('animate-pulse rounded-md bg-slate-200/70', className)} aria-hidden />;
+  return <div className={cn('sb-skeleton-shimmer rounded-md', className)} aria-hidden />;
 }
 
 export function TableSkeleton({ rows = 6, cols = 5 }: { rows?: number; cols?: number }) {
   return (
     <div className="space-y-3 p-4" aria-busy="true" aria-label="Loading">
       {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="flex gap-4">
+        <div key={i} className="sb-skeleton-row flex gap-4" style={{ animationDelay: `${i * 45}ms` }}>
           {Array.from({ length: cols }).map((__, j) => (
             <Skeleton key={j} className="h-5 flex-1" />
           ))}
