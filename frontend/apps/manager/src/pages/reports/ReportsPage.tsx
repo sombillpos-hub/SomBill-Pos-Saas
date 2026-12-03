@@ -42,6 +42,7 @@ import { Card, ErrorState, PageHeader, StatCard, TableSkeleton, EmptyState } fro
 import { DateRangeFilter } from '@sombill/shared-ui/ui/Filters';
 import { BarChart, ShareBars } from '@sombill/manager/components/BarChart';
 import { Button } from '@sombill/shared-ui/ui/Button';
+import { Modal } from '@sombill/shared-ui/ui/Modal';
 
 const REPORTS = [
   ['daily', 'Daily sales'],
@@ -77,6 +78,7 @@ export default function ReportsPage() {
   const staff = useStaffDirectory(r.id);
   const [report, setReport] = useState<ReportId>('daily');
   const [range, setRange] = useState<DateRange>(() => presetRange('last7', tz));
+  const [zReportOpen, setZReportOpen] = useState(false);
   const money = (n: number) => formatMoney(n, r.currency);
 
   const pick = (id: ReportId) => {
@@ -416,6 +418,14 @@ export default function ReportsPage() {
             <Button
               variant="secondary"
               icon={<Printer className="h-4 w-4" />}
+              onClick={() => setZReportOpen(true)}
+              disabled={!q.data}
+            >
+              Executive Z-Report
+            </Button>
+            <Button
+              variant="secondary"
+              icon={<Printer className="h-4 w-4" />}
               onClick={() => window.print()}
               disabled={!built}
             >
@@ -525,6 +535,80 @@ export default function ReportsPage() {
           )}
         </div>
       </div>
+      {zReportOpen && q.data && (
+        <Modal open onClose={() => setZReportOpen(false)} title="End-of-Day Executive Z-Report" size="md">
+          {(() => {
+            const s = summarize(q.data.orders, q.data.payments);
+            const p = profitEstimate(q.data.orders, q.data.items, s.refunds, q.data.expenses);
+            const methods = byPaymentMethod(q.data.payments);
+            const slsh = (v: number) =>
+              r.currency === 'USD' ? `${Math.round(v * 11800).toLocaleString('en-US')} SLSH` : null;
+            return (
+              <div className="space-y-4 font-mono text-xs">
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-white/[0.04]">
+                  <p className="text-sm font-extrabold uppercase">{r.name}</p>
+                  <p className="text-[11px] text-slate-500">
+                    Period: {range.from} → {range.to} ({tz})
+                  </p>
+                  <div className="my-3 border-t border-dashed border-slate-300 dark:border-white/15" />
+                  <dl className="space-y-1.5">
+                    <div className="flex justify-between">
+                      <dt>Gross Sales ({s.totalOrders - s.cancelledOrders} orders)</dt>
+                      <dd className="font-bold">{money(s.grossSales)}</dd>
+                    </div>
+                    <div className="flex justify-between">
+                      <dt>{r.tax_label || 'Tax / VAT'}</dt>
+                      <dd>{money(s.taxCollected)}</dd>
+                    </div>
+                    <div className="flex justify-between text-red-600 dark:text-red-400">
+                      <dt>Refunds</dt>
+                      <dd>−{money(s.refunds)}</dd>
+                    </div>
+                    <div className="flex justify-between">
+                      <dt>Approved Expenses</dt>
+                      <dd>−{money(p.expenses)}</dd>
+                    </div>
+                    <div className="my-2 border-t border-dashed border-slate-300 dark:border-white/15" />
+                    <div className="flex justify-between text-sm font-extrabold">
+                      <dt>Collected Revenue</dt>
+                      <dd className="text-emerald-600 dark:text-emerald-400">
+                        {money(s.collected)}
+                        {slsh(s.collected) ? ` (${slsh(s.collected)})` : ''}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between text-sm font-extrabold">
+                      <dt>Estimated Net Profit</dt>
+                      <dd>{p.netProfit !== null ? money(p.netProfit) : money(s.collected - p.expenses)}</dd>
+                    </div>
+                  </dl>
+                  <div className="my-3 border-t border-dashed border-slate-300 dark:border-white/15" />
+                  <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    Payment Method Split
+                  </p>
+                  <dl className="space-y-1">
+                    {methods.map((m) => (
+                      <div key={m.method} className="flex justify-between">
+                        <dt>
+                          {PAYMENT_METHOD_LABEL[m.method]} ({m.payments})
+                        </dt>
+                        <dd className="font-semibold">{money(m.net)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+                <div className="flex justify-end gap-2">
+                  <Button variant="secondary" onClick={() => setZReportOpen(false)}>
+                    Close
+                  </Button>
+                  <Button icon={<Printer className="h-4 w-4" />} onClick={() => window.print()}>
+                    Print Z-Report
+                  </Button>
+                </div>
+              </div>
+            );
+          })()}
+        </Modal>
+      )}
     </div>
   );
 }

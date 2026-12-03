@@ -1,4 +1,4 @@
-export type OfflineOrderRpc = 'submit_waiter_order' | 'submit_pos_order' | 'add_order_items';
+export type OfflineOrderRpc = 'submit_waiter_order' | 'submit_pos_order' | 'add_order_items' | 'record_payments';
 
 export interface OfflineQueuedOrder {
   id: string;

@@ -4,6 +4,7 @@ import { Banknote, CheckCircle2, CreditCard, Eye, Printer, Smartphone, Sparkles,
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { supabase, friendlyError } from '@sombill/api-client/supabase';
 import { formatMoney, ORDER_TYPE_LABEL } from '@sombill/shared-utils/format';
+import { enqueueOfflineOrder, isNetworkFailure } from '@sombill/shared-utils/offlineQueue';
 import { cn } from '@sombill/shared-utils/cn';
 import { Button } from '@sombill/shared-ui/ui/Button';
 import { useToast } from '@sombill/shared-ui/ui/Toast';
@@ -72,6 +73,12 @@ export function PaymentPanel({
   const inFlight = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<PaymentResult | null>(null);
+  const [offlineReceipt, setOfflineReceipt] = useState<{
+    orderNumber: number;
+    amount: number;
+    change: number;
+    queuedAt: string;
+  } | null>(null);
   const check = useMemo(() => checkLines(lines, b.payable), [lines, b.payable]);
 
   const addLine = (method: PosMethod) => {
@@ -97,15 +104,53 @@ export function PaymentPanel({
     inFlight.current = true;
     setBusy(true);
     setError(null);
-    const { data, error: e } = await supabase.rpc('record_payments', {
+    setOfflineReceipt(null);
+    const isAllCash = check.payload.every((p) => p.method === 'cash');
+    const rpcPayload = {
       p_order: o.id,
       p_payments: check.payload,
       p_idempotency_key: key,
       p_close_order: true,
-    });
+    };
+
+    const queueCashOffline = async () => {
+      const cashAmt = check.payload.reduce((s, p) => s + Number(p.amount || 0), 0);
+      const received = check.payload.reduce((s, p) => s + Number(p.amount_received ?? p.amount ?? 0), 0);
+      await enqueueOfflineOrder({
+        id: key,
+        restaurantId: r.id,
+        rpcName: 'record_payments',
+        payload: rpcPayload,
+        label: `Cash payment #${o.order_number}`,
+        itemCount: 1,
+        createdAt: new Date().toISOString(),
+      });
+      setOfflineReceipt({
+        orderNumber: o.order_number,
+        amount: cashAmt,
+        change: Math.max(0, r2(received - cashAmt)),
+        queuedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      });
+      setLines([]);
+      setKey(crypto.randomUUID());
+      toast.info('Offline: Cash payment queued and will auto-sync when Wi-Fi returns.');
+    };
+
+    if (isAllCash && typeof navigator !== 'undefined' && !navigator.onLine) {
+      await queueCashOffline();
+      inFlight.current = false;
+      setBusy(false);
+      return;
+    }
+
+    const { data, error: e } = await supabase.rpc('record_payments', rpcPayload);
     inFlight.current = false;
     setBusy(false);
     if (e) {
+      if (isAllCash && isNetworkFailure(e.message || '')) {
+        await queueCashOffline();
+        return;
+      }
       setError(cashierErrorMessage(friendlyError(e)));
       return;
     }
@@ -140,15 +185,50 @@ export function PaymentPanel({
         amount_received: quickMethod === 'cash' ? b.payable : null,
       },
     ];
-    const { data, error: e } = await supabase.rpc('record_payments', {
+    const rpcPayload = {
       p_order: o.id,
       p_payments: payload,
       p_idempotency_key: key,
       p_close_order: true,
-    });
+    };
+
+    const queueQuickCashOffline = async () => {
+      await enqueueOfflineOrder({
+        id: key,
+        restaurantId: r.id,
+        rpcName: 'record_payments',
+        payload: rpcPayload,
+        label: `Cash payment #${o.order_number}`,
+        itemCount: 1,
+        createdAt: new Date().toISOString(),
+      });
+      setOfflineReceipt({
+        orderNumber: o.order_number,
+        amount: b.payable,
+        change: 0,
+        queuedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      });
+      setLines([]);
+      setQuickRef('');
+      setKey(crypto.randomUUID());
+      toast.info('Offline: Cash payment queued and will auto-sync when Wi-Fi returns.');
+    };
+
+    if (quickMethod === 'cash' && typeof navigator !== 'undefined' && !navigator.onLine) {
+      await queueQuickCashOffline();
+      inFlight.current = false;
+      setBusy(false);
+      return;
+    }
+
+    const { data, error: e } = await supabase.rpc('record_payments', rpcPayload);
     inFlight.current = false;
     setBusy(false);
     if (e) {
+      if (quickMethod === 'cash' && isNetworkFailure(e.message || '')) {
+        await queueQuickCashOffline();
+        return;
+      }
       setError(cashierErrorMessage(friendlyError(e)));
       return;
     }
@@ -240,6 +320,39 @@ export function PaymentPanel({
             Shift Management
           </Link>
         </p>
+      )}
+
+      {offlineReceipt && (
+        <div
+          className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-slate-900"
+          role="status"
+          data-testid="offline-cash-receipt"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p className="font-bold text-amber-900">
+                Provisional Cash Receipt · Order #{offlineReceipt.orderNumber}
+              </p>
+              <p className="text-xs text-amber-800">
+                {money(offlineReceipt.amount)} queued offline at {offlineReceipt.queuedAt} · auto-syncs when Wi-Fi
+                returns
+              </p>
+              {offlineReceipt.change > 0 && (
+                <p className="mt-1 font-mono text-sm font-extrabold text-brand-navy">
+                  Change due: {money(offlineReceipt.change)}
+                </p>
+              )}
+            </div>
+            <Button
+              size="sm"
+              variant="secondary"
+              icon={<Printer className="h-4 w-4" />}
+              onClick={() => (onPrintReceipt ? onPrintReceipt() : window.print())}
+            >
+              Print Provisional Receipt
+            </Button>
+          </div>
+        </div>
       )}
 
       {done && (
