@@ -6,15 +6,27 @@
   "outputDirectory": "frontend/dist",
   "rewrites": [
     {
-      "source": "/(login|reset-password|forgot-password|table-menu|manager|dashboard|waiter|cashier|cashier-print|super-admin|orders|menu|categories|tables|staff|customers|inventory|suppliers|purchase-orders|expenses|reports|settings)(/.*)?",
+      "source": "/(login|reset-password|forgot-password|table-menu|manager|dashboard|waiter|cashier|cashier-print|kitchen|super-admin|orders|menu|categories|tables|staff|customers|inventory|suppliers|purchase-orders|expenses|reports|settings)(/.*)?",
       "destination": "/app.html"
     },
     {
-      "source": "/(.*)",
+      "source": "/((?!assets/|images/|branding/|sw\\.js|manifest\\.webmanifest|app\\.html|index\\.html).*)",
       "destination": "/index.html"
     }
   ],
   "headers": [
+    {
+      "source": "/(app\\.html|index\\.html)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/(login|reset-password|forgot-password|table-menu|manager|dashboard|waiter|cashier|cashier-print|kitchen|super-admin)(/.*)?",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+      ]
+    },
     {
       "source": "/sw.js",
       "headers": [

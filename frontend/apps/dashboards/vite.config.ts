@@ -21,6 +21,7 @@ const alias = {
 };
 
 export default defineConfig({
+  base: '/',
   server: {
     // `npm run dev` in frontend/ serves the website and the dashboards together on 3000 (scripts/dev.mjs).
     port: 3000,

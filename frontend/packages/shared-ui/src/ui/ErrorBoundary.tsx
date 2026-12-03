@@ -4,6 +4,8 @@ import { captureException, isSentryConfigured } from '@sombill/shared-utils/moni
 
 interface Props {
   children: ReactNode;
+  /** When this key changes (e.g. route pathname), the boundary resets automatically. */
+  resetKey?: string;
 }
 
 interface State {
@@ -12,16 +14,30 @@ interface State {
 }
 
 const CHUNK_ERROR_RE =
-  /Failed to fetch dynamically imported module|Importing a module script failed|Loading chunk .* failed|error loading dynamically imported module/i;
+  /Failed to fetch dynamically imported module|Importing a module script failed|Loading chunk .* failed|error loading dynamically imported module|Unable to preload CSS/i;
 const RELOAD_KEY = 'sombill_chunk_reload_at';
+
+function clearCachesAndReload() {
+  if (typeof window === 'undefined') return;
+  const finish = () => window.location.reload();
+  if ('caches' in window) {
+    void caches
+      .keys()
+      .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+      .catch(() => undefined)
+      .finally(finish);
+  } else {
+    finish();
+  }
+}
 
 function tryAutoRecoverChunkError(error: Error): boolean {
   if (typeof window === 'undefined' || !CHUNK_ERROR_RE.test(error?.message ?? '')) return false;
   try {
     const last = Number(sessionStorage.getItem(RELOAD_KEY) ?? 0);
-    if (Date.now() - last < 15_000) return false;
+    if (Date.now() - last < 30_000) return false;
     sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
-    window.location.reload();
+    clearCachesAndReload();
     return true;
   } catch {
     return false;
@@ -39,12 +55,21 @@ export class ErrorBoundary extends Component<Props, State> {
     return { hasError: true, message: error?.message || 'Unexpected rendering error' };
   }
 
+  componentDidUpdate(prevProps: Props) {
+    if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) {
+      this.setState({ hasError: false, message: '' });
+    }
+  }
+
   componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error('[SomBill ErrorBoundary]', {
+      message: error?.message,
+      pathname: typeof window !== 'undefined' ? window.location.pathname : '',
+      stack: error?.stack,
+      componentStack: info.componentStack,
+    });
     if (tryAutoRecoverChunkError(error)) return;
     captureException(error, { componentStack: info.componentStack });
-    if (import.meta.env.DEV) {
-      console.error('SomBill ErrorBoundary caught:', error, info);
-    }
   }
 
   render() {
@@ -72,7 +97,7 @@ export class ErrorBoundary extends Component<Props, State> {
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <button
               type="button"
-              onClick={() => window.location.reload()}
+              onClick={clearCachesAndReload}
               className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#dc2626] to-[#f97316] px-4 py-2.5 text-sm font-bold text-white shadow-lg"
             >
               <RotateCcw className="h-4 w-4" /> Reload screen

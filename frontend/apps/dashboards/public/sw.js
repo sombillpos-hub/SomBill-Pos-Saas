@@ -1,11 +1,12 @@
 /**
  * SomBill Lightweight PWA Service Worker.
- * - Caches static shell assets (JS, CSS, fonts, branding logo) for instant repeat loads & offline resilience.
- * - Uses Network-First for HTML navigation with cached shell fallback when offline.
+ * - Uses Network-First (cache: 'no-store') for HTML navigations so fresh deploys NEVER serve stale HTML.
+ * - Never intercepts content-hashed /assets/* JS/CSS bundles (immutable browser HTTP cache handles them cleanly
+ *   and prevents stale SW cache from ever serving HTML or deleted chunks).
  * - Never intercepts API mutations (/api/), Supabase realtime websockets, or Vite HMR sockets.
  */
-const CACHE_NAME = 'sombill-shell-v13';
-const STATIC_DESTINATIONS = new Set(['style', 'script', 'font', 'image']);
+const CACHE_NAME = 'sombill-shell-v14';
+const SAFE_MEDIA_DESTINATIONS = new Set(['font', 'image']);
 const READ_CATALOG_PATHS = ['/rest/v1/categories', '/rest/v1/products', '/rest/v1/restaurant_tables'];
 
 self.addEventListener('install', (event) => {
@@ -52,23 +53,24 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (url.origin !== self.location.origin) return;
-  // Never intercept local dev servers or unhashed Vite module paths so fresh CSS/TSX edits appear immediately.
+  // Never intercept local dev servers, unhashed Vite module paths, or content-hashed JS/CSS chunks under /assets/.
   if (
     url.hostname === 'localhost' ||
     url.hostname === '127.0.0.1' ||
     url.pathname.startsWith('/@') ||
     url.pathname.startsWith('/src/') ||
     url.pathname.startsWith('/packages/') ||
-    url.pathname.startsWith('/node_modules/')
+    url.pathname.startsWith('/node_modules/') ||
+    url.pathname.startsWith('/assets/')
   ) {
     return;
   }
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/health') || url.pathname.includes('__hmr')) return;
 
-  // Navigation requests: Network-first so fresh deploys load immediately, falling back to cached shell when offline.
+  // Navigation requests: Network-first with cache: 'no-store' so fresh deployments ALWAYS load the latest HTML shell.
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-store' })
         .then((res) => {
           if (res.ok) {
             const copy = res.clone();
@@ -81,16 +83,14 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static assets (JS/CSS/fonts/images): Stale-while-revalidate for fast 2G/3G/4G performance.
-  if (STATIC_DESTINATIONS.has(request.destination)) {
+  // Fonts & images only: Stale-while-revalidate (never cache JS/CSS chunks in SW to avoid version mismatch).
+  if (SAFE_MEDIA_DESTINATIONS.has(request.destination)) {
     event.respondWith(
       caches.match(request).then((cached) => {
         const networkFetch = fetch(request)
           .then((res) => {
             const ct = res.headers.get('content-type') || '';
-            const isWrongHtml =
-              (request.destination === 'script' || request.destination === 'style') && ct.includes('text/html');
-            if (res.ok && !isWrongHtml) {
+            if (res.ok && !ct.includes('text/html')) {
               const copy = res.clone();
               void caches.open(CACHE_NAME).then((c) => c.put(request, copy));
             }

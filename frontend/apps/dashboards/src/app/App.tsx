@@ -1,5 +1,5 @@
-import { lazy, Suspense } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { Suspense } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AuthProvider } from '@sombill/shared-hooks/AuthContext';
 import { ToastProvider } from '@sombill/shared-ui/ui/Toast';
 import { ErrorBoundary } from '@sombill/shared-ui/ui/ErrorBoundary';
@@ -13,6 +13,7 @@ import {
   RoleHome,
   WaiterRoute,
 } from '@/app/router/ProtectedRoute';
+import { lazyWithRetry, triggerGuardedChunkReload } from '@/app/router/lazyWithRetry';
 import { SuperAdminLayout } from '@sombill/super-admin/layouts/SuperAdminLayout';
 import { WaiterLayout } from '@sombill/waiter/layouts/WaiterLayout';
 import { CashierLayout } from '@sombill/cashier/layouts/CashierLayout';
@@ -21,70 +22,72 @@ import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 
 // Manager Dashboard
-const DashboardPage = lazy(() => import('@sombill/manager/pages/dashboard/DashboardPage'));
-const OrdersPage = lazy(() => import('@sombill/manager/pages/orders/OrdersPage'));
-const OrderDetailPage = lazy(() => import('@sombill/manager/pages/orders/OrderDetailPage'));
-const ProductsPage = lazy(() => import('@sombill/manager/pages/menu/ProductsPage'));
-const CategoriesPage = lazy(() => import('@sombill/manager/pages/categories/CategoriesPage'));
-const TablesPage = lazy(() => import('@sombill/manager/pages/tables/TablesPage'));
-const StaffPage = lazy(() => import('@sombill/manager/pages/staff/StaffPage'));
-const CustomersPage = lazy(() => import('@sombill/manager/pages/customers/CustomersPage'));
-const CustomerDetailPage = lazy(() => import('@sombill/manager/pages/customers/CustomerDetailPage'));
-const InventoryPage = lazy(() => import('@sombill/manager/pages/inventory/InventoryPage'));
-const SuppliersPage = lazy(() => import('@sombill/manager/pages/suppliers/SuppliersPage'));
-const SupplierDetailPage = lazy(() => import('@sombill/manager/pages/suppliers/SupplierDetailPage'));
-const PurchaseOrdersPage = lazy(() => import('@sombill/manager/pages/purchase-orders/PurchaseOrdersPage'));
-const PurchaseOrderDetailPage = lazy(() => import('@sombill/manager/pages/purchase-orders/PurchaseOrderDetailPage'));
-const ExpensesPage = lazy(() => import('@sombill/manager/pages/expenses/ExpensesPage'));
-const ReportsPage = lazy(() => import('@sombill/manager/pages/reports/ReportsPage'));
-const SettingsPage = lazy(() => import('@sombill/manager/pages/settings/SettingsPage'));
+const DashboardPage = lazyWithRetry(() => import('@sombill/manager/pages/dashboard/DashboardPage'), 'DashboardPage');
+const OrdersPage = lazyWithRetry(() => import('@sombill/manager/pages/orders/OrdersPage'), 'OrdersPage');
+const OrderDetailPage = lazyWithRetry(() => import('@sombill/manager/pages/orders/OrderDetailPage'), 'OrderDetailPage');
+const ProductsPage = lazyWithRetry(() => import('@sombill/manager/pages/menu/ProductsPage'), 'ProductsPage');
+const CategoriesPage = lazyWithRetry(() => import('@sombill/manager/pages/categories/CategoriesPage'), 'CategoriesPage');
+const TablesPage = lazyWithRetry(() => import('@sombill/manager/pages/tables/TablesPage'), 'TablesPage');
+const StaffPage = lazyWithRetry(() => import('@sombill/manager/pages/staff/StaffPage'), 'StaffPage');
+const CustomersPage = lazyWithRetry(() => import('@sombill/manager/pages/customers/CustomersPage'), 'CustomersPage');
+const CustomerDetailPage = lazyWithRetry(() => import('@sombill/manager/pages/customers/CustomerDetailPage'), 'CustomerDetailPage');
+const InventoryPage = lazyWithRetry(() => import('@sombill/manager/pages/inventory/InventoryPage'), 'InventoryPage');
+const SuppliersPage = lazyWithRetry(() => import('@sombill/manager/pages/suppliers/SuppliersPage'), 'SuppliersPage');
+const SupplierDetailPage = lazyWithRetry(() => import('@sombill/manager/pages/suppliers/SupplierDetailPage'), 'SupplierDetailPage');
+const PurchaseOrdersPage = lazyWithRetry(() => import('@sombill/manager/pages/purchase-orders/PurchaseOrdersPage'), 'PurchaseOrdersPage');
+const PurchaseOrderDetailPage = lazyWithRetry(() => import('@sombill/manager/pages/purchase-orders/PurchaseOrderDetailPage'), 'PurchaseOrderDetailPage');
+const ExpensesPage = lazyWithRetry(() => import('@sombill/manager/pages/expenses/ExpensesPage'), 'ExpensesPage');
+const ReportsPage = lazyWithRetry(() => import('@sombill/manager/pages/reports/ReportsPage'), 'ReportsPage');
+const SettingsPage = lazyWithRetry(() => import('@sombill/manager/pages/settings/SettingsPage'), 'SettingsPage');
 
 // Waiter POS
-const WaiterDashboardPage = lazy(() => import('@sombill/waiter/pages/WaiterDashboardPage'));
-const WaiterTablesPage = lazy(() => import('@sombill/waiter/pages/WaiterTablesPage'));
-const NewOrderPage = lazy(() => import('@sombill/waiter/pages/NewOrderPage'));
-const MyOrdersPage = lazy(() => import('@sombill/waiter/pages/MyOrdersPage'));
-const WaiterOrderDetailPage = lazy(() => import('@sombill/waiter/pages/WaiterOrderDetailPage'));
-const WaiterMenuPage = lazy(() => import('@sombill/waiter/pages/WaiterMenuPage'));
-const KitchenStatusPage = lazy(() => import('@sombill/waiter/pages/KitchenStatusPage'));
-const BillsPage = lazy(() => import('@sombill/waiter/pages/BillsPage'));
-const NotificationsPage = lazy(() => import('@sombill/waiter/pages/NotificationsPage'));
-const ProfilePage = lazy(() => import('@sombill/shared-ui/pos/ProfilePage'));
+const WaiterDashboardPage = lazyWithRetry(() => import('@sombill/waiter/pages/WaiterDashboardPage'), 'WaiterDashboardPage');
+const WaiterTablesPage = lazyWithRetry(() => import('@sombill/waiter/pages/WaiterTablesPage'), 'WaiterTablesPage');
+const NewOrderPage = lazyWithRetry(() => import('@sombill/waiter/pages/NewOrderPage'), 'NewOrderPage');
+const MyOrdersPage = lazyWithRetry(() => import('@sombill/waiter/pages/MyOrdersPage'), 'MyOrdersPage');
+const WaiterOrderDetailPage = lazyWithRetry(() => import('@sombill/waiter/pages/WaiterOrderDetailPage'), 'WaiterOrderDetailPage');
+const WaiterMenuPage = lazyWithRetry(() => import('@sombill/waiter/pages/WaiterMenuPage'), 'WaiterMenuPage');
+const KitchenStatusPage = lazyWithRetry(() => import('@sombill/waiter/pages/KitchenStatusPage'), 'KitchenStatusPage');
+const BillsPage = lazyWithRetry(() => import('@sombill/waiter/pages/BillsPage'), 'BillsPage');
+const NotificationsPage = lazyWithRetry(() => import('@sombill/waiter/pages/NotificationsPage'), 'NotificationsPage');
+const ProfilePage = lazyWithRetry(() => import('@sombill/shared-ui/pos/ProfilePage'), 'ProfilePage');
 
 // Cashier POS
-const CashierDashboardPage = lazy(() => import('@sombill/cashier/pages/CashierDashboardPage'));
-const CashierTablesPage = lazy(() => import('@sombill/cashier/pages/CashierTablesPage'));
-const NewSalePage = lazy(() => import('@sombill/cashier/pages/NewSalePage'));
-const ActiveOrdersPage = lazy(() => import('@sombill/cashier/pages/ActiveOrdersPage'));
-const CashierBillsPage = lazy(() => import('@sombill/cashier/pages/CashierBillsPage'));
-const PaymentProcessingPage = lazy(() => import('@sombill/cashier/pages/PaymentProcessingPage'));
-const TransactionsPage = lazy(() => import('@sombill/cashier/pages/TransactionsPage'));
-const ReceiptsPage = lazy(() => import('@sombill/cashier/pages/ReceiptsPage'));
-const RefundsPage = lazy(() => import('@sombill/cashier/pages/RefundsPage'));
-const ShiftPage = lazy(() => import('@sombill/cashier/pages/ShiftPage'));
-const PrintPage = lazy(() => import('@sombill/cashier/pages/PrintPage'));
-const KitchenDisplayPage = lazy(() => import('@/pages/KitchenDisplayPage'));
-const CustomerMenuPage = lazy(() => import('@/pages/CustomerMenuPage'));
+const CashierDashboardPage = lazyWithRetry(() => import('@sombill/cashier/pages/CashierDashboardPage'), 'CashierDashboardPage');
+const CashierTablesPage = lazyWithRetry(() => import('@sombill/cashier/pages/CashierTablesPage'), 'CashierTablesPage');
+const NewSalePage = lazyWithRetry(() => import('@sombill/cashier/pages/NewSalePage'), 'NewSalePage');
+const ActiveOrdersPage = lazyWithRetry(() => import('@sombill/cashier/pages/ActiveOrdersPage'), 'ActiveOrdersPage');
+const CashierBillsPage = lazyWithRetry(() => import('@sombill/cashier/pages/CashierBillsPage'), 'CashierBillsPage');
+const PaymentProcessingPage = lazyWithRetry(() => import('@sombill/cashier/pages/PaymentProcessingPage'), 'PaymentProcessingPage');
+const TransactionsPage = lazyWithRetry(() => import('@sombill/cashier/pages/TransactionsPage'), 'TransactionsPage');
+const ReceiptsPage = lazyWithRetry(() => import('@sombill/cashier/pages/ReceiptsPage'), 'ReceiptsPage');
+const RefundsPage = lazyWithRetry(() => import('@sombill/cashier/pages/RefundsPage'), 'RefundsPage');
+const ShiftPage = lazyWithRetry(() => import('@sombill/cashier/pages/ShiftPage'), 'ShiftPage');
+const PrintPage = lazyWithRetry(() => import('@sombill/cashier/pages/PrintPage'), 'PrintPage');
+const KitchenDisplayPage = lazyWithRetry(() => import('@/pages/KitchenDisplayPage'), 'KitchenDisplayPage');
+const CustomerMenuPage = lazyWithRetry(() => import('@/pages/CustomerMenuPage'), 'CustomerMenuPage');
 
 // Super Admin / Group HQ
-const HqOverviewPage = lazy(() => import('@sombill/super-admin/pages/OverviewPage'));
-const HqBranchesPage = lazy(() => import('@sombill/super-admin/pages/BranchesPage'));
-const HqTerminalsPage = lazy(() => import('@sombill/super-admin/pages/TerminalsPage'));
-const HqRevenuePage = lazy(() => import('@sombill/super-admin/pages/RevenuePage'));
-const HqTaxPage = lazy(() => import('@sombill/super-admin/pages/TaxPage'));
-const HqMobileMoneyPage = lazy(() => import('@sombill/super-admin/pages/MobileMoneyPage'));
-const HqLicensesPage = lazy(() => import('@sombill/super-admin/pages/LicensesPage'));
-const HqMenuPushPage = lazy(() => import('@sombill/super-admin/pages/MenuPushPage'));
-const HqUsersPage = lazy(() => import('@sombill/super-admin/pages/UsersPage'));
-const HqInventoryPage = lazy(() => import('@sombill/super-admin/pages/InventoryPage'));
-const HqAuditPage = lazy(() => import('@sombill/super-admin/pages/AuditPage'));
-const HqSystemPage = lazy(() => import('@sombill/super-admin/pages/SystemPage'));
-const HqSettingsPage = lazy(() => import('@sombill/super-admin/pages/SettingsPage'));
+const HqOverviewPage = lazyWithRetry(() => import('@sombill/super-admin/pages/OverviewPage'), 'HqOverviewPage');
+const HqBranchesPage = lazyWithRetry(() => import('@sombill/super-admin/pages/BranchesPage'), 'HqBranchesPage');
+const HqTerminalsPage = lazyWithRetry(() => import('@sombill/super-admin/pages/TerminalsPage'), 'HqTerminalsPage');
+const HqRevenuePage = lazyWithRetry(() => import('@sombill/super-admin/pages/RevenuePage'), 'HqRevenuePage');
+const HqTaxPage = lazyWithRetry(() => import('@sombill/super-admin/pages/TaxPage'), 'HqTaxPage');
+const HqMobileMoneyPage = lazyWithRetry(() => import('@sombill/super-admin/pages/MobileMoneyPage'), 'HqMobileMoneyPage');
+const HqLicensesPage = lazyWithRetry(() => import('@sombill/super-admin/pages/LicensesPage'), 'HqLicensesPage');
+const HqMenuPushPage = lazyWithRetry(() => import('@sombill/super-admin/pages/MenuPushPage'), 'HqMenuPushPage');
+const HqUsersPage = lazyWithRetry(() => import('@sombill/super-admin/pages/UsersPage'), 'HqUsersPage');
+const HqInventoryPage = lazyWithRetry(() => import('@sombill/super-admin/pages/InventoryPage'), 'HqInventoryPage');
+const HqAuditPage = lazyWithRetry(() => import('@sombill/super-admin/pages/AuditPage'), 'HqAuditPage');
+const HqSystemPage = lazyWithRetry(() => import('@sombill/super-admin/pages/SystemPage'), 'HqSystemPage');
+const HqSettingsPage = lazyWithRetry(() => import('@sombill/super-admin/pages/SettingsPage'), 'HqSettingsPage');
 
 export function AppRoutes() {
+  const location = useLocation();
   return (
-    <Suspense fallback={<FullPageLoader />}>
-      <Routes>
+    <ErrorBoundary resetKey={location.pathname}>
+      <Suspense fallback={<FullPageLoader />}>
+        <Routes>
         {/* Auth & public customer QR menu routes */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
@@ -216,8 +219,9 @@ export function AppRoutes() {
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />
-      </Routes>
-    </Suspense>
+        </Routes>
+      </Suspense>
+    </ErrorBoundary>
   );
 }
 
@@ -239,15 +243,6 @@ export default function App() {
 if (typeof window !== 'undefined') {
   window.addEventListener('vite:preloadError', (event) => {
     event.preventDefault();
-    try {
-      const key = 'sombill_chunk_reload_at';
-      const last = Number(sessionStorage.getItem(key) ?? 0);
-      if (Date.now() - last > 15_000) {
-        sessionStorage.setItem(key, String(Date.now()));
-        window.location.reload();
-      }
-    } catch {
-      window.location.reload();
-    }
+    triggerGuardedChunkReload('vite:preloadError');
   });
 }
