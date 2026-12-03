@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { motion } from 'framer-motion';
 import { AlertCircle, Inbox, RefreshCw } from 'lucide-react';
 import { cn } from '@sombill/shared-utils/cn';
 import { Button } from './Button';
@@ -137,41 +138,37 @@ export function StatCard({
   tone?: 'navy' | 'red' | 'orange' | 'green';
   loading?: boolean;
 }) {
-  const tones = {
-    navy: 'bg-brand-navy/10 text-brand-navy ring-1 ring-brand-navy/10',
-    red: 'bg-brand-red/10 text-brand-red ring-1 ring-brand-red/15',
-    orange: 'bg-brand-orange/15 text-brand-orange ring-1 ring-brand-orange/20',
-    green: 'bg-emerald-100 text-emerald-700 ring-1 ring-emerald-600/15',
-  };
-  const stripe = {
-    navy: 'before:bg-slate-800',
-    red: 'before:bg-brand-red',
-    orange: 'before:bg-brand-orange',
-    green: 'before:bg-emerald-500',
-  };
   return (
-    <div
+    <motion.div
+      whileHover={{ y: -4 }}
+      transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+      data-tone={tone}
       className={cn(
-        'card card-glass-archetype relative flex min-w-0 items-start gap-3.5 overflow-hidden rounded-2xl p-4 sm:p-5',
-        'before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:content-[""]',
-        stripe[tone],
+        'card card-glass-archetype sb-stat-3d group relative flex min-w-0 items-start gap-3.5 overflow-hidden rounded-2xl p-4 sm:p-5',
       )}
     >
+      <span className="sb-stat-top-beam" aria-hidden />
+      <span className="sb-stat-corner-glow" aria-hidden />
       {icon && (
-        <div className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-xl', tones[tone])}>{icon}</div>
+        <div
+          data-tone={tone}
+          className="sb-icon-cube-3d relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px]"
+        >
+          {icon}
+        </div>
       )}
-      <div className="min-w-0 flex-1">
+      <div className="relative z-10 min-w-0 flex-1">
         <p className="truncate text-[11px] font-bold uppercase tracking-wider text-slate-500">{label}</p>
         {loading ? (
           <Skeleton className="mt-2 h-7 w-24" />
         ) : (
-          <p data-sb="stat-value" className="mt-1 truncate text-2xl font-bold tracking-tight text-brand-navy">
+          <p data-sb="stat-value" className="mt-1 truncate text-2xl font-extrabold tracking-tight text-brand-navy">
             {value}
           </p>
         )}
         {sub && !loading && <p className="mt-1 truncate text-xs text-slate-500">{sub}</p>}
       </div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -187,14 +184,24 @@ export function PageHeader({
   eyebrow?: ReactNode;
 }) {
   return (
-    <section className="sb-page-banner mb-6" aria-label={title}>
-      <div className="sb-hero-main">
-        <div className="sb-hero-eyebrow">{eyebrow ?? 'SomBill Hospitality OS'}</div>
+    <motion.section
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+      className="sb-page-banner sb-hero-3d mb-6"
+      aria-label={title}
+    >
+      <span className="sb-hero-top-beam" aria-hidden />
+      <div className="sb-hero-main relative z-10">
+        <div className="sb-hero-eyebrow">
+          <span className="sb-eyebrow-dot" aria-hidden />
+          <span>{eyebrow ?? 'SomBill Hospitality OS'}</span>
+        </div>
         <h1 className="sb-hero-title">{title}</h1>
         {description && <p className="sb-hero-desc">{description}</p>}
       </div>
-      {actions && <div className="no-print sb-banner-actions">{actions}</div>}
-    </section>
+      {actions && <div className="no-print sb-banner-actions relative z-10">{actions}</div>}
+    </motion.section>
   );
 }
 
@@ -212,14 +219,26 @@ export function DashboardHero({
   actions?: ReactNode;
 }) {
   return (
-    <section className="sb-hero mb-6" aria-label={title}>
-      <div className="sb-hero-main">
-        {eyebrow && <div className="sb-hero-eyebrow">{eyebrow}</div>}
+    <motion.section
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
+      className="sb-hero sb-hero-3d mb-6"
+      aria-label={title}
+    >
+      <span className="sb-hero-top-beam" aria-hidden />
+      <div className="sb-hero-main relative z-10">
+        {eyebrow && (
+          <div className="sb-hero-eyebrow">
+            <span className="sb-eyebrow-dot" aria-hidden />
+            <span>{eyebrow}</span>
+          </div>
+        )}
         <h1 className="sb-hero-title">{title}</h1>
         {description && <p className="sb-hero-desc">{description}</p>}
         {actions && <div className="no-print mt-4 flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
-      {aside && <div className="sb-hero-aside">{aside}</div>}
-    </section>
+      {aside && <div className="sb-hero-aside relative z-10">{aside}</div>}
+    </motion.section>
   );
 }
