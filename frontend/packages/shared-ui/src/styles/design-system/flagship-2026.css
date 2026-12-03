@@ -1123,24 +1123,192 @@ html[data-sb-net='slow'] *::after {
   .sb-num-reveal,
   .sb-skeleton-shimmer,
   .sb-skeleton-row,
-  @keyframes sb-bar-grow-x {
-  from {
-    opacity: 0.3;
-    transform: scaleX(0);
-  }
-  to {
-    opacity: 1;
-    transform: scaleX(1);
-  }
-}
-
-.sa-gauge-bar > i {
-  transform-origin: left center;
-  animation: sb-bar-grow-x 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.sb-loader-orbit {
+  .sb-loader-orbit,
+  .sb-modal-overlay,
+  .sb-modal-panel,
+  .sb-confirm-halo {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* ---- 10. 2026 Flagship Spatial Modals & Confirm/Sign-Out Dialog ---- */
+@keyframes sb-modal-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sb-modal-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sb-confirm-halo-pulse {
+  0%,
+  100% {
+    transform: scale(0.94);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.85;
+  }
+}
+
+.sb-modal-overlay {
+  background: radial-gradient(circle at 50% 35%, rgba(28, 7, 14, 0.52), rgba(7, 3, 5, 0.78)) !important;
+  backdrop-filter: blur(12px) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(135%) !important;
+  animation: sb-modal-backdrop-in 0.22s ease-out both;
+}
+
+.sb-modal-panel {
+  animation: sb-modal-pop-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+[data-sb-theme='light'] .sb-modal-panel {
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.98) 0%, rgba(250, 247, 243, 0.96) 100%) !important;
+  border: 1px solid rgba(15, 23, 42, 0.09) !important;
+  box-shadow:
+    0 34px 90px -20px rgba(15, 23, 42, 0.34),
+    0 12px 32px -12px rgba(220, 38, 38, 0.14),
+    inset 0 1px 0 #ffffff !important;
+}
+
+[data-sb-theme='obsidian'] .sb-modal-panel {
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(220, 38, 38, 0.16), transparent 65%),
+    linear-gradient(165deg, rgba(22, 9, 14, 0.97) 0%, rgba(11, 5, 8, 0.99) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow:
+    0 38px 100px -20px rgba(0, 0, 0, 0.88),
+    0 0 40px -10px rgba(220, 38, 38, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+
+.sb-modal-top-beam {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, #dc2626 0%, #f97316 55%, #fbbf24 100%);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.sb-modal-close {
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, color 0.2s ease;
+}
+
+.sb-modal-close:hover {
+  transform: rotate(90deg) scale(1.06);
+}
+
+[data-sb-theme='light'] .sb-modal-close {
+  background: rgba(15, 23, 42, 0.04);
+  color: #64748b;
+}
+
+[data-sb-theme='light'] .sb-modal-close:hover {
+  background: rgba(220, 38, 38, 0.09);
+  border-color: rgba(220, 38, 38, 0.24);
+  color: #dc2626;
+}
+
+[data-sb-theme='obsidian'] .sb-modal-close {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: rgba(248, 250, 252, 0.7);
+}
+
+[data-sb-theme='obsidian'] .sb-modal-close:hover {
+  background: rgba(220, 38, 38, 0.22);
+  border-color: rgba(249, 115, 22, 0.4);
+  color: #ffffff;
+}
+
+.sb-confirm-glow {
+  position: absolute;
+  top: -48px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 220px;
+  height: 120px;
+  border-radius: 999px;
+  filter: blur(44px);
+  opacity: 0.22;
+  pointer-events: none;
+  background: radial-gradient(circle, #dc2626 0%, #f97316 65%, transparent 100%);
+}
+
+.sb-confirm-halo {
+  position: absolute;
+  inset: -6px;
+  border-radius: 22px;
+  border: 2px solid rgba(249, 115, 22, 0.38);
+  background: radial-gradient(circle, rgba(220, 38, 38, 0.22), transparent 70%);
+  animation: sb-confirm-halo-pulse 2.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.sb-confirm-medallion {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #ef4444 0%, #dc2626 48%, #f97316 100%);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow:
+    0 16px 32px -8px rgba(220, 38, 38, 0.55),
+    0 6px 14px -4px rgba(249, 115, 22, 0.4),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.45);
+}
+
+.sb-confirm-medallion[data-tone='amber'] {
+  background: linear-gradient(145deg, #f97316 0%, #ea580c 55%, #fbbf24 100%);
+  box-shadow:
+    0 16px 32px -8px rgba(234, 88, 12, 0.5),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.45);
+}
+
+.sb-confirm-cta {
+  background: linear-gradient(135deg, #dc2626 0%, #ea580c 55%, #f97316 100%) !important;
+  border: 1px solid rgba(253, 186, 116, 0.4) !important;
+  box-shadow:
+    0 12px 26px -8px rgba(220, 38, 38, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.2s ease !important;
+}
+
+.sb-confirm-cta:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+  filter: brightness(1.06);
+  box-shadow:
+    0 16px 32px -8px rgba(220, 38, 38, 0.68),
+    0 4px 12px -4px rgba(249, 115, 22, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+}
+
+[data-sb-theme='obsidian'] .sb-confirm-cancel {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #f8fafc !important;
+}
+
+[data-sb-theme='obsidian'] .sb-confirm-cancel:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12) !important;
 }
