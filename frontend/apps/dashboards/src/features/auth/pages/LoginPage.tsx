@@ -94,8 +94,10 @@ export function LoginPage() {
   }, []);
 
   if (access === 'loading') return <FullPageLoader />;
-  // Without a session the visitor is signed out, even when the development preview shows sample data elsewhere.
-  if (access !== 'signed_out' && session && !recovering.current) return <Navigate to={roleHome(role)} replace />;
+  // Only redirect into the app when AuthContext has verified an active session and user id.
+  if (access !== 'signed_out' && Boolean(session?.user?.id) && !recovering.current) {
+    return <Navigate to={roleHome(role)} replace />;
+  }
 
   const fieldError = (m?: string) =>
     m === 'Enter a valid email address' ? t('badEmail') : m === 'Enter your password' ? t('needPassword') : m;

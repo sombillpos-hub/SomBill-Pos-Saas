@@ -22,12 +22,15 @@ export function FullPageLoader() {
   );
 }
 
-function hasActiveSession(session: { user?: { id?: string } | null; expires_at?: number } | null | undefined): boolean {
-  if (!session?.user?.id) return false;
-  if (typeof session.expires_at === 'number' && session.expires_at * 1000 <= Date.now() - 5_000) {
-    return false;
-  }
-  return true;
+/**
+ * Checks whether a hydrated Supabase session is present.
+ * Do NOT compare `session.expires_at` against client `Date.now()` — POS tablets and PCs
+ * frequently have skewed local clocks (>1h drift), which would falsely reject valid tokens
+ * and cause an infinite `/login` <-> dashboard redirect loop. Token validity is verified
+ * authoritatively on the server by `supabase.auth.getUser()` in `AuthContext`.
+ */
+function hasActiveSession(session: { user?: { id?: string } | null } | null | undefined): boolean {
+  return Boolean(session?.user?.id);
 }
 
 /**
