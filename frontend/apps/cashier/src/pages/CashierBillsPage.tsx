@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { CreditCard, Printer } from 'lucide-react';
+import { CheckCircle2, CreditCard, Hourglass, Printer, Receipt } from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
@@ -12,7 +12,7 @@ import { formatMoney } from '@sombill/shared-utils/format';
 import { revealIfStacked } from '@sombill/shared-hooks/useMediaQuery';
 import { cn } from '@sombill/shared-utils/cn';
 import type { Customer, Order, Payment } from '@sombill/shared-types/types';
-import { Card, EmptyState, ErrorState, PageHeader, Skeleton } from '@sombill/shared-ui/ui/Feedback';
+import { Card, EmptyState, ErrorState, PageHeader, Skeleton, StatCard } from '@sombill/shared-ui/ui/Feedback';
 import { DateRangeFilter, SearchInput, Tabs } from '@sombill/shared-ui/ui/Filters';
 import { PaymentStatusBadge } from '@sombill/shared-ui/ui/StatusBadges';
 import { Button } from '@sombill/shared-ui/ui/Button';
@@ -117,6 +117,37 @@ export default function CashierBillsPage() {
         title="Bills"
         description="Balances are calculated from recorded payments."
       />
+      <div className="mb-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <StatCard
+          loading={q.loading && !q.data}
+          label="Payment pending"
+          value={count('pending')}
+          sub="Requested bills & mobile verify"
+          tone="orange"
+          icon={<Hourglass className="h-5 w-5" />}
+        />
+        <StatCard
+          loading={q.loading && !q.data}
+          label="Unpaid"
+          value={count('unpaid')}
+          tone="red"
+          icon={<Receipt className="h-5 w-5" />}
+        />
+        <StatCard
+          loading={q.loading && !q.data}
+          label="Partially paid"
+          value={count('partial')}
+          tone="orange"
+          icon={<CreditCard className="h-5 w-5" />}
+        />
+        <StatCard
+          loading={q.loading && !q.data}
+          label="Paid"
+          value={count('paid')}
+          tone="green"
+          icon={<CheckCircle2 className="h-5 w-5" />}
+        />
+      </div>
       <Card bodyClassName="p-0">
         <div className="grid grid-cols-1 gap-3 border-b border-slate-100 p-4 lg:grid-cols-[1fr_200px_auto]">
           <SearchInput value={search} onChange={setSearch} placeholder="Order #, table or customer" />
@@ -165,8 +196,10 @@ export default function CashierBillsPage() {
                         }}
                         aria-current={o.id === selected}
                         className={cn(
-                          'flex min-h-[64px] w-full items-center justify-between gap-2 px-4 py-2 text-left',
-                          o.id === selected ? 'bg-orange-50' : 'hover:bg-slate-50',
+                          'flex min-h-[64px] w-full items-center justify-between gap-2 px-4 py-2 text-left transition',
+                          o.id === selected
+                            ? 'bg-orange-50 dark:bg-orange-500/15'
+                            : 'hover:bg-slate-50 dark:hover:bg-white/[0.04]',
                         )}
                       >
                         <span className="min-w-0">

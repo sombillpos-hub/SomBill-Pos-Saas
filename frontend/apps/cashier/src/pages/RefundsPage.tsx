@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Check, RotateCcw, Search, X } from 'lucide-react';
+import { Check, Hourglass, RotateCcw, Search, ShieldCheck, X } from 'lucide-react';
 import { useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
@@ -8,7 +8,7 @@ import { fetchAll, supabase, unwrap, friendlyError } from '@sombill/api-client/s
 import { formatDateTime, formatMoney, PAYMENT_METHOD_LABEL } from '@sombill/shared-utils/format';
 import { cn } from '@sombill/shared-utils/cn';
 import type { Order, Payment, Refund } from '@sombill/shared-types/types';
-import { Badge, Card, EmptyState, PageHeader } from '@sombill/shared-ui/ui/Feedback';
+import { Badge, Card, EmptyState, PageHeader, StatCard } from '@sombill/shared-ui/ui/Feedback';
 import { Tabs } from '@sombill/shared-ui/ui/Filters';
 import { Button } from '@sombill/shared-ui/ui/Button';
 import { Checkbox, Input, Select, Textarea } from '@sombill/shared-ui/ui/Field';
@@ -59,6 +59,9 @@ export default function RefundsPage() {
   }, [r.id]);
   useRealtime(['refunds', 'payments'], r.id, () => void history.reload());
   const pending = (history.data?.refunds ?? []).filter((x) => x.status === 'pending_approval');
+  const completedTotal = (history.data?.refunds ?? [])
+    .filter((x) => x.status === 'completed')
+    .reduce((sum, x) => sum + Number(x.amount || 0), 0);
 
   return (
     <div>
@@ -67,6 +70,28 @@ export default function RefundsPage() {
         title="Refunds"
         description="Refunds never delete the original payment: each is a separate, audited record."
       />
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <StatCard
+          loading={history.loading && !history.data}
+          label="Total refunded"
+          value={formatMoney(completedTotal, r.currency)}
+          tone="red"
+          icon={<RotateCcw className="h-5 w-5" />}
+        />
+        <StatCard
+          loading={history.loading && !history.data}
+          label="Awaiting approval"
+          value={pending.length}
+          tone="orange"
+          icon={<Hourglass className="h-5 w-5" />}
+        />
+        <StatCard
+          loading={history.loading && !history.data}
+          label="Audited records"
+          value={history.data?.refunds.length ?? 0}
+          icon={<ShieldCheck className="h-5 w-5" />}
+        />
+      </div>
       <Tabs
         value={tab}
         onChange={setTab}

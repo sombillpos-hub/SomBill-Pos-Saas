@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CheckCheck, CreditCard, Eye, PlusCircle, Printer, Receipt } from 'lucide-react';
+import { AlertCircle, CheckCheck, CheckCircle2, CreditCard, Eye, Flame, PlusCircle, Printer, Receipt, Wallet } from 'lucide-react';
 import { useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
@@ -9,7 +9,7 @@ import { supabase, friendlyError } from '@sombill/api-client/supabase';
 import { fetchTables } from '@sombill/api-client/queries';
 import { formatDateTime, formatMoney, ORDER_STATUS_LABEL, ORDER_TYPE_LABEL } from '@sombill/shared-utils/format';
 import type { Order, OrderStatus, OrderType, PaymentStatus } from '@sombill/shared-types/types';
-import { Badge, Card, EmptyState, PageHeader, Skeleton } from '@sombill/shared-ui/ui/Feedback';
+import { Badge, Card, EmptyState, PageHeader, Skeleton, StatCard } from '@sombill/shared-ui/ui/Feedback';
 import { DataTable, type Column } from '@sombill/shared-ui/ui/DataTable';
 import { SearchInput } from '@sombill/shared-ui/ui/Filters';
 import { OrderStatusBadge, PaymentStatusBadge } from '@sombill/shared-ui/ui/StatusBadges';
@@ -158,6 +158,13 @@ export default function ActiveOrdersPage() {
   ];
 
   const vb = view.data;
+  const allOpen = q.data?.orders ?? [];
+  const unpaidCount = allOpen.filter((o) => o.payment_status !== 'paid').length;
+  const readyCount = allOpen.filter((o) => o.status === 'ready').length;
+  const queueValue = allOpen.reduce((sum, o) => sum + Number(o.total || 0), 0);
+  const queueSlsh =
+    r.currency === 'USD' ? `≈ ${Math.round(queueValue * 11800).toLocaleString('en-US')} SLSH` : undefined;
+
   return (
     <div>
       <PageHeader
@@ -165,8 +172,38 @@ export default function ActiveOrdersPage() {
         title="Active Orders"
         description="All open orders from waiters and the counter, updated live."
       />
+      <div className="mb-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <StatCard
+          loading={q.loading && !q.data}
+          label="Open orders"
+          value={allOpen.length}
+          icon={<Flame className="h-5 w-5" />}
+        />
+        <StatCard
+          loading={q.loading && !q.data}
+          label="Unpaid / partial"
+          value={unpaidCount}
+          tone="red"
+          icon={<AlertCircle className="h-5 w-5" />}
+        />
+        <StatCard
+          loading={q.loading && !q.data}
+          label="Ready to serve"
+          value={readyCount}
+          tone="green"
+          icon={<CheckCircle2 className="h-5 w-5" />}
+        />
+        <StatCard
+          loading={q.loading && !q.data}
+          label="Open queue value"
+          value={formatMoney(queueValue, r.currency)}
+          sub={queueSlsh}
+          tone="orange"
+          icon={<Wallet className="h-5 w-5" />}
+        />
+      </div>
       <Card bodyClassName="p-0">
-        <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-100 px-4 pt-3 pb-2">
+        <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-100 px-4 pt-3 pb-2 dark:border-white/10">
           {(
             [
               ['all', 'All Open', '', 'all'],
@@ -188,8 +225,8 @@ export default function ActiveOrdersPage() {
                 }}
                 className={`h-9 rounded-full border px-3.5 text-xs font-bold transition ${
                   active
-                    ? 'border-brand-navy bg-brand-navy text-white'
-                    : 'border-slate-200 bg-white text-slate-600 hover:border-brand-orange'
+                    ? 'border-brand-navy bg-brand-navy text-white dark:border-brand-orange dark:bg-brand-orange'
+                    : 'border-slate-200 bg-white text-slate-600 hover:border-brand-orange dark:border-white/15 dark:bg-white/[0.05] dark:text-slate-200'
                 }`}
               >
                 {label}

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Download, Printer } from 'lucide-react';
+import { Banknote, Download, Printer, RotateCcw, Smartphone, Wallet } from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
@@ -9,7 +9,7 @@ import { presetRange, rangeToIso, type DateRange } from '@sombill/shared-utils/d
 import { downloadCsv } from '@sombill/shared-utils/csv';
 import { formatDateTime, formatMoney, PAYMENT_METHOD_LABEL } from '@sombill/shared-utils/format';
 import type { Customer, Order, Payment, PaymentMethod } from '@sombill/shared-types/types';
-import { Badge, Card, EmptyState, PageHeader } from '@sombill/shared-ui/ui/Feedback';
+import { Badge, Card, EmptyState, PageHeader, StatCard } from '@sombill/shared-ui/ui/Feedback';
 import { DataTable, Pagination, type Column } from '@sombill/shared-ui/ui/DataTable';
 import { DateRangeFilter, SearchInput } from '@sombill/shared-ui/ui/Filters';
 import { Button } from '@sombill/shared-ui/ui/Button';
@@ -201,6 +201,24 @@ export default function TransactionsPage() {
       ]),
     );
 
+  const txStats = useMemo(() => {
+    let collected = 0;
+    let cash = 0;
+    let mobile = 0;
+    let refunds = 0;
+    for (const p of rows) {
+      const amt = Number(p.amount || 0);
+      if (p.kind === 'refund' && p.status === 'succeeded') {
+        refunds += amt;
+      } else if (p.kind !== 'refund' && p.status === 'succeeded') {
+        collected += amt;
+        if (p.method === 'cash') cash += amt;
+        else if (p.method === 'evc_plus' || p.method === 'zaad' || p.method === 'somtel_money') mobile += amt;
+      }
+    }
+    return { collected, cash, mobile, refunds };
+  }, [rows]);
+
   return (
     <div>
       <PageHeader
@@ -218,6 +236,42 @@ export default function TransactionsPage() {
           </Button>
         }
       />
+      <div className="mb-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <StatCard
+          loading={q.loading && !q.data}
+          label="Collected"
+          value={formatMoney(txStats.collected, r.currency)}
+          sub={
+            r.currency === 'USD'
+              ? `≈ ${Math.round(txStats.collected * 11800).toLocaleString('en-US')} SLSH`
+              : `${rows.length} matching records`
+          }
+          tone="green"
+          icon={<Wallet className="h-5 w-5" />}
+        />
+        <StatCard
+          loading={q.loading && !q.data}
+          label="Cash"
+          value={formatMoney(txStats.cash, r.currency)}
+          tone="green"
+          icon={<Banknote className="h-5 w-5" />}
+        />
+        <StatCard
+          loading={q.loading && !q.data}
+          label="Mobile money"
+          value={formatMoney(txStats.mobile, r.currency)}
+          sub="EVC Plus · Zaad · Somtel"
+          tone="orange"
+          icon={<Smartphone className="h-5 w-5" />}
+        />
+        <StatCard
+          loading={q.loading && !q.data}
+          label="Refunds"
+          value={formatMoney(txStats.refunds, r.currency)}
+          tone="red"
+          icon={<RotateCcw className="h-5 w-5" />}
+        />
+      </div>
       <Card bodyClassName="p-0">
         <div className="grid grid-cols-1 gap-3 border-b border-slate-100 p-4 lg:grid-cols-[1fr_180px_180px_auto]">
           <SearchInput
