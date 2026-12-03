@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { AlertTriangle, Home, RotateCcw } from 'lucide-react';
+import { captureException, isSentryConfigured } from '@sombill/shared-utils/monitoring';
 
 interface Props {
   children: ReactNode;
@@ -22,6 +23,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
+    captureException(error, { componentStack: info.componentStack });
     if (import.meta.env.DEV) {
       console.error('SomBill ErrorBoundary caught:', error, info);
     }
@@ -39,6 +41,11 @@ export class ErrorBoundary extends Component<Props, State> {
           <p className="mt-2 text-sm text-slate-300">
             SomBill caught an unexpected screen error. Your saved orders and database records are safe.
           </p>
+          {isSentryConfigured() && (
+            <p className="mt-1.5 font-mono text-[11px] text-emerald-300">
+              Automatically reported to SomBill error monitoring.
+            </p>
+          )}
           {this.state.message && (
             <p className="mt-3 rounded-xl border border-white/10 bg-black/40 px-3 py-2 font-mono text-xs text-amber-300">
               {this.state.message}

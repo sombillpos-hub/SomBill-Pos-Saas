@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { startSomBillAutoSync } from '@sombill/api-client/restClient';
+import { initErrorMonitoring } from '@sombill/shared-utils/monitoring';
 import '@/features/auth/enforceSession';
 import App from './App';
 import { AppProviders } from './providers/AppProviders';
@@ -9,6 +10,7 @@ import '@sombill/shared-ui/styles/design-system/index.css';
 import '@sombill/super-admin/styles/superadmin.css';
 import '@/styles/auth.css';
 
+initErrorMonitoring();
 startSomBillAutoSync();
 
 if (!import.meta.env.DEV && 'serviceWorker' in navigator) {

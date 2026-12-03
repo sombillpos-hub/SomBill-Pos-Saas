@@ -10,6 +10,7 @@ import { supabase, unwrap, friendlyError } from '@sombill/api-client/supabase';
 import { fetchCategories, fetchProducts, fetchTableStatus } from '@sombill/api-client/queries';
 import { nullIfEmpty } from '@sombill/shared-types/schemas';
 import { formatMoney } from '@sombill/shared-utils/format';
+import { enqueueOfflineOrder, isNetworkFailure } from '@sombill/shared-utils/offlineQueue';
 import { cn } from '@sombill/shared-utils/cn';
 import type { Order, OrderItem } from '@sombill/shared-types/types';
 import { Card, EmptyState, ErrorState, PageHeader, Skeleton } from '@sombill/shared-ui/ui/Feedback';
@@ -216,14 +217,15 @@ export default function NewOrderPage() {
         ? `Waiter: ${assignedWaiter} · ${rawNotes}`
         : `Waiter: ${assignedWaiter}`
       : rawNotes;
-    const res =
+    const rpcName = addMode && existingOrderId ? 'add_order_items' : 'submit_waiter_order';
+    const payload =
       addMode && existingOrderId
-        ? await supabase.rpc('add_order_items', {
+        ? {
             p_order: existingOrderId,
             p_items: items,
             p_idempotency_key: cart.idempotencyKey,
-          })
-        : await supabase.rpc('submit_waiter_order', {
+          }
+        : {
             p_restaurant: r.id,
             p_table: tableId as string,
             p_items: items,
@@ -231,10 +233,50 @@ export default function NewOrderPage() {
             p_customer: cart.customerId,
             p_guest_count: guests,
             p_idempotency_key: cart.idempotencyKey,
-          });
+          };
+
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      await enqueueOfflineOrder({
+        id: cart.idempotencyKey,
+        restaurantId: r.id,
+        rpcName,
+        payload,
+        label: addMode
+          ? 'Order addition'
+          : `Table ${tables.data?.find((t) => t.id === tableId)?.table_number ?? ''}`.trim(),
+        itemCount: cart.itemCount,
+        createdAt: new Date().toISOString(),
+      });
+      inFlight.current = false;
+      setBusy(false);
+      cart.clear();
+      toast.info('Offline: Order saved to device queue and will auto-sync when Wi-Fi returns.');
+      return;
+    }
+
+    const res =
+      rpcName === 'add_order_items'
+        ? await supabase.rpc('add_order_items', payload as never)
+        : await supabase.rpc('submit_waiter_order', payload as never);
     inFlight.current = false;
     setBusy(false);
     if (res.error) {
+      if (isNetworkFailure(res.error.message || '')) {
+        await enqueueOfflineOrder({
+          id: cart.idempotencyKey,
+          restaurantId: r.id,
+          rpcName,
+          payload,
+          label: addMode
+          ? 'Order addition'
+          : `Table ${tables.data?.find((t) => t.id === tableId)?.table_number ?? ''}`.trim(),
+          itemCount: cart.itemCount,
+          createdAt: new Date().toISOString(),
+        });
+        cart.clear();
+        toast.info('Connection lost: Order saved to device queue and will auto-sync when Wi-Fi returns.');
+        return;
+      }
       const e = posErrorMessage(friendlyError(res.error));
       setError(e.message);
       if (e.kind === 'price' || e.kind === 'unavailable') {
