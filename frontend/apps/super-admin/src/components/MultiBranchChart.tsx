@@ -118,7 +118,7 @@ export function MultiBranchChart({ rows, branches, range, fx }: Props) {
                   tickFormatter={(v: number) => (v >= 1000 ? `${Math.round(v / 100) / 10}k` : String(v))}
                 />
                 <Tooltip content={tip as never} />
-                {plotted.map((b) => (
+                {plotted.map((b, idx) => (
                   <Area
                     key={b.id}
                     type="monotone"
@@ -126,6 +126,10 @@ export function MultiBranchChart({ rows, branches, range, fx }: Props) {
                     stroke={branchColor(branches.indexOf(b))}
                     strokeWidth={2}
                     fill={`url(#sa-g-${b.id})`}
+                    isAnimationActive
+                    animationBegin={80 + idx * 60}
+                    animationDuration={750}
+                    animationEasing="ease-out"
                   />
                 ))}
               </AreaChart>
@@ -141,8 +145,17 @@ export function MultiBranchChart({ rows, branches, range, fx }: Props) {
                   tickFormatter={(v: number) => (v >= 1000 ? `${Math.round(v / 100) / 10}k` : String(v))}
                 />
                 <Tooltip content={tip as never} cursor={{ fill: 'rgba(148,163,184,.12)' }} />
-                {plotted.map((b) => (
-                  <Bar key={b.id} dataKey={b.id} fill={branchColor(branches.indexOf(b))} radius={[4, 4, 0, 0]} />
+                {plotted.map((b, idx) => (
+                  <Bar
+                    key={b.id}
+                    dataKey={b.id}
+                    fill={branchColor(branches.indexOf(b))}
+                    radius={[4, 4, 0, 0]}
+                    isAnimationActive
+                    animationBegin={80 + idx * 60}
+                    animationDuration={700}
+                    animationEasing="ease-out"
+                  />
                 ))}
               </BarChart>
             )}

@@ -393,7 +393,9 @@ export function PosShell({
           </Link>
         </header>
         <main className="min-w-0 flex-1 p-4 sm:p-6">
-          <Outlet />
+          <div key={location.pathname} className="sb-page-enter">
+            <Outlet />
+          </div>
         </main>
       </div>
       <ConfirmDialog

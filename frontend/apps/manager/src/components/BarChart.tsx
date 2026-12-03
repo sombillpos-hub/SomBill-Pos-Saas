@@ -109,6 +109,7 @@ export function BarChart({
                 height={Math.max(0, pad.t + ih - y(v))}
                 rx={6}
                 fill={`url(#${gradId}-g${s})`}
+                style={{ animationDelay: `${Math.min(i * 42 + s * 28, 420)}ms` }}
               >
                 <title>{`${d.label} · ${series[s]?.name}: ${format(v)}`}</title>
               </rect>

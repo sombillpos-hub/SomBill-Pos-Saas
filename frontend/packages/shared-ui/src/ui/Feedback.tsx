@@ -2,6 +2,7 @@ import type { MouseEvent, ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { AlertCircle, Inbox, RefreshCw } from 'lucide-react';
 import { cn } from '@sombill/shared-utils/cn';
+import { AnimatedValue } from './AnimatedValue';
 import { Button } from './Button';
 
 export function Skeleton({ className }: { className?: string }) {
@@ -163,7 +164,7 @@ export function StatCard({
           <Skeleton className="mt-2 h-7 w-24" />
         ) : (
           <p data-sb="stat-value" className="mt-1 truncate text-2xl font-extrabold tracking-tight text-brand-navy">
-            {value}
+            <AnimatedValue value={value} />
           </p>
         )}
         {sub && !loading && <p className="mt-1 truncate text-xs text-slate-500">{sub}</p>}

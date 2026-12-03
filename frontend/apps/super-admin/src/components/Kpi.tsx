@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Skeleton } from '@sombill/shared-ui/ui/Feedback';
+import { AnimatedValue } from '@sombill/shared-ui/ui/AnimatedValue';
 import { cn } from '@sombill/shared-utils/cn';
 
 export interface KpiProps {
@@ -51,7 +52,7 @@ export function Kpi({ label, value, sub, icon, tone = 'orange', trend, loading, 
           <Skeleton className="mt-2 h-7 w-28" />
         ) : (
           <p className="sa-kpi-value" data-sb="stat-value">
-            {value}
+            <AnimatedValue value={value} />
           </p>
         )}
         <div className="sa-kpi-sub">
