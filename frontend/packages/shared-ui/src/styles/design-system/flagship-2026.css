@@ -658,6 +658,60 @@ html[data-sb-net='slow'] *::after {
 .sb-sidebar-head {
   z-index: 3;
   flex-shrink: 0;
+  gap: 8px;
+  padding: 0 12px 0 14px !important;
+}
+
+.sb-brand {
+  flex: 1;
+  width: auto !important;
+  min-width: 0;
+}
+
+.sb-sidebar[data-collapsed='true'] .sb-sidebar-head {
+  flex-direction: column;
+  height: auto !important;
+  padding: 12px 8px 10px !important;
+  gap: 8px;
+}
+
+.sb-collapse-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-sb-theme='light'] .sb-collapse-btn {
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.08);
+  color: #64748b;
+}
+
+[data-sb-theme='light'] .sb-collapse-btn:hover {
+  background: rgba(249, 115, 22, 0.1);
+  border-color: rgba(249, 115, 22, 0.32);
+  color: #ea580c;
+  transform: scale(1.04);
+}
+
+[data-sb-theme='obsidian'] .sb-collapse-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: rgba(248, 250, 252, 0.72);
+}
+
+[data-sb-theme='obsidian'] .sb-collapse-btn:hover {
+  background: rgba(249, 115, 22, 0.22);
+  border-color: rgba(249, 115, 22, 0.45);
+  color: #fdba74;
+  transform: scale(1.04);
 }
 
 [data-sb-theme='light'] .sb-sidebar-head {
@@ -808,28 +862,14 @@ html[data-sb-net='slow'] *::after {
   border-color: rgba(220, 38, 38, 0.28) !important;
 }
 
-/* Sleek Control-Dock Footer */
+/* Minimal Brand Attribution Footer */
 .sb-sidebar-foot {
-  padding: 8px 10px 10px !important;
-}
-
-[data-sb-theme='light'] .sb-sidebar-foot .sb-nav-link {
-  background: rgba(15, 23, 42, 0.035);
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  justify-content: center;
-  font-weight: 700;
-}
-
-[data-sb-theme='obsidian'] .sb-sidebar-foot .sb-nav-link {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  justify-content: center;
-  font-weight: 700;
+  padding: 10px 12px !important;
 }
 
 .sb-sidebar-note {
-  margin-top: 6px !important;
+  margin: 0 !important;
   font-size: 0.62rem !important;
   letter-spacing: 0.02em;
-  opacity: 0.78;
+  opacity: 0.75;
 }

@@ -67,6 +67,17 @@ export function ShellSidebar({
     >
       <div className="sb-sidebar-head">
         <BrandMark to={homeTo} collapsed={collapsed} subtitle={subtitle} crown={crown} />
+        {variant === 'fixed' && onToggleCollapse && (
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className="sb-collapse-btn"
+          >
+            {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
+          </button>
+        )}
         {variant === 'drawer' && (
           <button type="button" onClick={onClose} aria-label="Close menu" className="sb-icon-btn">
             <X className="h-5 w-5" />
@@ -138,24 +149,9 @@ export function ShellSidebar({
         </button>
       </nav>
 
-      {variant === 'fixed' && (
+      {variant === 'fixed' && !collapsed && note && (
         <div className="sb-sidebar-foot">
-          <button
-            type="button"
-            onClick={onToggleCollapse}
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className={cn('sb-nav-link', collapsed && 'sb-nav-link--collapsed')}
-            style={{ fontSize: '0.8rem' }}
-          >
-            {collapsed ? (
-              <PanelLeftOpen className="h-4 w-4" />
-            ) : (
-              <>
-                <PanelLeftClose className="h-4 w-4" /> Collapse
-              </>
-            )}
-          </button>
-          {!collapsed && note && <p className="sb-sidebar-note">{note}</p>}
+          <p className="sb-sidebar-note">{note}</p>
         </div>
       )}
     </aside>
