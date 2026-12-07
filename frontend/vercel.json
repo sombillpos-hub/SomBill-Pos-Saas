@@ -6,7 +6,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/(login|reset-password|forgot-password|table-menu|manager|dashboard|waiter|cashier|cashier-print|kitchen|super-admin|orders|menu|categories|tables|staff|customers|inventory|suppliers|purchase-orders|expenses|reports|settings)(/.*)?",
+      "source": "/(login|reset-password|forgot-password|table-menu|manager|dashboard|waiter|cashier|cashier-print|kitchen|super-admin|orders|menu|categories|tables|staff|customers|inventory|suppliers|purchase-orders|expenses|reports|import|settings)(/.*)?",
       "destination": "/app.html"
     },
     {

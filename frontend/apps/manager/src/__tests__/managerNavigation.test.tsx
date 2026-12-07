@@ -29,6 +29,7 @@ const HEADINGS: Record<string, string> = {
   '/manager/purchase-orders': 'Purchase Orders',
   '/manager/expenses': 'Expenses',
   '/manager/reports': 'Reports & Analytics',
+  '/manager/import': 'Data Migration & Import',
   '/manager/settings': 'Settings',
 };
 
@@ -39,7 +40,7 @@ describe('manager sidebar', () => {
     authState.role = 'manager';
   });
 
-  it('has all 13 modules plus logout and no dead links', async () => {
+  it('has all 14 modules plus logout and no dead links', async () => {
     expect(NAV_ITEMS.map((n) => n.to)).toEqual(Object.keys(HEADINGS));
     renderWithProviders(<AppRoutes />, '/manager');
     const nav = await screen.findByRole('navigation', { name: 'Main navigation' });
@@ -55,7 +56,7 @@ describe('manager sidebar', () => {
     expect(screen.queryByText('Could not load data')).not.toBeInTheDocument();
     // data modules query real tables (Settings reads the loaded restaurant). Queries start in an effect that can run
     // just after the heading paints, so wait for it rather than assuming it already happened.
-    if (path !== '/manager/settings') await waitFor(() => expect(db.calls.length).toBeGreaterThan(0));
+    if (path !== '/manager/settings' && path !== '/manager/import') await waitFor(() => expect(db.calls.length).toBeGreaterThan(0));
   });
 
   it('unknown routes show a not-found page inside the layout', async () => {

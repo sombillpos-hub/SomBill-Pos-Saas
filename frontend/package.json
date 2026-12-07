@@ -26,5 +26,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck:dashboards": "npm --prefix apps/dashboards run typecheck"
+  },
+  "dependencies": {
+    "xlsx": "^0.18.5"
   }
 }

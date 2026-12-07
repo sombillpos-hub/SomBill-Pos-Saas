@@ -12,6 +12,7 @@ import {
   Receipt,
   BarChart3,
   Settings,
+  DatabaseZap,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -37,6 +38,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/manager/purchase-orders', label: 'Purchase Orders', icon: FileText, group: 'Supply chain' },
   { to: '/manager/expenses', label: 'Expenses', icon: Receipt, group: 'Finance & insights' },
   { to: '/manager/reports', label: 'Reports', icon: BarChart3, group: 'Finance & insights' },
+  { to: '/manager/import', label: 'Data Import', icon: DatabaseZap, group: 'System' },
   { to: '/manager/settings', label: 'Settings', icon: Settings, group: 'System' },
 ];
 

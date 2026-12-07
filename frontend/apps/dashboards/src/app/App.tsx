@@ -38,6 +38,7 @@ const PurchaseOrdersPage = lazyWithRetry(() => import('@sombill/manager/pages/pu
 const PurchaseOrderDetailPage = lazyWithRetry(() => import('@sombill/manager/pages/purchase-orders/PurchaseOrderDetailPage'), 'PurchaseOrderDetailPage');
 const ExpensesPage = lazyWithRetry(() => import('@sombill/manager/pages/expenses/ExpensesPage'), 'ExpensesPage');
 const ReportsPage = lazyWithRetry(() => import('@sombill/manager/pages/reports/ReportsPage'), 'ReportsPage');
+const DataImportPage = lazyWithRetry(() => import('@sombill/manager/pages/import/DataImportPage'), 'DataImportPage');
 const SettingsPage = lazyWithRetry(() => import('@sombill/manager/pages/settings/SettingsPage'), 'SettingsPage');
 
 // Waiter POS
@@ -194,6 +195,7 @@ export function AppRoutes() {
             <Route path="/manager/purchase-orders/:id" element={<PurchaseOrderDetailPage />} />
             <Route path="/manager/expenses" element={<ExpensesPage />} />
             <Route path="/manager/reports" element={<ReportsPage />} />
+            <Route path="/manager/import" element={<DataImportPage />} />
             <Route path="/manager/settings" element={<SettingsPage />} />
             <Route path="/manager/notifications" element={<NotificationsPage />} />
             <Route path="/manager/profile" element={<ProfilePage />} />
@@ -214,6 +216,7 @@ export function AppRoutes() {
             <Route path="/purchase-orders/:id" element={<PurchaseOrderDetailPage />} />
             <Route path="/expenses" element={<ExpensesPage />} />
             <Route path="/reports" element={<ReportsPage />} />
+            <Route path="/import" element={<DataImportPage />} />
             <Route path="/settings" element={<SettingsPage />} />
           </Route>
         </Route>
