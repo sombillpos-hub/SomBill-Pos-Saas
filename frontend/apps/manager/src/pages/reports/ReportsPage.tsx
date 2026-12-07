@@ -37,7 +37,7 @@ import {
   MOVEMENT_LABEL,
   PAYMENT_METHOD_LABEL,
 } from '@sombill/shared-utils/format';
-import type { StockMovement } from '@sombill/shared-types/types';
+import type { CashierShift, StockMovement } from '@sombill/shared-types/types';
 import { Card, ErrorState, PageHeader, StatCard, TableSkeleton, EmptyState } from '@sombill/shared-ui/ui/Feedback';
 import { DateRangeFilter } from '@sombill/shared-ui/ui/Filters';
 import { BarChart, ShareBars } from '@sombill/manager/components/BarChart';
@@ -59,6 +59,7 @@ const REPORTS = [
   ['expenses', 'Expenses'],
   ['inventory', 'Inventory'],
   ['movements', 'Stock movements'],
+  ['shifts', 'Cashier shifts & variance'],
   ['profit', 'Profit estimate'],
 ] as const;
 type ReportId = (typeof REPORTS)[number][0];
@@ -89,29 +90,40 @@ export default function ReportsPage() {
 
   const q = useQuery(async () => {
     const { fromIso, toIso } = rangeToIso(range, tz);
-    const [orders, payments, items, expenses, products, categories, inventory, tables, movements] = await Promise.all([
-      fetchOrdersInRange(r.id, fromIso, toIso),
-      fetchPaymentsInRange(r.id, fromIso, toIso),
-      fetchItemsForOrdersInRange(r.id, fromIso, toIso),
-      fetchExpensesInRange(r.id, range.from, range.to),
-      fetchProducts(r.id),
-      fetchCategories(r.id),
-      fetchInventory(r.id),
-      fetchTables(r.id),
-      fetchAll<StockMovement>((a, b) =>
-        supabase
-          .from('stock_movements')
-          .select('*')
-          .eq('restaurant_id', r.id)
-          .gte('created_at', fromIso)
-          .lt('created_at', toIso)
-          .order('created_at', { ascending: false })
-          .range(a, b),
-      ),
-    ]);
-    return { orders, payments, items, expenses, products, categories, inventory, tables, movements };
+    const [orders, payments, items, expenses, products, categories, inventory, tables, movements, shifts] =
+      await Promise.all([
+        fetchOrdersInRange(r.id, fromIso, toIso),
+        fetchPaymentsInRange(r.id, fromIso, toIso),
+        fetchItemsForOrdersInRange(r.id, fromIso, toIso),
+        fetchExpensesInRange(r.id, range.from, range.to),
+        fetchProducts(r.id),
+        fetchCategories(r.id),
+        fetchInventory(r.id),
+        fetchTables(r.id),
+        fetchAll<StockMovement>((a, b) =>
+          supabase
+            .from('stock_movements')
+            .select('*')
+            .eq('restaurant_id', r.id)
+            .gte('created_at', fromIso)
+            .lt('created_at', toIso)
+            .order('created_at', { ascending: false })
+            .range(a, b),
+        ),
+        fetchAll<CashierShift>((a, b) =>
+          supabase
+            .from('cashier_shifts')
+            .select('*')
+            .eq('restaurant_id', r.id)
+            .gte('opened_at', fromIso)
+            .lt('opened_at', toIso)
+            .order('opened_at', { ascending: false })
+            .range(a, b),
+        ),
+      ]);
+    return { orders, payments, items, expenses, products, categories, inventory, tables, movements, shifts };
   }, [r.id, range.from, range.to, tz]);
-  useRealtime(['orders', 'payments', 'inventory_items', 'refunds'], r.id, () => void q.reload());
+  useRealtime(['orders', 'payments', 'inventory_items', 'refunds', 'cashier_shifts'], r.id, () => void q.reload());
 
   const built = useMemo<Built | null>(() => {
     const d = q.data;
@@ -363,6 +375,39 @@ export default function ReportsPage() {
             staff.nameOf(m.created_by),
           ]),
           align: ['left', 'left', 'left', 'right', 'right', 'right', 'left', 'left'],
+        };
+      }
+      case 'shifts': {
+        const closed = d.shifts.filter((sh) => sh.status === 'closed');
+        const openCount = d.shifts.length - closed.length;
+        const totalVariance = closed.reduce((sum, sh) => sum + Number(sh.cash_difference ?? 0), 0);
+        const totalCounted = closed.reduce((sum, sh) => sum + Number(sh.counted_cash ?? 0), 0);
+        return {
+          cards: [
+            { label: 'Total shifts', value: d.shifts.length, sub: `${openCount} currently open` },
+            { label: 'Closed & audited', value: closed.length, tone: 'green' },
+            { label: 'Cash counted', value: money(totalCounted), tone: 'navy' },
+            {
+              label: 'Net cash variance',
+              value: money(totalVariance),
+              tone: totalVariance < -0.01 ? 'red' : 'green',
+              sub: totalVariance < -0.01 ? 'Shortage detected' : 'Balanced / overage',
+            },
+          ],
+          headers: ['Cashier', 'Status', 'Opened', 'Closed', 'Opening', 'Expected', 'Counted', 'Variance', 'Notes'],
+          rows: d.shifts.map((sh) => [
+            staff.nameOf(sh.cashier_id),
+            sh.status === 'open' ? 'Open' : 'Closed',
+            formatDateTime(sh.opened_at, tz),
+            sh.closed_at ? formatDateTime(sh.closed_at, tz) : '—',
+            Number(sh.opening_cash).toFixed(2),
+            sh.expected_cash !== null ? Number(sh.expected_cash).toFixed(2) : '—',
+            sh.counted_cash !== null ? Number(sh.counted_cash).toFixed(2) : '—',
+            sh.cash_difference !== null ? Number(sh.cash_difference).toFixed(2) : '—',
+            sh.closing_notes ?? sh.opening_notes ?? '',
+          ]),
+          align: ['left', 'left', 'left', 'left', 'right', 'right', 'right', 'right', 'left'],
+          note: 'Tracks every Cashier register shift, expected drawer cash, physical count, and variance.',
         };
       }
       case 'profit': {

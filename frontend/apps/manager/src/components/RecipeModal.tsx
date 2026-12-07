@@ -96,9 +96,14 @@ export function RecipeModal({
             .select('id'),
         );
       }
-      if (clean.length && !product.track_stock) {
+      if (clean.length) {
         unwrap(
-          await supabase.from('products').update({ track_stock: true }).eq('id', product.id).select('id').single(),
+          await supabase
+            .from('products')
+            .update({ track_stock: true, cost_price: Number(cost.toFixed(2)) })
+            .eq('id', product.id)
+            .select('id')
+            .single(),
         );
       }
       toast.success(`Recipe for ${product.name} saved.`);
@@ -183,9 +188,32 @@ export function RecipeModal({
           >
             Add ingredient
           </Button>
-          <div className="rounded-lg bg-slate-50 p-3 text-sm">
-            Estimated ingredient cost per unit: <b>{formatMoney(cost, currency)}</b>
-            {product.price > 0 && <> · food cost {((cost / product.price) * 100).toFixed(1)}% of price</>}
+          <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200/70 bg-slate-50/70 p-3.5 text-xs sm:grid-cols-3">
+            <div>
+              <p className="font-semibold uppercase tracking-wider text-slate-500">Ingredient Cost</p>
+              <p className="mt-0.5 text-base font-extrabold text-brand-navy">{formatMoney(cost, currency)}</p>
+              {product.price > 0 && (
+                <p className="text-[11px] text-slate-500">{((cost / product.price) * 100).toFixed(1)}% food cost</p>
+              )}
+            </div>
+            <div>
+              <p className="font-semibold uppercase tracking-wider text-slate-500">Menu Price</p>
+              <p className="mt-0.5 text-base font-extrabold text-brand-navy">{formatMoney(product.price, currency)}</p>
+              <p className="text-[11px] text-slate-500">Auto-syncs cost price on save</p>
+            </div>
+            <div>
+              <p className="font-semibold uppercase tracking-wider text-slate-500">Gross Profit / Unit</p>
+              <p
+                className={`mt-0.5 text-base font-extrabold ${product.price - cost >= 0 ? 'text-emerald-600' : 'text-brand-red'}`}
+              >
+                {formatMoney(product.price - cost, currency)}
+              </p>
+              {product.price > 0 && (
+                <p className="text-[11px] text-slate-500">
+                  {(((product.price - cost) / product.price) * 100).toFixed(1)}% margin
+                </p>
+              )}
+            </div>
           </div>
           {error && (
             <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">

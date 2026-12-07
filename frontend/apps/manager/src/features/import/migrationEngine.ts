@@ -8,6 +8,7 @@ export type ImportEntity =
   | 'customers'
   | 'products'
   | 'inventory'
+  | 'recipes'
   | 'expenses';
 
 export type SourcePreset = 'odoo' | 'excel' | 'access' | 'pos' | 'paper';
@@ -160,6 +161,23 @@ export const ENTITY_SPECS: EntitySpec[] = [
       category: 'Dry Goods',
       supplier: 'Berbera Fresh Foods',
       location: 'Dry Store A',
+    },
+  },
+  {
+    id: 'recipes',
+    wave: 3,
+    label: 'Recipes & BOM Links',
+    soLabel: 'Isku-xidhka Cuntada & Bakhaarka',
+    description: 'Link menu dishes to raw inventory ingredients so stock auto-deducts per sale.',
+    fields: [
+      { key: 'product', label: 'Menu Product Name / SKU', required: true, aliases: ['product', 'product_id', 'dish', 'menu_item', 'cuntada'] },
+      { key: 'ingredient', label: 'Ingredient Name / SKU', required: true, aliases: ['ingredient', 'inventory_item', 'component', 'product_id/name', 'alaabta'] },
+      { key: 'quantity', label: 'Qty Per Unit Sold', required: true, aliases: ['quantity', 'qty', 'product_qty', 'tirada'] },
+    ],
+    sampleRow: {
+      product: 'Grilled Lamb Platter',
+      ingredient: 'Basmati Rice (25kg Sack)',
+      quantity: 0.25,
     },
   },
   {
@@ -444,6 +462,19 @@ export async function validateImportRows(
       if (r.sku) existingSkus.add(r.sku.toLowerCase().trim());
       existingKeys.add(r.name.toLowerCase().trim());
     });
+  } else if (entity === 'recipes') {
+    const [{ data: prods }, { data: invs }] = await Promise.all([
+      supabase.from('products').select('name, sku').eq('restaurant_id', restaurantId),
+      supabase.from('inventory_items').select('name, sku').eq('restaurant_id', restaurantId),
+    ]);
+    (prods ?? []).forEach((p) => {
+      existingKeys.add(`prod:${p.name.toLowerCase().trim()}`);
+      if (p.sku) existingKeys.add(`prod:${p.sku.toLowerCase().trim()}`);
+    });
+    (invs ?? []).forEach((i) => {
+      existingKeys.add(`inv:${i.name.toLowerCase().trim()}`);
+      if (i.sku) existingKeys.add(`inv:${i.sku.toLowerCase().trim()}`);
+    });
   }
 
   const seenInFile = new Set<string>();
@@ -622,6 +653,31 @@ export async function validateImportRows(
           location: getVal(raw, 'location') || null,
         };
       }
+    } else if (entity === 'recipes') {
+      const productRef = getVal(raw, 'product');
+      const ingredientRef = getVal(raw, 'ingredient');
+      const qty = parseMoneyNumber(getVal(raw, 'quantity'));
+      if (!productRef || !ingredientRef) {
+        status = 'error';
+        message = 'Both Menu Product and Ingredient are required.';
+      } else if (qty === null || qty <= 0) {
+        status = 'error';
+        message = 'Quantity per unit sold must be greater than zero.';
+      } else if (!existingKeys.has(`prod:${productRef.toLowerCase()}`)) {
+        status = 'error';
+        message = `Menu product "${productRef}" not found in SomBill (import Wave 2 Products first).`;
+      } else if (!existingKeys.has(`inv:${ingredientRef.toLowerCase()}`)) {
+        status = 'error';
+        message = `Ingredient "${ingredientRef}" not found in Inventory (import Wave 2 Inventory first).`;
+      } else {
+        const pairKey = `${productRef.toLowerCase()}::${ingredientRef.toLowerCase()}`;
+        if (seenInFile.has(pairKey)) {
+          status = 'duplicate';
+          message = 'Duplicate recipe line in file.';
+        }
+        seenInFile.add(pairKey);
+        normalized = { productRef, ingredientRef, quantity: qty };
+      }
     } else if (entity === 'expenses') {
       const description = getVal(raw, 'description');
       const rawAmount = parseMoneyNumber(getVal(raw, 'amount'));
@@ -732,6 +788,24 @@ export async function executeMigrationBatch(params: {
         .select('id, name')
         .eq('restaurant_id', restaurantId);
       (existingSups ?? []).forEach((s) => supplierMap.set(s.name.toLowerCase().trim(), s.id));
+    }
+
+    // Resolve product & inventory maps when importing recipes
+    const prodLookup = new Map<string, string>();
+    const invLookup = new Map<string, string>();
+    if (entity === 'recipes') {
+      const [{ data: prods }, { data: invs }] = await Promise.all([
+        supabase.from('products').select('id, name, sku').eq('restaurant_id', restaurantId),
+        supabase.from('inventory_items').select('id, name, sku').eq('restaurant_id', restaurantId),
+      ]);
+      (prods ?? []).forEach((p) => {
+        prodLookup.set(p.name.toLowerCase().trim(), p.id);
+        if (p.sku) prodLookup.set(p.sku.toLowerCase().trim(), p.id);
+      });
+      (invs ?? []).forEach((i) => {
+        invLookup.set(i.name.toLowerCase().trim(), i.id);
+        if (i.sku) invLookup.set(i.sku.toLowerCase().trim(), i.id);
+      });
     }
 
     // Load existing products for update matching
@@ -913,6 +987,31 @@ export async function executeMigrationBatch(params: {
           await supabase.from('stock_movements').insert(movements);
         }
         insertedCount += chunk.length;
+      } else if (entity === 'recipes') {
+        const payload = chunk
+          .map((r) => {
+            const product_id = prodLookup.get(String(r.normalized.productRef).toLowerCase().trim());
+            const inventory_item_id = invLookup.get(String(r.normalized.ingredientRef).toLowerCase().trim());
+            if (!product_id || !inventory_item_id) return null;
+            return {
+              restaurant_id: restaurantId,
+              product_id,
+              inventory_item_id,
+              quantity: Number(r.normalized.quantity),
+            };
+          })
+          .filter((x): x is NonNullable<typeof x> => x !== null);
+        if (payload.length) {
+          const { data, error } = await supabase
+            .from('product_recipe_items')
+            .upsert(payload, { onConflict: 'product_id,inventory_item_id' })
+            .select('id');
+          if (error) throw new Error(friendlyError(error));
+          (data ?? []).forEach((d) => insertedIds.push(d.id));
+          const uniqueProdIds = Array.from(new Set(payload.map((p) => p.product_id)));
+          await supabase.from('products').update({ track_stock: true }).in('id', uniqueProdIds);
+          insertedCount += payload.length;
+        }
       } else if (entity === 'expenses') {
         const { data, error } = await supabase
           .from('expenses')
@@ -1011,6 +1110,8 @@ async function deleteIdsForEntity(entity: ImportEntity, ids: string[]) {
     await supabase.from('customers').delete().in('id', ids);
   } else if (entity === 'products') {
     await supabase.from('products').delete().in('id', ids);
+  } else if (entity === 'recipes') {
+    await supabase.from('product_recipe_items').delete().in('id', ids);
   } else if (entity === 'expenses') {
     await supabase.from('expenses').delete().in('id', ids);
   }
