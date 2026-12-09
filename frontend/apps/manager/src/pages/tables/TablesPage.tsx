@@ -45,12 +45,121 @@ const STATUS_PILL_STYLE: Record<TableStatus, string> = {
 };
 
 const STATUS_BAR_STYLE: Record<TableStatus, string> = {
-  available: 'from-slate-400 to-slate-500',
-  occupied: 'from-[#ea580c] to-[#f97316]',
+  available: 'from-emerald-400 to-emerald-500',
+  occupied: 'from-[#dc2626] to-[#ef4444]',
   bill_requested: 'from-[#d97706] to-[#fbbf24]',
-  payment_pending: 'from-[#dc2626] to-[#ef4444]',
+  payment_pending: 'from-[#ea580c] to-[#f97316]',
   cleaning: 'from-sky-500 to-cyan-400',
 };
+
+const STATUS_ACCENT: Record<
+  TableStatus,
+  {
+    stroke: string;
+    fill: string;
+    chairFill: string;
+    text: string;
+    cardBorder: string;
+    footerBg: string;
+    footerText: string;
+    dot: string;
+  }
+> = {
+  available: {
+    stroke: '#10b981',
+    fill: '#ecfdf5',
+    chairFill: '#a7f3d0',
+    text: '#047857',
+    cardBorder: 'border-emerald-200/80 hover:border-emerald-400',
+    footerBg: 'bg-emerald-50/90',
+    footerText: 'text-emerald-700',
+    dot: 'bg-emerald-500',
+  },
+  occupied: {
+    stroke: '#ef4444',
+    fill: '#fef2f2',
+    chairFill: '#fecaca',
+    text: '#b91c1c',
+    cardBorder: 'border-red-200/80 hover:border-red-400',
+    footerBg: 'bg-red-50/90',
+    footerText: 'text-red-700',
+    dot: 'bg-red-500',
+  },
+  bill_requested: {
+    stroke: '#f59e0b',
+    fill: '#fffbeb',
+    chairFill: '#fde68a',
+    text: '#b45309',
+    cardBorder: 'border-amber-300/80 hover:border-amber-400',
+    footerBg: 'bg-amber-50/90',
+    footerText: 'text-amber-700',
+    dot: 'bg-amber-500',
+  },
+  payment_pending: {
+    stroke: '#f97316',
+    fill: '#fff7ed',
+    chairFill: '#fed7aa',
+    text: '#c2410c',
+    cardBorder: 'border-orange-300/80 hover:border-orange-400',
+    footerBg: 'bg-orange-50/90',
+    footerText: 'text-orange-700',
+    dot: 'bg-orange-500',
+  },
+  cleaning: {
+    stroke: '#0ea5e9',
+    fill: '#f0f9ff',
+    chairFill: '#bae6fd',
+    text: '#0369a1',
+    cardBorder: 'border-sky-300/80 hover:border-sky-400',
+    footerBg: 'bg-sky-50/90',
+    footerText: 'text-sky-700',
+    dot: 'bg-sky-500',
+  },
+};
+
+function ManagerTableGraphic({
+  status,
+  shape,
+  label,
+}: {
+  status: TableStatus;
+  shape: RestaurantTable['shape'];
+  label: string;
+}) {
+  const c = STATUS_ACCENT[status];
+  const isRect = shape === 'rect';
+  const isRound = shape === 'round';
+  return (
+    <svg viewBox="0 0 116 92" className="mx-auto h-24 w-28 select-none drop-shadow-xs" aria-hidden>
+      {/* Top & bottom chairs */}
+      <rect x="41" y="4" width="34" height="10" rx="5" fill={c.chairFill} stroke={c.stroke} strokeWidth="1.4" />
+      <rect x="41" y="78" width="34" height="10" rx="5" fill={c.chairFill} stroke={c.stroke} strokeWidth="1.4" />
+      {/* Left & right chairs */}
+      <rect x="8" y="29" width="10" height="34" rx="5" fill={c.chairFill} stroke={c.stroke} strokeWidth="1.4" />
+      <rect x="98" y="29" width="10" height="34" rx="5" fill={c.chairFill} stroke={c.stroke} strokeWidth="1.4" />
+      {/* Table surface */}
+      {isRound ? (
+        <circle cx="58" cy="46" r="27" fill={c.fill} stroke={c.stroke} strokeWidth="2.2" />
+      ) : isRect ? (
+        <rect x="22" y="21" width="72" height="50" rx="12" fill={c.fill} stroke={c.stroke} strokeWidth="2.2" />
+      ) : (
+        <rect x="29" y="19" width="58" height="54" rx="14" fill={c.fill} stroke={c.stroke} strokeWidth="2.2" />
+      )}
+      <text
+        x="58"
+        y="46"
+        textAnchor="middle"
+        dominantBaseline="central"
+        fill={c.text}
+        fontSize="12"
+        fontWeight="800"
+        fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+      >
+        {label}
+      </text>
+    </svg>
+  );
+}
 
 export default function TablesPage() {
   const r = useRestaurant();
@@ -302,7 +411,7 @@ export default function TablesPage() {
       ) : (
         <Card bodyClassName="p-0">
           {floors.length > 1 && (
-            <div className="border-b border-slate-100 px-4 pt-2 dark:border-white/10">
+            <div className="border-b border-slate-100 px-4 pt-2 [[data-sb-theme='obsidian']_&]:border-white/10">
               <Tabs
                 value={floor}
                 onChange={(f) => {
@@ -314,15 +423,15 @@ export default function TablesPage() {
             </div>
           )}
           {sections.length > 1 && (
-            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-4 py-3 dark:border-white/10">
+            <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 px-4 py-3 [[data-sb-theme='obsidian']_&]:border-white/10">
               <button
                 type="button"
                 onClick={() => setSection('all')}
                 className={cn(
-                  'rounded-full px-3 py-1 text-xs font-bold transition cursor-pointer',
+                  'cursor-pointer rounded-full px-3 py-1 text-xs font-bold transition',
                   section === 'all'
                     ? 'bg-brand-red text-white shadow-sm'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-white/10 dark:text-slate-300',
+                    : "bg-slate-100 text-slate-700 hover:bg-slate-200 [[data-sb-theme='obsidian']_&]:bg-white/10 [[data-sb-theme='obsidian']_&]:text-slate-300",
                 )}
               >
                 All Zones ({onFloor.length})
@@ -333,10 +442,10 @@ export default function TablesPage() {
                   type="button"
                   onClick={() => setSection(sec)}
                   className={cn(
-                    'rounded-full px-3 py-1 text-xs font-bold transition cursor-pointer',
+                    'cursor-pointer rounded-full px-3 py-1 text-xs font-bold transition',
                     section === sec
                       ? 'bg-brand-orange text-white shadow-sm'
-                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-white/10 dark:text-slate-300',
+                      : "bg-slate-100 text-slate-700 hover:bg-slate-200 [[data-sb-theme='obsidian']_&]:bg-white/10 [[data-sb-theme='obsidian']_&]:text-slate-300",
                   )}
                 >
                   {sec} ({onFloor.filter((t) => t.section === sec).length})
@@ -347,116 +456,126 @@ export default function TablesPage() {
           <div
             className="p-4 sm:p-6"
             style={{
-              backgroundImage: 'radial-gradient(rgba(249, 115, 22, 0.12) 1px, transparent 1px)',
+              backgroundImage: 'radial-gradient(rgba(249, 115, 22, 0.1) 1px, transparent 1px)',
               backgroundSize: '22px 22px',
             }}
           >
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {visibleOnFloor.map((t) => {
                 const rawTable = q.data?.tables.find((x) => x.id === t.id) ?? null;
+                const accent = STATUS_ACCENT[t.status];
+                const centerLabel = t.order_number ? `#${t.order_number}` : 'FREE';
                 return (
                   <div
                     key={t.id}
                     className={cn(
-                      'group relative flex min-h-[168px] flex-col justify-between overflow-hidden border bg-white/95 p-4 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-orange-300 hover:shadow-lg dark:border-white/10 dark:bg-[#14080c]/90',
-                      t.shape === 'round' ? 'rounded-3xl' : 'rounded-2xl',
+                      "group relative flex flex-col justify-between overflow-hidden rounded-2xl border bg-white shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-[#14080c]/90",
+                      accent.cardBorder,
                     )}
                   >
-                    {/* Top status accent strip */}
-                    <div
-                      className={cn('absolute inset-x-0 top-0 h-1 bg-gradient-to-r', STATUS_BAR_STYLE[t.status])}
-                      aria-hidden
-                    />
-
-                    {/* Card header: Table # + seats */}
-                    <div className="flex items-start justify-between gap-2 pt-1">
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="inline-flex h-8 min-w-[32px] items-center justify-center rounded-xl bg-gradient-to-br from-[#dc2626] to-[#f97316] px-2 font-mono text-sm font-black text-white shadow-sm">
-                            {t.table_number}
-                          </span>
-                          <div className="min-w-0">
-                            <p className="truncate text-sm font-extrabold text-slate-900 dark:text-white">
-                              {t.name ?? `Table #${t.table_number}`}
-                            </p>
-                            <p className="truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                    <div className="p-4 pb-3">
+                      {/* Header: T1 + section/shape + seats */}
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="text-lg font-extrabold tracking-tight text-slate-900 [[data-sb-theme='obsidian']_&]:text-white">
+                              T{t.table_number}
+                            </span>
+                            <span className="truncate text-xs font-medium text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
                               {t.section} · {t.shape === 'round' ? 'Round' : t.shape === 'rect' ? 'Long' : 'Square'}
-                            </p>
+                            </span>
                           </div>
                         </div>
-                      </div>
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-bold text-slate-700 dark:bg-white/10 dark:text-slate-200">
-                        <Users className="h-3 w-3 text-orange-500" />
-                        {t.capacity}
-                      </span>
-                    </div>
-
-                    {/* Middle: live order details or clean status */}
-                    {t.order_id ? (
-                      <Link
-                        to={`/manager/orders/${t.order_id}`}
-                        className="mt-3 block rounded-xl border border-orange-200/70 bg-orange-50/70 p-2.5 text-xs transition hover:border-orange-400 dark:border-orange-500/25 dark:bg-orange-500/10"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-bold text-slate-900 dark:text-white">
-                            #{t.order_number} · {formatDuration(t.order_started_at)}
-                          </span>
-                          <span className="font-mono font-extrabold tabular-nums text-brand-red dark:text-amber-300">
-                            {formatMoney(t.balance, r.currency)}
-                          </span>
-                        </div>
-                        <p className="mt-0.5 truncate text-[11px] text-slate-600 dark:text-slate-300">
-                          {staff.nameOf(t.waiter_id)} · {TABLE_STATUS_LABEL[t.status]}
-                        </p>
-                      </Link>
-                    ) : (
-                      <div className="mt-3 flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/80 px-3 py-2 text-xs dark:border-white/5 dark:bg-white/[0.03]">
-                        <span className="font-semibold text-slate-600 dark:text-slate-300">
-                          {TABLE_STATUS_LABEL[t.status]}
+                        <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-slate-200/80 bg-slate-50 px-2 py-0.5 text-[11px] font-bold text-slate-700 [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/10 [[data-sb-theme='obsidian']_&]:text-slate-200">
+                          <Users className="h-3 w-3 text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-300" />
+                          {t.capacity}
                         </span>
-                        {r.settings.tables.cleaning_enabled && (
+                      </div>
+
+                      {/* Center Architectural Table & Chairs SVG */}
+                      <div className="my-3">
+                        <ManagerTableGraphic status={t.status} shape={t.shape} label={centerLabel} />
+                      </div>
+
+                      {/* Middle info strip */}
+                      {t.order_id ? (
+                        <Link
+                          to={`/manager/orders/${t.order_id}`}
+                          className="block rounded-xl border border-orange-200/80 bg-orange-50/70 px-3 py-2 text-xs transition hover:border-orange-400 [[data-sb-theme='obsidian']_&]:border-orange-500/25 [[data-sb-theme='obsidian']_&]:bg-orange-500/10"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-bold text-slate-900 [[data-sb-theme='obsidian']_&]:text-white">
+                              #{t.order_number} · {formatDuration(t.order_started_at)}
+                            </span>
+                            <span className="font-mono font-extrabold tabular-nums text-brand-red [[data-sb-theme='obsidian']_&]:text-amber-300">
+                              {formatMoney(t.balance, r.currency)}
+                            </span>
+                          </div>
+                          <p className="mt-0.5 truncate text-[11px] text-slate-600 [[data-sb-theme='obsidian']_&]:text-slate-300">
+                            {staff.nameOf(t.waiter_id)}
+                          </p>
+                        </Link>
+                      ) : (
+                        <div className="flex items-center justify-between px-1 py-1 text-xs">
+                          <span className="font-semibold text-emerald-700 [[data-sb-theme='obsidian']_&]:text-emerald-400">
+                            Ready for guests
+                          </span>
+                          {r.settings.tables.cleaning_enabled && (
+                            <button
+                              type="button"
+                              onClick={() => void toggleCleaning(t)}
+                              title={t.needs_cleaning ? 'Mark clean' : 'Needs cleaning'}
+                              className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 hover:text-orange-600 [[data-sb-theme='obsidian']_&]:hover:bg-white/10"
+                            >
+                              <Sparkles className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Manager actions: QR Code + Open Menu + Edit */}
+                      <div className="mt-3 flex items-center justify-between gap-1.5 border-t border-slate-100 pt-2.5 [[data-sb-theme='obsidian']_&]:border-white/10">
+                        <button
+                          type="button"
+                          onClick={() => setQrTarget(t)}
+                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-orange-200 bg-orange-50/90 px-2.5 py-1.5 text-xs font-bold text-orange-700 transition hover:border-orange-400 hover:bg-orange-100 [[data-sb-theme='obsidian']_&]:border-orange-500/30 [[data-sb-theme='obsidian']_&]:bg-orange-500/15 [[data-sb-theme='obsidian']_&]:text-orange-200"
+                        >
+                          <QrCode className="h-3.5 w-3.5" />
+                          QR Code
+                        </button>
+                        <a
+                          href={buildTableMenuUrl(t, r.name)}
+                          target="_blank"
+                          rel="noreferrer"
+                          title={`Open Customer Menu for Table #${t.table_number}`}
+                          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-orange-300 hover:text-orange-700 [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/5 [[data-sb-theme='obsidian']_&]:text-slate-300"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                        {rawTable && (
                           <button
                             type="button"
-                            onClick={() => void toggleCleaning(t)}
-                            title={t.needs_cleaning ? 'Mark clean' : 'Needs cleaning'}
-                            className="rounded-lg p-1 text-slate-500 hover:bg-white hover:text-orange-600"
+                            onClick={() => setEditing(rawTable)}
+                            aria-label={`Edit table ${t.table_number}`}
+                            title="Edit table"
+                            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-orange-300 hover:text-orange-700 [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/5 [[data-sb-theme='obsidian']_&]:text-slate-300"
                           >
-                            <Sparkles className="h-3.5 w-3.5" />
+                            <Pencil className="h-3.5 w-3.5" />
                           </button>
                         )}
                       </div>
-                    )}
+                    </div>
 
-                    {/* Bottom action strip: QR Code + Preview Menu + Edit */}
-                    <div className="mt-3 flex items-center justify-between gap-1.5 border-t border-slate-100 pt-2.5 dark:border-white/10">
-                      <button
-                        type="button"
-                        onClick={() => setQrTarget(t)}
-                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-orange-200 bg-orange-50/90 px-2.5 py-1.5 text-xs font-bold text-orange-700 transition hover:border-orange-400 hover:bg-orange-100 dark:border-orange-500/30 dark:bg-orange-500/15 dark:text-orange-200"
-                      >
-                        <QrCode className="h-3.5 w-3.5" />
-                        QR Code
-                      </button>
-                      <a
-                        href={buildTableMenuUrl(t, r.name)}
-                        target="_blank"
-                        rel="noreferrer"
-                        title={`Open Customer Menu for Table #${t.table_number}`}
-                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-orange-300 hover:text-orange-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
-                      >
-                        <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
-                      {rawTable && (
-                        <button
-                          type="button"
-                          onClick={() => setEditing(rawTable)}
-                          aria-label={`Edit table ${t.table_number}`}
-                          title="Edit table"
-                          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-orange-300 hover:text-orange-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
-                        >
-                          <Pencil className="h-3.5 w-3.5" />
-                        </button>
+                    {/* Full-width Bottom Status Strip */}
+                    <div
+                      className={cn(
+                        "flex items-center justify-center gap-1.5 border-t border-slate-100/80 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.08em] [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.04]",
+                        accent.footerBg,
+                        accent.footerText,
                       )}
+                    >
+                      <span className={cn('h-1.5 w-1.5 rounded-full', accent.dot)} />
+                      {TABLE_STATUS_LABEL[t.status]}
                     </div>
                   </div>
                 );
