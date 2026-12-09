@@ -170,7 +170,13 @@ export default function CashierDashboardPage() {
                 </span>
               </div>
             ) : (
-              <span className={shift.required ? 'text-amber-700 dark:text-amber-300' : 'text-slate-600 dark:text-slate-300'}>
+              <span
+                className={
+                  shift.required
+                    ? "font-medium text-amber-700 [[data-sb-theme='obsidian']_&]:text-amber-300"
+                    : "font-medium text-slate-700 [[data-sb-theme='obsidian']_&]:text-slate-300"
+                }
+              >
                 No open shift.{shift.required ? ' You must open a shift before taking payments.' : ''}{' '}
                 <Link
                   className="inline-flex min-h-[44px] items-center font-semibold text-brand-red hover:underline"

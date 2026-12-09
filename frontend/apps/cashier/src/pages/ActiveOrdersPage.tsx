@@ -284,7 +284,7 @@ export default function ActiveOrdersPage() {
         />
       </div>
       <Card bodyClassName="p-0">
-        <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-100 px-4 pt-3 pb-2 dark:border-white/10">
+        <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-200/80 px-4 pt-3 pb-3 [[data-sb-theme='obsidian']_&]:border-white/10">
           {(
             [
               ['all', 'All Open', '', 'all'],
@@ -306,8 +306,8 @@ export default function ActiveOrdersPage() {
                 }}
                 className={`h-9 rounded-full border px-3.5 text-xs font-bold transition ${
                   active
-                    ? 'border-brand-navy bg-brand-navy text-white dark:border-brand-orange dark:bg-brand-orange'
-                    : 'border-slate-200 bg-white text-slate-600 hover:border-brand-orange dark:border-white/15 dark:bg-white/[0.05] dark:text-slate-200'
+                    ? 'border-orange-500 bg-gradient-to-r from-[#dc2626] to-[#f97316] text-white shadow-sm shadow-orange-500/25'
+                    : "border-slate-300/90 bg-white text-[#1e293b] hover:border-orange-400 hover:bg-orange-50/60 [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/[0.05] [[data-sb-theme='obsidian']_&]:text-slate-200"
                 }`}
               >
                 {label}
