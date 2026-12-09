@@ -59,25 +59,25 @@ export default function WaiterMenuPage() {
           ) : undefined
         }
       />
-      <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center">
-        <SearchInput value={search} onChange={setSearch} placeholder="Search menu" className="md:w-80" />
-        <div className="flex flex-wrap gap-2">
-          {[{ id: '', name: 'All' }, ...cats].map((c) => (
-            <button
-              key={c.id || 'all'}
-              type="button"
-              onClick={() => setCatId(c.id)}
-              aria-pressed={catId === c.id}
-              className={cn(
-                'h-10 rounded-full border px-4 text-sm font-semibold transition',
-                catId === c.id
-                  ? 'border-brand-navy bg-brand-navy text-white dark:border-brand-orange dark:bg-brand-orange'
-                  : 'border-slate-300 bg-white text-slate-700 hover:border-brand-orange dark:border-white/15 dark:bg-white/[0.05] dark:text-slate-200',
-              )}
-            >
-              {c.name}
-            </button>
-          ))}
+      <div className="card sb-bento-panel mb-5 flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between">
+        <SearchInput value={search} onChange={setSearch} placeholder="Search menu" className="w-full lg:w-80 shrink-0" />
+        <div className="flex flex-wrap items-center gap-2">
+          {[{ id: '', name: 'All' }, ...cats].map((c) => {
+            const active = catId === c.id;
+            return (
+              <button
+                key={c.id || 'all'}
+                type="button"
+                data-sb="cat-chip"
+                onClick={() => setCatId(c.id)}
+                aria-pressed={active}
+                aria-selected={active}
+                className="h-9 rounded-xl px-3.5 text-xs font-bold transition"
+              >
+                {c.name}
+              </button>
+            );
+          })}
         </div>
       </div>
       {q.error ? (
@@ -121,7 +121,7 @@ export default function WaiterMenuPage() {
                 </button>
                 <div className="mt-auto flex items-center justify-between gap-2 pt-2">
                   <div>
-                    <span className="font-bold tabular-nums text-brand-navy dark:text-white">
+                    <span data-sb="menu-price" className="font-mono text-base font-extrabold tabular-nums">
                       {formatMoney(p.price, r.currency)}
                     </span>
                     {r.currency === 'USD' && (
