@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Download, Plus, Trash2 } from 'lucide-react';
+import { CheckCircle2, ClipboardList, Download, Plus, Trash2, Truck, Wallet } from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { fetchAll, supabase, unwrap, friendlyError } from '@sombill/api-client/supabase';
@@ -11,7 +11,7 @@ import { fetchInventory, fetchSuppliers } from '@sombill/api-client/queries';
 import { formatDate, formatDateTime, formatMoney, PO_STATUS_LABEL } from '@sombill/shared-utils/format';
 import { downloadCsv } from '@sombill/shared-utils/csv';
 import type { InventoryItem, POStatus, PurchaseOrder, PurchaseOrderItem, Supplier } from '@sombill/shared-types/types';
-import { Card, PageHeader, EmptyState } from '@sombill/shared-ui/ui/Feedback';
+import { Card, PageHeader, EmptyState, StatCard } from '@sombill/shared-ui/ui/Feedback';
 import { DataTable, Pagination, type Column } from '@sombill/shared-ui/ui/DataTable';
 import { SearchInput, Tabs } from '@sombill/shared-ui/ui/Filters';
 import { Button } from '@sombill/shared-ui/ui/Button';
@@ -83,6 +83,7 @@ export default function PurchaseOrdersPage() {
         eyebrow="Supply Chain · Purchasing"
         title="Purchase Orders"
         description="Order stock from suppliers. Inventory increases only when goods are received."
+        icon={<ClipboardList className="h-6 w-6" />}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -112,6 +113,41 @@ export default function PurchaseOrdersPage() {
           </div>
         }
       />
+      <div className="mb-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <StatCard
+          featured
+          loading={q.loading && !q.data}
+          tone="orange"
+          icon={<ClipboardList className="h-5 w-5" />}
+          label="Total POs"
+          value={count('all')}
+          sub={`${count('draft')} drafts`}
+        />
+        <StatCard
+          loading={q.loading && !q.data}
+          tone="navy"
+          icon={<Truck className="h-5 w-5" />}
+          label="In transit / ordered"
+          value={count('ordered') + count('partially_received')}
+          sub="Awaiting full delivery"
+        />
+        <StatCard
+          loading={q.loading && !q.data}
+          tone="green"
+          icon={<CheckCircle2 className="h-5 w-5" />}
+          label="Received"
+          value={count('received')}
+          sub="Added to inventory"
+        />
+        <StatCard
+          loading={q.loading && !q.data}
+          tone="red"
+          icon={<Wallet className="h-5 w-5" />}
+          label="Order value"
+          value={money((q.data?.pos ?? []).filter((p) => p.status !== 'cancelled').reduce((s, p) => s + Number(p.total || 0), 0))}
+          sub="Active & received POs"
+        />
+      </div>
       <Card bodyClassName="p-0">
         <div className="border-b border-slate-100 p-4">
           <SearchInput

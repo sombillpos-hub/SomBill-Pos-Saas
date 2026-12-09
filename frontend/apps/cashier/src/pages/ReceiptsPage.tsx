@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Download, Printer, Settings2 } from 'lucide-react';
+import { Copy, Download, Printer, Receipt, Settings2, Wallet } from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
@@ -11,7 +11,7 @@ import { formatDateTime, formatMoney } from '@sombill/shared-utils/format';
 import { downloadCsv } from '@sombill/shared-utils/csv';
 import { cn } from '@sombill/shared-utils/cn';
 import type { Order, Payment, ReceiptRecord } from '@sombill/shared-types/types';
-import { Badge, Card, EmptyState, ErrorState, PageHeader, Skeleton } from '@sombill/shared-ui/ui/Feedback';
+import { Badge, Card, EmptyState, ErrorState, PageHeader, Skeleton, StatCard } from '@sombill/shared-ui/ui/Feedback';
 import { DateRangeFilter, SearchInput } from '@sombill/shared-ui/ui/Filters';
 import { Button } from '@sombill/shared-ui/ui/Button';
 import { useToast } from '@sombill/shared-ui/ui/Toast';
@@ -78,12 +78,17 @@ export default function ReceiptsPage() {
     );
   }, [q.data, search]);
 
+  const issuedCount = list.filter((o) => q.data?.receipts.has(o.id)).length;
+  const totalPrints = list.reduce((s, o) => s + (q.data?.receipts.get(o.id)?.print_count ?? 0), 0);
+  const paidTotal = list.reduce((s, o) => s + Number(o.total || 0), 0);
+
   return (
-    <div>
+    <div className="space-y-6">
       <PageHeader
         eyebrow={`Ledger & Cash · ${printer.settings.paperWidth}mm Thermal`}
         title="Receipts"
         description="Direct hardware thermal printing (USB, Serial, Bluetooth, LAN) and system driver receipts. Reprints are counted and marked."
+        icon={<Printer className="h-6 w-6" />}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -119,14 +124,51 @@ export default function ReceiptsPage() {
           </div>
         }
       />
+
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <StatCard
+          featured
+          loading={q.loading && !q.data}
+          tone="orange"
+          icon={<Receipt className="h-5 w-5" />}
+          label="Paid orders"
+          value={list.length}
+          sub="Eligible for receipts"
+        />
+        <StatCard
+          loading={q.loading && !q.data}
+          tone="green"
+          icon={<Printer className="h-5 w-5" />}
+          label="Receipts issued"
+          value={issuedCount}
+          sub={`${list.length - issuedCount} pending issue`}
+        />
+        <StatCard
+          loading={q.loading && !q.data}
+          tone="navy"
+          icon={<Copy className="h-5 w-5" />}
+          label="Total prints"
+          value={totalPrints}
+          sub="Includes customer reprints"
+        />
+        <StatCard
+          loading={q.loading && !q.data}
+          tone="green"
+          icon={<Wallet className="h-5 w-5" />}
+          label="Settled total"
+          value={formatMoney(paidTotal, r.currency)}
+          sub="Across selected dates"
+        />
+      </div>
+
       {q.error ? (
         <div className="card">
           <ErrorState message={q.error} onRetry={q.reload} />
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_360px]">
-          <Card bodyClassName="p-0">
-            <div className="flex flex-col gap-3 border-b border-slate-100 p-4 md:flex-row md:items-center md:justify-between">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
+          <Card bodyClassName="p-0 overflow-hidden">
+            <div className="flex flex-col gap-3 border-b border-slate-200/80 p-4 md:flex-row md:items-center md:justify-between [[data-sb-theme='obsidian']_&]:border-white/10">
               <SearchInput value={search} onChange={setSearch} placeholder="Order # or receipt #" className="md:w-64" />
               <DateRangeFilter value={range} onChange={setRange} timeZone={r.timezone} />
             </div>
@@ -137,28 +179,47 @@ export default function ReceiptsPage() {
             ) : !list.length ? (
               <EmptyState title="No paid orders in this period" />
             ) : (
-              <ul className="divide-y divide-slate-100" aria-label="Paid orders">
+              <ul
+                className="divide-y divide-slate-100 [[data-sb-theme='obsidian']_&]:divide-white/10"
+                aria-label="Paid orders"
+              >
                 {list.map((o) => {
                   const rc = q.data!.receipts.get(o.id);
+                  const active = o.id === orderId;
                   return (
                     <li key={o.id}>
                       <button
                         type="button"
                         onClick={() => setParams({ order: o.id })}
-                        aria-current={o.id === orderId}
+                        aria-current={active}
                         className={cn(
-                          'flex min-h-[60px] w-full items-center justify-between gap-2 px-4 py-2 text-left',
-                          o.id === orderId ? 'bg-orange-50' : 'hover:bg-slate-50',
+                          'flex min-h-[68px] w-full items-center justify-between gap-3 border-l-4 px-4 py-3 text-left transition-all',
+                          active
+                            ? "border-l-orange-500 bg-orange-50/85 [[data-sb-theme='obsidian']_&]:bg-orange-500/15"
+                            : "border-l-transparent hover:bg-slate-50/90 [[data-sb-theme='obsidian']_&]:hover:bg-white/[0.04]",
                         )}
                       >
-                        <span>
-                          <b>#{o.order_number}</b>{' '}
-                          <span className="text-sm text-slate-500">
-                            {o.table_id ? `Table ${q.data!.tables.get(o.table_id)}` : o.order_type.replace('_', '-')} ·{' '}
+                        <span className="min-w-0">
+                          <span className="flex flex-wrap items-center gap-2">
+                            <b
+                              className={cn(
+                                'inline-flex items-center rounded-md px-1.5 py-0.5 text-xs font-extrabold tabular-nums',
+                                active
+                                  ? 'bg-orange-500 text-white shadow-xs'
+                                  : "bg-slate-100 text-slate-900 [[data-sb-theme='obsidian']_&]:bg-white/10 [[data-sb-theme='obsidian']_&]:text-white",
+                              )}
+                            >
+                              #{o.order_number}
+                            </b>
+                            <span className="text-sm font-semibold text-slate-800 [[data-sb-theme='obsidian']_&]:text-slate-200">
+                              {o.table_id ? `Table ${q.data!.tables.get(o.table_id)}` : o.order_type.replace('_', '-')}
+                            </span>
+                          </span>
+                          <span className="mt-1 block text-xs text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
                             {formatDateTime(o.created_at, r.timezone)}
                           </span>
                         </span>
-                        <span className="flex items-center gap-2">
+                        <span className="flex shrink-0 items-center gap-2.5">
                           {rc ? (
                             <Badge tone="green">
                               Receipt #{rc.receipt_number}
@@ -167,7 +228,9 @@ export default function ReceiptsPage() {
                           ) : (
                             <Badge tone="gray">Not issued</Badge>
                           )}
-                          <b className="tabular-nums">{formatMoney(o.total, r.currency)}</b>
+                          <b className="font-mono text-sm font-extrabold tabular-nums text-slate-900 [[data-sb-theme='obsidian']_&]:text-white">
+                            {formatMoney(o.total, r.currency)}
+                          </b>
                         </span>
                       </button>
                     </li>

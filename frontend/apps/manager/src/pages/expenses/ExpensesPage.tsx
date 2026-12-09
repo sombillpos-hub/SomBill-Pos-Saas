@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Archive, Check, Download, Paperclip, Pencil, Plus, X } from 'lucide-react';
+import { Archive, Check, Download, Hourglass, Paperclip, Pencil, Plus, Receipt, Wallet, X } from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useStaffDirectory } from '@sombill/shared-hooks/useStaffDirectory';
@@ -199,6 +199,7 @@ export default function ExpensesPage() {
         eyebrow="Finance & Insights · Operating Costs"
         title="Expenses"
         description="Operating costs, tracked separately from sales."
+        icon={<Receipt className="h-6 w-6" />}
         actions={
           <>
             <Button
@@ -217,8 +218,10 @@ export default function ExpensesPage() {
       />
       <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <StatCard
+          featured
           loading={q.loading && !q.data}
           tone="red"
+          icon={<Wallet className="h-5 w-5" />}
           label="Approved expenses"
           value={money(approvedTotal)}
           sub={`${rows.filter((e) => e.status === 'approved').length} records in view`}
@@ -226,6 +229,7 @@ export default function ExpensesPage() {
         <StatCard
           loading={q.loading && !q.data}
           tone="orange"
+          icon={<Hourglass className="h-5 w-5" />}
           label="Awaiting approval"
           value={money(pendingTotal)}
           sub={r.settings.expenses.approval_required ? 'Approval required (Settings)' : 'Approval not required'}

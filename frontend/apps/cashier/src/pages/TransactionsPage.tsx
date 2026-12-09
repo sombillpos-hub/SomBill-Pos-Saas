@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Banknote, Download, Printer, RotateCcw, Smartphone, Wallet } from 'lucide-react';
+import { ArrowRightLeft, Banknote, Download, Printer, RotateCcw, Smartphone, Wallet } from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
@@ -225,6 +225,7 @@ export default function TransactionsPage() {
         eyebrow="Ledger & Cash · History"
         title="Transactions"
         description="Every payment and refund. The history is permanent — nothing can be deleted."
+        icon={<ArrowRightLeft className="h-6 w-6" />}
         actions={
           <Button
             variant="secondary"
@@ -238,6 +239,7 @@ export default function TransactionsPage() {
       />
       <div className="mb-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
         <StatCard
+          featured
           loading={q.loading && !q.data}
           label="Collected"
           value={formatMoney(txStats.collected, r.currency)}

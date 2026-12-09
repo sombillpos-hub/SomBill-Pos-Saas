@@ -69,9 +69,11 @@ export default function RefundsPage() {
         eyebrow="Ledger & Cash · Reversals"
         title="Refunds"
         description="Refunds never delete the original payment: each is a separate, audited record."
+        icon={<RotateCcw className="h-6 w-6" />}
       />
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="mb-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
         <StatCard
+          featured
           loading={history.loading && !history.data}
           label="Total refunded"
           value={formatMoney(completedTotal, r.currency)}
@@ -87,8 +89,19 @@ export default function RefundsPage() {
         />
         <StatCard
           loading={history.loading && !history.data}
+          label="Pending value"
+          value={formatMoney(
+            pending.reduce((s, x) => s + Number(x.amount), 0),
+            r.currency,
+          )}
+          tone="navy"
+          icon={<RotateCcw className="h-5 w-5" />}
+        />
+        <StatCard
+          loading={history.loading && !history.data}
           label="Audited records"
           value={history.data?.refunds.length ?? 0}
+          tone="green"
           icon={<ShieldCheck className="h-5 w-5" />}
         />
       </div>
