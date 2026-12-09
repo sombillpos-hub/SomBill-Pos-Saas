@@ -229,8 +229,8 @@ export default function KitchenLiveOrdersPage() {
                       return (
                         <article
                           key={o.id}
-                          className={`overflow-hidden rounded-2xl border bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${
-                            isLate ? 'border-red-400/70' : 'border-slate-200/90'
+                          className={`sb-3d-surface overflow-hidden rounded-2xl ${
+                            isLate ? 'ring-2 ring-red-500/50' : ''
                           }`}
                         >
                           <div className="flex items-center justify-between bg-[#160906] px-3.5 py-2.5 text-white">

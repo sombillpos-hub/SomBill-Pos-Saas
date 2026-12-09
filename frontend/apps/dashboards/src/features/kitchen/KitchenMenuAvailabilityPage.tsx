@@ -141,10 +141,8 @@ export default function KitchenMenuAvailabilityPage() {
             {filtered.map((p) => (
               <div
                 key={p.id}
-                className={`flex items-center justify-between gap-3 rounded-2xl border p-3 transition hover:-translate-y-0.5 hover:shadow-md ${
-                  p.is_available
-                    ? 'border-slate-200/80 bg-white'
-                    : 'border-red-200 bg-red-50/50 opacity-85'
+                className={`sb-3d-surface flex items-center justify-between gap-3 rounded-2xl p-3 ${
+                  p.is_available ? '' : 'ring-1 ring-red-400/40 opacity-85'
                 }`}
               >
                 <div className="flex min-w-0 items-center gap-3">

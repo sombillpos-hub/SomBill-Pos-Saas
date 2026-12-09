@@ -265,7 +265,7 @@ export default function KitchenDashboardPage() {
                     return (
                       <div
                         key={o.id}
-                        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-[#faf7f2]/70 p-3.5 transition hover:border-orange-300 hover:bg-white"
+                        className="sb-3d-surface flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3.5"
                       >
                         <div className="flex min-w-0 flex-1 items-center gap-3">
                           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#160906] font-mono text-xs font-extrabold text-white">
