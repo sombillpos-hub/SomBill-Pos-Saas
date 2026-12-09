@@ -31,7 +31,6 @@ import { OrderStatusBadge, PaymentStatusBadge } from '@sombill/shared-ui/ui/Stat
 import { Button } from '@sombill/shared-ui/ui/Button';
 import { computeCashierStats } from '../features/stats';
 import { useOpenShift } from '../hooks/useShift';
-import { AiShiftPulse } from '../components/AiShiftPulse';
 
 const SLSH_PER_USD = 11800;
 
@@ -152,16 +151,6 @@ export default function CashierDashboardPage() {
         </div>
       ) : (
         <>
-          <AiShiftPulse
-            currency={r.currency}
-            shiftOpen={Boolean(shift.shift)}
-            shiftRequired={shift.required}
-            pendingVerification={stats.pendingVerification}
-            unpaidOrders={stats.unpaidOrders}
-            partialOrders={stats.partialOrders}
-            collectPct={collectPct}
-            activeOrders={stats.activeOrders}
-          />
           <div
             className="card mb-4 flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-sm"
             data-testid="current-shift"

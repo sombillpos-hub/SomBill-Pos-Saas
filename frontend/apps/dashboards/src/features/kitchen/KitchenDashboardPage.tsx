@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  AlertTriangle,
   ArrowRight,
   CheckCircle2,
   ChefHat,
   Clock,
   Flame,
   History,
-  Sparkles,
   UtensilsCrossed,
 } from 'lucide-react';
 import { useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
@@ -150,62 +148,6 @@ export default function KitchenDashboardPage() {
         </Card>
       ) : (
         <>
-          {/* SomBill AI Kitchen Pulse */}
-          <Card>
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#dc2626] to-[#f97316] text-white shadow-md">
-                  <Sparkles className="h-4 w-4" aria-hidden />
-                </span>
-                <div>
-                  <p className="text-sm font-bold text-brand-navy">SomBill AI Kitchen Pulse</p>
-                  <p className="text-xs text-slate-500">Live kitchen telemetry · new tickets, cooking &amp; pickup</p>
-                </div>
-              </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> LIVE SYNC
-              </span>
-            </div>
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-              <div className="flex items-center justify-between gap-3 rounded-2xl border border-red-200/70 bg-red-50/60 p-3.5">
-                <div className="flex items-center gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-500 text-white">
-                    <AlertTriangle className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <p className="text-sm font-bold text-slate-900">
-                      {newTickets.length} ticket{newTickets.length === 1 ? '' : 's'} waiting to be accepted
-                    </p>
-                    <p className="text-xs text-slate-600">
-                      {oldest
-                        ? `Oldest is #${oldest.order_number} · waiting ${formatDuration(oldest.created_at)}`
-                        : 'Queue is completely caught up'}
-                    </p>
-                  </div>
-                </div>
-                <Button size="sm" variant="secondary" onClick={() => navigate('/kitchen/live')}>
-                  Open queue <ArrowRight className="ml-1 h-3.5 w-3.5" />
-                </Button>
-              </div>
-
-              <div className="flex items-center gap-3 rounded-2xl border border-emerald-200/70 bg-emerald-50/60 p-3.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white">
-                  <ChefHat className="h-4 w-4" />
-                </span>
-                <div>
-                  <p className="text-sm font-bold text-slate-900">
-                    {readyTickets.length > 0
-                      ? `${readyTickets.length} order${readyTickets.length === 1 ? '' : 's'} ready for pickup`
-                      : 'Pickup counter is clear'}
-                  </p>
-                  <p className="text-xs text-slate-600">
-                    {readyTickets.length} ready for pickup · {cookingTickets.length} preparing
-                  </p>
-                </div>
-              </div>
-            </div>
-          </Card>
-
           <section className="grid grid-cols-2 gap-4 xl:grid-cols-4">
             <StatCard
               loading={loading}

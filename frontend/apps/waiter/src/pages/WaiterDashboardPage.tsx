@@ -29,7 +29,6 @@ import {
   fetchOpenShift,
   fetchOrdersBetween,
 } from '@sombill/api-client/orderData';
-import { AiFloorPulse } from '../components/AiFloorPulse';
 
 const SLSH_PER_USD = 11800;
 
@@ -188,14 +187,6 @@ export default function WaiterDashboardPage() {
         </div>
       ) : (
         <>
-          <AiFloorPulse
-            onShift={Boolean(d?.shift)}
-            readyCount={ready.length}
-            kitchenCount={pending.length}
-            billRequestsCount={bills.length}
-            availableTables={d?.available ?? 0}
-            occupiedTables={d?.occupied ?? 0}
-          />
           <section aria-label="My figures" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <StatCard
               loading={loading}

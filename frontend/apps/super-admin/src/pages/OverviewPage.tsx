@@ -11,7 +11,6 @@ import { menuMatrix } from '../services/hq';
 import { useHq } from '../features/HqContext';
 import { useAudit, usePayMix, useSeries, useSummary } from '../hooks/hq';
 import { Hero } from '../components/Hero';
-import { AiExecutivePulse } from '../components/AiExecutivePulse';
 import { Kpi } from '../components/Kpi';
 import { CountUp } from '../components/CountUp';
 import { RangeTabs } from '../components/RangeTabs';
@@ -106,14 +105,6 @@ export default function OverviewPage() {
         occupancyPct={tTotal > 0 ? Math.round((tOcc / tTotal) * 100) : null}
         fx={fx}
         loading={today.loading}
-      />
-
-      <AiExecutivePulse
-        branchCount={scopeBranches.length}
-        openRegisters={today.cur.reduce((s, r) => s + r.open_cashier_shifts, 0)}
-        openAlertsCount={openAlerts.length}
-        unconvertedCount={Object.keys(todayRev.unconverted).length}
-        occupancyPct={tTotal > 0 ? Math.round((tOcc / tTotal) * 100) : null}
       />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
