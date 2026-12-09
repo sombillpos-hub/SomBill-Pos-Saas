@@ -9,6 +9,8 @@ import {
   ArrowDownUp,
   Boxes,
   Download,
+  Package,
+  PackageCheck,
   Pencil,
   Plus,
   Scale,
@@ -96,12 +98,17 @@ export default function InventoryPage() {
       key: 'name',
       header: 'Item',
       cell: (i) => (
-        <div>
-          <p className="font-semibold">{i.name}</p>
-          <p className="text-xs text-slate-500">
-            {i.sku ?? 'No SKU'}
-            {i.category ? ` · ${i.category}` : ''}
-          </p>
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200/80 bg-slate-50 text-orange-600 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/5 [[data-sb-theme='obsidian']_&]:text-orange-400">
+            <Package className="h-4 w-4" />
+          </div>
+          <div className="min-w-0">
+            <p className="font-bold text-slate-900 [[data-sb-theme='obsidian']_&]:text-white">{i.name}</p>
+            <p className="truncate text-xs text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
+              {i.sku ?? 'No SKU'}
+              {i.category ? ` · ${i.category}` : ''}
+            </p>
+          </div>
         </div>
       ),
     },
@@ -109,12 +116,33 @@ export default function InventoryPage() {
       key: 'qty',
       header: 'On hand',
       align: 'right',
-      cell: (i) => (
-        <span className="inline-flex items-center gap-1.5">
-          {lowIds.has(i.id) && <AlertTriangle className="h-3.5 w-3.5 text-brand-orange" aria-label="Low stock" />}
-          <b className={i.quantity <= 0 ? 'text-brand-red' : ''}>{formatQty(i.quantity)}</b> {i.unit}
-        </span>
-      ),
+      cell: (i) => {
+        const isLow = lowIds.has(i.id);
+        const ratio = i.min_stock > 0 ? Math.min(100, Math.round((i.quantity / (i.min_stock * 2)) * 100)) : 100;
+        return (
+          <div className="inline-flex flex-col items-end gap-1">
+            <span className="inline-flex items-center gap-1.5">
+              {isLow && <AlertTriangle className="h-3.5 w-3.5 text-brand-orange" aria-label="Low stock" />}
+              <b className={i.quantity <= 0 ? 'text-brand-red' : 'text-slate-900 [[data-sb-theme="obsidian"]_&]:text-white'}>
+                {formatQty(i.quantity)}
+              </b>{' '}
+              <span className="text-xs text-slate-500">{i.unit}</span>
+            </span>
+            <div className="h-1 w-16 overflow-hidden rounded-full bg-slate-100 [[data-sb-theme='obsidian']_&]:bg-white/10">
+              <div
+                className={
+                  i.quantity <= 0
+                    ? 'h-full bg-red-500'
+                    : isLow
+                      ? 'h-full bg-amber-500'
+                      : 'h-full bg-emerald-500'
+                }
+                style={{ width: `${Math.max(ratio, i.quantity > 0 ? 12 : 0)}%` }}
+              />
+            </div>
+          </div>
+        );
+      },
     },
     { key: 'min', header: 'Minimum', align: 'right', cell: (i) => `${formatQty(i.min_stock)} ${i.unit}` },
     { key: 'cost', header: 'Unit cost', align: 'right', cell: (i) => money(i.unit_cost) },
@@ -185,10 +213,11 @@ export default function InventoryPage() {
           </>
         }
       />
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="mb-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
         <StatCard
           featured
           loading={q.loading && !q.data}
+          tone="orange"
           icon={<Scale className="h-5 w-5" />}
           label="Inventory valuation"
           value={money(val.value)}
@@ -196,10 +225,19 @@ export default function InventoryPage() {
         />
         <StatCard
           loading={q.loading && !q.data}
-          tone="orange"
+          tone="green"
+          icon={<PackageCheck className="h-5 w-5" />}
+          label="Active stock SKUs"
+          value={(q.data?.items ?? []).filter((i) => !i.archived_at).length}
+          sub={`${cats.length} stock categories`}
+        />
+        <StatCard
+          loading={q.loading && !q.data}
+          tone="navy"
           icon={<AlertTriangle className="h-5 w-5" />}
           label="Low-stock items"
           value={val.lowStock.length}
+          sub="At or below minimum level"
         />
         <StatCard
           loading={q.loading && !q.data}
@@ -207,6 +245,7 @@ export default function InventoryPage() {
           icon={<Boxes className="h-5 w-5" />}
           label="Out of stock"
           value={val.outOfStock}
+          sub="Requires restock"
         />
       </div>
       <Card bodyClassName="p-0">

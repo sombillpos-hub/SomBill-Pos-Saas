@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Archive, ArchiveRestore, Download, Pencil, Plus } from 'lucide-react';
+import { AlertCircle, Archive, ArchiveRestore, Award, Download, Pencil, Plus, Users, Wallet } from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { fetchAll, supabase, unwrap, friendlyError } from '@sombill/api-client/supabase';
@@ -10,8 +10,9 @@ import { customerSchema, nullIfEmpty, type CustomerForm } from '@sombill/shared-
 import { orderBalance } from '@sombill/shared-utils/reports';
 import { downloadCsv } from '@sombill/shared-utils/csv';
 import { formatDate, formatMoney } from '@sombill/shared-utils/format';
+import { cn } from '@sombill/shared-utils/cn';
 import type { Customer, Order } from '@sombill/shared-types/types';
-import { Badge, Card, PageHeader, EmptyState } from '@sombill/shared-ui/ui/Feedback';
+import { Badge, Card, PageHeader, EmptyState, StatCard } from '@sombill/shared-ui/ui/Feedback';
 import { DataTable, Pagination, type Column, type SortState } from '@sombill/shared-ui/ui/DataTable';
 import { SearchInput } from '@sombill/shared-ui/ui/Filters';
 import { Button } from '@sombill/shared-ui/ui/Button';
@@ -122,15 +123,20 @@ export default function CustomersPage() {
                 ? { label: 'Regular', tone: 'green' as const }
                 : null;
         return (
-          <div>
-            <div className="flex items-center gap-2">
-              <p className="font-semibold">{c.name}</p>
-              {tier && <Badge tone={tier.tone}>{tier.label}</Badge>}
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#dc2626] to-[#f97316] text-xs font-extrabold text-white shadow-xs">
+              {c.name.slice(0, 1).toUpperCase()}
             </div>
-            <p className="text-xs text-slate-500">
-              {c.phone ?? ''}
-              {c.email ? ` · ${c.email}` : ''}
-            </p>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="font-bold text-slate-900 [[data-sb-theme='obsidian']_&]:text-white">{c.name}</p>
+                {tier && <Badge tone={tier.tone}>{tier.label}</Badge>}
+              </div>
+              <p className="truncate text-xs text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
+                {c.phone ?? 'No phone'}
+                {c.email ? ` · ${c.email}` : ''}
+              </p>
+            </div>
           </div>
         );
       },
@@ -190,12 +196,19 @@ export default function CustomersPage() {
       ]),
     );
 
+  const allCustomers = q.data ?? [];
+  const activeCustomers = allCustomers.filter((c) => !c.archived_at);
+  const vipRegularCount = activeCustomers.filter((c) => c.spent >= 200 || c.orders >= 3).length;
+  const totalPurchases = activeCustomers.reduce((s, c) => s + c.spent, 0);
+  const totalOutstanding = activeCustomers.reduce((s, c) => s + c.outstanding, 0);
+
   return (
-    <div>
+    <div className="space-y-6">
       <PageHeader
         eyebrow="People · Guest CRM"
         title="Customers"
         description="Customer profiles, purchase history and unpaid balances."
+        icon={<Users className="h-6 w-6" />}
         actions={
           <>
             <Button
@@ -212,8 +225,45 @@ export default function CustomersPage() {
           </>
         }
       />
+
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <StatCard
+          featured
+          loading={q.loading && !q.data}
+          tone="orange"
+          icon={<Users className="h-5 w-5" />}
+          label="Active customers"
+          value={activeCustomers.length}
+          sub={`${allCustomers.length - activeCustomers.length} archived`}
+        />
+        <StatCard
+          loading={q.loading && !q.data}
+          tone="green"
+          icon={<Award className="h-5 w-5" />}
+          label="VIP & regulars"
+          value={vipRegularCount}
+          sub="Repeat & high-spend guests"
+        />
+        <StatCard
+          loading={q.loading && !q.data}
+          tone="navy"
+          icon={<Wallet className="h-5 w-5" />}
+          label="Total purchases"
+          value={money(totalPurchases)}
+          sub="Lifetime guest spend"
+        />
+        <StatCard
+          loading={q.loading && !q.data}
+          tone="red"
+          icon={<AlertCircle className="h-5 w-5" />}
+          label="Outstanding balance"
+          value={money(totalOutstanding)}
+          sub={`${activeCustomers.filter((c) => c.outstanding > 0).length} guests with balance`}
+        />
+      </div>
+
       <Card bodyClassName="p-0">
-        <div className="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-3 border-b border-slate-200/80 p-4 sm:flex-row sm:items-center sm:justify-between [[data-sb-theme='obsidian']_&]:border-white/10">
           <SearchInput
             value={search}
             onChange={(v) => {
@@ -223,19 +273,32 @@ export default function CustomersPage() {
             placeholder="Search name, phone, email"
             className="sm:w-80"
           />
-          <select
-            className="input sm:ml-auto sm:w-52"
-            aria-label="Filter"
-            value={filter}
-            onChange={(e) => {
-              setFilter(e.target.value as typeof filter);
-              setPage(1);
-            }}
-          >
-            <option value="active">Active customers</option>
-            <option value="balance">With outstanding balance</option>
-            <option value="archived">Archived</option>
-          </select>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {(
+              [
+                ['active', 'Active customers'],
+                ['balance', 'With outstanding balance'],
+                ['archived', 'Archived'],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => {
+                  setFilter(id);
+                  setPage(1);
+                }}
+                className={cn(
+                  'rounded-full px-3.5 py-1.5 text-xs font-bold transition',
+                  filter === id
+                    ? 'bg-gradient-to-r from-[#dc2626] to-[#f97316] text-white shadow-sm'
+                    : "border border-slate-200 bg-white text-slate-700 hover:border-orange-300 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/5 [[data-sb-theme='obsidian']_&]:text-slate-300",
+                )}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
         <DataTable
           columns={columns}

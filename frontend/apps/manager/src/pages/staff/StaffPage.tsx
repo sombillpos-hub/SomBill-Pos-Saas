@@ -832,6 +832,7 @@ function CreateStaffModal({
 
 function ActivityModal({ member, onClose }: { member: StaffEntry; onClose: () => void }) {
   const r = useRestaurant();
+  const displayName = member.profile?.full_name || member.profile?.email?.split('@')[0] || 'Staff';
   const q = useQuery(async () => {
     const [audit, orders, payments] = await Promise.all([
       fetchAudit(r.id, { limit: 300 }).then((a) => a.filter((x) => x.actor_id === member.user_id).slice(0, 40)),
@@ -853,38 +854,77 @@ function ActivityModal({ member, onClose }: { member: StaffEntry; onClose: () =>
       open
       onClose={onClose}
       size="lg"
-      title={`Activity · ${member.profile?.full_name ?? ''}`}
-      description={`Member since ${formatDateTime(member.created_at, r.timezone)}`}
+      title={`Activity · ${displayName}`}
+      description={`${ROLE_LABEL[member.role]} · Member since ${formatDateTime(member.created_at, r.timezone)}`}
     >
       {q.loading ? (
-        <p className="text-sm text-slate-500">Loading…</p>
+        <div className="space-y-3">
+          <div className="grid grid-cols-3 gap-3">
+            <Skeleton className="h-20 rounded-2xl" />
+            <Skeleton className="h-20 rounded-2xl" />
+            <Skeleton className="h-20 rounded-2xl" />
+          </div>
+          <Skeleton className="h-44 rounded-2xl" />
+        </div>
       ) : q.error ? (
         <p className="text-sm text-red-600">{q.error}</p>
       ) : (
-        <>
-          <div className="mb-4 grid grid-cols-2 gap-3 text-center">
-            <div className="rounded-lg bg-slate-50 p-3">
-              <p className="text-xl font-bold text-brand-navy">{q.data?.orders}</p>
-              <p className="text-xs text-slate-500">Orders as waiter</p>
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="rounded-2xl border border-orange-200/80 bg-orange-50/70 p-3.5 text-center [[data-sb-theme='obsidian']_&]:border-orange-500/30 [[data-sb-theme='obsidian']_&]:bg-orange-500/10">
+              <p className="font-mono text-2xl font-black text-orange-700 [[data-sb-theme='obsidian']_&]:text-orange-300">
+                {q.data?.orders ?? 0}
+              </p>
+              <p className="mt-0.5 text-xs font-semibold text-slate-600 [[data-sb-theme='obsidian']_&]:text-slate-300">
+                Orders as waiter
+              </p>
             </div>
-            <div className="rounded-lg bg-slate-50 p-3">
-              <p className="text-xl font-bold text-brand-navy">{q.data?.payments}</p>
-              <p className="text-xs text-slate-500">Payments handled</p>
+            <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/70 p-3.5 text-center [[data-sb-theme='obsidian']_&]:border-emerald-500/30 [[data-sb-theme='obsidian']_&]:bg-emerald-500/10">
+              <p className="font-mono text-2xl font-black text-emerald-700 [[data-sb-theme='obsidian']_&]:text-emerald-300">
+                {q.data?.payments ?? 0}
+              </p>
+              <p className="mt-0.5 text-xs font-semibold text-slate-600 [[data-sb-theme='obsidian']_&]:text-slate-300">
+                Payments handled
+              </p>
+            </div>
+            <div className="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-3.5 text-center [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/[0.04]">
+              <p className="font-mono text-2xl font-black text-slate-900 [[data-sb-theme='obsidian']_&]:text-white">
+                {q.data?.audit.length ?? 0}
+              </p>
+              <p className="mt-0.5 text-xs font-semibold text-slate-600 [[data-sb-theme='obsidian']_&]:text-slate-300">
+                Recent audit events
+              </p>
             </div>
           </div>
+
           {!q.data?.audit.length ? (
             <EmptyState title="No recorded actions yet" />
           ) : (
-            <ul className="divide-y divide-slate-100">
-              {q.data.audit.map((a) => (
-                <li key={a.id} className="py-2 text-sm">
-                  <span className="text-slate-700">{describeAudit(a.action, a.entity_type)}</span>
-                  <span className="ml-2 text-xs text-slate-400">{formatDateTime(a.created_at, r.timezone)}</span>
-                </li>
-              ))}
-            </ul>
+            <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.02]">
+              <ul className="divide-y divide-slate-100 [[data-sb-theme='obsidian']_&]:divide-white/10">
+                {q.data.audit.map((a) => (
+                  <li
+                    key={a.id}
+                    className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm transition hover:bg-slate-50/80 [[data-sb-theme='obsidian']_&]:hover:bg-white/[0.03]"
+                  >
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span className="h-2 w-2 shrink-0 rounded-full bg-orange-500" aria-hidden />
+                      <span className="font-semibold text-slate-800 [[data-sb-theme='obsidian']_&]:text-slate-100">
+                        {describeAudit(a.action, a.entity_type)}
+                      </span>
+                    </div>
+                    <time
+                      dateTime={a.created_at}
+                      className="shrink-0 font-mono text-xs font-medium text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400"
+                    >
+                      {formatDateTime(a.created_at, r.timezone)}
+                    </time>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
-        </>
+        </div>
       )}
     </Modal>
   );

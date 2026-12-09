@@ -2,7 +2,17 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Archive, ArchiveRestore, Download, Pencil, Plus } from 'lucide-react';
+import {
+  AlertCircle,
+  Archive,
+  ArchiveRestore,
+  ClipboardList,
+  Download,
+  PackageCheck,
+  Pencil,
+  Plus,
+  Truck,
+} from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { fetchAll, supabase, unwrap, friendlyError } from '@sombill/api-client/supabase';
@@ -11,7 +21,7 @@ import { fetchSuppliers } from '@sombill/api-client/queries';
 import { formatMoney } from '@sombill/shared-utils/format';
 import { downloadCsv } from '@sombill/shared-utils/csv';
 import type { PurchaseOrder, PurchaseOrderItem, Supplier } from '@sombill/shared-types/types';
-import { Badge, Card, PageHeader, EmptyState } from '@sombill/shared-ui/ui/Feedback';
+import { Badge, Card, PageHeader, EmptyState, StatCard } from '@sombill/shared-ui/ui/Feedback';
 import { DataTable, type Column } from '@sombill/shared-ui/ui/DataTable';
 import { SearchInput } from '@sombill/shared-ui/ui/Filters';
 import { Button } from '@sombill/shared-ui/ui/Button';
@@ -92,9 +102,16 @@ export default function SuppliersPage() {
       key: 'name',
       header: 'Supplier',
       cell: (s) => (
-        <div>
-          <p className="font-semibold">{s.name}</p>
-          <p className="text-xs text-slate-500">{s.contact_person ?? ''}</p>
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#dc2626] to-[#f97316] text-xs font-extrabold text-white shadow-xs">
+            {s.name.slice(0, 1).toUpperCase()}
+          </div>
+          <div className="min-w-0">
+            <p className="font-bold text-slate-900 [[data-sb-theme='obsidian']_&]:text-white">{s.name}</p>
+            <p className="truncate text-xs text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
+              {s.contact_person ?? 'Primary vendor'}
+            </p>
+          </div>
         </div>
       ),
     },
@@ -162,12 +179,19 @@ export default function SuppliersPage() {
     },
   ];
 
+  const allSuppliers = q.data?.suppliers ?? [];
+  const activeSuppliers = allSuppliers.filter((s) => !s.archived_at);
+  const totalOrders = [...(q.data?.balances.values() ?? [])].reduce((s, b) => s + b.orders, 0);
+  const totalReceived = [...(q.data?.balances.values() ?? [])].reduce((s, b) => s + b.purchased, 0);
+  const totalOutstanding = [...(q.data?.balances.values() ?? [])].reduce((s, b) => s + b.balance, 0);
+
   return (
-    <div>
+    <div className="space-y-6">
       <PageHeader
         eyebrow="Supply Chain · Vendors"
         title="Suppliers"
         description="Vendors you buy ingredients and stock from."
+        icon={<Truck className="h-6 w-6" />}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -196,16 +220,51 @@ export default function SuppliersPage() {
           </div>
         }
       />
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <StatCard
+          featured
+          loading={q.loading && !q.data}
+          tone="orange"
+          icon={<Truck className="h-5 w-5" />}
+          label="Active suppliers"
+          value={activeSuppliers.length}
+          sub={`${allSuppliers.length - activeSuppliers.length} archived`}
+        />
+        <StatCard
+          loading={q.loading && !q.data}
+          tone="navy"
+          icon={<ClipboardList className="h-5 w-5" />}
+          label="Purchase orders"
+          value={totalOrders}
+          sub="Fulfilled & open POs"
+        />
+        <StatCard
+          loading={q.loading && !q.data}
+          tone="green"
+          icon={<PackageCheck className="h-5 w-5" />}
+          label="Received value"
+          value={money(totalReceived)}
+          sub="Total stock received"
+        />
+        <StatCard
+          loading={q.loading && !q.data}
+          tone="red"
+          icon={<AlertCircle className="h-5 w-5" />}
+          label="Outstanding payables"
+          value={money(totalOutstanding)}
+          sub="Owed to vendors"
+        />
+      </div>
       <Card bodyClassName="p-0">
-        <div className="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-b border-slate-200/80 p-4 sm:flex-row sm:items-center sm:justify-between [[data-sb-theme='obsidian']_&]:border-white/10">
           <SearchInput value={search} onChange={setSearch} placeholder="Search suppliers" className="sm:w-80" />
-          <label className="inline-flex items-center gap-2 text-sm text-slate-600">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-700 [[data-sb-theme='obsidian']_&]:text-slate-300">
             <input
               type="checkbox"
               className="accent-brand-red"
               checked={showArchived}
               onChange={(e) => setShowArchived(e.target.checked)}
-            />{' '}
+            />
             Show archived
           </label>
         </div>
