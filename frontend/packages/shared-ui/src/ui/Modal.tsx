@@ -18,6 +18,17 @@ interface ModalProps {
 
 const SIZES = { sm: 'max-w-md', md: 'max-w-xl', lg: 'max-w-3xl', xl: 'max-w-5xl' };
 
+let openModalCount = 0;
+
+function syncModalOpenAttr() {
+  if (typeof document === 'undefined') return;
+  if (openModalCount > 0) {
+    document.documentElement.setAttribute('data-sb-modal-open', 'true');
+  } else {
+    document.documentElement.removeAttribute('data-sb-modal-open');
+  }
+}
+
 export function Modal({
   open,
   onClose,
@@ -42,13 +53,19 @@ export function Modal({
     };
     document.addEventListener('keydown', onKey);
     document.body.style.overflow = 'hidden';
+    openModalCount += 1;
+    syncModalOpenAttr();
     const first = panel.current?.querySelector<HTMLElement>(
       'input:not([type=hidden]),select,textarea,button[data-autofocus]',
     );
     first?.focus();
     return () => {
       document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
+      openModalCount = Math.max(0, openModalCount - 1);
+      syncModalOpenAttr();
+      if (openModalCount === 0) {
+        document.body.style.overflow = '';
+      }
       prev?.focus?.();
     };
   }, [open]);
@@ -57,7 +74,7 @@ export function Modal({
   return createPortal(
     <div
       data-sb="modal-overlay"
-      className="sb-modal-overlay fixed inset-0 z-50 flex items-end justify-center bg-brand-navy/55 p-0 backdrop-blur-md sm:items-center sm:p-4"
+      className="sb-modal-overlay fixed inset-0 z-[120] flex items-end justify-center bg-brand-navy/55 p-0 backdrop-blur-lg sm:items-center sm:p-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}

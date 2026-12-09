@@ -1165,10 +1165,29 @@ html[data-sb-net='slow'] *::after {
   }
 }
 
+/* Full-shell depth-of-field blur when any form/confirm modal is active (blurs sidebar, topbar, banner, page, footer) */
+#root {
+  transition:
+    filter 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-sb-modal-open='true'] #root {
+  filter: blur(10px) saturate(0.85) brightness(0.92);
+  transform: scale(0.992);
+  pointer-events: none;
+  user-select: none;
+}
+
+html[data-sb-theme='obsidian'][data-sb-modal-open='true'] #root {
+  filter: blur(12px) saturate(0.8) brightness(0.76);
+}
+
 .sb-modal-overlay {
-  background: radial-gradient(circle at 50% 35%, rgba(28, 7, 14, 0.52), rgba(7, 3, 5, 0.78)) !important;
-  backdrop-filter: blur(12px) saturate(135%) !important;
-  -webkit-backdrop-filter: blur(12px) saturate(135%) !important;
+  z-index: 120 !important;
+  background: radial-gradient(circle at 50% 38%, rgba(20, 7, 12, 0.44), rgba(6, 2, 4, 0.74)) !important;
+  backdrop-filter: blur(16px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
   animation: sb-modal-backdrop-in 0.22s ease-out both;
 }
 
