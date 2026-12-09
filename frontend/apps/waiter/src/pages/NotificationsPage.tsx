@@ -219,8 +219,8 @@ export default function NotificationsPage() {
 
       {/* 3D Filter Dock + Spatial Notification Cards */}
       <Card>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-white/10">
-          <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Notification filters">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-4 [[data-sb-theme='obsidian']_&]:border-white/10">
+          <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Notification filters">
             {filterPills.map((p) => {
               const active = tab === p.id;
               return (
@@ -233,15 +233,17 @@ export default function NotificationsPage() {
                   className={cn(
                     'inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all',
                     active
-                      ? 'bg-gradient-to-r from-[#dc2626] to-[#f97316] text-white shadow-md shadow-orange-500/30'
-                      : 'border border-slate-200/90 bg-white text-slate-600 hover:border-orange-300 hover:text-slate-900 dark:border-white/10 dark:bg-white/5 dark:text-slate-300',
+                      ? 'bg-gradient-to-r from-[#dc2626] to-[#f97316] text-white shadow-md shadow-orange-500/25'
+                      : "border border-slate-200 bg-white text-slate-700 hover:border-orange-300 hover:bg-orange-50/50 hover:text-slate-900 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/5 [[data-sb-theme='obsidian']_&]:text-slate-300 [[data-sb-theme='obsidian']_&]:hover:text-white",
                   )}
                 >
                   <span>{p.label}</span>
                   <span
                     className={cn(
                       'rounded-full px-1.5 py-0.5 font-mono text-[10px] font-extrabold',
-                      active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300',
+                      active
+                        ? 'bg-white/20 text-white'
+                        : "bg-slate-100 text-slate-700 [[data-sb-theme='obsidian']_&]:bg-white/10 [[data-sb-theme='obsidian']_&]:text-slate-200",
                     )}
                   >
                     {p.count}
@@ -271,87 +273,106 @@ export default function NotificationsPage() {
               message="Live alerts from Kitchen, Cashiers, Waiters, and QR tables appear here instantaneously."
             />
           ) : (
-            <ul className="space-y-3" aria-label="Notifications">
-              {list.map((n) => {
-                const v = notifVisual(n.type);
-                const Icon = v.icon;
-                const isUnread = !n.read_at;
-                return (
-                  <li key={n.id}>
-                    <div
-                      className={cn(
-                        'sb-3d-surface group flex items-center gap-4 rounded-2xl p-4',
-                        isUnread && 'sb-notif-card--unread',
-                      )}
-                    >
+            <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white/95 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.02]">
+              <ul
+                className="divide-y divide-slate-100 [[data-sb-theme='obsidian']_&]:divide-white/10"
+                aria-label="Notifications"
+              >
+                {list.map((n) => {
+                  const v = notifVisual(n.type);
+                  const Icon = v.icon;
+                  const isUnread = !n.read_at;
+                  return (
+                    <li key={n.id}>
                       <div
-                        data-tone={v.tone}
-                        className="sb-icon-cube-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"
-                        aria-hidden
+                        className={cn(
+                          'group relative flex items-start gap-4 border-l-4 px-4 py-4 transition-all sm:items-center sm:px-5',
+                          isUnread
+                            ? "border-l-orange-500 bg-orange-50/45 hover:bg-orange-50/75 [[data-sb-theme='obsidian']_&]:bg-orange-500/10 [[data-sb-theme='obsidian']_&]:hover:bg-orange-500/15"
+                            : "border-l-transparent bg-transparent hover:bg-slate-50/90 [[data-sb-theme='obsidian']_&]:hover:bg-white/[0.04]",
+                        )}
                       >
-                        <Icon className="h-5 w-5" />
-                      </div>
+                        <div
+                          data-tone={v.tone}
+                          className="sb-icon-cube-3d mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-105 sm:mt-0"
+                          aria-hidden
+                        >
+                          <Icon className="h-5 w-5" />
+                        </div>
 
-                      <button
-                        type="button"
-                        onClick={() => void open(n)}
-                        className="min-w-0 flex-1 text-left"
-                        aria-label={`${isUnread ? 'Unread: ' : ''}${n.title}`}
-                      >
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span
-                            className={cn(
-                              'truncate text-sm tracking-tight text-slate-900 dark:text-white',
-                              isUnread ? 'font-extrabold' : 'font-semibold',
-                            )}
-                          >
-                            {n.title}
-                          </span>
-                          <Badge tone={v.badgeTone}>{v.tag}</Badge>
+                        <button
+                          type="button"
+                          onClick={() => void open(n)}
+                          className="min-w-0 flex-1 text-left"
+                          aria-label={`${isUnread ? 'Unread: ' : ''}${n.title}`}
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                            <div className="flex min-w-0 flex-wrap items-center gap-2">
+                              {isUnread && (
+                                <span
+                                  className="h-2 w-2 shrink-0 rounded-full bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.75)]"
+                                  aria-hidden
+                                />
+                              )}
+                              <span
+                                className={cn(
+                                  "truncate text-[15px] tracking-tight text-slate-900 [[data-sb-theme='obsidian']_&]:text-white",
+                                  isUnread ? 'font-extrabold' : 'font-semibold',
+                                )}
+                              >
+                                {n.title}
+                              </span>
+                              <Badge tone={v.badgeTone}>{v.tag}</Badge>
+                              {isUnread && (
+                                <span className="inline-flex items-center gap-1 rounded-full bg-orange-500/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-orange-700 [[data-sb-theme='obsidian']_&]:text-orange-300">
+                                  New
+                                </span>
+                              )}
+                            </div>
+                            <time
+                              dateTime={n.created_at}
+                              className="shrink-0 font-mono text-[11px] font-medium text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400"
+                            >
+                              {formatDateTime(n.created_at, r.timezone)}
+                            </time>
+                          </div>
+                          {n.body && (
+                            <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-slate-600 [[data-sb-theme='obsidian']_&]:text-slate-300">
+                              {n.body}
+                            </p>
+                          )}
+                        </button>
+
+                        <div className="flex shrink-0 items-center gap-1.5">
                           {isUnread && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-orange-500/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-orange-600 dark:text-orange-300">
-                              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-orange-500" />
-                              New
-                            </span>
+                            <button
+                              type="button"
+                              onClick={() => void markRead([n.id])}
+                              title="Mark as read"
+                              aria-label="Mark as read"
+                              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-xs transition hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-700 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/5 [[data-sb-theme='obsidian']_&]:text-slate-300"
+                            >
+                              <Check className="h-4 w-4" />
+                            </button>
+                          )}
+                          {n.order_id && (
+                            <button
+                              type="button"
+                              onClick={() => void open(n)}
+                              title="Open order"
+                              aria-label="Open order"
+                              className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-xs transition hover:border-orange-400 hover:bg-orange-50 hover:text-orange-600 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/5 [[data-sb-theme='obsidian']_&]:text-slate-300"
+                            >
+                              <ArrowUpRight className="h-4 w-4" />
+                            </button>
                           )}
                         </div>
-                        {n.body && (
-                          <p className="mt-1 line-clamp-2 text-xs text-slate-600 dark:text-slate-300">{n.body}</p>
-                        )}
-                        <p className="mt-1.5 font-mono text-[11px] text-slate-400">
-                          {formatDateTime(n.created_at, r.timezone)}
-                        </p>
-                      </button>
-
-                      <div className="flex shrink-0 items-center gap-2">
-                        {isUnread && (
-                          <button
-                            type="button"
-                            onClick={() => void markRead([n.id])}
-                            title="Mark as read"
-                            aria-label="Mark as read"
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 shadow-xs transition hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
-                          >
-                            <Check className="h-4 w-4" />
-                          </button>
-                        )}
-                        {n.order_id && (
-                          <button
-                            type="button"
-                            onClick={() => void open(n)}
-                            title="Open order"
-                            aria-label="Open order"
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 shadow-xs transition hover:border-orange-400 hover:bg-orange-50 hover:text-orange-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
-                          >
-                            <ArrowUpRight className="h-4 w-4" />
-                          </button>
-                        )}
                       </div>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
           )}
         </div>
       </Card>
