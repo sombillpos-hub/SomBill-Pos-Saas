@@ -670,7 +670,7 @@
      ========================================================================== */
 
   /* 9A. 3D Sculpted Spatial Cards (Light & Obsidian Dark) */
-  [data-sb-theme='light'] .card {
+  [data-sb-theme='light'] .card:not(.sb-stat-featured) {
     background: linear-gradient(180deg, #ffffff 0%, #fefcfa 100%) !important;
     border: 1px solid rgba(120, 88, 64, 0.13) !important;
     border-bottom-color: rgba(120, 88, 64, 0.22) !important;
@@ -681,7 +681,7 @@
       0 4px 10px -4px rgba(28, 18, 12, 0.06) !important;
   }
 
-  [data-sb-theme='light'] .card:hover {
+  [data-sb-theme='light'] .card:not(.sb-stat-featured):hover {
     border-color: rgba(234, 88, 12, 0.22) !important;
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 1),
@@ -932,6 +932,50 @@
       transform 0.36s cubic-bezier(0.16, 1, 0.3, 1),
       box-shadow 0.36s cubic-bezier(0.16, 1, 0.3, 1),
       border-color 0.28s ease !important;
+  }
+
+  [data-sb-theme='light'] .sb-bento-stat.sb-stat-featured,
+  [data-sb-theme='obsidian'] .sb-bento-stat.sb-stat-featured,
+  .card.sb-bento-stat.sb-stat-featured {
+    background:
+      radial-gradient(ellipse 85% 95% at 92% 10%, rgba(234, 88, 12, 0.34), transparent 62%),
+      radial-gradient(ellipse 65% 80% at 10% 100%, rgba(220, 38, 38, 0.24), transparent 60%),
+      linear-gradient(145deg, #1a0b07 0%, #120705 60%, #1e0c07 100%) !important;
+    border: 1px solid rgba(249, 115, 22, 0.28) !important;
+    color: #ffffff !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      0 18px 38px -14px rgba(20, 8, 4, 0.6) !important;
+  }
+  [data-sb-theme='light'] .sb-bento-stat.sb-stat-featured:hover,
+  [data-sb-theme='obsidian'] .sb-bento-stat.sb-stat-featured:hover,
+  .card.sb-bento-stat.sb-stat-featured:hover {
+    transform: translateY(-6px) !important;
+    border-color: rgba(249, 115, 22, 0.52) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 24px 46px -12px rgba(220, 38, 38, 0.36),
+      0 12px 24px -8px rgba(20, 8, 4, 0.62) !important;
+  }
+  .sb-bento-stat.sb-stat-featured .sb-stat-label {
+    color: rgba(255, 237, 225, 0.78) !important;
+  }
+  .sb-bento-stat.sb-stat-featured [data-sb='stat-value'] {
+    color: #ffffff !important;
+  }
+  .sb-bento-stat.sb-stat-featured .sb-stat-sub {
+    color: rgba(255, 237, 225, 0.72) !important;
+  }
+
+  /* Ensure crisp dark text on all light Bento cards */
+  [data-sb-theme='light'] .sb-bento-stat:not(.sb-stat-featured) [data-sb='stat-value'] {
+    color: #0f172a !important;
+  }
+  [data-sb-theme='light'] .sb-bento-stat:not(.sb-stat-featured) .sb-stat-label {
+    color: #475569 !important;
+  }
+  [data-sb-theme='light'] .sb-bento-stat:not(.sb-stat-featured) .sb-stat-sub {
+    color: #64748b !important;
   }
 
   [data-sb-theme='light'] .sb-bento-stat:not(.sb-stat-featured) {

@@ -47,7 +47,6 @@ import { Card, DashboardHero, ErrorState, StatCard, Badge, EmptyState } from '@s
 import { Button } from '@sombill/shared-ui/ui/Button';
 import { DateRangeFilter, Tabs } from '@sombill/shared-ui/ui/Filters';
 import { BarChart, ShareBars } from '@sombill/manager/components/BarChart';
-import { AiOperationsDigest } from '@sombill/manager/components/AiOperationsDigest';
 import { OrderStatusBadge, PaymentStatusBadge } from '@sombill/shared-ui/ui/StatusBadges';
 
 type ChartMode = 'daily' | 'weekly' | 'monthly';
@@ -285,21 +284,7 @@ export default function DashboardPage() {
             />
           </section>
 
-          {!loading && d && (
-            <AiOperationsDigest
-              summary={s}
-              orders={d.orders}
-              payments={d.payments}
-              lowStock={inv?.lowStock ?? []}
-              topDish={
-                popular[0] ? { name: popular[0].name, qty: popular[0].quantity, revenue: popular[0].revenue } : null
-              }
-              collectionPct={collectionPct}
-              money={money}
-            />
-          )}
-
-          <section aria-label="Orders" className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+          <section aria-label="Orders" className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
               loading={loading}
               icon={<ShoppingBag className="h-5 w-5" />}
