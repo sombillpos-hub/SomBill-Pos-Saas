@@ -1253,3 +1253,211 @@
     }
   }
 }
+
+@media screen {
+  /* ==========================================================================
+     11. GOD-LEVEL BANNER UPGRADE — ALL PAGES ACROSS ALL 5 DASHBOARDS
+     Fixes banner secondary buttons, adds metallic-ember text gradient titles,
+     uniform 40px button sizing, kinetic squircle icon, and staggered motion.
+     ========================================================================== */
+
+  /* Consistent balanced layout & spacing on all Hero & PageHeader banners */
+  .sb-hero.sb-hero-3d,
+  .sb-page-banner.sb-hero-3d {
+    padding: 26px 28px !important;
+    border-radius: 24px !important;
+    gap: 20px !important;
+  }
+
+  /* Animated Metallic-Ember Text Gradient on all Banner Titles */
+  .sb-hero-3d .sb-hero-title,
+  [data-banner-surface='obsidian-ruby'] .sb-hero-title {
+    background: linear-gradient(125deg, #ffffff 0%, #fff7ed 46%, #fdba74 78%, #fb923c 100%) !important;
+    background-size: 180% auto !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    color: transparent !important;
+    text-shadow: none !important;
+    filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.52));
+    transition: background-position 0.7s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  }
+  .sb-hero-3d:hover .sb-hero-title,
+  [data-banner-surface='obsidian-ruby']:hover .sb-hero-title {
+    background-position: 100% center !important;
+  }
+
+  /* Eyebrow Pill with pulsing live dot */
+  .sb-hero-3d .sb-hero-eyebrow,
+  [data-banner-surface='obsidian-ruby'] .sb-hero-eyebrow {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(251, 146, 60, 0.34) !important;
+    color: #fed7aa !important;
+    font-size: 10.5px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.14em !important;
+    text-transform: uppercase !important;
+  }
+  @keyframes sb-eyebrow-pulse {
+    0%,
+    100% {
+      transform: scale(1);
+      box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7);
+    }
+    50% {
+      transform: scale(1.18);
+      box-shadow: 0 0 0 5px rgba(52, 211, 153, 0);
+    }
+  }
+  .sb-hero-3d .sb-eyebrow-dot {
+    background: #34d399 !important;
+    animation: sb-eyebrow-pulse 2.4s ease-in-out infinite;
+  }
+
+  /* Uniform 40px Button Sizing & Crisp Contrast inside ALL Banners */
+  .sb-hero-3d .sb-banner-actions,
+  [data-banner-surface='obsidian-ruby'] .sb-banner-actions {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 10px !important;
+  }
+
+  .sb-hero-3d button[data-variant],
+  [data-banner-surface='obsidian-ruby'] button[data-variant],
+  [data-sb-theme='light'] .sb-hero-3d button[data-variant],
+  [data-sb-theme='obsidian'] .sb-hero-3d button[data-variant] {
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 0 16px !important;
+    border-radius: 12px !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.01em !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    white-space: nowrap !important;
+  }
+
+  /* Smoked Obsidian Glass Secondary Buttons inside Dark Banners (High Specificity!) */
+  [data-sb-theme='light'] .sb-hero-3d button[data-variant='secondary'],
+  [data-sb-theme='obsidian'] .sb-hero-3d button[data-variant='secondary'],
+  [data-sb-theme='light'] [data-banner-surface='obsidian-ruby'] button[data-variant='secondary'],
+  [data-sb-theme='obsidian'] [data-banner-surface='obsidian-ruby'] button[data-variant='secondary'],
+  .sb-hero-3d button[data-variant='ghost'],
+  [data-banner-surface='obsidian-ruby'] button[data-variant='ghost'] {
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    border-bottom-color: rgba(255, 255, 255, 0.14) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      0 8px 20px -8px rgba(0, 0, 0, 0.48) !important;
+    transition:
+      transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+      background 0.24s ease,
+      border-color 0.24s ease,
+      box-shadow 0.24s ease !important;
+  }
+
+  [data-sb-theme='light'] .sb-hero-3d button[data-variant='secondary']:hover:not(:disabled),
+  [data-sb-theme='obsidian'] .sb-hero-3d button[data-variant='secondary']:hover:not(:disabled),
+  [data-sb-theme='light'] [data-banner-surface='obsidian-ruby'] button[data-variant='secondary']:hover:not(:disabled),
+  [data-sb-theme='obsidian'] [data-banner-surface='obsidian-ruby'] button[data-variant='secondary']:hover:not(:disabled),
+  .sb-hero-3d button[data-variant='ghost']:hover:not(:disabled),
+  [data-banner-surface='obsidian-ruby'] button[data-variant='ghost']:hover:not(:disabled) {
+    background: rgba(249, 115, 22, 0.22) !important;
+    color: #ffffff !important;
+    border-color: rgba(251, 146, 60, 0.72) !important;
+    transform: translateY(-2px) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      0 12px 26px -8px rgba(234, 88, 12, 0.5) !important;
+  }
+
+  [data-sb-theme='light'] .sb-hero-3d button[data-variant='secondary']:active:not(:disabled),
+  [data-sb-theme='obsidian'] .sb-hero-3d button[data-variant='secondary']:active:not(:disabled) {
+    transform: translateY(1px) scale(0.97) !important;
+  }
+
+  /* Primary / Orange CTA Buttons inside Banners */
+  .sb-hero-3d button[data-variant='primary'],
+  .sb-hero-3d button[data-variant='orange'],
+  [data-banner-surface='obsidian-ruby'] button[data-variant='primary'],
+  [data-banner-surface='obsidian-ruby'] button[data-variant='orange'] {
+    background: linear-gradient(135deg, #ef4444 0%, #ea580c 52%, #f97316 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.24) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.35),
+      0 12px 26px -6px rgba(234, 88, 12, 0.65) !important;
+  }
+
+  /* Kinetic Banner Squircle Breathing Halo */
+  @keyframes sb-squircle-breathe {
+    0%,
+    100% {
+      box-shadow:
+        0 14px 30px -6px rgba(234, 88, 12, 0.62),
+        inset 0 1px 1px rgba(255, 255, 255, 0.35);
+    }
+    50% {
+      box-shadow:
+        0 18px 38px -4px rgba(249, 115, 22, 0.85),
+        inset 0 1px 2px rgba(255, 255, 255, 0.48);
+    }
+  }
+  .sb-hero-squircle {
+    animation: sb-squircle-breathe 3.8s ease-in-out infinite;
+  }
+
+  /* Staggered Entrance Inside Banners */
+  @keyframes sb-hero-item-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .sb-hero-3d .sb-hero-eyebrow {
+    animation: sb-hero-item-in 0.36s cubic-bezier(0.16, 1, 0.3, 1) 40ms both;
+  }
+  .sb-hero-3d .sb-hero-title {
+    animation: sb-hero-item-in 0.42s cubic-bezier(0.16, 1, 0.3, 1) 90ms both;
+  }
+  .sb-hero-3d .sb-hero-desc {
+    animation: sb-hero-item-in 0.44s cubic-bezier(0.16, 1, 0.3, 1) 140ms both;
+  }
+  .sb-hero-3d .sb-banner-actions,
+  .sb-hero-3d .sb-hero-aside {
+    animation: sb-hero-item-in 0.48s cubic-bezier(0.16, 1, 0.3, 1) 190ms both;
+  }
+
+  /* Telemetry Aside Subtle Hover Glow */
+  .sb-hero-3d .sb-hero-aside {
+    transition: border-color 0.28s ease, box-shadow 0.32s ease, transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .sb-hero-3d:hover .sb-hero-aside {
+    border-color: rgba(251, 146, 60, 0.36) !important;
+    box-shadow: 0 18px 40px -12px rgba(234, 88, 12, 0.32) !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sb-hero-3d .sb-eyebrow-dot,
+    .sb-hero-squircle,
+    .sb-hero-3d .sb-hero-eyebrow,
+    .sb-hero-3d .sb-hero-title,
+    .sb-hero-3d .sb-hero-desc,
+    .sb-hero-3d .sb-banner-actions,
+    .sb-hero-3d .sb-hero-aside {
+      animation: none !important;
+    }
+  }
+}
