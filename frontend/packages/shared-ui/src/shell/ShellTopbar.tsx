@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronDown, ChevronRight, LogOut, Menu, Moon, Search, Sun, type LucideIcon } from 'lucide-react';
+import { ChevronDown, ChevronRight, LogOut, MapPin, Menu, Moon, Search, Sun, type LucideIcon } from 'lucide-react';
 import { useRealtimeHealth } from '@sombill/shared-hooks/useRealtime';
 import { ConnectionBadge } from './ConnectionBadge';
 
@@ -173,7 +173,12 @@ export function ShellTopbar({
                 </div>
               </div>
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                {orgName && <span className="sb-account-org-pill truncate">{orgName}</span>}
+                {orgName && (
+                  <span className="sb-account-org-pill inline-flex items-center gap-1.5 truncate">
+                    <MapPin className="h-3 w-3 shrink-0 opacity-80" aria-hidden />
+                    <span className="truncate">{orgName}</span>
+                  </span>
+                )}
                 <span className="sb-account-sync" data-state={health}>
                   <i aria-hidden />{' '}
                   {health === 'live' ? 'Live sync' : health === 'connecting' ? 'Connecting…' : 'Offline'}
@@ -183,14 +188,15 @@ export function ShellTopbar({
 
             {accountItems.length > 0 && (
               <div className="sb-account-group">
-                {accountItems.map((item) => {
+                {accountItems.map((item, idx) => {
                   const Icon = item.icon;
+                  const isCmd = item.label.toLowerCase().includes('command');
                   return (
                     <button
                       key={item.label}
                       type="button"
                       role="menuitem"
-                      className="sb-account-item"
+                      className={`sb-account-item${idx === 0 ? ' sb-account-item--featured' : ''}`}
                       onClick={() => {
                         setMenuOpen(false);
                         item.onClick();
@@ -205,6 +211,18 @@ export function ShellTopbar({
                           <span className="sb-account-item-desc block truncate text-[11px]">{item.description}</span>
                         )}
                       </span>
+                      {isCmd ? (
+                        <span className="inline-flex shrink-0 items-center gap-1" aria-hidden>
+                          <kbd className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600">
+                            Ctrl
+                          </kbd>
+                          <kbd className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600">
+                            K
+                          </kbd>
+                        </span>
+                      ) : (
+                        <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-40" aria-hidden />
+                      )}
                     </button>
                   );
                 })}
@@ -222,7 +240,7 @@ export function ShellTopbar({
                     setMenuOpen(false);
                   }}
                 >
-                  <span className="sb-account-item-ico" aria-hidden>
+                  <span className="sb-account-item-ico sb-account-item-ico--theme" aria-hidden>
                     {themeMode === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
                   </span>
                   <span className="min-w-0 flex-1 text-left">
@@ -232,6 +250,9 @@ export function ShellTopbar({
                     <span className="sb-account-item-desc block text-[11px]">
                       {themeMode === 'dark' ? 'Clean porcelain theme' : 'Obsidian Ruby dark theme'}
                     </span>
+                  </span>
+                  <span className="sb-account-switch" data-checked={themeMode === 'dark'} aria-hidden>
+                    <span />
                   </span>
                 </button>
               </div>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Bell, ChevronDown, ChevronRight, LogOut, Menu, Moon, Search, Sun } from 'lucide-react';
+import { Bell, ChevronDown, ChevronRight, LogOut, MapPin, Menu, Moon, Search, Sun } from 'lucide-react';
 import type { SbThemeMode } from '@sombill/shared-hooks/useSbTheme';
 import { useRealtimeHealth } from '@sombill/shared-hooks/useRealtime';
 import { ThemeToggle } from './ThemeToggle';
@@ -174,7 +174,12 @@ export function PosTopbar({
                   </div>
                 </div>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                  {place && <span className="sb-account-org-pill truncate">{place}</span>}
+                  {place && (
+                    <span className="sb-account-org-pill inline-flex items-center gap-1.5 truncate">
+                      <MapPin className="h-3 w-3 shrink-0 opacity-80" aria-hidden />
+                      <span className="truncate">{place}</span>
+                    </span>
+                  )}
                   <span className="sb-account-sync" data-state={health}>
                     <i aria-hidden />{' '}
                     {health === 'live' ? 'Live sync' : health === 'connecting' ? 'Connecting…' : 'Offline'}
@@ -184,14 +189,14 @@ export function PosTopbar({
 
               {accountItems.length > 0 && (
                 <div className="sb-account-group">
-                  {accountItems.map((item) => {
+                  {accountItems.map((item, idx) => {
                     const Icon = item.icon;
                     return (
                       <button
                         key={item.label}
                         type="button"
                         role="menuitem"
-                        className="sb-account-item"
+                        className={`sb-account-item${idx === 0 ? ' sb-account-item--featured' : ''}`}
                         onClick={() => {
                           setMenuOpen(false);
                           item.onClick();
@@ -206,6 +211,7 @@ export function PosTopbar({
                             <span className="sb-account-item-desc block truncate text-[11px]">{item.description}</span>
                           )}
                         </span>
+                        <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-40" aria-hidden />
                       </button>
                     );
                   })}
@@ -222,7 +228,7 @@ export function PosTopbar({
                     setMenuOpen(false);
                   }}
                 >
-                  <span className="sb-account-item-ico" aria-hidden>
+                  <span className="sb-account-item-ico sb-account-item-ico--theme" aria-hidden>
                     {themeMode === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
                   </span>
                   <span className="min-w-0 flex-1 text-left">
@@ -230,8 +236,11 @@ export function PosTopbar({
                       {themeMode === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
                     </span>
                     <span className="sb-account-item-desc block text-[11px]">
-                      {themeMode === 'dark' ? 'Clean porcelain theme' : 'Obsidian dark theme'}
+                      {themeMode === 'dark' ? 'Clean porcelain theme' : 'Obsidian Ruby dark theme'}
                     </span>
+                  </span>
+                  <span className="sb-account-switch" data-checked={themeMode === 'dark'} aria-hidden>
+                    <span />
                   </span>
                 </button>
               </div>
