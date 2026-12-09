@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { revealIfStacked } from '@sombill/shared-hooks/useMediaQuery';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle2, Eye, History, LayoutGrid, PlusCircle, Receipt, RefreshCw, Sparkles, Users } from 'lucide-react';
+import { CheckCircle2, Clock, Eye, History, LayoutGrid, PlusCircle, Receipt, RefreshCw, Sparkles, Users } from 'lucide-react';
 import { useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
@@ -19,47 +19,112 @@ import { useCart } from '@sombill/shared-hooks/cart';
 import { useToast } from '@sombill/shared-ui/ui/Toast';
 import { canActOnOrder, canAddItems } from '@sombill/shared-utils/posRules';
 
-const STYLE: Record<TableStatus, string> = {
-  available: 'border-emerald-300 bg-emerald-50 hover:border-emerald-500',
-  occupied: 'border-orange-300 bg-orange-50 hover:border-orange-500',
-  bill_requested: 'border-violet-300 bg-violet-50 hover:border-violet-500',
-  payment_pending: 'border-red-300 bg-red-50 hover:border-red-500',
-  cleaning: 'border-sky-300 bg-sky-50',
-};
 const WAITER_STATUSES: TableStatus[] = ['available', 'occupied', 'bill_requested', 'payment_pending'];
 
-const TABLE_ACCENT: Record<TableStatus, { bar: string; badge: string; pill: string; dot: string }> = {
+const TABLE_ACCENT: Record<
+  TableStatus,
+  {
+    stroke: string;
+    tableFill: string;
+    chairFill: string;
+    centerText: string;
+    footerBg: string;
+    footerText: string;
+    dot: string;
+    borderGlow: string;
+  }
+> = {
   available: {
-    bar: 'from-emerald-400 to-emerald-600',
-    badge: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25',
-    pill: 'bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30',
+    stroke: '#10b981',
+    tableFill: '#ecfdf5',
+    chairFill: '#a7f3d0',
+    centerText: '#047857',
+    footerBg: 'bg-emerald-50/90 text-emerald-700 border-t border-emerald-200/70',
+    footerText: 'text-emerald-700',
     dot: 'bg-emerald-500',
+    borderGlow: 'border-emerald-200/80 hover:border-emerald-400',
   },
   occupied: {
-    bar: 'from-red-500 to-orange-500',
-    badge: 'bg-gradient-to-br from-[#dc2626] to-[#f97316] text-white border-transparent shadow-sm',
-    pill: 'bg-red-50 text-red-700 border-red-200/80 dark:bg-red-500/15 dark:text-red-300 dark:border-red-500/30',
+    stroke: '#dc2626',
+    tableFill: '#fef2f2',
+    chairFill: '#fca5a5',
+    centerText: '#b91c1c',
+    footerBg: 'bg-red-50/90 text-red-700 border-t border-red-200/70',
+    footerText: 'text-red-700',
     dot: 'bg-red-500',
+    borderGlow: 'border-red-200/80 hover:border-red-400',
   },
   bill_requested: {
-    bar: 'from-amber-400 to-orange-500',
-    badge: 'bg-gradient-to-br from-amber-500 to-orange-500 text-white border-transparent shadow-sm',
-    pill: 'bg-amber-50 text-amber-800 border-amber-300/80 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30',
+    stroke: '#f59e0b',
+    tableFill: '#fffbeb',
+    chairFill: '#fde68a',
+    centerText: '#b45309',
+    footerBg: 'bg-amber-50/95 text-amber-800 border-t border-amber-300/70',
+    footerText: 'text-amber-800',
     dot: 'bg-amber-500',
+    borderGlow: 'border-amber-300/90 hover:border-amber-500',
   },
   payment_pending: {
-    bar: 'from-rose-500 to-red-600',
-    badge: 'bg-gradient-to-br from-rose-500 to-red-600 text-white border-transparent shadow-sm',
-    pill: 'bg-rose-50 text-rose-700 border-rose-200/80 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30',
+    stroke: '#e11d48',
+    tableFill: '#fff1f2',
+    chairFill: '#fecdd3',
+    centerText: '#be123c',
+    footerBg: 'bg-rose-50/90 text-rose-700 border-t border-rose-200/70',
+    footerText: 'text-rose-700',
     dot: 'bg-rose-500',
+    borderGlow: 'border-rose-200/80 hover:border-rose-400',
   },
   cleaning: {
-    bar: 'from-sky-400 to-cyan-500',
-    badge: 'bg-sky-500/12 text-sky-700 dark:text-sky-300 border-sky-500/25',
-    pill: 'bg-sky-50 text-sky-700 border-sky-200/80 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30',
+    stroke: '#0284c7',
+    tableFill: '#f0f9ff',
+    chairFill: '#bae6fd',
+    centerText: '#0369a1',
+    footerBg: 'bg-sky-50/90 text-sky-700 border-t border-sky-200/70',
+    footerText: 'text-sky-700',
     dot: 'bg-sky-500',
+    borderGlow: 'border-sky-200/80 hover:border-sky-400',
   },
 };
+
+function TableFloorGraphic({
+  status,
+  centerLabel,
+}: {
+  status: TableStatus;
+  centerLabel: string;
+}) {
+  const acc = TABLE_ACCENT[status];
+  return (
+    <svg viewBox="0 0 100 100" className="mx-auto h-[82px] w-[82px] transition-transform duration-300 group-hover:scale-105" aria-hidden>
+      {/* Top chair */}
+      <path d="M36 14 C36 7, 64 7, 64 14 L60 24 L40 24 Z" fill={acc.chairFill} stroke={acc.stroke} strokeWidth="1.6" strokeLinejoin="round" />
+      {/* Bottom chair */}
+      <path d="M36 86 C36 93, 64 93, 64 86 L60 76 L40 76 Z" fill={acc.chairFill} stroke={acc.stroke} strokeWidth="1.6" strokeLinejoin="round" />
+      {/* Left chair */}
+      <path d="M14 36 C7 36, 7 64, 14 64 L24 60 L24 40 Z" fill={acc.chairFill} stroke={acc.stroke} strokeWidth="1.6" strokeLinejoin="round" />
+      {/* Right chair */}
+      <path d="M86 36 C93 36, 93 64, 86 64 L76 60 L76 40 Z" fill={acc.chairFill} stroke={acc.stroke} strokeWidth="1.6" strokeLinejoin="round" />
+
+      {/* Outer tabletop ring */}
+      <circle cx="50" cy="50" r="24" fill={acc.tableFill} stroke={acc.stroke} strokeWidth="2.4" />
+      {/* Inner recessed ring */}
+      <circle cx="50" cy="50" r="18" fill="none" stroke={acc.stroke} strokeWidth="0.9" strokeOpacity="0.35" />
+
+      {/* Center label (FREE or #Order) */}
+      <text
+        x="50"
+        y="53.5"
+        textAnchor="middle"
+        fill={acc.centerText}
+        fontSize={centerLabel.length > 4 ? '10.5' : '11.5'}
+        fontWeight="800"
+        fontFamily="JetBrains Mono Variable, monospace"
+      >
+        {centerLabel}
+      </text>
+    </svg>
+  );
+}
 
 export default function WaiterTablesPage() {
   const r = useRestaurant();
@@ -70,6 +135,7 @@ export default function WaiterTablesPage() {
   const toast = useToast();
   const staff = useStaffDirectory(r.id);
   const [section, setSection] = useState('');
+  const [scope, setScope] = useState<'all' | 'mine'>('all');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [historyFor, setHistoryFor] = useState<TableStatusRow | null>(null);
   const [cleaningBusy, setCleaningBusy] = useState(false);
@@ -89,7 +155,17 @@ export default function WaiterTablesPage() {
   }, []);
 
   const sections = useMemo(() => [...new Set((q.data?.tables ?? []).map((t) => t.section))].sort(), [q.data]);
-  const tables = (q.data?.tables ?? []).filter((t) => !section || t.section === section);
+  const tables = (q.data?.tables ?? [])
+    .filter((t) => !section || t.section === section)
+    .filter((t) => scope === 'all' || t.waiter_id === uid);
+  const seatedLongest = useMemo(
+    () =>
+      [...(q.data?.tables ?? [])]
+        .filter((t) => t.order_id && t.order_started_at)
+        .sort((a, b) => new Date(a.order_started_at!).getTime() - new Date(b.order_started_at!).getTime())
+        .slice(0, 5),
+    [q.data?.tables],
+  );
   const selected = q.data?.tables.find((t) => t.id === selectedId) ?? null;
   const selOrder = selected?.order_id ? (q.data?.orders.get(selected.order_id) ?? null) : null;
   const counts = (q.data?.tables ?? []).reduce<Record<string, number>>(
@@ -173,35 +249,59 @@ export default function WaiterTablesPage() {
           icon={<Users className="h-5 w-5" />}
         />
       </div>
-      <div className="mb-4 flex flex-wrap items-center gap-2" data-sb="status-pills">
-        {WAITER_STATUSES.map((s) => (
-          <span
-            key={s}
-            data-sb="status-pill"
-            data-state={s}
-            className={cn(
-              'inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold',
-              STYLE[s],
-            )}
-          >
-            {TABLE_STATUS_LABEL[s]} <span className="tabular-nums">{counts[s] ?? 0}</span>
-          </span>
-        ))}
-        {sections.length > 1 && (
-          <select
-            className="input ml-auto h-10 w-auto"
-            aria-label="Section"
-            value={section}
-            onChange={(e) => setSection(e.target.value)}
-          >
-            <option value="">All sections</option>
-            {sections.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-        )}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3" data-sb="status-pills">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex rounded-xl border border-slate-200/90 bg-white p-1 shadow-2xs">
+            <button
+              type="button"
+              onClick={() => setScope('all')}
+              className={cn(
+                'rounded-lg px-3 py-1.5 text-xs font-bold transition',
+                scope === 'all'
+                  ? 'bg-[#160906] text-white shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900',
+              )}
+            >
+              All tables
+            </button>
+            <button
+              type="button"
+              onClick={() => setScope('mine')}
+              className={cn(
+                'rounded-lg px-3 py-1.5 text-xs font-bold transition',
+                scope === 'mine'
+                  ? 'bg-[#160906] text-white shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900',
+              )}
+            >
+              My tables
+            </button>
+          </div>
+          {sections.length > 0 && (
+            <select
+              className="input h-9 w-auto text-xs font-bold"
+              aria-label="Section"
+              value={section}
+              onChange={(e) => setSection(e.target.value)}
+            >
+              <option value="">All sections</option>
+              {sections.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-600">
+          {WAITER_STATUSES.map((s) => (
+            <span key={s} data-sb="status-pill" data-state={s} className="inline-flex items-center gap-1.5">
+              <span className={cn('h-2 w-2 rounded-full', TABLE_ACCENT[s].dot)} aria-hidden />
+              <span>{TABLE_STATUS_LABEL[s]}</span>
+              <span className="font-mono font-bold text-slate-800 tabular-nums">{counts[s] ?? 0}</span>
+            </span>
+          ))}
+        </div>
       </div>
 
       {q.error ? (
@@ -224,6 +324,7 @@ export default function WaiterTablesPage() {
             {tables.map((t) => {
               const mine = t.waiter_id === uid;
               const acc = TABLE_ACCENT[t.status];
+              const centerLabel = t.order_id ? `#${t.order_number}` : t.status === 'cleaning' ? 'CLEAN' : 'FREE';
               return (
                 <button
                   key={t.id}
@@ -239,90 +340,88 @@ export default function WaiterTablesPage() {
                   }}
                   aria-pressed={selectedId === t.id}
                   aria-label={`Table ${t.table_number}, ${TABLE_STATUS_LABEL[t.status]}`}
+                  style={{ padding: 0 }}
                   className={cn(
-                    'group relative flex min-h-[148px] flex-col justify-between overflow-hidden rounded-[20px] text-left',
+                    'group relative flex min-h-[205px] flex-col justify-between overflow-hidden rounded-[20px] border text-left transition-all',
+                    acc.borderGlow,
                     selectedId === t.id && 'ring-2 ring-brand-orange ring-offset-2',
                   )}
                 >
-                  {/* Top 3D laser status bar */}
-                  <span
-                    className={cn('pointer-events-none absolute inset-x-0 top-0 h-[3.5px] bg-gradient-to-r', acc.bar)}
-                    aria-hidden
-                  />
-
-                  {/* Top Row: Table Badge + Section & Seats */}
-                  <div className="flex w-full items-center justify-between gap-2 pt-0.5">
-                    <div className="flex min-w-0 items-center gap-2">
+                  {/* Top Row: T1 + Section on left, Seats on right */}
+                  <div className="flex w-full items-center justify-between gap-2 px-3.5 pt-3">
+                    <div className="flex min-w-0 items-baseline gap-1.5">
                       <span
                         data-sb="table-no"
-                        className={cn(
-                          'inline-flex h-8 min-w-[34px] items-center justify-center rounded-xl border px-2 font-mono text-sm font-extrabold transition-transform duration-300 group-hover:scale-105',
-                          acc.badge,
-                        )}
+                        className="font-mono text-base font-extrabold tracking-tight text-slate-900"
                       >
                         T{t.table_number}
                       </span>
-                      <span className="truncate text-xs font-semibold text-slate-500 dark:text-slate-400">
-                        {t.section}
-                      </span>
+                      <span className="truncate text-[11px] font-medium text-slate-400">{t.section}</span>
                     </div>
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-100/90 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-600 dark:bg-white/10 dark:text-slate-300">
+                    <span className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] font-bold text-slate-500">
                       <Users className="h-3 w-3" aria-hidden />
                       {t.capacity}
                     </span>
                   </div>
 
-                  {/* Middle: Clean Balance / Ready Status */}
-                  {t.order_id ? (
-                    <div className="my-2.5 min-w-0">
-                      <p
-                        data-sb="table-total"
-                        className="font-mono text-lg font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-white"
-                      >
-                        {formatMoney(t.balance, r.currency)}
-                      </p>
-                      <p className="mt-0.5 truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                        <span data-sb="table-timer" className="font-mono font-semibold text-slate-700 dark:text-slate-200">
-                          #{t.order_number}
-                        </span>
-                        {' · '}
-                        {formatDuration(t.order_started_at)}
-                        {' · '}
-                        <span className={mine ? 'font-bold text-brand-orange' : undefined}>
-                          {mine ? 'You' : staff.nameOf(t.waiter_id)}
-                        </span>
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="my-2.5">
-                      <p className="text-xs font-medium text-slate-400 dark:text-slate-500">
-                        {t.status === 'cleaning' ? 'Needs table reset' : 'Ready for guests'}
-                      </p>
-                    </div>
-                  )}
+                  {/* Center: Top-Down Table & Chairs SVG */}
+                  <div className="my-1.5 flex w-full items-center justify-center px-2">
+                    <TableFloorGraphic status={t.status} centerLabel={centerLabel} />
+                  </div>
 
-                  {/* Bottom: Uniform Status Pill */}
-                  <div className="flex w-full items-center justify-between gap-2">
-                    <span
-                      className={cn(
-                        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10.5px] font-extrabold uppercase tracking-wider',
-                        acc.pill,
-                      )}
-                    >
-                      <span className={cn('h-1.5 w-1.5 rounded-full', acc.dot)} aria-hidden />
-                      {TABLE_STATUS_LABEL[t.status]}
-                    </span>
+                  {/* Sub-row: Duration + Price + Waiter Pill */}
+                  <div className="flex w-full items-center justify-between gap-1.5 px-3.5 pb-2 text-[11px]">
+                    {t.order_id ? (
+                      <>
+                        <div className="min-w-0">
+                          <span
+                            data-sb="table-timer"
+                            className="inline-flex items-center gap-1 font-mono font-semibold text-slate-600"
+                          >
+                            <Clock className="h-3 w-3 text-slate-400" aria-hidden />
+                            {formatDuration(t.order_started_at)}
+                          </span>
+                          <span
+                            data-sb="table-total"
+                            className="ml-1.5 font-mono font-extrabold text-slate-900 tabular-nums"
+                          >
+                            {formatMoney(t.balance, r.currency)}
+                          </span>
+                        </div>
+                        {mine ? (
+                          <span className="shrink-0 rounded-md bg-gradient-to-r from-[#dc2626] to-[#f97316] px-2 py-0.5 text-[10px] font-extrabold text-white shadow-2xs">
+                            You
+                          </span>
+                        ) : (
+                          <span className="truncate text-[11px] font-medium text-slate-400">
+                            {staff.nameOf(t.waiter_id)}
+                          </span>
+                        )}
+                      </>
+                    ) : (
+                      <span className="text-[11px] font-medium text-emerald-700">
+                        {t.status === 'cleaning' ? 'Needs table reset' : 'Ready for guests'}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Bottom Full-Width Tinted Status Footer */}
+                  <div
+                    className={cn(
+                      'flex w-full items-center justify-center gap-1.5 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em]',
+                      acc.footerBg,
+                    )}
+                  >
+                    <span className={cn('h-1.5 w-1.5 rounded-full', acc.dot)} aria-hidden />
+                    <span>{TABLE_STATUS_LABEL[t.status]}</span>
                   </div>
                 </button>
               );
             })}
           </div>
 
-          <div ref={panelRef} className="scroll-mt-20">
-            <Card
-              title={selected ? `Table ${selected.table_number}` : 'Select a table'}
-              className="h-fit xl:sticky xl:top-20"
-            >
+          <div ref={panelRef} className="scroll-mt-20 space-y-4 xl:sticky xl:top-20 xl:h-fit">
+            <Card title={selected ? `Table ${selected.table_number}` : 'Select a table'}>
               {!selected ? (
                 <EmptyState
                   icon={<LayoutGrid className="h-6 w-6" />}
@@ -430,6 +529,41 @@ export default function WaiterTablesPage() {
                 </div>
               )}
             </Card>
+
+            {seatedLongest.length > 0 && (
+              <Card
+                title="Seated the longest"
+                action={<span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Time seated</span>}
+              >
+                <ul className="divide-y divide-slate-100">
+                  {seatedLongest.map((t) => {
+                    const isMine = t.waiter_id === uid;
+                    return (
+                      <li key={t.id}>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedId(t.id)}
+                          className="flex w-full items-center justify-between gap-2 py-2.5 text-left text-xs transition hover:bg-orange-50/40"
+                        >
+                          <span className="flex min-w-0 items-center gap-2">
+                            <span className="font-mono font-extrabold text-slate-900">T{t.table_number}</span>
+                            <span className="font-mono text-slate-500">#{t.order_number}</span>
+                            {isMine && (
+                              <span className="rounded bg-gradient-to-r from-[#dc2626] to-[#f97316] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                                You
+                              </span>
+                            )}
+                          </span>
+                          <span className="shrink-0 font-mono font-bold text-red-600 tabular-nums">
+                            {formatDuration(t.order_started_at)}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </Card>
+            )}
           </div>
         </div>
       )}
