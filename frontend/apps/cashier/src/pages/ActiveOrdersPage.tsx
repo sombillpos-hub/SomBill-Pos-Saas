@@ -1,12 +1,24 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertCircle, CheckCheck, CheckCircle2, CreditCard, Eye, Flame, PlusCircle, Printer, Receipt, Wallet } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowRightLeft,
+  CheckCheck,
+  CheckCircle2,
+  CreditCard,
+  Eye,
+  Flame,
+  PlusCircle,
+  Printer,
+  Receipt,
+  Wallet,
+} from 'lucide-react';
 import { useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import { useStaffDirectory } from '@sombill/shared-hooks/useStaffDirectory';
 import { supabase, friendlyError } from '@sombill/api-client/supabase';
-import { fetchTables } from '@sombill/api-client/queries';
+import { fetchTables, fetchTableStatus } from '@sombill/api-client/queries';
 import { formatDateTime, formatMoney, ORDER_STATUS_LABEL, ORDER_TYPE_LABEL } from '@sombill/shared-utils/format';
 import type { Order, OrderStatus, OrderType, PaymentStatus } from '@sombill/shared-types/types';
 import { Badge, Card, EmptyState, PageHeader, Skeleton, StatCard } from '@sombill/shared-ui/ui/Feedback';
@@ -37,14 +49,42 @@ export default function ActiveOrdersPage() {
   const [type, setType] = useState<'' | OrderType>('');
   const [sourceFilter, setSourceFilter] = useState<'all' | 'waiter' | 'qr'>('all');
   const [viewId, setViewId] = useState<string | null>(null);
+  const [moveOrder, setMoveOrder] = useState<Order | null>(null);
+  const [targetTableId, setTargetTableId] = useState<string>('');
+  const [moving, setMoving] = useState(false);
   const q = useQuery(async () => {
-    const [orders, tables] = await Promise.all([
+    const [orders, tables, tableStatuses] = await Promise.all([
       fetchActiveOrders(r.id) as Promise<ExtendedOrder[]>,
       fetchTables(r.id),
+      fetchTableStatus(r.id),
     ]);
     const items = itemsByOrder(await fetchItemsFor(orders.map((o) => o.id)));
-    return { orders, items, tables: new Map(tables.map((t) => [t.id, t.table_number])) };
+    return {
+      orders,
+      items,
+      tables: new Map(tables.map((t) => [t.id, t.table_number])),
+      availableTables: tableStatuses.filter((t) => t.status === 'available'),
+    };
   }, [r.id]);
+
+  const confirmMoveTable = async () => {
+    if (!moveOrder || !targetTableId) return;
+    setMoving(true);
+    const { error } = await supabase
+      .from('orders')
+      .update({ table_id: targetTableId, order_type: 'dine_in' })
+      .eq('id', moveOrder.id);
+    setMoving(false);
+    if (error) {
+      toast.error(friendlyError(error));
+      return;
+    }
+    const newNo = q.data?.tables.get(targetTableId);
+    toast.success(`Order #${moveOrder.order_number} moved to Table ${newNo ?? ''}.`);
+    setMoveOrder(null);
+    setTargetTableId('');
+    void q.reload();
+  };
   useRealtime(['orders', 'order_items', 'payments'], r.id, () => void q.reload(), { debounceMs: 250 });
   const view = useQuery(() => (viewId ? fetchOrderBundle(viewId) : Promise.resolve(null)), [viewId]);
 
@@ -143,6 +183,15 @@ export default function ActiveOrdersPage() {
         <div className="flex justify-end gap-1" onClick={(e) => e.stopPropagation()}>
           <IconAction label={`View order ${o.order_number}`} onClick={() => setViewId(o.id)}>
             <Eye className="h-5 w-5" />
+          </IconAction>
+          <IconAction
+            label={`Move table for order ${o.order_number}`}
+            onClick={() => {
+              setMoveOrder(o);
+              setTargetTableId('');
+            }}
+          >
+            <ArrowRightLeft className="h-5 w-5" />
           </IconAction>
           {o.payment_status !== 'paid' && (
             <IconAction
@@ -363,6 +412,57 @@ export default function ActiveOrdersPage() {
         ) : (
           <EmptyState title="Order not found" />
         )}
+      </Modal>
+      <Modal
+        open={Boolean(moveOrder)}
+        onClose={() => setMoveOrder(null)}
+        title={moveOrder ? `Move Order #${moveOrder.order_number} to Another Table` : 'Move Table'}
+        size="sm"
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setMoveOrder(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              loading={moving}
+              disabled={!targetTableId}
+              icon={<ArrowRightLeft className="h-4 w-4" />}
+              onClick={() => void confirmMoveTable()}
+            >
+              Confirm Table Move
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-3">
+          <p className="text-sm text-slate-600">
+            Select an available table to transfer Order #{moveOrder?.order_number}:
+          </p>
+          {!(q.data?.availableTables.length ?? 0) ? (
+            <EmptyState title="No free tables" message="All other tables currently have active orders." />
+          ) : (
+            <div className="grid grid-cols-3 gap-2">
+              {(q.data?.availableTables ?? []).map((t) => {
+                const selected = targetTableId === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setTargetTableId(t.id)}
+                    className={`rounded-xl border px-3 py-2.5 text-center text-sm font-bold transition ${
+                      selected
+                        ? 'border-brand-orange bg-brand-orange/15 text-brand-orange'
+                        : 'border-slate-200 hover:border-brand-orange/50'
+                    }`}
+                  >
+                    Table {t.table_number}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </Modal>
     </div>
   );

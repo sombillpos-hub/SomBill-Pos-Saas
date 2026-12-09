@@ -99,6 +99,26 @@ export function PaymentPanel({
   };
   const patch = (k: string, p: Partial<PayLine>) => setLines((ls) => ls.map((l) => (l.key === k ? { ...l, ...p } : l)));
 
+  const splitBill = (ways: 2 | 3 | 4) => {
+    if (b.payable <= 0) return;
+    setDone(null);
+    setError(null);
+    const base = r2(b.payable / ways);
+    const created: PayLine[] = Array.from({ length: ways }, (_, idx) => {
+      const isLast = idx === ways - 1;
+      const amt = isLast ? r2(b.payable - base * (ways - 1)) : base;
+      return {
+        key: crypto.randomUUID(),
+        method: idx === 0 ? 'cash' : 'zaad',
+        amount: amt.toFixed(2),
+        reference: '',
+        received: '',
+        terminalConfirmed: false,
+      };
+    });
+    setLines(created);
+  };
+
   const confirm = async () => {
     if (inFlight.current || !check.ok || blocked) return;
     inFlight.current = true;
@@ -470,7 +490,25 @@ export function PaymentPanel({
           </div>
 
           <div>
-            <p className="label">Add payment method (split or custom)</p>
+            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+              <p className="label mb-0">Add payment method (split or custom)</p>
+              {b.payable > 0 && (
+                <div className="flex items-center gap-1.5" role="group" aria-label="Quick split bill">
+                  <span className="text-[11px] font-semibold text-slate-500">Split bill:</span>
+                  {([2, 3, 4] as const).map((ways) => (
+                    <button
+                      key={ways}
+                      type="button"
+                      disabled={blocked}
+                      onClick={() => splitBill(ways)}
+                      className="rounded-lg border border-orange-300 bg-orange-50/70 px-2.5 py-1 text-xs font-bold text-brand-orange transition hover:bg-orange-100 disabled:opacity-50"
+                    >
+                      ÷ {ways} ({money(r2(b.payable / ways))})
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
               {POS_METHODS.map((m) => {
                 const I = ICON[m.kind];

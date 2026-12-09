@@ -271,3 +271,58 @@ function NewCustomerModal({ onClose, onCreated }: { onClose: () => void; onCreat
     </Modal>
   );
 }
+
+const QUICK_MODIFIERS = [
+  'No Onions',
+  'Extra Spicy',
+  'Less Spice',
+  'Extra Cheese',
+  'Well Done',
+  'No Ice',
+  'Takeaway Pack',
+  'Allergy Alert',
+] as const;
+
+/** 1-tap kitchen/bar modifier chips that toggle cleanly inside an item's preparation notes. */
+export function QuickModifierChips({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (next: string) => void;
+}) {
+  const parts = value
+    .split(',')
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  const toggle = (tag: string) => {
+    const exists = parts.some((p) => p.toLowerCase() === tag.toLowerCase());
+    const next = exists ? parts.filter((p) => p.toLowerCase() !== tag.toLowerCase()) : [...parts, tag];
+    onChange(next.join(', '));
+  };
+
+  return (
+    <div className="mt-1.5 flex flex-wrap gap-1" role="group" aria-label="Quick modifiers">
+      {QUICK_MODIFIERS.map((tag) => {
+        const active = parts.some((p) => p.toLowerCase() === tag.toLowerCase());
+        return (
+          <button
+            key={tag}
+            type="button"
+            onClick={() => toggle(tag)}
+            aria-pressed={active}
+            className={cn(
+              'rounded-full border px-2 py-0.5 text-[11px] font-semibold transition',
+              active
+                ? 'border-brand-orange bg-brand-orange/15 text-brand-orange'
+                : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-brand-orange/50',
+            )}
+          >
+            {active ? `✓ ${tag}` : `+ ${tag}`}
+          </button>
+        );
+      })}
+    </div>
+  );
+}

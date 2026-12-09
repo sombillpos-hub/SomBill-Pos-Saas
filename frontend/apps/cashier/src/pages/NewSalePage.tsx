@@ -30,7 +30,7 @@ import { Card, EmptyState, ErrorState, PageHeader, Skeleton } from '@sombill/sha
 import { Button } from '@sombill/shared-ui/ui/Button';
 import { Modal } from '@sombill/shared-ui/ui/Modal';
 import { useToast } from '@sombill/shared-ui/ui/Toast';
-import { CatChip, CustomerPicker, ProductCard } from '@sombill/shared-ui/pos/PosComponents';
+import { CatChip, CustomerPicker, ProductCard, QuickModifierChips } from '@sombill/shared-ui/pos/PosComponents';
 import { useCart, type CartLine } from '@sombill/shared-hooks/cart';
 import { computeTotals, lineTotal, MAX_QTY, posErrorMessage } from '@sombill/shared-utils/posRules';
 import { cashierErrorMessage, parseMoney, r2, type PosMethod } from '../features/payment';
@@ -818,14 +818,17 @@ export default function NewSalePage() {
                         </button>
                       </div>
                       {(openNote === l.key || l.notes) && (
-                        <input
-                          className="input mt-2 h-9 text-xs"
-                          aria-label={`Item note for ${l.name}`}
-                          placeholder="Item note"
-                          value={l.notes}
-                          maxLength={300}
-                          onChange={(e) => cart.setLineNotes(l.key, e.target.value)}
-                        />
+                        <div className="mt-2">
+                          <input
+                            className="input h-9 text-xs"
+                            aria-label={`Item note for ${l.name}`}
+                            placeholder="Item note or tap modifiers below"
+                            value={l.notes}
+                            maxLength={300}
+                            onChange={(e) => cart.setLineNotes(l.key, e.target.value)}
+                          />
+                          <QuickModifierChips value={l.notes} onChange={(next) => cart.setLineNotes(l.key, next)} />
+                        </div>
                       )}
                     </li>
                   ))}

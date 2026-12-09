@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CheckCircle2, MessageSquarePlus, Minus, Pencil, Plus, Printer, Search, Send, Trash2, UserCheck } from 'lucide-react';
-import { CatChip, CustomerPicker, ProductCard } from '@sombill/shared-ui/pos/PosComponents';
+import { CatChip, CustomerPicker, ProductCard, QuickModifierChips } from '@sombill/shared-ui/pos/PosComponents';
 import { KitchenTicketModal, type KitchenTicketData, type KitchenTicketItem } from '../components/KitchenTicket';
 import { useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
@@ -691,14 +691,17 @@ export default function NewOrderPage() {
                           </button>
                         </div>
                         {(openNote === l.key || l.notes) && (
-                          <input
-                            className="input mt-2 h-11"
-                            placeholder="Item note, e.g. no onions"
-                            aria-label={`Item note for ${l.name}`}
-                            value={l.notes}
-                            maxLength={300}
-                            onChange={(e) => cart.setLineNotes(l.key, e.target.value)}
-                          />
+                          <div className="mt-2">
+                            <input
+                              className="input h-11"
+                              placeholder="Item note, e.g. no onions"
+                              aria-label={`Item note for ${l.name}`}
+                              value={l.notes}
+                              maxLength={300}
+                              onChange={(e) => cart.setLineNotes(l.key, e.target.value)}
+                            />
+                            <QuickModifierChips value={l.notes} onChange={(next) => cart.setLineNotes(l.key, next)} />
+                          </div>
                         )}
                       </li>
                     );
