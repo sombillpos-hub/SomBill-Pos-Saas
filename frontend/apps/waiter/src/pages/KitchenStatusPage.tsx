@@ -142,7 +142,7 @@ export default function KitchenStatusPage() {
                 {col(s).map((o) => (
                   <article
                     key={o.id}
-                    className={cn('card border-t-4 p-3', COLUMN_TONE[s])}
+                    className={cn('sb-3d-surface rounded-2xl border-t-4 p-3', COLUMN_TONE[s])}
                     data-sb="kitchen-ticket"
                     data-state={s}
                     data-testid={`kitchen-${o.order_number}`}

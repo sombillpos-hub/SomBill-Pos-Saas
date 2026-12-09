@@ -19,7 +19,7 @@ export function BranchCard({ b, color, index = 0, onSwitch, onAudit }: Props) {
   const occ = b.tables_total > 0 ? Math.round((b.tables_occupied / b.tables_total) * 100) : 0;
   return (
     <motion.article
-      className="sa-branch card"
+      className="sa-branch card sb-bento-panel"
       style={{ ['--bc' as string]: color }}
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
