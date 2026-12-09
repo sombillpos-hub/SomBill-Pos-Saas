@@ -8,7 +8,7 @@ import { useRealtime, useRealtimeHealth } from '@sombill/shared-hooks/useRealtim
 import { useMediaQuery } from '@sombill/shared-hooks/useMediaQuery';
 import { useSbTheme } from '@sombill/shared-hooks/useSbTheme';
 import { supabase } from '@sombill/api-client/supabase';
-import { playNotificationChime } from '@sombill/shared-utils/sound';
+import { playNotificationChime, soundKindForType } from '@sombill/shared-utils/sound';
 import { Logo } from '@sombill/shared-ui/Logo';
 import { ConfirmDialog } from '@sombill/shared-ui/ui/ConfirmDialog';
 import { TeamPingModal } from '@sombill/shared-ui/shell/TeamNotificationBell';
@@ -155,7 +155,7 @@ export function PosShell({
     if (n.id !== seen) {
       setSeen(n.id);
       if (!n.read_at) {
-        playNotificationChime(n.type === 'order_ready' ? 'ready' : 'alert');
+        playNotificationChime(soundKindForType(n.type));
         toast.info(n.title);
       }
     }

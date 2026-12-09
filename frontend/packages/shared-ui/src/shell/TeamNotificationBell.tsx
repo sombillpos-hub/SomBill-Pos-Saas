@@ -7,7 +7,7 @@ import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import { friendlyError, supabase, unwrap } from '@sombill/api-client/supabase';
 import { formatDateTime } from '@sombill/shared-utils/format';
-import { isSoundMuted, playNotificationChime, setSoundMuted } from '@sombill/shared-utils/sound';
+import { isSoundMuted, playNotificationChime, setSoundMuted, soundKindForType } from '@sombill/shared-utils/sound';
 import { cn } from '@sombill/shared-utils/cn';
 import type { AppNotification, AppRole } from '@sombill/shared-types/types';
 import { Modal } from '../ui/Modal';
@@ -197,7 +197,7 @@ export function TeamNotificationBell({
     if (first.id !== seenId) {
       setSeenId(first.id);
       if (!first.read_at) {
-        playNotificationChime(first.type === 'order_ready' ? 'ready' : 'alert');
+        playNotificationChime(soundKindForType(first.type));
         toast.info(first.title);
       }
     }
