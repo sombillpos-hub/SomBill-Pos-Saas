@@ -848,6 +848,39 @@ export default function NewSalePage() {
                       onChange={(e) => cart.setOrderNotes(e.target.value)}
                     />
                   </label>
+                  <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Quick promo presets">
+                    <span className="text-[11px] font-semibold text-slate-500">Promo:</span>
+                    {(
+                      [
+                        { pct: 5, label: 'Loyalty 5%' },
+                        { pct: 10, label: 'VIP 10%' },
+                        { pct: 15, label: 'Happy Hour 15%' },
+                      ] as const
+                    )
+                      .filter((p) => role === 'manager' || p.pct <= maxPct)
+                      .map((p) => (
+                        <button
+                          key={p.pct}
+                          type="button"
+                          onClick={() => {
+                            const amt = r2((t.subtotal * p.pct) / 100);
+                            cart.setDiscount(amt > 0 ? amt.toFixed(2) : '', p.label);
+                          }}
+                          className="rounded-full border border-orange-300 bg-orange-50/70 px-2 py-0.5 text-[11px] font-bold text-brand-orange transition hover:bg-orange-100"
+                        >
+                          {p.label}
+                        </button>
+                      ))}
+                    {cart.discount.trim() && (
+                      <button
+                        type="button"
+                        onClick={() => cart.setDiscount('', '')}
+                        className="rounded-full border border-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-500 hover:bg-slate-100"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
                   <div className="grid grid-cols-[100px_1fr] gap-2">
                     <label>
                       <span className="label">Discount</span>

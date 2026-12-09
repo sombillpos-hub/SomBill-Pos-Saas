@@ -1,24 +1,35 @@
 import { Link } from 'react-router-dom';
 import { Popover } from 'radix-ui';
-import { Bell, HandCoins, Receipt } from 'lucide-react';
+import { AlertTriangle, Bell, HandCoins, PackageMinus, Receipt } from 'lucide-react';
 import { useAuth } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
-import { fetchTableStatus } from '@sombill/api-client/queries';
+import { fetchInventory, fetchTableStatus } from '@sombill/api-client/queries';
 
 /**
- * Bell with a live count of tables that need the manager's attention (bill requested / payment pending).
- * Read-only: it uses the same `table_status_v` view as the Tables page and refreshes through realtime.
+ * Bell with a live count of tables & inventory items that need the manager's attention:
+ * - Tables asking for bill or payment pending
+ * - Low/out-of-stock ingredients & items expiring within 14 days
  */
 export function AttentionBell() {
   const { restaurant } = useAuth();
   const rid = restaurant?.id;
-  const q = useQuery(async () => (rid ? fetchTableStatus(rid) : []), [rid]);
-  useRealtime(['restaurant_tables', 'orders', 'payments'], rid, () => void q.reload());
+  const q = useQuery(async () => {
+    if (!rid) return { tables: [], inventory: [] };
+    const [tables, inventory] = await Promise.all([fetchTableStatus(rid), fetchInventory(rid)]);
+    return { tables, inventory };
+  }, [rid]);
+  useRealtime(['restaurant_tables', 'orders', 'payments', 'inventory_items'], rid, () => void q.reload());
 
-  const billRequests = (q.data ?? []).filter((t) => t.status === 'bill_requested');
-  const paymentPending = (q.data ?? []).filter((t) => t.status === 'payment_pending');
-  const count = billRequests.length + paymentPending.length;
+  const billRequests = (q.data?.tables ?? []).filter((t) => t.status === 'bill_requested');
+  const paymentPending = (q.data?.tables ?? []).filter((t) => t.status === 'payment_pending');
+  const activeInv = (q.data?.inventory ?? []).filter((i) => !i.archived_at);
+  const lowStock = activeInv.filter((i) => i.quantity <= 0 || (i.min_stock > 0 && i.quantity <= i.min_stock));
+  const twoWeeksMs = Date.now() + 14 * 86_400_000;
+  const expiringSoon = activeInv.filter(
+    (i) => i.expiry_date && new Date(i.expiry_date).getTime() <= twoWeeksMs,
+  );
+  const count = billRequests.length + paymentPending.length + lowStock.length + expiringSoon.length;
 
   return (
     <Popover.Root>
@@ -36,7 +47,7 @@ export function AttentionBell() {
       <Popover.Portal>
         <Popover.Content className="sb-popover" align="end" sideOffset={10}>
           <h3>Needs attention</h3>
-          {count === 0 && <p className="sb-pop-empty">All clear. No tables are waiting.</p>}
+          {count === 0 && <p className="sb-pop-empty">All clear. No tables or stock alerts.</p>}
           {billRequests.map((t) => (
             <Link key={t.id} to="/manager/tables">
               <span className="sb-pop-icon">
@@ -56,6 +67,32 @@ export function AttentionBell() {
               <span>
                 <p>Table {t.table_number}: payment pending</p>
                 <p className="sb-pop-sub">Open Tables &amp; Floor Plans</p>
+              </span>
+            </Link>
+          ))}
+          {lowStock.slice(0, 4).map((i) => (
+            <Link key={`low-${i.id}`} to="/manager/inventory">
+              <span className="sb-pop-icon">
+                <PackageMinus className="h-4 w-4" aria-hidden />
+              </span>
+              <span>
+                <p>
+                  {i.quantity <= 0 ? 'Out of stock' : 'Low stock'}: {i.name} ({i.quantity} {i.unit})
+                </p>
+                <p className="sb-pop-sub">Open Inventory</p>
+              </span>
+            </Link>
+          ))}
+          {expiringSoon.slice(0, 3).map((i) => (
+            <Link key={`exp-${i.id}`} to="/manager/inventory">
+              <span className="sb-pop-icon">
+                <AlertTriangle className="h-4 w-4" aria-hidden />
+              </span>
+              <span>
+                <p>
+                  Expiring {i.expiry_date}: {i.name}
+                </p>
+                <p className="sb-pop-sub">Review expiry batch</p>
               </span>
             </Link>
           ))}

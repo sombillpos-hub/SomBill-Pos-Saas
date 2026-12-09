@@ -1,5 +1,5 @@
 import { friendlyError, supabase } from '@sombill/api-client/supabase';
-import type { PaymentMethod, PreparationStation, TableShape, TaxCategory } from '@sombill/shared-types/types';
+import type { OrderType, PaymentMethod, PreparationStation, TableShape, TaxCategory } from '@sombill/shared-types/types';
 
 export type ImportEntity =
   | 'categories'
@@ -9,7 +9,8 @@ export type ImportEntity =
   | 'products'
   | 'inventory'
   | 'recipes'
-  | 'expenses';
+  | 'expenses'
+  | 'orders';
 
 export type SourcePreset = 'odoo' | 'excel' | 'access' | 'pos' | 'paper';
 
@@ -201,6 +202,31 @@ export const ENTITY_SPECS: EntitySpec[] = [
       expense_date: '2026-11-30',
       payment_method: 'cash',
       reference_number: 'UTIL-2026-11',
+    },
+  },
+  {
+    id: 'orders',
+    wave: 4,
+    label: 'Historical Sales Orders',
+    soLabel: 'Iibkii Hore (Archive)',
+    description: 'Past POS/Odoo/Excel sales totals & dates for historical reporting.',
+    fields: [
+      { key: 'reference', label: 'Legacy Order # / Ref', aliases: ['reference', 'order_number', 'name', 'pos_reference', 'ref', 'tiro'] },
+      { key: 'created_at', label: 'Order Date (YYYY-MM-DD)', required: true, aliases: ['created_at', 'date_order', 'date', 'order_date', 'taariikh'] },
+      { key: 'total', label: 'Total Amount', required: true, aliases: ['total', 'amount_total', 'grand_total', 'amount', 'wadarta'] },
+      { key: 'tax_amount', label: 'Tax / VAT', aliases: ['tax_amount', 'amount_tax', 'tax', 'vat', 'canshuur'] },
+      { key: 'discount_amount', label: 'Discount', aliases: ['discount_amount', 'discount', 'qiimo_dhimis'] },
+      { key: 'order_type', label: 'Order Type (dine_in/takeaway/delivery)', aliases: ['order_type', 'type', 'channel', 'nooca'] },
+      { key: 'notes', label: 'Notes', aliases: ['notes', 'note', 'memo', 'xasuus'] },
+    ],
+    sampleRow: {
+      reference: 'ODOO-POS-1042',
+      created_at: '2026-11-28',
+      total: 42.5,
+      tax_amount: 2.02,
+      discount_amount: 0,
+      order_type: 'dine_in',
+      notes: 'Imported historical summary',
     },
   },
 ];
@@ -700,6 +726,37 @@ export async function validateImportRows(
           status: 'approved',
         };
       }
+    } else if (entity === 'orders') {
+      const rawTotal = parseMoneyNumber(getVal(raw, 'total'));
+      const rawTax = parseMoneyNumber(getVal(raw, 'tax_amount'), 0) ?? 0;
+      const rawDisc = parseMoneyNumber(getVal(raw, 'discount_amount'), 0) ?? 0;
+      if (rawTotal === null || rawTotal < 0) {
+        status = 'error';
+        message = 'Valid non-negative Total Amount is required.';
+      } else {
+        const total = Number((rawTotal / safeDivisor).toFixed(2));
+        const tax = Number((Math.max(0, rawTax) / safeDivisor).toFixed(2));
+        const discount = Number((Math.max(0, rawDisc) / safeDivisor).toFixed(2));
+        const subtotal = Number(Math.max(0, total - tax + discount).toFixed(2));
+        const rawType = getVal(raw, 'order_type').toLowerCase();
+        const order_type: OrderType = rawType.includes('take')
+          ? 'takeaway'
+          : rawType.includes('deliv')
+            ? 'delivery'
+            : 'dine_in';
+        const ref = getVal(raw, 'reference');
+        const notes = [ref ? `Ref: ${ref}` : '', getVal(raw, 'notes')].filter(Boolean).join(' · ') || null;
+        financialValue = total;
+        normalized = {
+          created_at: `${normalizeIsoDate(getVal(raw, 'created_at'))}T12:00:00Z`,
+          subtotal,
+          tax_amount: tax,
+          discount_amount: discount,
+          total,
+          order_type,
+          notes,
+        };
+      }
     }
 
     if (status === 'ready') readyCount++;
@@ -1034,6 +1091,29 @@ export async function executeMigrationBatch(params: {
         if (error) throw new Error(friendlyError(error));
         (data ?? []).forEach((d) => insertedIds.push(d.id));
         insertedCount += chunk.length;
+      } else if (entity === 'orders') {
+        const { data, error } = await supabase
+          .from('orders')
+          .insert(
+            chunk.map((r) => ({
+              restaurant_id: restaurantId,
+              created_at: String(r.normalized.created_at),
+              order_type: (r.normalized.order_type as OrderType) ?? 'dine_in',
+              status: 'completed' as const,
+              payment_status: 'paid' as const,
+              subtotal: Number(r.normalized.subtotal ?? 0),
+              tax_amount: Number(r.normalized.tax_amount ?? 0),
+              discount_amount: Number(r.normalized.discount_amount ?? 0),
+              total: Number(r.normalized.total ?? 0),
+              amount_paid: Number(r.normalized.total ?? 0),
+              cashier_id: userId ?? null,
+              notes: `[Migrated ${source.toUpperCase()}] ${String(r.normalized.notes ?? '').trim()}`.trim(),
+            })),
+          )
+          .select('id');
+        if (error) throw new Error(friendlyError(error));
+        (data ?? []).forEach((d) => insertedIds.push(d.id));
+        insertedCount += chunk.length;
       }
 
       chunk.forEach((r) => {
@@ -1114,6 +1194,8 @@ async function deleteIdsForEntity(entity: ImportEntity, ids: string[]) {
     await supabase.from('product_recipe_items').delete().in('id', ids);
   } else if (entity === 'expenses') {
     await supabase.from('expenses').delete().in('id', ids);
+  } else if (entity === 'orders') {
+    await supabase.from('orders').delete().in('id', ids);
   }
 }
 

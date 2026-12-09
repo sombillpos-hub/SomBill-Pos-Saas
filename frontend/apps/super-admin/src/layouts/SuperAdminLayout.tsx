@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Building2, FileSearch, Radio, Settings, Sparkles } from 'lucide-react';
 import { useHotkeys } from 'react-hotkeys-hook';
 import '@fontsource-variable/outfit';
@@ -196,6 +196,29 @@ function Shell() {
           ]}
         />
         <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
+          {(org.license_status === 'past_due' ||
+            org.license_status === 'suspended' ||
+            (org.license_expires_at &&
+              new Date(org.license_expires_at).getTime() - Date.now() < 7 * 86_400_000)) && (
+            <div
+              role="status"
+              className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs font-semibold text-red-700 dark:text-red-200"
+            >
+              <span>
+                {org.license_status === 'suspended'
+                  ? 'SaaS License suspended — renew immediately to restore branch operations.'
+                  : org.license_status === 'past_due'
+                    ? 'Subscription payment is past due — please settle your invoice.'
+                    : `Your SomBill ${org.plan} license expires soon (${org.license_expires_at?.slice(0, 10)}).`}
+              </span>
+              <Link
+                to={`${HQ}/licenses`}
+                className="rounded-lg bg-gradient-to-r from-[#dc2626] to-[#f97316] px-3 py-1.5 text-xs font-bold text-white no-underline shadow-sm"
+              >
+                Manage Subscription →
+              </Link>
+            </div>
+          )}
           <div key={location.pathname} className="sb-page-enter">
             <Outlet />
           </div>
