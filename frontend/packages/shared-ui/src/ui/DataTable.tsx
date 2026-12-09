@@ -49,8 +49,8 @@ export function DataTable<T>({
   if (!rows.length) return <>{empty ?? <EmptyState title="Nothing here yet" />}</>;
   return (
     <div className="overflow-x-auto">
-      <table className="min-w-full divide-y divide-slate-100">
-        <thead className="bg-slate-50/70">
+      <table className="min-w-full divide-y divide-slate-100 dark:divide-white/10">
+        <thead className="bg-[#faf6f0]/90 dark:bg-white/[0.04]">
           <tr>
             {columns.map((c) => {
               const active = sort?.key === c.key;
@@ -59,7 +59,7 @@ export function DataTable<T>({
                   key={c.key}
                   scope="col"
                   className={cn(
-                    'th',
+                    'th text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400',
                     c.align === 'right' && 'text-right',
                     c.align === 'center' && 'text-center',
                     c.className,
@@ -69,15 +69,18 @@ export function DataTable<T>({
                   {c.sortable && onSort ? (
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1 uppercase hover:text-brand-navy"
+                      className={cn(
+                        'inline-flex items-center gap-1 uppercase transition-colors hover:text-brand-orange',
+                        active && 'text-brand-orange',
+                      )}
                       onClick={() => onSort({ key: c.key, dir: active && sort!.dir === 'asc' ? 'desc' : 'asc' })}
                     >
                       {c.header}
                       {active ? (
                         sort!.dir === 'asc' ? (
-                          <ChevronUp className="h-3 w-3" />
+                          <ChevronUp className="h-3.5 w-3.5" />
                         ) : (
-                          <ChevronDown className="h-3 w-3" />
+                          <ChevronDown className="h-3.5 w-3.5" />
                         )
                       ) : null}
                     </button>
@@ -89,14 +92,14 @@ export function DataTable<T>({
             })}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100 bg-white">
+        <tbody className="divide-y divide-slate-100 bg-white dark:divide-white/10 dark:bg-transparent">
           {rows.map((r) => (
             <tr
               key={rowKey(r)}
               onClick={onRowClick ? () => onRowClick(r) : undefined}
               className={cn(
-                'transition-colors',
-                onRowClick ? 'cursor-pointer hover:bg-orange-50/50' : 'hover:bg-slate-50/70',
+                'transition-all duration-150',
+                onRowClick ? 'cursor-pointer hover:bg-orange-50/50 dark:hover:bg-orange-500/10' : 'hover:bg-slate-50/70 dark:hover:bg-white/[0.03]',
               )}
             >
               {columns.map((c) => (
@@ -137,26 +140,26 @@ export function Pagination({
   const from = (page - 1) * pageSize + 1;
   const to = Math.min(total, page * pageSize);
   return (
-    <div className="no-print flex items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-sm text-slate-600">
+    <div className="no-print flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-sm text-slate-600 dark:border-white/10 dark:text-slate-300">
       <span>
         Showing <b>{from}</b>–<b>{to}</b> of <b>{total}</b>
       </span>
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-1.5">
         <button
           type="button"
-          className="rounded-md p-2.5 hover:bg-slate-100 disabled:opacity-40"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/80 bg-white text-slate-600 shadow-2xs transition hover:border-orange-300 hover:text-brand-orange disabled:opacity-40 dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
           onClick={() => onPage(page - 1)}
           disabled={page <= 1}
           aria-label="Previous page"
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
-        <span className="px-2">
+        <span className="rounded-xl border border-slate-200/80 bg-slate-50/80 px-3 py-1.5 font-mono text-xs font-bold text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-200">
           Page {page} of {pages}
         </span>
         <button
           type="button"
-          className="rounded-md p-2.5 hover:bg-slate-100 disabled:opacity-40"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/80 bg-white text-slate-600 shadow-2xs transition hover:border-orange-300 hover:text-brand-orange disabled:opacity-40 dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
           onClick={() => onPage(page + 1)}
           disabled={page >= pages}
           aria-label="Next page"

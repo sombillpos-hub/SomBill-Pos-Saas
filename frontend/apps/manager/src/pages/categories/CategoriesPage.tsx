@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Archive, ArchiveRestore, ImageOff, Pencil, Plus } from 'lucide-react';
+import { Archive, ArchiveRestore, Download, ImageOff, Pencil, Plus } from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import { supabase, unwrap, friendlyError } from '@sombill/api-client/supabase';
 import { categorySchema, nullIfEmpty, type CategoryForm } from '@sombill/shared-types/schemas';
 import { fetchCategories, fetchProducts } from '@sombill/api-client/queries';
+import { downloadCsv } from '@sombill/shared-utils/csv';
 import type { Category } from '@sombill/shared-types/types';
 import { Badge, Card, PageHeader, EmptyState } from '@sombill/shared-ui/ui/Feedback';
 import { DataTable, type Column } from '@sombill/shared-ui/ui/DataTable';
@@ -153,9 +154,31 @@ export default function CategoriesPage() {
         title="Categories"
         description="Organise the menu. Display order controls how categories appear on POS."
         actions={
-          <Button icon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>
-            New category
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="secondary"
+              icon={<Download className="h-4 w-4" />}
+              disabled={!rows.length}
+              onClick={() =>
+                downloadCsv(
+                  'categories',
+                  ['Order', 'Name', 'Description', 'Active', 'Products'],
+                  rows.map((c) => [
+                    String(c.display_order),
+                    c.name,
+                    c.description ?? '',
+                    c.is_active ? 'Yes' : 'No',
+                    String(q.data?.counts.get(c.id)?.total ?? 0),
+                  ]),
+                )
+              }
+            >
+              Export CSV
+            </Button>
+            <Button icon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>
+              New category
+            </Button>
+          </div>
         }
       />
       <Card bodyClassName="p-0">

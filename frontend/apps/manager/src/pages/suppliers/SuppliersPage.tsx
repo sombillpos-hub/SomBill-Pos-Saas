@@ -2,13 +2,14 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Archive, ArchiveRestore, Pencil, Plus } from 'lucide-react';
+import { Archive, ArchiveRestore, Download, Pencil, Plus } from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { fetchAll, supabase, unwrap, friendlyError } from '@sombill/api-client/supabase';
 import { nullIfEmpty, supplierSchema, type SupplierForm } from '@sombill/shared-types/schemas';
 import { fetchSuppliers } from '@sombill/api-client/queries';
 import { formatMoney } from '@sombill/shared-utils/format';
+import { downloadCsv } from '@sombill/shared-utils/csv';
 import type { PurchaseOrder, PurchaseOrderItem, Supplier } from '@sombill/shared-types/types';
 import { Badge, Card, PageHeader, EmptyState } from '@sombill/shared-ui/ui/Feedback';
 import { DataTable, type Column } from '@sombill/shared-ui/ui/DataTable';
@@ -168,9 +169,31 @@ export default function SuppliersPage() {
         title="Suppliers"
         description="Vendors you buy ingredients and stock from."
         actions={
-          <Button icon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>
-            New supplier
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="secondary"
+              icon={<Download className="h-4 w-4" />}
+              disabled={!rows.length}
+              onClick={() =>
+                downloadCsv(
+                  'suppliers',
+                  ['Name', 'Contact', 'Phone', 'Email', 'Balance'],
+                  rows.map((s) => [
+                    s.name,
+                    s.contact_person ?? '',
+                    s.phone ?? '',
+                    s.email ?? '',
+                    formatMoney(q.data?.balances.get(s.id)?.balance ?? 0, r.currency),
+                  ]),
+                )
+              }
+            >
+              Export CSV
+            </Button>
+            <Button icon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>
+              New supplier
+            </Button>
+          </div>
         }
       />
       <Card bodyClassName="p-0">

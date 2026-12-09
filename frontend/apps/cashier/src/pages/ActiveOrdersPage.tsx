@@ -6,6 +6,7 @@ import {
   CheckCheck,
   CheckCircle2,
   CreditCard,
+  Download,
   Eye,
   Flame,
   PlusCircle,
@@ -19,7 +20,8 @@ import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import { useStaffDirectory } from '@sombill/shared-hooks/useStaffDirectory';
 import { supabase, friendlyError } from '@sombill/api-client/supabase';
 import { fetchTables, fetchTableStatus } from '@sombill/api-client/queries';
-import { formatDateTime, formatMoney, ORDER_STATUS_LABEL, ORDER_TYPE_LABEL } from '@sombill/shared-utils/format';
+import { formatDateTime, formatMoney, ORDER_STATUS_LABEL, ORDER_TYPE_LABEL, PAYMENT_STATUS_LABEL } from '@sombill/shared-utils/format';
+import { downloadCsv } from '@sombill/shared-utils/csv';
 import type { Order, OrderStatus, OrderType, PaymentStatus } from '@sombill/shared-types/types';
 import { Badge, Card, EmptyState, PageHeader, Skeleton, StatCard } from '@sombill/shared-ui/ui/Feedback';
 import { DataTable, type Column } from '@sombill/shared-ui/ui/DataTable';
@@ -220,6 +222,36 @@ export default function ActiveOrdersPage() {
         eyebrow="Point of Sale · Live Queue"
         title="Active Orders"
         description="All open orders from waiters and the counter, updated live."
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="secondary"
+              icon={<Download className="h-4 w-4" />}
+              disabled={!rows.length}
+              onClick={() =>
+                downloadCsv(
+                  'active-orders',
+                  ['Order #', 'Table', 'Type', 'Subtotal', 'Tax', 'Total', 'Status', 'Payment'],
+                  rows.map((o) => [
+                    `#${o.order_number}`,
+                    o.table_id ? String(q.data?.tables.get(o.table_id) ?? '') : '—',
+                    ORDER_TYPE_LABEL[o.order_type],
+                    formatMoney(o.subtotal, r.currency),
+                    formatMoney(o.tax_amount, r.currency),
+                    formatMoney(o.total, r.currency),
+                    ORDER_STATUS_LABEL[o.status],
+                    PAYMENT_STATUS_LABEL[o.payment_status],
+                  ]),
+                )
+              }
+            >
+              Export CSV
+            </Button>
+            <Button icon={<PlusCircle className="h-4 w-4" />} onClick={() => navigate('/cashier/new-sale')}>
+              New sale
+            </Button>
+          </div>
+        }
       />
       <div className="mb-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
         <StatCard

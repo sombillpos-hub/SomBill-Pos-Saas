@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Activity, KeyRound, Plus, ShieldCheck, UserCheck, UserX } from 'lucide-react';
+import { Activity, Download, KeyRound, Plus, ShieldCheck, UserCheck, UserX } from 'lucide-react';
 import { useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useStaffDirectory, type StaffEntry } from '@sombill/shared-hooks/useStaffDirectory';
@@ -10,6 +10,7 @@ import { supabase } from '@sombill/api-client/supabase';
 import { staffSchema, nullIfEmpty, type StaffForm } from '@sombill/shared-types/schemas';
 import { fetchAudit } from '@sombill/api-client/queries';
 import { formatDateTime, ROLE_LABEL } from '@sombill/shared-utils/format';
+import { downloadCsv } from '@sombill/shared-utils/csv';
 import type { AppRole } from '@sombill/shared-types/types';
 import { Badge, Card, PageHeader, EmptyState } from '@sombill/shared-ui/ui/Feedback';
 import { DataTable, type Column } from '@sombill/shared-ui/ui/DataTable';
@@ -220,9 +221,31 @@ export default function StaffPage() {
         title="Staff Management"
         description="Invite employees, assign roles and control access. Passwords are set by employees themselves — never visible to managers."
         actions={
-          <Button icon={<Plus className="h-4 w-4" />} onClick={() => setCreating(true)}>
-            Add staff
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="secondary"
+              icon={<Download className="h-4 w-4" />}
+              disabled={!rows.length}
+              onClick={() =>
+                downloadCsv(
+                  'staff',
+                  ['Name', 'Email', 'Phone', 'Role', 'Status'],
+                  rows.map((m) => [
+                    m.profile?.full_name ?? '',
+                    m.profile?.email ?? '',
+                    m.profile?.phone ?? '',
+                    ROLE_LABEL[m.role],
+                    m.status,
+                  ]),
+                )
+              }
+            >
+              Export CSV
+            </Button>
+            <Button icon={<Plus className="h-4 w-4" />} onClick={() => setCreating(true)}>
+              Add staff
+            </Button>
+          </div>
         }
       />
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-4">
