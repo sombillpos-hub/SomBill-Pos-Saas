@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import {
   AlertCircle,
   ArrowLeftRight,
+  ArrowUpRight,
   BarChart3,
   Bell,
   Boxes,
@@ -140,10 +141,18 @@ export function Card({
   bodyClassName?: string;
 }) {
   return (
-    <section className={cn('card min-w-0 rounded-2xl', className)}>
+    <section className={cn('card sb-bento-panel min-w-0 rounded-2xl', className)}>
       {(title || action) && (
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
-          {title && <h2 className="text-sm font-bold tracking-tight text-brand-navy">{title}</h2>}
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5 dark:border-white/10">
+          {title && (
+            <h2 className="flex items-center gap-2 text-sm font-bold tracking-tight text-brand-navy">
+              <span
+                className="h-2 w-2 rounded-full bg-gradient-to-br from-[#dc2626] to-[#f97316] shadow-xs"
+                aria-hidden
+              />
+              {title}
+            </h2>
+          )}
           {action}
         </header>
       )}
@@ -151,6 +160,13 @@ export function Card({
     </section>
   );
 }
+
+const STAT_TAG: Record<'navy' | 'red' | 'orange' | 'green', string> = {
+  orange: 'Live Metric',
+  red: 'Alert / Flow',
+  green: 'Verified',
+  navy: 'Telemetry',
+};
 
 export function StatCard({
   label,
@@ -160,6 +176,7 @@ export function StatCard({
   tone = 'navy',
   loading,
   featured,
+  tag,
 }: {
   label: string;
   value: ReactNode;
@@ -169,42 +186,73 @@ export function StatCard({
   loading?: boolean;
   /** Renders the signature Dark Obsidian featured KPI card with warm ember corner glow. */
   featured?: boolean;
+  /** Optional short badge pill shown in the top-right beside the action arrow. */
+  tag?: string;
 }) {
+  const pillLabel = tag ?? STAT_TAG[tone];
   return (
     <motion.div
-      whileHover={{ y: -4 }}
       transition={{ type: 'spring', stiffness: 320, damping: 24 }}
       data-tone={tone}
       className={cn(
-        'card card-glass-archetype sb-stat-3d group relative flex min-w-0 items-start gap-3.5 overflow-hidden rounded-2xl p-4 sm:p-5',
+        'card card-glass-archetype sb-stat-3d sb-bento-stat group relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl p-4 sm:p-5',
         featured && 'sb-stat-featured',
       )}
     >
-      <span className="sb-stat-top-beam" aria-hidden />
       <span className="sb-stat-corner-glow" aria-hidden />
       {icon && (
         <span className="sb-stat-watermark" aria-hidden>
           {icon}
         </span>
       )}
-      {icon && (
-        <div
-          data-tone={tone}
-          className="sb-icon-cube-3d relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px]"
-        >
-          {icon}
-        </div>
-      )}
-      <div className="relative z-10 min-w-0 flex-1">
-        <p className="sb-stat-label truncate text-[11px] font-bold uppercase tracking-wider text-slate-500">{label}</p>
-        {loading ? (
-          <Skeleton className="mt-2 h-7 w-24" />
+
+      {/* Top row: 3D Icon Pod + Status Pill + Action Arrow */}
+      <div className="relative z-10 flex items-start justify-between gap-2">
+        {icon ? (
+          <div className="sb-bento-ico" aria-hidden>
+            {icon}
+          </div>
         ) : (
-          <p data-sb="stat-value" className="mt-1 truncate text-2xl font-extrabold tracking-tight text-brand-navy">
+          <span />
+        )}
+        <div className="flex items-center gap-1.5">
+          <span className="sb-bento-pill">
+            <span className="sb-bento-pill-dot" aria-hidden />
+            <span>{pillLabel}</span>
+          </span>
+          <span className="sb-bento-arrow" aria-hidden>
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </span>
+        </div>
+      </div>
+
+      {/* Middle: Bold Value + Uppercase Label */}
+      <div className="relative z-10 mt-3.5 min-w-0">
+        {loading ? (
+          <Skeleton className="h-8 w-24" />
+        ) : (
+          <p
+            data-sb="stat-value"
+            className="truncate text-2xl font-extrabold tracking-tight text-brand-navy sm:text-[26px]"
+          >
             <AnimatedValue value={value} />
           </p>
         )}
-        {sub && !loading && <p className="sb-stat-sub mt-1 truncate text-xs text-slate-500">{sub}</p>}
+        <p className="sb-stat-label mt-1 truncate text-[11px] font-bold uppercase tracking-wider text-slate-500">
+          {label}
+        </p>
+      </div>
+
+      {/* Bottom: Subtext + Live Spark Progress Bar */}
+      <div className="relative z-10 mt-2.5 min-w-0">
+        {sub && !loading ? (
+          <p className="sb-stat-sub truncate text-xs text-slate-500">{sub}</p>
+        ) : (
+          <p className="sb-stat-sub truncate text-xs text-slate-400">Synced live</p>
+        )}
+        <div className="sb-stat-spark" aria-hidden>
+          <span className="sb-stat-spark-fill" />
+        </div>
       </div>
     </motion.div>
   );

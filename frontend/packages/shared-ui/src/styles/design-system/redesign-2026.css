@@ -890,3 +890,322 @@
     background: linear-gradient(135deg, rgba(234, 88, 12, 0.15) 0%, rgba(22, 11, 10, 0.96) 70%) !important;
   }
 }
+
+@media screen {
+  /* ==========================================================================
+     10. SOMBILL 3D BENTO CARDS (INSPIRED BY CAATO GYM OS · SOMBILL BRAND COLORS)
+     Applied to every StatCard, Super Admin Kpi, and Card panel across all 5 apps.
+     ========================================================================== */
+
+  /* Tone variables (SomBill Crimson, Flame Orange, Emerald, Amber-Gold) */
+  .sb-bento-stat[data-tone='orange'] {
+    --sb-stat-color: #ea580c;
+    --sb-stat-rgb: 234, 88, 12;
+    --sb-stat-grad: linear-gradient(135deg, #f97316 0%, #dc2626 100%);
+  }
+  .sb-bento-stat[data-tone='red'] {
+    --sb-stat-color: #dc2626;
+    --sb-stat-rgb: 220, 38, 38;
+    --sb-stat-grad: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+  }
+  .sb-bento-stat[data-tone='green'] {
+    --sb-stat-color: #059669;
+    --sb-stat-rgb: 16, 185, 129;
+    --sb-stat-grad: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  }
+  .sb-bento-stat[data-tone='navy'] {
+    --sb-stat-color: #d97706;
+    --sb-stat-rgb: 245, 158, 11;
+    --sb-stat-grad: linear-gradient(135deg, #fbbf24 0%, #ea580c 100%);
+  }
+
+  /* Bento Card Base */
+  .sb-bento-stat {
+    position: relative !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: space-between !important;
+    overflow: hidden !important;
+    border-radius: 20px !important;
+    transition:
+      transform 0.36s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.36s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.28s ease !important;
+  }
+
+  [data-sb-theme='light'] .sb-bento-stat:not(.sb-stat-featured) {
+    background: linear-gradient(160deg, #ffffff 0%, #fffdfb 62%, rgba(var(--sb-stat-rgb), 0.045) 100%) !important;
+    border: 1px solid rgba(var(--sb-stat-rgb), 0.16) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.96),
+      0 10px 26px -14px rgba(28, 18, 12, 0.14),
+      0 4px 12px -6px rgba(var(--sb-stat-rgb), 0.1) !important;
+  }
+
+  [data-sb-theme='light'] .sb-bento-stat:not(.sb-stat-featured):hover {
+    transform: translateY(-6px) !important;
+    border-color: rgba(var(--sb-stat-rgb), 0.38) !important;
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      0 22px 44px -14px rgba(var(--sb-stat-rgb), 0.22),
+      0 10px 22px -8px rgba(28, 18, 12, 0.08) !important;
+  }
+
+  [data-sb-theme='obsidian'] .sb-bento-stat {
+    background: linear-gradient(160deg, rgba(28, 14, 12, 0.94) 0%, rgba(16, 8, 7, 0.98) 65%, rgba(var(--sb-stat-rgb), 0.09) 100%) !important;
+    border: 1px solid rgba(var(--sb-stat-rgb), 0.24) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.09),
+      0 16px 36px -14px rgba(0, 0, 0, 0.72),
+      0 6px 18px -8px rgba(var(--sb-stat-rgb), 0.16) !important;
+  }
+
+  [data-sb-theme='obsidian'] .sb-bento-stat:hover {
+    transform: translateY(-6px) !important;
+    border-color: rgba(var(--sb-stat-rgb), 0.5) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 24px 48px -14px rgba(var(--sb-stat-rgb), 0.28),
+      0 14px 28px -10px rgba(0, 0, 0, 0.78) !important;
+  }
+
+  /* 1. Light-Sweep Shimmer (::before) */
+  .sb-bento-stat::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -130%;
+    width: 65%;
+    height: 100%;
+    background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.62) 50%, transparent 80%);
+    transform: skewX(-18deg);
+    transition: left 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+    z-index: 4;
+  }
+  [data-sb-theme='obsidian'] .sb-bento-stat::before,
+  .sb-stat-featured::before {
+    background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.14) 50%, transparent 80%);
+  }
+  .sb-bento-stat:hover::before {
+    left: 145%;
+  }
+
+  /* 2. Top Laser Accent Bar (::after) */
+  .sb-bento-stat::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3.5px;
+    background: var(--sb-stat-grad);
+    opacity: 0.92;
+    transition: height 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .sb-bento-stat:hover::after {
+    height: 4.5px;
+    opacity: 1;
+  }
+
+  /* 3. Ambient Corner Glow Orb */
+  .sb-bento-stat .sb-stat-corner-glow {
+    position: absolute !important;
+    top: -36px !important;
+    right: -36px !important;
+    width: 136px !important;
+    height: 136px !important;
+    border-radius: 9999px !important;
+    background: radial-gradient(circle, rgba(var(--sb-stat-rgb), 0.22) 0%, transparent 70%) !important;
+    opacity: 0.72 !important;
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease !important;
+    pointer-events: none !important;
+    z-index: 0 !important;
+  }
+  .sb-bento-stat:hover .sb-stat-corner-glow {
+    transform: scale(1.38) !important;
+    opacity: 1 !important;
+  }
+
+  /* 4. Holographic Background Watermark */
+  .sb-bento-stat .sb-stat-watermark {
+    position: absolute !important;
+    right: 16px !important;
+    bottom: 14px !important;
+    color: var(--sb-stat-color) !important;
+    opacity: 0.065 !important;
+    transform: scale(2.8) rotate(-14deg) !important;
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.35s ease !important;
+    pointer-events: none !important;
+    z-index: 0 !important;
+  }
+  .sb-bento-stat:hover .sb-stat-watermark {
+    opacity: 0.145 !important;
+    transform: scale(3.15) rotate(-4deg) !important;
+  }
+
+  /* 5. 3D Glowing Icon Pod (soft tint -> full gradient + tilt on hover!) */
+  .sb-bento-ico {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: rgba(var(--sb-stat-rgb), 0.11);
+    color: var(--sb-stat-color);
+    border: 1px solid rgba(var(--sb-stat-rgb), 0.2);
+    box-shadow:
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.72),
+      inset 0 -2px 0 rgba(var(--sb-stat-rgb), 0.14),
+      0 6px 14px -6px rgba(var(--sb-stat-rgb), 0.24);
+    transition:
+      transform 0.38s cubic-bezier(0.16, 1, 0.3, 1),
+      background 0.28s ease,
+      color 0.25s ease,
+      box-shadow 0.32s ease,
+      border-color 0.28s ease;
+  }
+  .sb-stat-featured .sb-bento-ico,
+  [data-sb-theme='obsidian'] .sb-bento-ico {
+    background: rgba(var(--sb-stat-rgb), 0.2);
+    color: #ffffff;
+    border-color: rgba(var(--sb-stat-rgb), 0.35);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      0 8px 18px -6px rgba(var(--sb-stat-rgb), 0.4);
+  }
+  .sb-bento-stat:hover .sb-bento-ico {
+    background: var(--sb-stat-grad);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.32);
+    transform: scale(1.1) rotate(-6deg);
+    box-shadow:
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.45),
+      inset 0 -3px 0 rgba(0, 0, 0, 0.22),
+      0 14px 26px -6px rgba(var(--sb-stat-rgb), 0.55);
+  }
+
+  /* 6. Status Pill + Action Arrow */
+  .sb-bento-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 9999px;
+    background: rgba(var(--sb-stat-rgb), 0.1);
+    border: 1px solid rgba(var(--sb-stat-rgb), 0.2);
+    color: var(--sb-stat-color);
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .sb-stat-featured .sb-bento-pill,
+  [data-sb-theme='obsidian'] .sb-bento-pill {
+    background: rgba(var(--sb-stat-rgb), 0.18);
+    border-color: rgba(var(--sb-stat-rgb), 0.35);
+    color: #fed7aa;
+  }
+  .sb-bento-pill-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 9999px;
+    background: var(--sb-stat-color);
+    box-shadow: 0 0 6px rgba(var(--sb-stat-rgb), 0.85);
+  }
+  .sb-stat-featured .sb-bento-pill-dot,
+  [data-sb-theme='obsidian'] .sb-bento-pill-dot {
+    background: #fb923c;
+  }
+
+  .sb-bento-arrow {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(120, 88, 64, 0.15);
+    background: rgba(255, 255, 255, 0.72);
+    color: #64748b;
+    transition:
+      background 0.28s ease,
+      color 0.25s ease,
+      border-color 0.28s ease,
+      transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .sb-stat-featured .sb-bento-arrow,
+  [data-sb-theme='obsidian'] .sb-bento-arrow {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.14);
+    color: rgba(255, 255, 255, 0.7);
+  }
+  .sb-bento-stat:hover .sb-bento-arrow {
+    background: var(--sb-stat-grad);
+    border-color: transparent;
+    color: #ffffff;
+    box-shadow: 0 6px 14px -4px rgba(var(--sb-stat-rgb), 0.52);
+  }
+  .sb-bento-stat:hover .sb-bento-arrow svg {
+    transform: translate(1.5px, -1.5px) scale(1.08);
+  }
+
+  /* 7. Live Spark Progress Bar (68% -> 100% on hover) */
+  .sb-stat-spark {
+    height: 4px;
+    width: 100%;
+    border-radius: 9999px;
+    background: rgba(var(--sb-stat-rgb), 0.13);
+    overflow: hidden;
+    margin-top: 10px;
+  }
+  .sb-stat-featured .sb-stat-spark,
+  [data-sb-theme='obsidian'] .sb-stat-spark {
+    background: rgba(255, 255, 255, 0.12);
+  }
+  .sb-stat-spark-fill {
+    display: block;
+    height: 100%;
+    width: 68%;
+    border-radius: 9999px;
+    background: var(--sb-stat-grad);
+    transition: width 0.52s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .sb-bento-stat:hover .sb-stat-spark-fill {
+    width: 100%;
+  }
+
+  /* 8. 3D Bento Panels (.card) — Top Subtle Laser Strip + Deep Bento Shadow */
+  .card.sb-bento-panel {
+    position: relative;
+    overflow: hidden;
+  }
+  .card.sb-bento-panel::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2.5px;
+    background: linear-gradient(90deg, #dc2626 0%, #f97316 55%, #fbbf24 100%);
+    opacity: 0.65;
+    transition: opacity 0.28s ease, height 0.28s ease;
+    pointer-events: none;
+  }
+  .card.sb-bento-panel:hover::after {
+    opacity: 1;
+    height: 3.5px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sb-bento-stat::before {
+      display: none;
+    }
+  }
+}

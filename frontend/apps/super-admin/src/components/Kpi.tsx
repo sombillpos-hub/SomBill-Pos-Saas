@@ -33,36 +33,48 @@ export function Kpi({ label, value, sub, icon, tone = 'orange', trend, loading, 
   return (
     <motion.div
       className={cn(
-        'sa-kpi sb-stat-3d card card-glass-archetype relative overflow-hidden',
+        'sa-kpi sb-stat-3d sb-bento-stat card card-glass-archetype group relative flex flex-col justify-between overflow-hidden rounded-2xl p-4 sm:p-5',
         isFeatured && 'sb-stat-featured',
       )}
       data-tone={cubeTone}
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      whileHover={{ y: -3 }}
       transition={{ delay: index * 0.04, duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
     >
-      <span className="sb-stat-top-beam" aria-hidden />
       <span className="sb-stat-corner-glow" aria-hidden />
       <span className="sb-stat-watermark" aria-hidden>
         {icon}
       </span>
-      <div
-        className="sb-icon-cube-3d relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
-        data-tone={cubeTone}
-        aria-hidden
-      >
-        {icon}
+
+      <div className="relative z-10 flex items-start justify-between gap-2">
+        <div className="sb-bento-ico" aria-hidden>
+          {icon}
+        </div>
+        <div className="flex items-center gap-1.5">
+          <span className="sb-bento-pill">
+            <span className="sb-bento-pill-dot" aria-hidden />
+            <span>HQ Live</span>
+          </span>
+          <span className="sb-bento-arrow" aria-hidden>
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </span>
+        </div>
       </div>
-      <div className="relative z-10 min-w-0 flex-1">
-        <p className="sa-kpi-label sb-stat-label">{label}</p>
+
+      <div className="relative z-10 mt-3.5 min-w-0">
         {loading ? (
-          <Skeleton className="mt-2 h-7 w-28" />
+          <Skeleton className="h-8 w-28" />
         ) : (
-          <p className="sa-kpi-value" data-sb="stat-value">
+          <p className="sa-kpi-value text-2xl font-extrabold tracking-tight" data-sb="stat-value">
             <AnimatedValue value={value} />
           </p>
         )}
+        <p className="sa-kpi-label sb-stat-label mt-1 truncate text-[11px] font-bold uppercase tracking-wider">
+          {label}
+        </p>
+      </div>
+
+      <div className="relative z-10 mt-2.5 min-w-0">
         <div className="sa-kpi-sub sb-stat-sub">
           {trend !== undefined && trend !== null && !loading && (
             <span className={cn('sa-trend', trend >= 0 ? 'up' : 'down')}>
@@ -75,6 +87,9 @@ export function Kpi({ label, value, sub, icon, tone = 'orange', trend, loading, 
             </span>
           )}
           {sub && !loading && <span className="truncate">{sub}</span>}
+        </div>
+        <div className="sb-stat-spark" aria-hidden>
+          <span className="sb-stat-spark-fill" />
         </div>
       </div>
     </motion.div>
