@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Ban, PackageCheck, Pencil, Printer, Send, Wallet } from 'lucide-react';
+import { ArrowLeft, Ban, MessageCircle, PackageCheck, Pencil, Printer, Send, Wallet } from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useStaffDirectory } from '@sombill/shared-hooks/useStaffDirectory';
@@ -111,6 +111,29 @@ export default function PurchaseOrderDetailPage() {
             <Button variant="secondary" icon={<Printer className="h-4 w-4" />} onClick={() => window.print()}>
               Print
             </Button>
+            {lines.length > 0 && (
+              <Button
+                variant="secondary"
+                icon={<MessageCircle className="h-4 w-4" />}
+                onClick={() => {
+                  const itemLines = lines
+                    .map(
+                      (l) =>
+                        `• ${itemOf(l.inventory_item_id)?.name ?? 'Item'}: ${formatQty(l.quantity_ordered)} ${itemOf(l.inventory_item_id)?.unit ?? ''} @ ${money(l.unit_cost)}`,
+                    )
+                    .join('\n');
+                  const totalVal = lines.reduce((s, l) => s + Number(l.line_total || 0), 0);
+                  const text = `Purchase Order PO-${po.po_number} from ${r.name}\nSupplier: ${supplier?.name ?? '—'}\n\n${itemLines}\n\nTotal: ${money(totalVal)}`;
+                  const digits = (supplier?.phone ?? '').replace(/\D/g, '');
+                  const url = digits
+                    ? `https://wa.me/${digits}?text=${encodeURIComponent(text)}`
+                    : `https://wa.me/?text=${encodeURIComponent(text)}`;
+                  window.open(url, '_blank', 'noopener,noreferrer');
+                }}
+              >
+                Send WhatsApp
+              </Button>
+            )}
             {po.status === 'draft' && (
               <Button variant="secondary" icon={<Pencil className="h-4 w-4" />} onClick={() => setEditing(true)}>
                 Edit

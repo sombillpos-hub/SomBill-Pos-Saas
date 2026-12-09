@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Bell, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Radio, Wifi, WifiOff, X } from 'lucide-react';
+import { Bell, Lock, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Radio, Unlock, Wifi, WifiOff, X } from 'lucide-react';
 import { cn } from '@sombill/shared-utils/cn';
 import { useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
@@ -84,6 +84,9 @@ export function PosShell({
   const compact = collapsed || (!wide && compactPaths.some((p) => location.pathname.startsWith(p)));
   const [confirmLogout, setConfirmLogout] = useState(false);
   const [pingOpen, setPingOpen] = useState(false);
+  const [locked, setLocked] = useState(false);
+  const [pinInput, setPinInput] = useState('');
+  const [pinError, setPinError] = useState(false);
   useEffect(() => {
     setMobileOpen(false);
   }, [location.pathname]);
@@ -251,6 +254,20 @@ export function PosShell({
           >
             <button
               type="button"
+              onClick={() => {
+                setPinInput('');
+                setPinError(false);
+                setLocked(true);
+              }}
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-300/60 bg-white/10 px-3 text-xs font-bold transition hover:border-brand-orange hover:text-brand-orange"
+              title="Lock POS terminal with 4-digit PIN (default: 1234)"
+              aria-label="Lock terminal"
+            >
+              <Lock className="h-3.5 w-3.5" aria-hidden />
+              <span className="hidden md:inline">Lock</span>
+            </button>
+            <button
+              type="button"
               onClick={() => setPingOpen(true)}
               className="inline-flex h-9 items-center gap-1.5 rounded-full border border-orange-500/30 bg-orange-500/10 px-3 text-xs font-bold text-brand-orange transition hover:bg-orange-500/20"
               title="Send live alert to Waiters, Cashiers, Kitchen, or Manager"
@@ -285,6 +302,59 @@ export function PosShell({
           onClose={() => setConfirmLogout(false)}
         />
         <TeamPingModal open={pingOpen} onClose={() => setPingOpen(false)} restaurantId={r.id} />
+        {locked && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Terminal locked"
+            className="fixed inset-0 z-[120] flex items-center justify-center bg-[#0c0407]/90 p-6 backdrop-blur-xl"
+          >
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const expectedPin = localStorage.getItem(`sombill.pos.pin.${r.id}`) || '1234';
+                if (pinInput.trim() === expectedPin) {
+                  setLocked(false);
+                  setPinInput('');
+                  setPinError(false);
+                } else {
+                  setPinError(true);
+                  setPinInput('');
+                }
+              }}
+              className="w-full max-w-xs rounded-3xl border border-orange-500/30 bg-[#16070c] p-6 text-center text-white shadow-2xl"
+            >
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#dc2626] to-[#f97316]">
+                <Lock className="h-6 w-6 text-white" aria-hidden />
+              </div>
+              <h2 className="text-lg font-extrabold">{r.name} · Locked</h2>
+              <p className="mt-1 text-xs text-slate-400">
+                Enter 4-digit staff PIN to resume ({profile?.full_name ?? appLabel}). Default: 1234
+              </p>
+              <input
+                type="password"
+                inputMode="numeric"
+                maxLength={6}
+                autoFocus
+                aria-label="Staff PIN"
+                value={pinInput}
+                onChange={(e) => {
+                  setPinInput(e.target.value.replace(/\D/g, ''));
+                  setPinError(false);
+                }}
+                placeholder="••••"
+                className="mt-4 h-12 w-full rounded-xl border border-white/15 bg-black/40 text-center font-mono text-xl tracking-[0.4em] text-white focus:border-brand-orange focus:outline-none"
+              />
+              {pinError && <p className="mt-2 text-xs font-bold text-red-400">Incorrect PIN. Try again.</p>}
+              <button
+                type="submit"
+                className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#dc2626] to-[#f97316] text-sm font-bold text-white shadow-lg"
+              >
+                <Unlock className="h-4 w-4" aria-hidden /> Unlock Terminal
+              </button>
+            </form>
+          </div>
+        )}
       </div>
     );
   }
