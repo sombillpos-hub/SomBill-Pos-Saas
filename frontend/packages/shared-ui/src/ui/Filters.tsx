@@ -121,7 +121,7 @@ export function Tabs<T extends string>({
   return (
     <div
       role="tablist"
-      className="no-print no-scrollbar flex flex-wrap items-center gap-1.5 border-b border-slate-100 py-2.5 dark:border-white/10"
+      className="sb-tab-list no-print no-scrollbar flex flex-wrap items-center gap-2 border-b border-slate-100 py-3 dark:border-white/10"
     >
       {tabs.map((t) => {
         const active = value === t.id;
@@ -131,25 +131,14 @@ export function Tabs<T extends string>({
             role="tab"
             type="button"
             aria-selected={active}
+            data-active={active}
             onClick={() => onChange(t.id)}
-            className={cn(
-              'inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition-all duration-200',
-              active
-                ? 'bg-gradient-to-r from-[#dc2626] via-[#ea580c] to-[#f97316] text-white shadow-md shadow-orange-500/25'
-                : 'border border-slate-200/90 bg-white text-slate-600 shadow-2xs hover:-translate-y-0.5 hover:border-orange-300 hover:text-slate-900 dark:border-white/10 dark:bg-white/[0.04] dark:text-slate-300 dark:hover:border-orange-500/40 dark:hover:text-white',
-            )}
+            className="sb-tab inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition-all duration-200"
           >
             {t.icon}
             <span>{t.label}</span>
             {t.count !== undefined && (
-              <span
-                className={cn(
-                  'rounded-full px-2 py-0.5 font-mono text-[10.5px] font-extrabold tabular-nums',
-                  active
-                    ? 'bg-white/20 text-white'
-                    : 'bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300',
-                )}
-              >
+              <span className="sb-tab-count rounded-full px-2 py-0.5 font-mono text-[10.5px] font-extrabold tabular-nums">
                 {t.count}
               </span>
             )}

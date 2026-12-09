@@ -1560,3 +1560,58 @@
       0 22px 42px -14px rgba(220, 38, 38, 0.3) !important;
   }
 }
+
+@media screen {
+  /* ==========================================================================
+     14. HIGH-CONTRAST 3D PILL TABS (LIGHT & DARK MODE)
+     ========================================================================== */
+  [data-sb-theme='light'] .sb-tab[data-active='false'] {
+    background: #ffffff !important;
+    color: #1e293b !important;
+    border: 1px solid rgba(120, 88, 64, 0.16) !important;
+    box-shadow: 0 2px 6px -2px rgba(28, 18, 12, 0.06) !important;
+  }
+  [data-sb-theme='light'] .sb-tab[data-active='false']:hover {
+    background: #fff7ed !important;
+    color: #c2410c !important;
+    border-color: rgba(234, 88, 12, 0.45) !important;
+    transform: translateY(-1px);
+  }
+  [data-sb-theme='light'] .sb-tab[data-active='false'] .sb-tab-count {
+    background: #f1f5f9 !important;
+    color: #334155 !important;
+  }
+  [data-sb-theme='light'] .sb-tab[data-active='false']:hover .sb-tab-count {
+    background: rgba(234, 88, 12, 0.14) !important;
+    color: #c2410c !important;
+  }
+
+  [data-sb-theme='obsidian'] .sb-tab[data-active='false'] {
+    background: rgba(255, 255, 255, 0.06) !important;
+    color: #e2e8f0 !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  }
+  [data-sb-theme='obsidian'] .sb-tab[data-active='false']:hover {
+    background: rgba(249, 115, 22, 0.18) !important;
+    color: #ffffff !important;
+    border-color: rgba(249, 115, 22, 0.48) !important;
+    transform: translateY(-1px);
+  }
+  [data-sb-theme='obsidian'] .sb-tab[data-active='false'] .sb-tab-count {
+    background: rgba(255, 255, 255, 0.12) !important;
+    color: #f8fafc !important;
+  }
+
+  .sb-tab[data-active='true'],
+  [data-sb-theme='light'] .sb-tab[data-active='true'],
+  [data-sb-theme='obsidian'] .sb-tab[data-active='true'] {
+    background: linear-gradient(135deg, #dc2626 0%, #ea580c 52%, #f97316 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    box-shadow: 0 8px 20px -6px rgba(234, 88, 12, 0.55) !important;
+  }
+  .sb-tab[data-active='true'] .sb-tab-count {
+    background: rgba(255, 255, 255, 0.24) !important;
+    color: #ffffff !important;
+  }
+}
