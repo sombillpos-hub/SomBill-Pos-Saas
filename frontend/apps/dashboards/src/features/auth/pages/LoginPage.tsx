@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { z } from 'zod';
-import { AlertTriangle, ArrowLeft, ArrowRight, Eye, EyeOff, Lock, Mail } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowRight, Check, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { roleHome, useAuth } from '@sombill/shared-hooks/AuthContext';
 import { loginSchema } from '@sombill/shared-types/schemas';
 import { supabase, supabaseConfigured, friendlyError } from '@sombill/api-client/supabase';
@@ -21,6 +21,31 @@ type LoginForm = z.input<typeof loginSchema>;
 type View = 'signin' | 'email' | 'otp' | 'new';
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+function ResetStepper({ step }: { step: 1 | 2 | 3 }) {
+  const steps = [
+    { n: 1 as const, label: 'Email' },
+    { n: 2 as const, label: 'Code' },
+    { n: 3 as const, label: 'New password' },
+  ];
+  return (
+    <ol className="au-stepper" aria-label="Password reset progress">
+      {steps.map((s, idx) => {
+        const done = step > s.n;
+        const active = step === s.n;
+        return (
+          <li key={s.n} className="au-step-item" data-state={done ? 'done' : active ? 'active' : 'pending'}>
+            <span className="au-step-num" aria-hidden>
+              {done ? <Check className="h-3 w-3" /> : s.n}
+            </span>
+            <span className="au-step-label">{s.label}</span>
+            {idx < steps.length - 1 && <span className="au-step-line" aria-hidden />}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
 
 /** Counts down once per second after `start()`. */
 function useCountdown() {
@@ -209,6 +234,10 @@ export function LoginPage() {
         <motion.div key={view} className="au-view" {...slide}>
           {view === 'signin' && (
             <>
+              <div className="au-secure-pill">
+                <span className="au-secure-dot" aria-hidden />
+                <span>SECURE STAFF SIGN-IN</span>
+              </div>
               <h1 className="au-title">{t('welcome')}</h1>
               <p className="au-sub">{t('subtitle')}</p>
               {!supabaseConfigured && (
@@ -377,6 +406,7 @@ export function LoginPage() {
 
           {view === 'email' && (
             <>
+              <ResetStepper step={1} />
               <h1 className="au-title">{t('forgotTitle')}</h1>
               <p className="au-sub">{t('forgotSub')}</p>
               <form
@@ -419,6 +449,7 @@ export function LoginPage() {
 
           {view === 'otp' && (
             <>
+              <ResetStepper step={2} />
               <h1 className="au-title">{t('codeTitle')}</h1>
               <p className="au-sub">{t('codeSub', { email: resetEmail.trim() })}</p>
               {notice && (
@@ -455,7 +486,10 @@ export function LoginPage() {
                 </button>
                 <p className="au-resend">
                   {left > 0 ? (
-                    <span>{t('resendIn', { time: mmss(left) })}</span>
+                    <span className="au-resend-wait">
+                      <span className="au-resend-ring" aria-hidden />
+                      {t('resendIn', { time: mmss(left) })}
+                    </span>
                   ) : (
                     <button type="button" className="au-link" onClick={() => void sendCode()} disabled={sending}>
                       {t('resend')}
@@ -468,6 +502,7 @@ export function LoginPage() {
 
           {view === 'new' && (
             <>
+              <ResetStepper step={3} />
               <h1 className="au-title">{t('newTitle')}</h1>
               <p className="au-sub">{t('newSub')}</p>
               <NewPasswordForm auth={auth} onSaved={finishNewPassword} />
