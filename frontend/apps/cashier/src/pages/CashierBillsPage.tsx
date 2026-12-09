@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { CheckCircle2, CreditCard, Hourglass, Printer, Receipt } from 'lucide-react';
+import { CheckCircle2, CreditCard, Download, Hourglass, Printer, Receipt } from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
@@ -9,6 +9,7 @@ import { fetchAll, supabase, unwrap } from '@sombill/api-client/supabase';
 import { presetRange, rangeToIso, type DateRange } from '@sombill/shared-utils/dates';
 import { fetchTables } from '@sombill/api-client/queries';
 import { formatMoney } from '@sombill/shared-utils/format';
+import { downloadCsv } from '@sombill/shared-utils/csv';
 import { revealIfStacked } from '@sombill/shared-hooks/useMediaQuery';
 import { cn } from '@sombill/shared-utils/cn';
 import type { Customer, Order, Payment } from '@sombill/shared-types/types';
@@ -116,6 +117,27 @@ export default function CashierBillsPage() {
         eyebrow="Point of Sale · Billing"
         title="Bills"
         description="Balances are calculated from recorded payments."
+        actions={
+          <Button
+            variant="secondary"
+            icon={<Download className="h-4 w-4" />}
+            disabled={!list.length}
+            onClick={() =>
+              downloadCsv(
+                `cashier-bills-${range.from}`,
+                ['Order #', 'Table', 'Total', 'Payment Status'],
+                list.map((o) => [
+                  `#${o.order_number}`,
+                  tableNo(o.table_id) ? `Table ${tableNo(o.table_id)}` : 'Takeaway',
+                  formatMoney(o.total, r.currency),
+                  o.payment_status,
+                ]),
+              )
+            }
+          >
+            Export CSV
+          </Button>
+        }
       />
       <div className="mb-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
         <StatCard

@@ -8,6 +8,7 @@ import { fetchAll, supabase, unwrap, friendlyError } from '@sombill/api-client/s
 import { presetRange, rangeToIso, type DateRange } from '@sombill/shared-utils/dates';
 import { fetchTables } from '@sombill/api-client/queries';
 import { formatDateTime, formatMoney } from '@sombill/shared-utils/format';
+import { downloadCsv } from '@sombill/shared-utils/csv';
 import { cn } from '@sombill/shared-utils/cn';
 import type { Order, Payment, ReceiptRecord } from '@sombill/shared-types/types';
 import { Badge, Card, EmptyState, ErrorState, PageHeader, Skeleton } from '@sombill/shared-ui/ui/Feedback';
@@ -84,13 +85,38 @@ export default function ReceiptsPage() {
         title="Receipts"
         description="Direct hardware thermal printing (USB, Serial, Bluetooth, LAN) and system driver receipts. Reprints are counted and marked."
         actions={
-          <Button
-            variant="secondary"
-            icon={<Settings2 className="h-4 w-4" />}
-            onClick={() => setPrinterModalOpen(true)}
-          >
-            {printer.deviceName ? `Printer: ${printer.deviceName}` : 'Connect Thermal Printer'}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant="secondary"
+              icon={<Download className="h-4 w-4" />}
+              disabled={!list.length}
+              onClick={() =>
+                downloadCsv(
+                  `receipts-${range.from}`,
+                  ['Order #', 'Receipt #', 'Table / Type', 'Total', 'Date'],
+                  list.map((o) => {
+                    const rc = q.data?.receipts.get(o.id);
+                    return [
+                      `#${o.order_number}`,
+                      rc ? `#${rc.receipt_number}` : 'Not issued',
+                      o.table_id ? `Table ${q.data?.tables.get(o.table_id) ?? ''}` : o.order_type,
+                      formatMoney(o.total, r.currency),
+                      formatDateTime(o.created_at, r.timezone),
+                    ];
+                  }),
+                )
+              }
+            >
+              Export CSV
+            </Button>
+            <Button
+              variant="secondary"
+              icon={<Settings2 className="h-4 w-4" />}
+              onClick={() => setPrinterModalOpen(true)}
+            >
+              {printer.deviceName ? `Printer: ${printer.deviceName}` : 'Connect Thermal Printer'}
+            </Button>
+          </div>
         }
       />
       {q.error ? (
