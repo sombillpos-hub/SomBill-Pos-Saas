@@ -28,6 +28,39 @@ const STYLE: Record<TableStatus, string> = {
 };
 const WAITER_STATUSES: TableStatus[] = ['available', 'occupied', 'bill_requested', 'payment_pending'];
 
+const TABLE_ACCENT: Record<TableStatus, { bar: string; badge: string; pill: string; dot: string }> = {
+  available: {
+    bar: 'from-emerald-400 to-emerald-600',
+    badge: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/25',
+    pill: 'bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30',
+    dot: 'bg-emerald-500',
+  },
+  occupied: {
+    bar: 'from-red-500 to-orange-500',
+    badge: 'bg-gradient-to-br from-[#dc2626] to-[#f97316] text-white border-transparent shadow-sm',
+    pill: 'bg-red-50 text-red-700 border-red-200/80 dark:bg-red-500/15 dark:text-red-300 dark:border-red-500/30',
+    dot: 'bg-red-500',
+  },
+  bill_requested: {
+    bar: 'from-amber-400 to-orange-500',
+    badge: 'bg-gradient-to-br from-amber-500 to-orange-500 text-white border-transparent shadow-sm',
+    pill: 'bg-amber-50 text-amber-800 border-amber-300/80 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30',
+    dot: 'bg-amber-500',
+  },
+  payment_pending: {
+    bar: 'from-rose-500 to-red-600',
+    badge: 'bg-gradient-to-br from-rose-500 to-red-600 text-white border-transparent shadow-sm',
+    pill: 'bg-rose-50 text-rose-700 border-rose-200/80 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30',
+    dot: 'bg-rose-500',
+  },
+  cleaning: {
+    bar: 'from-sky-400 to-cyan-500',
+    badge: 'bg-sky-500/12 text-sky-700 dark:text-sky-300 border-sky-500/25',
+    pill: 'bg-sky-50 text-sky-700 border-sky-200/80 dark:bg-sky-500/15 dark:text-sky-300 dark:border-sky-500/30',
+    dot: 'bg-sky-500',
+  },
+};
+
 export default function WaiterTablesPage() {
   const r = useRestaurant();
   const { session, role } = useAuth();
@@ -184,12 +217,13 @@ export default function WaiterTablesPage() {
       ) : (
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
           <div
-            className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 2xl:grid-cols-5"
+            className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4"
             role="list"
             aria-label="Tables"
           >
             {tables.map((t) => {
               const mine = t.waiter_id === uid;
+              const acc = TABLE_ACCENT[t.status];
               return (
                 <button
                   key={t.id}
@@ -206,37 +240,79 @@ export default function WaiterTablesPage() {
                   aria-pressed={selectedId === t.id}
                   aria-label={`Table ${t.table_number}, ${TABLE_STATUS_LABEL[t.status]}`}
                   className={cn(
-                    'flex min-h-[120px] flex-col justify-between rounded-xl border-2 p-3 text-left transition-shadow',
-                    STYLE[t.status],
-                    t.shape === 'round' && 'rounded-[1.75rem]',
-                    selectedId === t.id && 'ring-4 ring-brand-orange/40',
+                    'group relative flex min-h-[148px] flex-col justify-between overflow-hidden rounded-[20px] text-left',
+                    selectedId === t.id && 'ring-2 ring-brand-orange ring-offset-2',
                   )}
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p data-sb="table-no" className="text-2xl font-bold leading-none text-brand-navy">
-                        {t.table_number}
-                      </p>
-                      <p className="truncate text-xs text-slate-500">{t.name ?? t.section}</p>
+                  {/* Top 3D laser status bar */}
+                  <span
+                    className={cn('pointer-events-none absolute inset-x-0 top-0 h-[3.5px] bg-gradient-to-r', acc.bar)}
+                    aria-hidden
+                  />
+
+                  {/* Top Row: Table Badge + Section & Seats */}
+                  <div className="flex w-full items-center justify-between gap-2 pt-0.5">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span
+                        data-sb="table-no"
+                        className={cn(
+                          'inline-flex h-8 min-w-[34px] items-center justify-center rounded-xl border px-2 font-mono text-sm font-extrabold transition-transform duration-300 group-hover:scale-105',
+                          acc.badge,
+                        )}
+                      >
+                        T{t.table_number}
+                      </span>
+                      <span className="truncate text-xs font-semibold text-slate-500 dark:text-slate-400">
+                        {t.section}
+                      </span>
                     </div>
-                    <span className="inline-flex items-center gap-0.5 text-xs text-slate-500">
-                      <Users className="h-3.5 w-3.5" />
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-slate-100/90 px-2 py-0.5 font-mono text-[11px] font-bold text-slate-600 dark:bg-white/10 dark:text-slate-300">
+                      <Users className="h-3 w-3" aria-hidden />
                       {t.capacity}
                     </span>
                   </div>
+
+                  {/* Middle: Clean Balance / Ready Status */}
                   {t.order_id ? (
-                    <div className="mt-2 text-xs">
-                      <p className="font-semibold" data-sb="table-timer">
-                        #{t.order_number} · {formatDuration(t.order_started_at)}
-                      </p>
-                      <p className="truncate text-slate-600">{mine ? 'You' : staff.nameOf(t.waiter_id)}</p>
-                      <p data-sb="table-total" className="font-semibold tabular-nums text-brand-red">
+                    <div className="my-2.5 min-w-0">
+                      <p
+                        data-sb="table-total"
+                        className="font-mono text-lg font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-white"
+                      >
                         {formatMoney(t.balance, r.currency)}
+                      </p>
+                      <p className="mt-0.5 truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                        <span data-sb="table-timer" className="font-mono font-semibold text-slate-700 dark:text-slate-200">
+                          #{t.order_number}
+                        </span>
+                        {' · '}
+                        {formatDuration(t.order_started_at)}
+                        {' · '}
+                        <span className={mine ? 'font-bold text-brand-orange' : undefined}>
+                          {mine ? 'You' : staff.nameOf(t.waiter_id)}
+                        </span>
                       </p>
                     </div>
                   ) : (
-                    <p className="mt-2 text-xs font-semibold text-emerald-700">{TABLE_STATUS_LABEL[t.status]}</p>
+                    <div className="my-2.5">
+                      <p className="text-xs font-medium text-slate-400 dark:text-slate-500">
+                        {t.status === 'cleaning' ? 'Needs table reset' : 'Ready for guests'}
+                      </p>
+                    </div>
                   )}
+
+                  {/* Bottom: Uniform Status Pill */}
+                  <div className="flex w-full items-center justify-between gap-2">
+                    <span
+                      className={cn(
+                        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10.5px] font-extrabold uppercase tracking-wider',
+                        acc.pill,
+                      )}
+                    >
+                      <span className={cn('h-1.5 w-1.5 rounded-full', acc.dot)} aria-hidden />
+                      {TABLE_STATUS_LABEL[t.status]}
+                    </span>
+                  </div>
                 </button>
               );
             })}
@@ -248,7 +324,11 @@ export default function WaiterTablesPage() {
               className="h-fit xl:sticky xl:top-20"
             >
               {!selected ? (
-                <p className="text-sm text-slate-500">Tap a table to see its details and actions.</p>
+                <EmptyState
+                  icon={<LayoutGrid className="h-6 w-6" />}
+                  title="Select a table"
+                  message="Tap any table on the floor to view order details, request a bill, or start a new ticket."
+                />
               ) : (
                 <div className="space-y-4">
                   <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-sm">

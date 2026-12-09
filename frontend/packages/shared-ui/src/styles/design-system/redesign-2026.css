@@ -1503,3 +1503,60 @@
     gap: 10px;
   }
 }
+
+@media screen {
+  /* ==========================================================================
+     13. 3D BENTO FLOOR TABLE TILES (WAITER & POS)
+     ========================================================================== */
+  [data-sb-theme] .pos-root [data-sb='table-card'] {
+    position: relative !important;
+    overflow: hidden !important;
+    padding: 14px 16px !important;
+    border-radius: 20px !important;
+    animation: none !important;
+    transition:
+      transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.25s ease !important;
+  }
+
+  /* Remove legacy yellow bottom ::after strip from pos.css */
+  .pos-root [data-sb='table-card'][data-state='bill_requested']::after {
+    display: none !important;
+    content: none !important;
+  }
+
+  [data-sb-theme='light'] .pos-root [data-sb='table-card'] {
+    background: linear-gradient(165deg, #ffffff 0%, #fefcfa 100%) !important;
+    border: 1px solid rgba(120, 88, 64, 0.14) !important;
+    border-bottom: 2px solid rgba(120, 88, 64, 0.2) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.96),
+      0 10px 24px -14px rgba(28, 18, 12, 0.14) !important;
+  }
+
+  [data-sb-theme='light'] .pos-root [data-sb='table-card']:hover {
+    transform: translateY(-5px) !important;
+    border-color: rgba(234, 88, 12, 0.38) !important;
+    box-shadow:
+      inset 0 1px 0 #ffffff,
+      0 20px 36px -14px rgba(234, 88, 12, 0.22) !important;
+  }
+
+  [data-sb-theme='obsidian'] .pos-root [data-sb='table-card'] {
+    background: linear-gradient(165deg, rgba(28, 14, 12, 0.94) 0%, rgba(16, 8, 7, 0.98) 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    border-bottom: 2px solid rgba(0, 0, 0, 0.65) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.09),
+      0 14px 30px -12px rgba(0, 0, 0, 0.72) !important;
+  }
+
+  [data-sb-theme='obsidian'] .pos-root [data-sb='table-card']:hover {
+    transform: translateY(-5px) !important;
+    border-color: rgba(249, 115, 22, 0.45) !important;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 22px 42px -14px rgba(220, 38, 38, 0.3) !important;
+  }
+}
