@@ -219,23 +219,29 @@ export default function SettingsPage() {
                 </div>
 
                 <div className="space-y-6 xl:col-span-4">
-                  <Card title="Live Branch Identity">
-                    <div className="flex items-center gap-3.5">
-                      <img
-                        src={logo || '/branding/sombill-logo.png'}
-                        alt={watch('name') || r.name}
-                        className="h-14 w-14 rounded-2xl border border-slate-200/80 object-cover shadow-md dark:border-white/10"
-                      />
-                      <div className="min-w-0">
-                        <p className="truncate text-base font-extrabold text-brand-text">
-                          {watch('name') || r.name}
-                        </p>
-                        <p className="truncate text-xs text-slate-500">
-                          {watch('address') || 'Add branch address'}
-                        </p>
+                  <Card bodyClassName="p-0 overflow-hidden">
+                    <div className="bg-gradient-to-br from-[#dc2626] via-[#ea580c] to-[#f97316] p-5 text-white">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/80">
+                        Live Branch Identity
+                      </p>
+                      <div className="mt-3 flex items-center gap-3.5">
+                        <img
+                          src={logo || '/branding/sombill-logo.jpg'}
+                          alt={watch('name') || r.name}
+                          className="h-14 w-14 rounded-2xl border-2 border-white/30 object-cover shadow-lg"
+                        />
+                        <div className="min-w-0">
+                          <p className="truncate text-lg font-extrabold tracking-tight text-white">
+                            {watch('name') || r.name}
+                          </p>
+                          <p className="truncate text-xs text-white/80">
+                            {watch('address') || 'Add branch address'}
+                          </p>
+                        </div>
                       </div>
                     </div>
-                    <div className="mt-4 space-y-2.5 rounded-xl border border-slate-200/70 bg-slate-50/70 p-3.5 text-xs dark:border-white/10 dark:bg-white/[0.03]">
+                    <div className="p-5">
+                      <div className="space-y-2.5 rounded-xl border border-slate-200/70 bg-slate-50/70 p-3.5 text-xs dark:border-white/10 dark:bg-white/[0.03]">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-slate-500">Currency</span>
                         <span className="font-mono font-bold text-brand-text">{watch('currency') || r.currency}</span>
@@ -258,6 +264,7 @@ export default function SettingsPage() {
                     <p className="mt-4 text-xs text-slate-500">
                       Changes sync across Manager, Cashier POS, Waiter POS, Kitchen tickets, and printed receipts.
                     </p>
+                    </div>
                   </Card>
                 </div>
               </div>

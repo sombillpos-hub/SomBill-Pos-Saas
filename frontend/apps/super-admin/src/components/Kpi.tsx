@@ -15,6 +15,7 @@ export interface KpiProps {
   trend?: number | null;
   loading?: boolean;
   index?: number;
+  featured?: boolean;
 }
 
 const CUBE_TONE: Record<NonNullable<KpiProps['tone']>, 'red' | 'orange' | 'green' | 'navy'> = {
@@ -26,11 +27,15 @@ const CUBE_TONE: Record<NonNullable<KpiProps['tone']>, 'red' | 'orange' | 'green
   sky: 'navy',
 };
 
-export function Kpi({ label, value, sub, icon, tone = 'orange', trend, loading, index = 0 }: KpiProps) {
+export function Kpi({ label, value, sub, icon, tone = 'orange', trend, loading, index = 0, featured }: KpiProps) {
   const cubeTone = CUBE_TONE[tone];
+  const isFeatured = featured ?? index === 0;
   return (
     <motion.div
-      className="sa-kpi sb-stat-3d card card-glass-archetype relative overflow-hidden"
+      className={cn(
+        'sa-kpi sb-stat-3d card card-glass-archetype relative overflow-hidden',
+        isFeatured && 'sb-stat-featured',
+      )}
       data-tone={cubeTone}
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
@@ -39,6 +44,9 @@ export function Kpi({ label, value, sub, icon, tone = 'orange', trend, loading, 
     >
       <span className="sb-stat-top-beam" aria-hidden />
       <span className="sb-stat-corner-glow" aria-hidden />
+      <span className="sb-stat-watermark" aria-hidden>
+        {icon}
+      </span>
       <div
         className="sb-icon-cube-3d relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl"
         data-tone={cubeTone}
@@ -47,7 +55,7 @@ export function Kpi({ label, value, sub, icon, tone = 'orange', trend, loading, 
         {icon}
       </div>
       <div className="relative z-10 min-w-0 flex-1">
-        <p className="sa-kpi-label">{label}</p>
+        <p className="sa-kpi-label sb-stat-label">{label}</p>
         {loading ? (
           <Skeleton className="mt-2 h-7 w-28" />
         ) : (
@@ -55,7 +63,7 @@ export function Kpi({ label, value, sub, icon, tone = 'orange', trend, loading, 
             <AnimatedValue value={value} />
           </p>
         )}
-        <div className="sa-kpi-sub">
+        <div className="sa-kpi-sub sb-stat-sub">
           {trend !== undefined && trend !== null && !loading && (
             <span className={cn('sa-trend', trend >= 0 ? 'up' : 'down')}>
               {trend >= 0 ? (

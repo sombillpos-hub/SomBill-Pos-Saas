@@ -30,6 +30,9 @@ interface Props {
   badge?: (to: string) => number;
   /** Gold crown on the brand mark (Super Admin). */
   crown?: boolean;
+  /** Optional branch / workspace context card shown below the brand header. */
+  branchName?: string;
+  branchMeta?: string;
 }
 
 function SidebarToggleIcon({ collapsed }: { collapsed: boolean }) {
@@ -108,6 +111,8 @@ export function ShellSidebar({
   navLabel = 'Main navigation',
   badge,
   crown,
+  branchName,
+  branchMeta,
 }: Props) {
   const [closedGroups, setClosedGroups] = useState<Record<string, boolean>>({});
   const sections = useMemo(() => {
@@ -146,6 +151,18 @@ export function ShellSidebar({
           </button>
         )}
       </div>
+
+      {!collapsed && branchName && (
+        <div className="sb-sidebar-branch" aria-label={`Active workspace: ${branchName}`}>
+          <span className="sb-sidebar-branch-badge" aria-hidden>
+            {branchName.slice(0, 1).toUpperCase()}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="sb-sidebar-branch-name truncate">{branchName}</p>
+            {branchMeta && <p className="sb-sidebar-branch-meta truncate">{branchMeta}</p>}
+          </div>
+        </div>
+      )}
 
       <nav className="sb-nav" aria-label={navLabel}>
         {sections.map((sec, idx) => {

@@ -194,6 +194,8 @@ export default function CashierDashboardPage() {
           </div>
           <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
             <StatCard
+              featured
+              tone="orange"
               loading={loading}
               label="Gross sales"
               value={<span data-testid="stat-gross">{money(stats.grossSales)}</span>}

@@ -81,49 +81,70 @@ export default function ProfilePage() {
         description="Manage your personal details, branch membership, and account security."
       />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <Card title="Employee">
-          <dl className="space-y-2.5 text-sm">
-            <div className="flex justify-between gap-2">
-              <dt className="text-slate-500">Name</dt>
-              <dd className="text-right font-semibold">{profile?.full_name || '—'}</dd>
+        <Card bodyClassName="p-0 overflow-hidden">
+          <div className="bg-gradient-to-br from-[#dc2626] via-[#ea580c] to-[#f97316] p-5 text-white">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-3.5">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-white/15 text-lg font-extrabold text-white shadow-md backdrop-blur-sm">
+                  {(profile?.full_name || session?.user.email || 'U').slice(0, 1).toUpperCase()}
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/80">Employee</p>
+                  <p className="truncate text-lg font-extrabold tracking-tight text-white">
+                    {profile?.full_name || session?.user.email || 'Staff'}
+                  </p>
+                </div>
+              </div>
+              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-emerald-700 shadow-sm">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                {membership?.status === 'active' ? 'Active' : 'Suspended'}
+              </span>
             </div>
-            <div className="flex justify-between gap-2">
-              <dt className="text-slate-500">Email</dt>
-              <dd className="truncate text-right">{profile?.email ?? session?.user.email ?? '—'}</dd>
-            </div>
-            <div className="flex justify-between gap-2">
-              <dt className="text-slate-500">Phone</dt>
-              <dd className="text-right">{profile?.phone || '—'}</dd>
-            </div>
-            <div className="flex justify-between gap-2">
-              <dt className="text-slate-500">Restaurant</dt>
-              <dd className="text-right">{r.name}</dd>
-            </div>
-            <div className="flex justify-between gap-2">
-              <dt className="text-slate-500">Role</dt>
-              <dd>{membership ? ROLE_LABEL[membership.role] : '—'}</dd>
-            </div>
-            <div className="flex justify-between gap-2">
-              <dt className="text-slate-500">Account status</dt>
-              <dd>
-                <Badge tone={membership?.status === 'active' ? 'green' : 'red'}>
-                  {membership?.status === 'active' ? 'Active' : 'Suspended'}
-                </Badge>
-              </dd>
-            </div>
-            <div className="flex justify-between gap-2">
-              <dt className="text-slate-500">Member since</dt>
-              <dd className="text-right">{membership ? formatDateTime(membership.created_at, r.timezone) : '—'}</dd>
-            </div>
-          </dl>
-          <Button
-            variant="danger"
-            className="mt-6 h-12 w-full"
-            icon={<LogOut className="h-5 w-5" />}
-            onClick={() => setConfirmLogout(true)}
-          >
-            Log out
-          </Button>
+          </div>
+          <div className="p-5">
+            <dl className="space-y-2.5 text-sm">
+              <div className="flex justify-between gap-2">
+                <dt className="text-slate-500">Name</dt>
+                <dd className="text-right font-semibold">{profile?.full_name || '—'}</dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-slate-500">Email</dt>
+                <dd className="truncate text-right">{profile?.email ?? session?.user.email ?? '—'}</dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-slate-500">Phone</dt>
+                <dd className="text-right">{profile?.phone || '—'}</dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-slate-500">Restaurant</dt>
+                <dd className="text-right">{r.name}</dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-slate-500">Role</dt>
+                <dd>{membership ? ROLE_LABEL[membership.role] : '—'}</dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-slate-500">Account status</dt>
+                <dd>
+                  <Badge tone={membership?.status === 'active' ? 'green' : 'red'}>
+                    {membership?.status === 'active' ? 'Active' : 'Suspended'}
+                  </Badge>
+                </dd>
+              </div>
+              <div className="flex justify-between gap-2">
+                <dt className="text-slate-500">Member since</dt>
+                <dd className="text-right">{membership ? formatDateTime(membership.created_at, r.timezone) : '—'}</dd>
+              </div>
+            </dl>
+            <Button
+              variant="danger"
+              className="mt-6 h-12 w-full"
+              icon={<LogOut className="h-5 w-5" />}
+              onClick={() => setConfirmLogout(true)}
+            >
+              Log out
+            </Button>
+          </div>
         </Card>
         <Card title="Edit details">
           <form onSubmit={pf.handleSubmit(saveProfile)} className="space-y-4" noValidate>

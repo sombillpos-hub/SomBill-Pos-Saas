@@ -315,6 +315,7 @@ export default function ProductsPage() {
       {/* KPI Summary Strip */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
+          featured
           label="Active Menu Items"
           value={counts.active}
           sub={`${stats.totalCatalog} total unarchived products`}

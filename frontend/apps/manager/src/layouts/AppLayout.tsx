@@ -74,8 +74,10 @@ export function AppLayout() {
         collapsed={collapsed}
         onToggleCollapse={() => setCollapsed((c) => !c)}
         onLogout={() => setConfirmLogout(true)}
-        subtitle="Manager"
+        subtitle="Manager Console"
         note="SomLink Technology · Trusted Hospitality Partner"
+        branchName={restaurant?.name}
+        branchMeta={`${restaurant?.currency ?? 'USD'} · ${restaurant?.timezone ?? 'Africa/Mogadishu'}`}
       />
 
       {/* Mobile / tablet drawer */}
@@ -95,8 +97,10 @@ export function AppLayout() {
               setMobileOpen(false);
               setConfirmLogout(true);
             }}
-            subtitle="Manager"
+            subtitle="Manager Console"
             note="SomLink Technology · Trusted Hospitality Partner"
+            branchName={restaurant?.name}
+            branchMeta={`${restaurant?.currency ?? 'USD'} · ${restaurant?.timezone ?? 'Africa/Mogadishu'}`}
           />
         </div>
       )}

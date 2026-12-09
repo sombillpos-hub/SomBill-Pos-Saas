@@ -252,6 +252,7 @@ export default function WaiterDashboardPage() {
             />
             <StatCard
               loading={loading}
+              featured
               icon={<Receipt className="h-5 w-5" />}
               label="My open balance"
               value={formatMoney(openBalance, r.currency)}

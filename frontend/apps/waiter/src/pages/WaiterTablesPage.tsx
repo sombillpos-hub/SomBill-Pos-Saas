@@ -132,6 +132,7 @@ export default function WaiterTablesPage() {
           icon={<Sparkles className="h-5 w-5" />}
         />
         <StatCard
+          featured
           loading={q.loading && !q.data}
           label="Total seats"
           value={totalSeats}

@@ -99,11 +99,13 @@ function Shell() {
         collapsed={collapsed}
         onToggleCollapse={() => setCollapsed((c) => !c)}
         onLogout={() => setConfirmLogout(true)}
-        subtitle="Super Admin"
+        subtitle="Group HQ"
         note="SomLink Technology · Trusted Hospitality Partner"
         navLabel="Super Admin navigation"
         badge={badge}
         crown
+        branchName="SomBill Group HQ"
+        branchMeta={`${branches.length} branch${branches.length === 1 ? '' : 'es'} · ${registers} open`}
       />
       {mobileOpen && (
         <div className="no-print fixed inset-0 z-[100] lg:hidden">
@@ -121,10 +123,12 @@ function Shell() {
               setMobileOpen(false);
               setConfirmLogout(true);
             }}
-            subtitle="Super Admin"
+            subtitle="Group HQ"
             navLabel="Super Admin navigation"
             badge={badge}
             crown
+            branchName="SomBill Group HQ"
+            branchMeta={`${branches.length} branch${branches.length === 1 ? '' : 'es'} · ${registers} open`}
           />
         </div>
       )}

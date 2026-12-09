@@ -47,24 +47,56 @@ export function Hero({ orgName, branches, registers, onDuty, revenue, revenueNot
           : `Managing ${branches} branch${branches === 1 ? '' : 'es'}, ${registers} open register${registers === 1 ? '' : 's'}, ${onDuty} staff on duty, and ${formatMoney(revenue, fx.reporting)}${revenueNote ?? ''} in sales today.`
       }
       aside={
-        <div className="min-w-[240px] space-y-2.5">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-white/70">Gross revenue today</p>
-          <p className="font-mono text-2xl font-extrabold tabular-nums text-white">
-            {loading ? '—' : formatMoney(revenue, fx.reporting)}
-          </p>
-          {sec && !loading && <p className="font-mono text-xs text-amber-300/90">{sec}</p>}
-          <div className="border-t border-white/15 pt-2.5">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-white/75">Table occupancy now</span>
-              <b className="font-mono text-amber-300 tabular-nums">
-                {occupancyPct === null ? '—' : `${occupancyPct}%`}
-              </b>
+        <div className="min-w-[260px] space-y-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur-md">
+          <div className="flex items-center gap-3.5">
+            <div className="relative flex h-16 w-16 shrink-0 items-center justify-center">
+              <svg viewBox="0 0 64 64" className="h-16 w-16 -rotate-90" aria-hidden>
+                <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="6" />
+                <circle
+                  cx="32"
+                  cy="32"
+                  r="26"
+                  fill="none"
+                  stroke="url(#saOccGrad)"
+                  strokeWidth="6"
+                  strokeLinecap="round"
+                  strokeDasharray={`${Math.round((occ / 100) * 163.36)} 163.36`}
+                  className="transition-all duration-700"
+                />
+                <defs>
+                  <linearGradient id="saOccGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#ef4444" />
+                    <stop offset="55%" stopColor="#f97316" />
+                    <stop offset="100%" stopColor="#fbbf24" />
+                  </linearGradient>
+                </defs>
+              </svg>
+              <span className="absolute font-mono text-sm font-extrabold tabular-nums text-white">
+                {occupancyPct === null ? '—' : `${occ}%`}
+              </span>
             </div>
-            <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/15">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-[#dc2626] via-[#f97316] to-[#fbbf24] transition-all duration-500"
-                style={{ width: `${occ}%` }}
-              />
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-orange-300/80">
+                Gross revenue today
+              </p>
+              <p className="mt-0.5 truncate font-mono text-xl font-extrabold tabular-nums text-white">
+                {loading ? '—' : formatMoney(revenue, fx.reporting)}
+              </p>
+              {sec && !loading && <p className="truncate font-mono text-[11px] text-amber-300/90">{sec}</p>}
+            </div>
+          </div>
+          <div className="grid grid-cols-3 gap-2 pt-1 text-xs">
+            <div className="rounded-xl border border-white/10 bg-black/25 px-2.5 py-2">
+              <p className="text-[10px] text-white/60">Branches</p>
+              <p className="mt-0.5 font-mono text-sm font-bold text-white">{branches}</p>
+            </div>
+            <div className="rounded-xl border border-white/10 bg-black/25 px-2.5 py-2">
+              <p className="text-[10px] text-white/60">Registers</p>
+              <p className="mt-0.5 font-mono text-sm font-bold text-emerald-300">{registers}</p>
+            </div>
+            <div className="rounded-xl border border-white/10 bg-black/25 px-2.5 py-2">
+              <p className="text-[10px] text-white/60">On duty</p>
+              <p className="mt-0.5 font-mono text-sm font-bold text-amber-300">{onDuty}</p>
             </div>
           </div>
         </div>

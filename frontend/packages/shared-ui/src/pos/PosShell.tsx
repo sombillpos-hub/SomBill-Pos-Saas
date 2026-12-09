@@ -209,6 +209,8 @@ export function PosShell({
           onLogout={() => setConfirmLogout(true)}
           subtitle={appLabel}
           note={note}
+          branchName={r.name}
+          branchMeta={appTone === 'cashier' ? 'Counter terminal' : 'Floor service'}
         />
         {mobileOpen && (
           <div className="no-print fixed inset-0 z-[100] lg:hidden">
@@ -230,6 +232,8 @@ export function PosShell({
               }}
               subtitle={appLabel}
               note={note}
+              branchName={r.name}
+              branchMeta={appTone === 'cashier' ? 'Counter terminal' : 'Floor service'}
             />
           </div>
         )}

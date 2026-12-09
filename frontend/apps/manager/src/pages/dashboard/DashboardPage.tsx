@@ -171,28 +171,63 @@ export default function DashboardPage() {
           </>
         }
         aside={
-          <div className="space-y-2.5">
-            <div className="flex items-baseline justify-between gap-4">
-              <span className="text-xs font-semibold uppercase tracking-wider text-white/75">Collected</span>
-              <span className="font-mono text-lg font-bold tabular-nums text-emerald-300">{collectionPct}%</span>
+          <div className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur-md">
+            <div className="flex items-center gap-3.5">
+              <div className="relative flex h-16 w-16 shrink-0 items-center justify-center">
+                <svg viewBox="0 0 64 64" className="h-16 w-16 -rotate-90" aria-hidden>
+                  <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="6" />
+                  <circle
+                    cx="32"
+                    cy="32"
+                    r="26"
+                    fill="none"
+                    stroke="url(#sbCollectGrad)"
+                    strokeWidth="6"
+                    strokeLinecap="round"
+                    strokeDasharray={`${Math.round((collectionPct / 100) * 163.36)} 163.36`}
+                    className="transition-all duration-700"
+                  />
+                  <defs>
+                    <linearGradient id="sbCollectGrad" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stopColor="#ef4444" />
+                      <stop offset="55%" stopColor="#f97316" />
+                      <stop offset="100%" stopColor="#fbbf24" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <span className="absolute font-mono text-sm font-extrabold tabular-nums text-white">
+                  {collectionPct}%
+                </span>
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-orange-300/80">Collected</p>
+                <p className="mt-0.5 truncate font-mono text-xl font-extrabold tabular-nums text-white">
+                  {money(s?.collected ?? 0)}
+                </p>
+                <p className="truncate text-[11px] text-white/60">of {money(s?.gross_sales ?? 0)} billed</p>
+              </div>
             </div>
-            <div className="h-2 overflow-hidden rounded-full bg-white/15">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-red-500 via-orange-400 to-amber-300 transition-all duration-500"
-                style={{ width: `${collectionPct}%` }}
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-3 pt-1 text-xs">
-              <div>
-                <p className="text-white/70">Floor occupancy</p>
-                <p className="mt-0.5 font-mono font-bold tabular-nums text-white">
-                  {occupied}/{totalTables} ({occupancyPct}%)
+            <div className="grid grid-cols-2 gap-2 pt-1 text-xs">
+              <div className="rounded-xl border border-white/10 bg-black/25 px-3 py-2">
+                <p className="text-[10px] font-medium text-white/60">Floor occupancy</p>
+                <p className="mt-0.5 font-mono text-sm font-bold tabular-nums text-white">
+                  {occupied}/{totalTables} <span className="text-[11px] text-orange-300">{occupancyPct}%</span>
                 </p>
               </div>
-              <div>
-                <p className="text-white/70">Low stock</p>
-                <p className="mt-0.5 font-mono font-bold tabular-nums text-amber-300">
+              <div className="rounded-xl border border-white/10 bg-black/25 px-3 py-2">
+                <p className="text-[10px] font-medium text-white/60">Low stock</p>
+                <p className="mt-0.5 font-mono text-sm font-bold tabular-nums text-amber-300">
                   {inv?.lowStock.length ?? 0} item{(inv?.lowStock.length ?? 0) === 1 ? '' : 's'}
+                </p>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-black/25 px-3 py-2">
+                <p className="text-[10px] font-medium text-white/60">Total orders</p>
+                <p className="mt-0.5 font-mono text-sm font-bold tabular-nums text-white">{s?.total_orders ?? 0}</p>
+              </div>
+              <div className="rounded-xl border border-white/10 bg-black/25 px-3 py-2">
+                <p className="text-[10px] font-medium text-white/60">Avg. ticket</p>
+                <p className="mt-0.5 font-mono text-sm font-bold tabular-nums text-emerald-300">
+                  {money(s?.avg_order_value ?? 0)}
                 </p>
               </div>
             </div>
@@ -217,7 +252,8 @@ export default function DashboardPage() {
           <section aria-label="Money" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
               loading={loading}
-              tone="navy"
+              featured
+              tone="orange"
               icon={<TrendingUp className="h-5 w-5" />}
               label="Gross sales"
               value={money(s?.gross_sales ?? 0)}
@@ -306,6 +342,61 @@ export default function DashboardPage() {
               sub={`${available} available now`}
             />
           </section>
+
+          {d && d.tables.length > 0 && (
+            <Card
+              title="Tables in use — Live floor"
+              action={
+                <span className="font-mono text-xs font-bold text-slate-500">
+                  {occupied} / {d.tables.length} occupied
+                </span>
+              }
+            >
+              <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-5 md:grid-cols-7 lg:grid-cols-8">
+                {d.tables.slice(0, 14).map((t) => {
+                  const isBill = t.status === 'bill_requested' || t.status === 'payment_pending';
+                  const isBusy = t.status !== 'available' && t.status !== 'cleaning' && !isBill;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => navigate('/manager/tables')}
+                      className={`group flex flex-col justify-between rounded-xl border p-2.5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${
+                        isBusy
+                          ? 'border-orange-500/40 bg-gradient-to-br from-[#ef4444] to-[#f97316] text-white shadow-sm'
+                          : isBill
+                            ? 'border-amber-300 bg-amber-50 text-amber-900'
+                            : 'border-slate-200/80 bg-[#faf7f2] text-slate-600 hover:border-orange-300'
+                      }`}
+                    >
+                      <span className="text-[11px] font-bold opacity-80">{t.table_number}</span>
+                      <span className="mt-1.5 truncate text-xs font-extrabold">
+                        {isBill ? 'Bill' : isBusy ? `${t.capacity} seats` : 'Free'}
+                      </span>
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={() => navigate('/manager/tables')}
+                  className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-transparent p-2.5 text-xs font-semibold text-slate-500 transition hover:border-brand-orange hover:text-brand-orange"
+                >
+                  + Manage
+                </button>
+              </div>
+              <div className="mt-3 flex flex-wrap items-center gap-4 text-[11px] font-medium text-slate-500">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-gradient-to-r from-[#ef4444] to-[#f97316]" /> Seated
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-amber-400" /> Bill requested
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-slate-300" /> Free
+                </span>
+              </div>
+            </Card>
+          )}
 
           <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
             <Card
@@ -405,23 +496,41 @@ export default function DashboardPage() {
                 </div>
               )}
             </Card>
-            <Card title="Popular products">
+            <Card title="Top sellers today">
               {!popular.length ? (
-                <p className="py-8 text-center text-sm text-slate-400">No items sold in this period</p>
+                <EmptyState title="No items sold yet" message="Top-performing dishes will appear here as orders are placed." />
               ) : (
-                <ol className="space-y-3">
-                  {popular.map((p, i) => (
-                    <li key={p.name + i} className="flex items-center gap-3">
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-orange/15 text-xs font-bold text-brand-orange">
-                        {i + 1}
-                      </span>
-                      <span className="min-w-0 flex-1 truncate text-sm font-medium">{p.name}</span>
-                      <span className="text-right text-sm tabular-nums">
-                        <b>{formatQty(p.quantity)}</b> sold
-                        <div className="text-xs text-slate-500">{money(p.revenue)}</div>
-                      </span>
-                    </li>
-                  ))}
+                <ol className="space-y-3.5">
+                  {popular.map((p, i) => {
+                    const maxRev = Math.max(1, popular[0]?.revenue ?? 1);
+                    const pct = Math.max(8, Math.round((p.revenue / maxRev) * 100));
+                    return (
+                      <li key={p.name + i} className="group space-y-1.5">
+                        <div className="flex items-center justify-between gap-2 text-sm">
+                          <span className="flex min-w-0 items-center gap-2.5">
+                            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-red-500 to-orange-500 text-[11px] font-extrabold text-white shadow-sm">
+                              {i + 1}
+                            </span>
+                            <span className="truncate font-semibold text-brand-navy">{p.name}</span>
+                          </span>
+                          <span className="shrink-0 font-mono text-xs font-bold tabular-nums text-brand-navy">
+                            {money(p.revenue)}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="h-2 flex-1 overflow-hidden rounded-full bg-orange-100/70">
+                            <div
+                              className="h-full rounded-full bg-gradient-to-r from-[#dc2626] via-[#f97316] to-[#fbbf24] transition-all duration-700 group-hover:brightness-110"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                          <span className="w-14 text-right text-[11px] font-medium tabular-nums text-slate-500">
+                            {formatQty(p.quantity)} sold
+                          </span>
+                        </div>
+                      </li>
+                    );
+                  })}
                 </ol>
               )}
             </Card>

@@ -218,9 +218,10 @@ export default function ShiftPage() {
                 icon={<RotateCcw className="h-5 w-5" />}
               />
               <StatCard
+                featured
                 label="Expected cash"
                 value={<span data-testid="expected-cash">{money(s.expected_cash)}</span>}
-                tone="navy"
+                tone="orange"
                 icon={<Coins className="h-5 w-5" />}
                 sub={`+${money(s.pay_in)} in · −${money(s.pay_out)} out`}
               />

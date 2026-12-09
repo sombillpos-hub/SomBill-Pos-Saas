@@ -1,0 +1,662 @@
+/*
+ * SomBill 2026 System Redesign — Warm Alabaster + Floating Espresso-Obsidian + Crimson-Ember Glow
+ * Matches the 43-screen flagship System Redesign language across Manager, Cashier, Waiter, and Super Admin.
+ * Preserves full Obsidian Dark Mode ([data-sb-theme='obsidian']) and print styles.
+ */
+@media screen {
+  /* ==========================================================================
+     1. WARM ALABASTER CANVAS (LIGHT THEME)
+     ========================================================================== */
+  [data-sb-theme='light'] body {
+    background-color: #f6f2eb !important;
+    background-image:
+      radial-gradient(ellipse 75% 45% at 75% -10%, rgba(234, 88, 12, 0.06) 0%, transparent 65%),
+      radial-gradient(ellipse 55% 45% at 10% 92%, rgba(220, 38, 38, 0.04) 0%, transparent 60%) !important;
+    background-size: 100% 100% !important;
+    color: #1c1310;
+  }
+
+  /* Warm alabaster crisp cards */
+  [data-sb-theme='light'] .card,
+  [data-sb-theme='light'] .card-glass-archetype {
+    background: #ffffff !important;
+    border: 1px solid rgba(120, 88, 64, 0.11) !important;
+    border-radius: 20px !important;
+    box-shadow:
+      0 2px 10px rgba(28, 18, 12, 0.03),
+      0 1px 2px rgba(28, 18, 12, 0.02) !important;
+    transition:
+      transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.28s ease !important;
+  }
+
+  [data-sb-theme='light'] .card-glass-archetype:hover,
+  [data-sb-theme='light'] .sb-stat-3d:hover {
+    border-color: rgba(234, 88, 12, 0.28) !important;
+    box-shadow:
+      0 18px 38px -12px rgba(220, 38, 38, 0.13),
+      0 6px 16px -6px rgba(28, 18, 12, 0.06) !important;
+  }
+
+  /* ==========================================================================
+     2. FLOATING ESPRESSO-OBSIDIAN SIDEBAR (BOTH LIGHT & DARK THEMES)
+     ========================================================================== */
+  @media (min-width: 1024px) {
+    .sb-app-root {
+      --sb-sidebar-width: 264px;
+      --sb-sidebar-width-collapsed: 84px;
+    }
+
+    .sb-sidebar {
+      top: 12px !important;
+      bottom: 12px !important;
+      left: 12px !important;
+      height: calc(100vh - 24px) !important;
+      border-radius: 22px !important;
+    }
+
+    .sb-content {
+      margin-left: calc(var(--sb-sidebar-current) + 12px) !important;
+    }
+  }
+
+  /* Force the signature Floating Dark Espresso-Obsidian Sidebar even in Light Mode */
+  [data-sb-theme='light'] .sb-sidebar,
+  [data-sb-theme='obsidian'] .sb-sidebar,
+  [data-sb-theme='light'] .sb-app-root[data-app='cashier'] .sb-sidebar,
+  [data-sb-theme='light'] .sb-app-root[data-app='waiter'] .sb-sidebar {
+    background:
+      radial-gradient(ellipse 95% 28% at 18% 0%, rgba(220, 38, 38, 0.24), transparent 62%),
+      radial-gradient(ellipse 90% 34% at 85% 98%, rgba(234, 88, 12, 0.24), transparent 64%),
+      linear-gradient(180deg, #160906 0%, #110705 55%, #180a06 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.07) !important;
+    box-shadow:
+      0 22px 48px -12px rgba(18, 8, 5, 0.42),
+      0 0 0 1px rgba(234, 88, 12, 0.08) inset !important;
+    color: rgba(255, 248, 244, 0.88) !important;
+  }
+
+  [data-sb-theme='light'] .sb-sidebar::before,
+  [data-sb-theme='obsidian'] .sb-sidebar::before {
+    display: none;
+  }
+
+  [data-sb-theme='light'] .sb-sidebar-head,
+  [data-sb-theme='obsidian'] .sb-sidebar-head,
+  [data-sb-theme='light'] .sb-app-root[data-app='cashier'] .sb-sidebar-head,
+  [data-sb-theme='light'] .sb-app-root[data-app='waiter'] .sb-sidebar-head {
+    background: transparent !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+    padding: 14px 16px !important;
+    height: auto !important;
+    min-height: 68px !important;
+  }
+
+  [data-sb-theme='light'] .sb-sidebar-head::after {
+    display: none;
+  }
+
+  /* Brand lockup inside dark sidebar */
+  [data-sb-theme='light'] .sb-brand-text,
+  [data-sb-theme='obsidian'] .sb-brand-text {
+    color: #ffffff !important;
+    font-size: 19px !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.02em;
+  }
+  [data-sb-theme='light'] .sb-brand-text b,
+  [data-sb-theme='obsidian'] .sb-brand-text b {
+    color: #f97316 !important;
+    font-weight: 800 !important;
+  }
+  [data-sb-theme='light'] .sb-brand-sub,
+  [data-sb-theme='obsidian'] .sb-brand-sub,
+  [data-sb-theme='light'] .sb-app-root[data-app='cashier'] .sb-brand-sub {
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+    color: rgba(251, 146, 60, 0.82) !important;
+    font-size: 9.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.14em !important;
+    text-transform: uppercase !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+  }
+  .sb-brand-sub::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 9999px;
+    background: #f97316;
+    box-shadow: 0 0 8px rgba(249, 115, 22, 0.85);
+    flex-shrink: 0;
+  }
+
+  /* Sidebar Collapse Button on dark sidebar */
+  [data-sb-theme='light'] .sb-collapse-btn,
+  [data-sb-theme='obsidian'] .sb-collapse-btn {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    color: rgba(255, 245, 240, 0.72) !important;
+    border-radius: 10px !important;
+    transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  [data-sb-theme='light'] .sb-collapse-btn:hover,
+  [data-sb-theme='obsidian'] .sb-collapse-btn:hover {
+    background: rgba(249, 115, 22, 0.2) !important;
+    border-color: rgba(249, 115, 22, 0.45) !important;
+    color: #ffffff !important;
+    transform: scale(1.06);
+  }
+
+  /* Branch / Context Card inside Sidebar */
+  .sb-sidebar-branch {
+    margin: 12px 14px 6px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background 0.22s ease, border-color 0.22s ease, transform 0.22s ease;
+  }
+  .sb-sidebar-branch:hover {
+    background: rgba(255, 255, 255, 0.075);
+    border-color: rgba(249, 115, 22, 0.28);
+    transform: translateY(-1px);
+  }
+  .sb-sidebar-branch-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #dc2626 0%, #f97316 100%);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 6px 14px rgba(234, 88, 12, 0.38);
+  }
+  .sb-sidebar-branch-name {
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .sb-sidebar-branch-meta {
+    color: rgba(255, 237, 225, 0.56);
+    font-size: 10.5px;
+    font-weight: 500;
+    margin-top: 2px;
+  }
+
+  /* Nav Group Headers inside dark sidebar */
+  [data-sb-theme='light'] .sb-nav-group,
+  [data-sb-theme='light'] .sb-nav-group-btn,
+  [data-sb-theme='obsidian'] .sb-nav-group,
+  [data-sb-theme='obsidian'] .sb-nav-group-btn {
+    color: rgba(255, 235, 224, 0.44) !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.13em !important;
+    text-transform: uppercase !important;
+  }
+  [data-sb-theme='light'] .sb-nav-group-btn:hover,
+  [data-sb-theme='obsidian'] .sb-nav-group-btn:hover {
+    color: rgba(255, 235, 224, 0.78) !important;
+  }
+  [data-sb-theme='light'] .sb-nav-divider,
+  [data-sb-theme='obsidian'] .sb-nav-divider {
+    background: rgba(255, 255, 255, 0.07) !important;
+  }
+
+  /* Nav Links inside dark sidebar */
+  [data-sb-theme='light'] .sb-nav-link,
+  [data-sb-theme='obsidian'] .sb-nav-link {
+    color: rgba(255, 245, 240, 0.72) !important;
+    border: 1px solid transparent !important;
+    border-radius: 12px !important;
+    padding: 8px 11px !important;
+    font-size: 13.5px !important;
+    font-weight: 500 !important;
+    transition:
+      background 0.22s ease,
+      color 0.22s ease,
+      transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.25s ease !important;
+  }
+
+  [data-sb-theme='light'] .sb-nav-ico,
+  [data-sb-theme='obsidian'] .sb-nav-ico {
+    background: transparent !important;
+    color: rgba(255, 235, 224, 0.56) !important;
+    width: 24px !important;
+    height: 24px !important;
+    border-radius: 8px !important;
+    transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.22s ease !important;
+  }
+
+  [data-sb-theme='light'] .sb-nav-link:hover,
+  [data-sb-theme='obsidian'] .sb-nav-link:hover,
+  [data-sb-theme='light'] .sb-app-root[data-app='cashier'] .sb-nav-link:hover {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border-color: rgba(255, 255, 255, 0.06) !important;
+    color: #ffffff !important;
+    transform: translateX(3px);
+  }
+  [data-sb-theme='light'] .sb-nav-link:hover .sb-nav-ico,
+  [data-sb-theme='obsidian'] .sb-nav-link:hover .sb-nav-ico,
+  [data-sb-theme='light'] .sb-app-root[data-app='cashier'] .sb-nav-link:hover .sb-nav-ico {
+    background: transparent !important;
+    color: #fb923c !important;
+    transform: scale(1.14) rotate(-5deg);
+  }
+
+  /* Active Nav Pill — Signature Crimson → Orange Radiant Pill */
+  [data-sb-theme='light'] .sb-nav-link.active,
+  [data-sb-theme='obsidian'] .sb-nav-link.active {
+    background: linear-gradient(90deg, #dc2626 0%, #ea580c 52%, #f97316 100%) !important;
+    border-color: rgba(255, 255, 255, 0.18) !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    box-shadow:
+      0 10px 26px -6px rgba(234, 88, 12, 0.62),
+      0 2px 6px rgba(220, 38, 38, 0.35),
+      inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+    transform: translateX(0) !important;
+  }
+  [data-sb-theme='light'] .sb-nav-link.active .sb-nav-ico,
+  [data-sb-theme='obsidian'] .sb-nav-link.active .sb-nav-ico {
+    background: transparent !important;
+    color: #ffffff !important;
+    transform: scale(1.06);
+  }
+
+  /* Badge inside dark sidebar */
+  [data-sb-theme='light'] .sb-nav-badge,
+  [data-sb-theme='obsidian'] .sb-nav-badge {
+    background: rgba(251, 146, 60, 0.2) !important;
+    color: #fdba74 !important;
+    border: 1px solid rgba(251, 146, 60, 0.32) !important;
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    padding: 1px 7px !important;
+  }
+  .sb-nav-link.active .sb-nav-badge {
+    background: rgba(255, 255, 255, 0.22) !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.3) !important;
+  }
+
+  /* Logout Card Button at bottom of nav */
+  [data-sb-theme='light'] .sb-nav-logout,
+  [data-sb-theme='obsidian'] .sb-nav-logout {
+    margin-top: auto !important;
+    background: rgba(220, 38, 38, 0.08) !important;
+    border: 1px solid rgba(239, 68, 68, 0.24) !important;
+    color: rgba(254, 202, 202, 0.9) !important;
+    border-radius: 12px !important;
+  }
+  [data-sb-theme='light'] .sb-nav-logout:hover,
+  [data-sb-theme='obsidian'] .sb-nav-logout:hover {
+    background: rgba(220, 38, 38, 0.2) !important;
+    border-color: rgba(248, 113, 113, 0.45) !important;
+    color: #ffffff !important;
+    transform: translateY(-1px) !important;
+  }
+  [data-sb-theme='light'] .sb-nav-logout .sb-nav-ico,
+  [data-sb-theme='obsidian'] .sb-nav-logout .sb-nav-ico {
+    color: #f87171 !important;
+  }
+
+  /* Sidebar Footer Note */
+  [data-sb-theme='light'] .sb-sidebar-foot,
+  [data-sb-theme='obsidian'] .sb-sidebar-foot {
+    border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
+    background: transparent !important;
+    padding: 10px 14px 12px !important;
+  }
+  [data-sb-theme='light'] .sb-sidebar-note,
+  [data-sb-theme='obsidian'] .sb-sidebar-note {
+    color: rgba(255, 235, 224, 0.44) !important;
+    font-size: 10.5px !important;
+    text-align: center;
+  }
+
+  /* ==========================================================================
+     3. CLEAN WARM TOPBAR & POS DIGITAL CLOCK
+     ========================================================================== */
+  [data-sb-theme='light'] .sb-topbar {
+    background: rgba(246, 242, 235, 0.86) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    border-bottom: 1px solid rgba(120, 88, 64, 0.08) !important;
+    box-shadow: none !important;
+  }
+  [data-sb-theme='light'] .sb-topbar[data-scrolled='true'] {
+    background: rgba(246, 242, 235, 0.96) !important;
+    box-shadow: 0 8px 24px -12px rgba(28, 18, 12, 0.08) !important;
+  }
+  [data-sb-theme='light'] .sb-search {
+    background: #ffffff !important;
+    border: 1px solid rgba(120, 88, 64, 0.12) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 2px 6px rgba(28, 18, 12, 0.03) !important;
+  }
+  [data-sb-theme='light'] .sb-search:hover {
+    border-color: rgba(234, 88, 12, 0.35) !important;
+    box-shadow: 0 6px 16px -6px rgba(234, 88, 12, 0.14) !important;
+  }
+  [data-sb-theme='light'] .sb-account-trigger {
+    background: #ffffff !important;
+    border: 1px solid rgba(120, 88, 64, 0.12) !important;
+    border-radius: 9999px !important;
+    padding: 4px 12px 4px 5px !important;
+    box-shadow: 0 2px 6px rgba(28, 18, 12, 0.03) !important;
+  }
+  [data-sb-theme='light'] .sb-account-trigger:hover {
+    border-color: rgba(234, 88, 12, 0.35) !important;
+    transform: translateY(-1px);
+  }
+  [data-sb-theme='light'] .sb-icon-btn {
+    background: #ffffff !important;
+    border: 1px solid rgba(120, 88, 64, 0.12) !important;
+    box-shadow: 0 2px 6px rgba(28, 18, 12, 0.03) !important;
+    transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  [data-sb-theme='light'] .sb-icon-btn:hover {
+    border-color: rgba(234, 88, 12, 0.35) !important;
+    transform: translateY(-1px) scale(1.04);
+  }
+
+  /* POS Topbar Digital Clock — Signature Dark Obsidian Pill */
+  .pos-clock,
+  .sb-clock {
+    background: #140906 !important;
+    color: #fff7ed !important;
+    border: 1px solid rgba(249, 115, 22, 0.25) !important;
+    border-radius: 12px !important;
+    padding: 6px 12px !important;
+    font-family: var(--sb-font-mono) !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.06em !important;
+    box-shadow: 0 6px 16px -6px rgba(20, 9, 6, 0.45) !important;
+  }
+
+  /* ==========================================================================
+     4. DARK OBSIDIAN HERO BANNERS WITH RADIANT SQUIRCLE ICON
+     ========================================================================== */
+  .sb-hero,
+  .sb-page-banner {
+    background:
+      radial-gradient(ellipse 68% 95% at 88% 12%, rgba(234, 88, 12, 0.26), transparent 62%),
+      radial-gradient(ellipse 52% 85% at 8% 100%, rgba(220, 38, 38, 0.22), transparent 60%),
+      linear-gradient(135deg, #160906 0%, #100604 56%, #1b0b07 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 24px !important;
+    box-shadow:
+      0 22px 46px -16px rgba(20, 8, 4, 0.42),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+    transition:
+      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.35s ease !important;
+  }
+
+  .sb-hero:hover,
+  .sb-page-banner:hover {
+    box-shadow:
+      0 28px 58px -16px rgba(220, 38, 38, 0.28),
+      0 12px 26px -10px rgba(20, 8, 4, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+  }
+
+  /* Radiant Squircle Hero Icon */
+  .sb-hero-squircle {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #ef4444 0%, #f97316 100%);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow:
+      0 14px 30px -6px rgba(234, 88, 12, 0.65),
+      inset 0 1px 1px rgba(255, 255, 255, 0.35);
+    transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.32s ease;
+  }
+  .sb-page-banner:hover .sb-hero-squircle,
+  .sb-hero:hover .sb-hero-squircle {
+    transform: translateY(-2px) scale(1.07) rotate(-4deg);
+    box-shadow:
+      0 18px 36px -6px rgba(249, 115, 22, 0.8),
+      inset 0 1px 2px rgba(255, 255, 255, 0.45);
+  }
+
+  /* ==========================================================================
+     5. SIGNATURE "FEATURED DARK OBSIDIAN" STAT CARD + KINETIC HOVER ICONS
+     ========================================================================== */
+  .sb-stat-featured,
+  [data-sb-theme='light'] .sb-stat-featured {
+    background:
+      radial-gradient(ellipse 85% 95% at 92% 10%, rgba(234, 88, 12, 0.3), transparent 62%),
+      radial-gradient(ellipse 65% 80% at 10% 100%, rgba(220, 38, 38, 0.2), transparent 60%),
+      linear-gradient(145deg, #1a0b07 0%, #120705 60%, #1e0c07 100%) !important;
+    border: 1px solid rgba(249, 115, 22, 0.22) !important;
+    box-shadow:
+      0 18px 36px -14px rgba(20, 8, 4, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
+  }
+  .sb-stat-featured:hover,
+  [data-sb-theme='light'] .sb-stat-featured:hover {
+    border-color: rgba(249, 115, 22, 0.48) !important;
+    box-shadow:
+      0 24px 44px -12px rgba(220, 38, 38, 0.34),
+      0 10px 20px -8px rgba(20, 8, 4, 0.55) !important;
+  }
+  .sb-stat-featured .sb-stat-label {
+    color: rgba(255, 237, 225, 0.68) !important;
+  }
+  .sb-stat-featured [data-sb='stat-value'] {
+    color: #ffffff !important;
+  }
+  .sb-stat-featured .sb-stat-sub {
+    color: rgba(255, 237, 225, 0.62) !important;
+  }
+
+  /* Subtle watermark icon inside KPI cards */
+  .sb-stat-watermark {
+    position: absolute;
+    right: 14px;
+    bottom: 10px;
+    opacity: 0.06;
+    transform: scale(2.6);
+    pointer-events: none;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+  }
+  .sb-stat-featured .sb-stat-watermark {
+    opacity: 0.09;
+    color: #fb923c;
+  }
+  .sb-stat-3d:hover .sb-stat-watermark {
+    transform: scale(2.85) rotate(-6deg);
+    opacity: 0.11;
+  }
+
+  /* Kinetic Stat Icon Hover */
+  .sb-stat-3d .sb-icon-cube-3d {
+    transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.32s ease !important;
+  }
+  .sb-stat-3d:hover .sb-icon-cube-3d {
+    transform: translateY(-2px) scale(1.1) rotate(-6deg) !important;
+  }
+
+  /* ==========================================================================
+     6. ORBIT EMPTY STATE (CONCENTRIC RINGS + GLOWING SQUIRCLE)
+     ========================================================================== */
+  @keyframes sb-orbit-spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes sb-orbit-pulse {
+    0%,
+    100% {
+      transform: scale(1);
+      box-shadow: 0 14px 32px -6px rgba(234, 88, 12, 0.55);
+    }
+    50% {
+      transform: scale(1.04);
+      box-shadow: 0 18px 40px -6px rgba(234, 88, 12, 0.78);
+    }
+  }
+  .sb-empty-orbit {
+    position: relative;
+    width: 112px;
+    height: 112px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+  .sb-empty-orbit-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    border: 1.5px dashed rgba(120, 88, 64, 0.22);
+    animation: sb-orbit-spin 26s linear infinite;
+  }
+  .sb-empty-orbit-ring--inner {
+    inset: 16px;
+    border-style: solid;
+    border-color: rgba(234, 88, 12, 0.16);
+    animation-direction: reverse;
+    animation-duration: 18s;
+  }
+  .sb-empty-orbit-core {
+    position: relative;
+    z-index: 2;
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #ef4444 0%, #f97316 100%);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: sb-orbit-pulse 3.6s ease-in-out infinite;
+  }
+
+  /* ==========================================================================
+     7. FLOATING DARK POS STATUS DOCK & ELEVATED MANAGER TELEMETRY FOOTER
+     ========================================================================== */
+  [data-sb-theme='light'] .sb-statusbar,
+  [data-sb-theme='obsidian'] .sb-statusbar {
+    margin: 0 16px 12px !important;
+    border-radius: 14px !important;
+    background: #140906 !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    color: rgba(255, 240, 232, 0.78) !important;
+    box-shadow: 0 12px 28px -10px rgba(20, 8, 4, 0.45) !important;
+  }
+
+  [data-sb-theme='light'] .df-root.df-flagship-2026 {
+    background: #ffffff !important;
+    border: 1px solid rgba(120, 88, 64, 0.11) !important;
+    border-radius: 20px !important;
+    box-shadow: 0 8px 24px -10px rgba(28, 18, 12, 0.07) !important;
+  }
+
+  /* ==========================================================================
+     8. GOD-LEVEL MICRO-ANIMATIONS (STAGGERED CASCADE + KINETIC BUTTONS)
+     ========================================================================== */
+  @keyframes sb-cascade-rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .sb-page-enter > div > * {
+    animation: sb-cascade-rise 0.44s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .sb-page-enter > div > *:nth-child(1) {
+    animation-delay: 0ms;
+  }
+  .sb-page-enter > div > *:nth-child(2) {
+    animation-delay: 55ms;
+  }
+  .sb-page-enter > div > *:nth-child(3) {
+    animation-delay: 110ms;
+  }
+  .sb-page-enter > div > *:nth-child(4) {
+    animation-delay: 165ms;
+  }
+  .sb-page-enter > div > *:nth-child(5) {
+    animation-delay: 220ms;
+  }
+  .sb-page-enter > div > *:nth-child(6) {
+    animation-delay: 275ms;
+  }
+
+  /* Interactive button kinetic icon glide */
+  button svg,
+  a svg {
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  button:hover > svg:first-child,
+  a:hover > svg:first-child {
+    transform: scale(1.08);
+  }
+
+  /* Table row smooth hover glow */
+  [data-sb-theme='light'] tbody tr {
+    transition: background-color 0.2s ease, transform 0.2s ease;
+  }
+  [data-sb-theme='light'] tbody tr:hover {
+    background-color: rgba(249, 115, 22, 0.055) !important;
+  }
+
+  /* POS Cart Panel — Dark Obsidian Header & Dark Grand Total Box (matching 03-new-sale & 03-new-order) */
+  [data-sb-theme='light'] .pos-cart-head {
+    background: linear-gradient(135deg, #1a0b07 0%, #120705 100%) !important;
+    color: #ffffff !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  }
+  [data-sb-theme='light'] .pos-cart-head * {
+    color: #ffffff !important;
+  }
+  [data-sb-theme='light'] .pos-grand-total {
+    background: linear-gradient(135deg, #1a0b07 0%, #120705 100%) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(249, 115, 22, 0.28) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 10px 24px -8px rgba(20, 8, 4, 0.45) !important;
+  }
+  [data-sb-theme='light'] .pos-grand-total * {
+    color: #ffffff !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sb-empty-orbit-ring,
+    .sb-empty-orbit-core,
+    .sb-page-enter > div > * {
+      animation: none !important;
+    }
+  }
+}

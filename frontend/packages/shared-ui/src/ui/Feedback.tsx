@@ -1,6 +1,32 @@
 import type { MouseEvent, ReactNode } from 'react';
 import { motion } from 'framer-motion';
-import { AlertCircle, Inbox, RefreshCw } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowLeftRight,
+  BarChart3,
+  Bell,
+  Boxes,
+  Clock,
+  CreditCard,
+  Crown,
+  Database,
+  FileSpreadsheet,
+  Flame,
+  Inbox,
+  LayoutGrid,
+  Plus,
+  Receipt,
+  ReceiptText,
+  RefreshCw,
+  RotateCcw,
+  Settings,
+  Tags,
+  Truck,
+  UserCircle,
+  Users,
+  UtensilsCrossed,
+  Wallet,
+} from 'lucide-react';
 import { cn } from '@sombill/shared-utils/cn';
 import { AnimatedValue } from './AnimatedValue';
 import { Button } from './Button';
@@ -36,12 +62,14 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
-      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
-        {icon ?? <Inbox className="h-6 w-6" />}
+      <div className="sb-empty-orbit" aria-hidden>
+        <span className="sb-empty-orbit-ring" />
+        <span className="sb-empty-orbit-ring sb-empty-orbit-ring--inner" />
+        <span className="sb-empty-orbit-core">{icon ?? <Inbox className="h-6 w-6" />}</span>
       </div>
-      <h3 className="text-base font-semibold text-brand-navy">{title}</h3>
-      {message && <p className="mt-1 max-w-sm text-sm text-slate-500">{message}</p>}
-      {action && <div className="mt-4">{action}</div>}
+      <h3 className="text-base font-bold tracking-tight text-brand-navy">{title}</h3>
+      {message && <p className="mt-1.5 max-w-sm text-sm text-slate-500">{message}</p>}
+      {action && <div className="mt-5">{action}</div>}
     </div>
   );
 }
@@ -131,6 +159,7 @@ export function StatCard({
   icon,
   tone = 'navy',
   loading,
+  featured,
 }: {
   label: string;
   value: ReactNode;
@@ -138,6 +167,8 @@ export function StatCard({
   icon?: ReactNode;
   tone?: 'navy' | 'red' | 'orange' | 'green';
   loading?: boolean;
+  /** Renders the signature Dark Obsidian featured KPI card with warm ember corner glow. */
+  featured?: boolean;
 }) {
   return (
     <motion.div
@@ -146,10 +177,16 @@ export function StatCard({
       data-tone={tone}
       className={cn(
         'card card-glass-archetype sb-stat-3d group relative flex min-w-0 items-start gap-3.5 overflow-hidden rounded-2xl p-4 sm:p-5',
+        featured && 'sb-stat-featured',
       )}
     >
       <span className="sb-stat-top-beam" aria-hidden />
       <span className="sb-stat-corner-glow" aria-hidden />
+      {icon && (
+        <span className="sb-stat-watermark" aria-hidden>
+          {icon}
+        </span>
+      )}
       {icon && (
         <div
           data-tone={tone}
@@ -159,7 +196,7 @@ export function StatCard({
         </div>
       )}
       <div className="relative z-10 min-w-0 flex-1">
-        <p className="truncate text-[11px] font-bold uppercase tracking-wider text-slate-500">{label}</p>
+        <p className="sb-stat-label truncate text-[11px] font-bold uppercase tracking-wider text-slate-500">{label}</p>
         {loading ? (
           <Skeleton className="mt-2 h-7 w-24" />
         ) : (
@@ -167,7 +204,7 @@ export function StatCard({
             <AnimatedValue value={value} />
           </p>
         )}
-        {sub && !loading && <p className="mt-1 truncate text-xs text-slate-500">{sub}</p>}
+        {sub && !loading && <p className="sb-stat-sub mt-1 truncate text-xs text-slate-500">{sub}</p>}
       </div>
     </motion.div>
   );
@@ -231,17 +268,50 @@ function BannerAtmosphere() {
   );
 }
 
+function resolveHeaderIcon(title: string): ReactNode {
+  const t = title.toLowerCase();
+  if (t.includes('new sale') || t.includes('new order')) return <Plus className="h-6 w-6" />;
+  if (t.includes('order') || t.includes('bill')) return <ReceiptText className="h-6 w-6" />;
+  if (t.includes('menu') || t.includes('product')) return <UtensilsCrossed className="h-6 w-6" />;
+  if (t.includes('categor')) return <Tags className="h-6 w-6" />;
+  if (t.includes('table') || t.includes('floor')) return <LayoutGrid className="h-6 w-6" />;
+  if (t.includes('staff') || t.includes('team')) return <Users className="h-6 w-6" />;
+  if (t.includes('customer') || t.includes('profile')) return <UserCircle className="h-6 w-6" />;
+  if (t.includes('inventor') || t.includes('stock')) return <Boxes className="h-6 w-6" />;
+  if (t.includes('supplier')) return <Truck className="h-6 w-6" />;
+  if (t.includes('purchase')) return <FileSpreadsheet className="h-6 w-6" />;
+  if (t.includes('expense')) return <Wallet className="h-6 w-6" />;
+  if (t.includes('report') || t.includes('analytic')) return <BarChart3 className="h-6 w-6" />;
+  if (t.includes('import') || t.includes('migration')) return <Database className="h-6 w-6" />;
+  if (t.includes('setting') || t.includes('config')) return <Settings className="h-6 w-6" />;
+  if (t.includes('payment')) return <CreditCard className="h-6 w-6" />;
+  if (t.includes('transaction')) return <ArrowLeftRight className="h-6 w-6" />;
+  if (t.includes('receipt')) return <Receipt className="h-6 w-6" />;
+  if (t.includes('refund')) return <RotateCcw className="h-6 w-6" />;
+  if (t.includes('shift')) return <Clock className="h-6 w-6" />;
+  if (t.includes('kitchen')) return <Flame className="h-6 w-6" />;
+  if (t.includes('notification') || t.includes('alert')) return <Bell className="h-6 w-6" />;
+  if (t.includes('hq') || t.includes('branch') || t.includes('group') || t.includes('admin')) {
+    return <Crown className="h-6 w-6" />;
+  }
+  return <ReceiptText className="h-6 w-6" />;
+}
+
 export function PageHeader({
   title,
   description,
   actions,
   eyebrow,
+  icon,
 }: {
   title: string;
   description?: string;
   actions?: ReactNode;
   eyebrow?: ReactNode;
+  /** Optional 54×54 radiant crimson-orange squircle icon shown beside the title. */
+  icon?: ReactNode;
 }) {
+  const resolvedIcon = icon ?? resolveHeaderIcon(title);
   return (
     <motion.section
       initial={{ opacity: 0, y: 12 }}
@@ -254,13 +324,18 @@ export function PageHeader({
       aria-label={title}
     >
       <BannerAtmosphere />
-      <div className="sb-hero-main relative z-10">
-        <div className="sb-hero-eyebrow">
-          <span className="sb-eyebrow-dot" aria-hidden />
-          <span>{eyebrow ?? 'SomBill Hospitality OS'}</span>
+      <div className="sb-hero-main relative z-10 flex items-center gap-4">
+        <div className="sb-hero-squircle hidden sm:flex" aria-hidden>
+          {resolvedIcon}
         </div>
-        <h1 className="sb-hero-title">{title}</h1>
-        {description && <p className="sb-hero-desc">{description}</p>}
+        <div className="min-w-0 flex-1">
+          <div className="sb-hero-eyebrow">
+            <span className="sb-eyebrow-dot" aria-hidden />
+            <span>{eyebrow ?? 'SomBill Hospitality OS'}</span>
+          </div>
+          <h1 className="sb-hero-title">{title}</h1>
+          {description && <p className="sb-hero-desc">{description}</p>}
+        </div>
       </div>
       {actions && <div className="no-print sb-banner-actions relative z-10">{actions}</div>}
     </motion.section>

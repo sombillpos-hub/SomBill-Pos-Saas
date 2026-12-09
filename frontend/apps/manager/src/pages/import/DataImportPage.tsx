@@ -236,6 +236,7 @@ export default function DataImportPage() {
           tone="orange"
         />
         <StatCard
+          featured
           label="Migration Modules"
           value={ENTITY_SPECS.length}
           sub="Dependency-ordered Waves 1–4"
