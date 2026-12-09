@@ -7,6 +7,7 @@ const API_BASE_URL = (import.meta.env.VITE_API_URL ?? '/api/v1').replace(/\/+$/,
 
 export const DASHBOARD_ROUTES = {
   login: `${DASHBOARDS_URL}/login`,
+  signup: `${DASHBOARDS_URL}/signup`,
   resetPassword: `${DASHBOARDS_URL}/reset-password`,
   manager: `${DASHBOARDS_URL}/login`,
   cashier: `${DASHBOARDS_URL}/login`,
@@ -18,6 +19,9 @@ export const SITE_CONFIG = {
   dashboardsUrl: DASHBOARDS_URL,
   apiBaseUrl: API_BASE_URL,
   signInUrl: DASHBOARD_ROUTES.login,
+  signUpUrl: DASHBOARD_ROUTES.signup,
+  supabaseUrl: (import.meta.env.VITE_SUPABASE_URL ?? '').replace(/\/+$/, ''),
+  supabaseAnonKey: import.meta.env.VITE_SUPABASE_ANON_KEY ?? '',
   brandName: 'SomBill',
   tagline: 'Hospitality OS',
   subtitle: 'Trusted Hospitality Partner',

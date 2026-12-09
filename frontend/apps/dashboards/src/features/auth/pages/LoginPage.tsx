@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { z } from 'zod';
 import { AlertTriangle, ArrowLeft, ArrowRight, Eye, EyeOff, Lock, Mail } from 'lucide-react';
@@ -331,6 +331,12 @@ export function LoginPage() {
                   {!isSubmitting && <ArrowRight className="au-arrow h-[18px] w-[18px]" aria-hidden />}
                 </button>
               </form>
+              <p className="mt-4 text-center text-xs text-slate-400">
+                New to SomBill?{' '}
+                <Link to="/signup" className="font-bold text-orange-400 hover:underline">
+                  Start 14-day free trial →
+                </Link>
+              </p>
 
               {authConfig.googleEnabled && (
                 <>

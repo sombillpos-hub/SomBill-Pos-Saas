@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /manager
+Disallow: /cashier
+Disallow: /waiter
+Disallow: /kitchen
+Disallow: /super-admin
+Disallow: /dashboard
+
+Sitemap: https://www.sombill.com/sitemap.xml

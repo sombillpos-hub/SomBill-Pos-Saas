@@ -18,6 +18,7 @@ import { SuperAdminLayout } from '@sombill/super-admin/layouts/SuperAdminLayout'
 import { WaiterLayout } from '@sombill/waiter/layouts/WaiterLayout';
 import { CashierLayout } from '@sombill/cashier/layouts/CashierLayout';
 import { LoginPage } from '@/features/auth/pages/LoginPage';
+import { SignupPage } from '@/features/auth/pages/SignupPage';
 import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 
@@ -91,6 +92,7 @@ export function AppRoutes() {
         <Routes>
         {/* Auth & public customer QR menu routes */}
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<SignupPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/forgot-password" element={<ResetPasswordPage />} />
         <Route path="/table-menu" element={<CustomerMenuPage />} />

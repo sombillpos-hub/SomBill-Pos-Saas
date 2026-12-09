@@ -171,20 +171,34 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
   const handleDemoSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!demoName.trim() || !demoBusiness.trim()) return;
+    const payload = {
+      name: demoName.trim(),
+      business_name: demoBusiness.trim(),
+      city: demoCity,
+      phone: demoPhone.trim(),
+      source: 'website_demo_modal',
+      created_at: new Date().toISOString(),
+    };
+    try {
+      const prev = JSON.parse(localStorage.getItem('sombill_demo_leads') ?? '[]') as unknown[];
+      localStorage.setItem('sombill_demo_leads', JSON.stringify([payload, ...prev].slice(0, 20)));
+    } catch {
+      /* storage unavailable */
+    }
+    if (SITE_CONFIG.supabaseUrl && SITE_CONFIG.supabaseAnonKey) {
+      void fetch(`${SITE_CONFIG.supabaseUrl}/rest/v1/demo_requests`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: SITE_CONFIG.supabaseAnonKey,
+          Authorization: `Bearer ${SITE_CONFIG.supabaseAnonKey}`,
+          Prefer: 'return=minimal',
+        },
+        body: JSON.stringify(payload),
+      }).catch(() => undefined);
+    }
     setDemoSubmitted(true);
-    void fetch(`${SITE_CONFIG.apiBaseUrl}/public/demo-requests`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name: demoName.trim(),
-        business: demoBusiness.trim(),
-        city: demoCity,
-        phone: demoPhone.trim(),
-      }),
-    }).catch(() => {
-      /* gracefully fall back when local API gateway is offline */
-    });
-    onToast(`Demo & 14-Day Free Trial activated for ${demoBusiness.trim()}!`);
+    onToast(`Demo & 14-Day Free Trial registered for ${demoBusiness.trim()}!`);
   };
 
   const renderMegaIconBox = (iconName: string, idx: number) => {
@@ -1132,19 +1146,27 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
                   <div className="font-extrabold text-base">Demo & Trial Request Confirmed!</div>
                   <p className="text-xs text-slate-400">
                     Our Hargeisa & regional hospitality team will reach out to{' '}
-                    <strong className="text-white">{demoName}</strong> ({demoPhone}) shortly. Want to explore the live
-                    system right now?
+                    <strong className="text-white [.light-theme_&]:text-slate-900">{demoName}</strong> ({demoPhone})
+                    shortly. You can also create your restaurant workspace immediately or message us on WhatsApp:
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDemoModalOpen(false);
-                      onLaunchLiveApp('cashier');
-                    }}
-                    className="btn-sombill-grad w-full py-3 rounded-xl text-white font-bold text-xs cursor-pointer"
-                  >
-                    Launch Live Cashier POS Workspace Now →
-                  </button>
+                  <div className="space-y-2.5">
+                    <a
+                      href={SITE_CONFIG.signUpUrl}
+                      className="btn-sombill-grad block w-full py-3 rounded-xl text-white font-bold text-xs cursor-pointer"
+                    >
+                      Start 14-Day Free Trial Account Now →
+                    </a>
+                    <a
+                      href={`https://wa.me/252634408910?text=${encodeURIComponent(
+                        `Salam SomBill Team, I requested a Demo & Trial:\nName: ${demoName}\nBusiness: ${demoBusiness}\nCity: ${demoCity}\nPhone: ${demoPhone}`,
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block w-full py-2.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 text-emerald-400 [.light-theme_&]:text-emerald-700 font-bold text-xs hover:bg-emerald-500/20 transition-colors"
+                    >
+                      Send Instant WhatsApp Confirmation
+                    </a>
+                  </div>
                 </div>
               ) : (
                 <form onSubmit={handleDemoSubmit} className="space-y-4">
