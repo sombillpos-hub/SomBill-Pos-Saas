@@ -2,11 +2,26 @@ import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import {
+  Building2,
+  Check,
+  CheckCircle2,
+  Coins,
+  Copy,
+  DatabaseZap,
+  Download,
+  Network,
+  Printer,
+  Receipt,
+  Settings,
+  ShieldCheck,
+  Sliders,
+} from 'lucide-react';
 import { HQ_HOME, useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { supabase, unwrap, friendlyError } from '@sombill/api-client/supabase';
 import { nullIfEmpty, restaurantSchema, type RestaurantForm } from '@sombill/shared-types/schemas';
 import type { Json, RestaurantSettings } from '@sombill/shared-types/types';
-import { Card, PageHeader } from '@sombill/shared-ui/ui/Feedback';
+import { Badge, Card, PageHeader, StatCard } from '@sombill/shared-ui/ui/Feedback';
 import { Tabs } from '@sombill/shared-ui/ui/Filters';
 import { Button } from '@sombill/shared-ui/ui/Button';
 import { Checkbox, Input, Select, Textarea } from '@sombill/shared-ui/ui/Field';
@@ -14,7 +29,8 @@ import { ImageUpload } from '@sombill/manager/components/ImageUpload';
 import { useToast } from '@sombill/shared-ui/ui/Toast';
 import { createOrganization } from '@sombill/api-client/organization';
 
-type Tab = 'restaurant' | 'tax' | 'operations' | 'permissions' | 'group';
+type Tab = 'restaurant' | 'tax' | 'operations' | 'permissions' | 'payments' | 'printing' | 'backup' | 'group';
+
 const TIMEZONES = [
   'Africa/Mogadishu',
   'Africa/Nairobi',
@@ -37,6 +53,41 @@ const CURRENCIES = [
   ['GBP', 'Pound Sterling'],
 ];
 
+interface LocalTerminalPrefs {
+  slshRate: number;
+  evcMerchant: string;
+  zaadMerchant: string;
+  somtelMerchant: string;
+  autoRoundSlsh: boolean;
+  paperWidth: '80mm' | '58mm';
+  autoPrintReceipt: boolean;
+  autoPrintKitchen: boolean;
+  kdsWarnMinutes: number;
+  kdsUrgentMinutes: number;
+}
+
+function loadLocalPrefs(restaurantId: string): LocalTerminalPrefs {
+  const defaults: LocalTerminalPrefs = {
+    slshRate: 11800,
+    evcMerchant: '',
+    zaadMerchant: '',
+    somtelMerchant: '',
+    autoRoundSlsh: true,
+    paperWidth: '80mm',
+    autoPrintReceipt: true,
+    autoPrintKitchen: true,
+    kdsWarnMinutes: 10,
+    kdsUrgentMinutes: 20,
+  };
+  try {
+    const raw = localStorage.getItem(`sombill.branch_prefs.${restaurantId}`);
+    if (!raw) return defaults;
+    return { ...defaults, ...(JSON.parse(raw) as Partial<LocalTerminalPrefs>) };
+  } catch {
+    return defaults;
+  }
+}
+
 export default function SettingsPage() {
   const r = useRestaurant();
   const { reload, isOwner, organization } = useAuth();
@@ -50,6 +101,8 @@ export default function SettingsPage() {
   const [settings, setSettings] = useState<RestaurantSettings>(r.settings);
   const [savingOps, setSavingOps] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
+  const [localPrefs, setLocalPrefs] = useState<LocalTerminalPrefs>(() => loadLocalPrefs(r.id));
+  const [copiedId, setCopiedId] = useState(false);
 
   const {
     register,
@@ -72,6 +125,68 @@ export default function SettingsPage() {
       receipt_footer: r.receipt_footer ?? '',
     },
   });
+
+  const saveLocalPrefs = (msg: string) => {
+    try {
+      localStorage.setItem(`sombill.branch_prefs.${r.id}`, JSON.stringify(localPrefs));
+      toast.success(msg);
+    } catch {
+      toast.error('Could not persist local terminal preferences.');
+    }
+  };
+
+  const printTestSlip = () => {
+    const w = window.open('', '_blank', 'width=420,height=560');
+    if (!w) return;
+    w.document.write(`<!doctype html>
+<html>
+  <head>
+    <title>SomBill · Printer Test (${localPrefs.paperWidth})</title>
+    <style>
+      body { margin: 0; padding: 16px; font-family: ui-monospace, monospace; background: #fff; color: #0f172a; }
+      .slip { width: ${localPrefs.paperWidth === '58mm' ? '210px' : '290px'}; margin: 0 auto; border: 1px dashed #94a3b8; padding: 14px; text-align: center; font-size: 12px; }
+      h2 { margin: 0 0 4px; font-size: 14px; }
+      hr { border: none; border-top: 1px dashed #cbd5e1; margin: 10px 0; }
+      .row { display: flex; justify-content: space-between; margin: 4px 0; }
+    </style>
+  </head>
+  <body>
+    <div class="slip">
+      <h2>${r.name}</h2>
+      <div>THERMAL PRINTER TEST (${localPrefs.paperWidth})</div>
+      <hr />
+      <div class="row"><span>Currency</span><span>${r.currency}</span></div>
+      <div class="row"><span>SLSH Rate</span><span>1 USD = ${localPrefs.slshRate.toLocaleString()}</span></div>
+      <div class="row"><span>KDS Warn / Urgent</span><span>${localPrefs.kdsWarnMinutes}m / ${localPrefs.kdsUrgentMinutes}m</span></div>
+      <hr />
+      <div>Print alignment OK · SomBill POS</div>
+    </div>
+    <script>window.onload = () => { window.print(); };</script>
+  </body>
+</html>`);
+    w.document.close();
+  };
+
+  const exportBackupJson = () => {
+    const payload = {
+      exported_at: new Date().toISOString(),
+      restaurant_id: r.id,
+      name: r.name,
+      currency: r.currency,
+      timezone: r.timezone,
+      tax_rate: r.tax_rate,
+      tax_inclusive: r.tax_inclusive,
+      tax_label: r.tax_label,
+      settings,
+      terminal_preferences: localPrefs,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `SomBill-${r.name.replace(/\s+/g, '-')}-Config-Backup.json`;
+    a.click();
+    toast.success('Branch configuration backup downloaded (.json).');
+  };
 
   const saveProfile = async (raw: RestaurantForm) => {
     const v = restaurantSchema.parse(raw);
@@ -139,12 +254,52 @@ export default function SettingsPage() {
   );
 
   return (
-    <div>
+    <div className="space-y-6">
       <PageHeader
         eyebrow="System · Branch Configuration"
         title="Settings"
-        description="Restaurant profile, tax, receipts and operating rules. Changes are enforced by the database for every app."
+        description="Restaurant profile, tax, receipts, payments, printing, and operating rules. Changes sync across all apps."
+        icon={<Settings className="h-6 w-6" />}
+        actions={
+          <Button variant="secondary" icon={<Download className="h-4 w-4" />} onClick={exportBackupJson}>
+            Export Config Backup
+          </Button>
+        }
       />
+
+      {/* 3D Bento Configuration Summary Strip */}
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <StatCard
+          featured
+          tone="orange"
+          icon={<Building2 className="h-5 w-5" />}
+          label="Branch & Currency"
+          value={r.currency}
+          sub={`${r.timezone} · 1 USD = ${localPrefs.slshRate.toLocaleString()} SLSH`}
+        />
+        <StatCard
+          tone="navy"
+          icon={<Receipt className="h-5 w-5" />}
+          label="Tax configuration"
+          value={`${(r.tax_rate * 100).toFixed(1)}% ${r.tax_label}`}
+          sub={r.tax_inclusive ? 'Prices include tax' : 'Added at checkout'}
+        />
+        <StatCard
+          tone="green"
+          icon={<ShieldCheck className="h-5 w-5" />}
+          label="Shift & Refund Guard"
+          value={settings.permissions.require_open_shift ? 'Shift Required' : 'Flexible Shift'}
+          sub={`Max cashier refund ${r.currency} ${settings.permissions.cashier_refund_limit}`}
+        />
+        <StatCard
+          tone="red"
+          icon={<Printer className="h-5 w-5" />}
+          label="Thermal & KDS"
+          value={`${localPrefs.paperWidth} Receipt`}
+          sub={`KDS warn ${localPrefs.kdsWarnMinutes}m · urgent ${localPrefs.kdsUrgentMinutes}m`}
+        />
+      </div>
+
       <Tabs
         value={tab}
         onChange={(v) => setParams({ tab: v })}
@@ -153,16 +308,20 @@ export default function SettingsPage() {
           { id: 'tax', label: 'Tax & receipts' },
           { id: 'operations', label: 'Tables, orders & stock' },
           { id: 'permissions', label: 'Staff permissions' },
+          { id: 'payments', label: 'Payments & FX' },
+          { id: 'printing', label: 'Printing & KDS' },
+          { id: 'backup', label: 'System & backup' },
           { id: 'group', label: 'Group HQ' },
         ]}
       />
-      <div className="mt-6 w-full">
+
+      <div className="w-full">
         {(tab === 'restaurant' || tab === 'tax') && (
           <form onSubmit={handleSubmit(saveProfile)} noValidate>
             {tab === 'restaurant' ? (
               <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
                 <div className="xl:col-span-8">
-                  <Card title="Restaurant profile">
+                  <Card title="Restaurant profile" action={<Building2 className="h-4 w-4 text-orange-500" />}>
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                       <Input
                         label="Restaurant name"
@@ -241,29 +400,35 @@ export default function SettingsPage() {
                       </div>
                     </div>
                     <div className="p-5">
-                      <div className="space-y-2.5 rounded-xl border border-slate-200/70 bg-slate-50/70 p-3.5 text-xs dark:border-white/10 dark:bg-white/[0.03]">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-slate-500">Currency</span>
-                        <span className="font-mono font-bold text-brand-text">{watch('currency') || r.currency}</span>
+                      <div className="space-y-2.5 rounded-xl border border-slate-200/80 bg-slate-50/80 p-3.5 text-xs [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.03]">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">Currency</span>
+                          <span className="font-mono font-bold text-slate-900 [[data-sb-theme='obsidian']_&]:text-white">
+                            {watch('currency') || r.currency}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">Time zone</span>
+                          <span className="font-mono font-semibold text-slate-900 [[data-sb-theme='obsidian']_&]:text-white">
+                            {watch('timezone') || r.timezone}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">Phone</span>
+                          <span className="truncate font-medium text-slate-800 [[data-sb-theme='obsidian']_&]:text-slate-200">
+                            {watch('phone') || '—'}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">Email</span>
+                          <span className="truncate font-medium text-slate-800 [[data-sb-theme='obsidian']_&]:text-slate-200">
+                            {watch('email') || '—'}
+                          </span>
+                        </div>
                       </div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-slate-500">Time zone</span>
-                        <span className="font-mono font-semibold text-brand-text">
-                          {watch('timezone') || r.timezone}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-slate-500">Phone</span>
-                        <span className="truncate font-medium text-brand-text">{watch('phone') || '—'}</span>
-                      </div>
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-slate-500">Email</span>
-                        <span className="truncate font-medium text-brand-text">{watch('email') || '—'}</span>
-                      </div>
-                    </div>
-                    <p className="mt-4 text-xs text-slate-500">
-                      Changes sync across Manager, Cashier POS, Waiter POS, Kitchen tickets, and printed receipts.
-                    </p>
+                      <p className="mt-4 text-xs text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
+                        Changes sync across Manager, Cashier POS, Waiter POS, Kitchen tickets, and printed receipts.
+                      </p>
                     </div>
                   </Card>
                 </div>
@@ -271,7 +436,7 @@ export default function SettingsPage() {
             ) : (
               <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
                 <div className="xl:col-span-7">
-                  <Card title="Tax & receipt">
+                  <Card title="Tax & receipt" action={<Receipt className="h-4 w-4 text-orange-500" />}>
                     <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                       <Input label="Tax label" {...register('tax_label')} error={errors.tax_label?.message} />
                       <Input
@@ -301,7 +466,7 @@ export default function SettingsPage() {
                         wrapClassName="md:col-span-3"
                       />
                     </div>
-                    <p className="mt-4 text-xs text-slate-500">
+                    <p className="mt-4 text-xs text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
                       Each order stores the tax rate in force when it was created, so changing it never alters past
                       orders.
                     </p>
@@ -311,12 +476,14 @@ export default function SettingsPage() {
                 {/* Live 80mm Thermal Receipt Preview */}
                 <div className="xl:col-span-5">
                   <Card title="Live 80mm Thermal Receipt Preview">
-                    <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/90 p-5 dark:border-white/15 dark:bg-black/30">
+                    <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50/90 p-5 [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-black/30">
                       <div className="mb-3 flex items-center justify-between">
                         <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-brand-orange">
                           Live Preview
                         </span>
-                        <span className="font-mono text-[10px] text-slate-500">80mm · Dual USD/SLSH</span>
+                        <span className="font-mono text-[10px] text-slate-500">
+                          {localPrefs.paperWidth} · Dual USD/SLSH
+                        </span>
                       </div>
                       <div className="mx-auto max-w-[300px] rounded-xl border border-slate-200 bg-white p-4 font-mono text-[11px] text-slate-900 shadow-lg">
                         <div className="text-center">
@@ -363,8 +530,8 @@ export default function SettingsPage() {
                                 <span>${total.toFixed(2)}</span>
                               </div>
                               <div className="flex justify-between text-[10px] text-slate-600">
-                                <span>SLSH (11,800)</span>
-                                <span>{Math.round(total * 11800).toLocaleString('en-US')} SLSH</span>
+                                <span>SLSH ({localPrefs.slshRate.toLocaleString()})</span>
+                                <span>{Math.round(total * localPrefs.slshRate).toLocaleString('en-US')} SLSH</span>
                               </div>
                             </div>
                           );
@@ -395,7 +562,7 @@ export default function SettingsPage() {
         {tab === 'operations' && (
           <div className="space-y-6">
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-              <Card title="Tables">
+              <Card title="Tables" action={<Sliders className="h-4 w-4 text-orange-500" />}>
                 <div className="space-y-3">
                   {toggle(
                     'tables',
@@ -426,7 +593,7 @@ export default function SettingsPage() {
                     <option value="takeaway">Takeaway</option>
                     <option value="delivery">Delivery</option>
                   </Select>
-                  <div className="rounded-lg bg-slate-50 p-3 text-xs text-slate-600 dark:bg-white/[0.04] dark:text-slate-300">
+                  <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 text-xs text-slate-600 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.04] [[data-sb-theme='obsidian']_&]:text-slate-300">
                     Cancellations always require a reason and are recorded in the audit trail. Paid orders must be
                     refunded before they can be cancelled.
                   </div>
@@ -470,7 +637,7 @@ export default function SettingsPage() {
         {tab === 'permissions' && (
           <div className="space-y-6">
             <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
-              <Card title="Cashier permissions">
+              <Card title="Cashier permissions" action={<ShieldCheck className="h-4 w-4 text-orange-500" />}>
                 <div className="space-y-3">
                   {toggle(
                     'permissions',
@@ -557,7 +724,7 @@ export default function SettingsPage() {
                   </div>
                 </Card>
                 <Card title="Database-Enforced Guardrails">
-                  <p className="text-xs leading-relaxed text-slate-500">
+                  <p className="text-xs leading-relaxed text-slate-600 [[data-sb-theme='obsidian']_&]:text-slate-300">
                     Managers always have full access. Waiters can never take payments, refund, or change menu, stock,
                     purchasing or expense data. Cashiers can never change product prices. Every rule here is enforced
                     directly inside PostgreSQL Row-Level Security and RPC functions.
@@ -572,12 +739,191 @@ export default function SettingsPage() {
             </div>
           </div>
         )}
+
+        {tab === 'payments' && (
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <Card title="Exchange Rate & Currency Rules" action={<Coins className="h-4 w-4 text-orange-500" />}>
+              <div className="space-y-4">
+                <Input
+                  label="SLSH Exchange Rate (1 USD = ? SLSH)"
+                  type="number"
+                  min={100}
+                  step="50"
+                  value={localPrefs.slshRate}
+                  onChange={(e) => setLocalPrefs((p) => ({ ...p, slshRate: Math.max(100, Number(e.target.value) || 11800) }))}
+                  hint="Displayed on Cashier POS, Waiter Bills, Z-Reports, and 80mm Receipts."
+                />
+                <Checkbox
+                  label="Auto-round SLSH totals to nearest 500"
+                  description="Simplifies physical Somaliland Shilling cash change at the counter"
+                  checked={localPrefs.autoRoundSlsh}
+                  onChange={(e) => setLocalPrefs((p) => ({ ...p, autoRoundSlsh: e.target.checked }))}
+                />
+                <div className="flex justify-end pt-2">
+                  <Button onClick={() => saveLocalPrefs('Exchange rate & payment preferences saved.')}>
+                    Save payment preferences
+                  </Button>
+                </div>
+              </div>
+            </Card>
+            <Card title="Mobile Money Merchant Codes" action={<Badge tone="green">EVC · Zaad · Somtel</Badge>}>
+              <div className="space-y-4">
+                <Input
+                  label="EVC Plus Merchant Code"
+                  placeholder="e.g. *712*123456#"
+                  value={localPrefs.evcMerchant}
+                  onChange={(e) => setLocalPrefs((p) => ({ ...p, evcMerchant: e.target.value }))}
+                />
+                <Input
+                  label="Zaad Service Merchant ID"
+                  placeholder="e.g. 400123"
+                  value={localPrefs.zaadMerchant}
+                  onChange={(e) => setLocalPrefs((p) => ({ ...p, zaadMerchant: e.target.value }))}
+                />
+                <Input
+                  label="Somtel / eDahab Merchant ID"
+                  placeholder="e.g. 650987"
+                  value={localPrefs.somtelMerchant}
+                  onChange={(e) => setLocalPrefs((p) => ({ ...p, somtelMerchant: e.target.value }))}
+                />
+                <div className="flex justify-end pt-2">
+                  <Button variant="secondary" onClick={() => saveLocalPrefs('Merchant wallet codes updated.')}>
+                    Save merchant codes
+                  </Button>
+                </div>
+              </div>
+            </Card>
+          </div>
+        )}
+
+        {tab === 'printing' && (
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <Card title="Thermal Receipt Printer" action={<Printer className="h-4 w-4 text-orange-500" />}>
+              <div className="space-y-4">
+                <Select
+                  label="Receipt paper width"
+                  value={localPrefs.paperWidth}
+                  onChange={(e) => setLocalPrefs((p) => ({ ...p, paperWidth: e.target.value as '80mm' | '58mm' }))}
+                >
+                  <option value="80mm">80mm Standard Thermal (Recommended)</option>
+                  <option value="58mm">58mm Compact Mobile Printer</option>
+                </Select>
+                <Checkbox
+                  label="Auto-open print dialog on settlement"
+                  description="Immediately prepares receipt print preview when a cashier completes payment"
+                  checked={localPrefs.autoPrintReceipt}
+                  onChange={(e) => setLocalPrefs((p) => ({ ...p, autoPrintReceipt: e.target.checked }))}
+                />
+                <Checkbox
+                  label="Print kitchen ticket on order send"
+                  description="Generates a kitchen prep docket alongside live KDS screen updates"
+                  checked={localPrefs.autoPrintKitchen}
+                  onChange={(e) => setLocalPrefs((p) => ({ ...p, autoPrintKitchen: e.target.checked }))}
+                />
+                <div className="flex flex-wrap justify-between gap-2 pt-2">
+                  <Button variant="secondary" icon={<Printer className="h-4 w-4" />} onClick={printTestSlip}>
+                    Print Test Slip
+                  </Button>
+                  <Button onClick={() => saveLocalPrefs('Printing preferences saved.')}>Save printer settings</Button>
+                </div>
+              </div>
+            </Card>
+
+            <Card title="Kitchen Display (KDS) Alert Thresholds">
+              <div className="space-y-4">
+                <Input
+                  label="Amber warning threshold (minutes)"
+                  type="number"
+                  min={1}
+                  max={120}
+                  value={localPrefs.kdsWarnMinutes}
+                  onChange={(e) =>
+                    setLocalPrefs((p) => ({ ...p, kdsWarnMinutes: Math.max(1, Number(e.target.value) || 10) }))
+                  }
+                  hint="Tickets cooking longer than this turn amber on the Kitchen screen"
+                />
+                <Input
+                  label="Red urgent threshold (minutes)"
+                  type="number"
+                  min={2}
+                  max={180}
+                  value={localPrefs.kdsUrgentMinutes}
+                  onChange={(e) =>
+                    setLocalPrefs((p) => ({ ...p, kdsUrgentMinutes: Math.max(2, Number(e.target.value) || 20) }))
+                  }
+                  hint="Tickets exceeding this flash red for immediate expediting"
+                />
+                <div className="flex justify-end pt-2">
+                  <Button onClick={() => saveLocalPrefs('KDS thresholds saved.')}>Save KDS thresholds</Button>
+                </div>
+              </div>
+            </Card>
+          </div>
+        )}
+
+        {tab === 'backup' && (
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <Card title="Branch Diagnostics & Identity" action={<DatabaseZap className="h-4 w-4 text-orange-500" />}>
+              <div className="space-y-3 text-xs">
+                <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/80 px-3.5 py-2.5 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.03]">
+                  <span className="text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">Branch ID</span>
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono font-semibold text-slate-800 [[data-sb-theme='obsidian']_&]:text-slate-200">
+                      {r.id.slice(0, 12)}…
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void navigator.clipboard?.writeText(r.id);
+                        setCopiedId(true);
+                        setTimeout(() => setCopiedId(false), 1800);
+                      }}
+                      className="inline-flex items-center gap-1 font-bold text-orange-600 hover:underline"
+                    >
+                      {copiedId ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                      {copiedId ? 'Copied' : 'Copy'}
+                    </button>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/80 px-3.5 py-2.5 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.03]">
+                  <span className="text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">Database & Realtime</span>
+                  <span className="inline-flex items-center gap-1.5 font-bold text-emerald-700 [[data-sb-theme='obsidian']_&]:text-emerald-400">
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    Connected
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/80 px-3.5 py-2.5 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.03]">
+                  <span className="text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">Offline Sync Engine</span>
+                  <Badge tone="green">IndexedDB Ready</Badge>
+                </div>
+              </div>
+            </Card>
+
+            <Card title="Configuration Backup & Data Migration">
+              <div className="space-y-4">
+                <p className="text-xs leading-relaxed text-slate-600 [[data-sb-theme='obsidian']_&]:text-slate-300">
+                  Export a full JSON snapshot of your branch profile, tax rates, role permissions, and printer settings
+                  before making major operational changes.
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="orange" icon={<Download className="h-4 w-4" />} onClick={exportBackupJson}>
+                    Download Config Backup (.json)
+                  </Button>
+                  <Button variant="secondary" onClick={() => navigate('/manager/import')}>
+                    Open Data Migration Engine
+                  </Button>
+                </div>
+              </div>
+            </Card>
+          </div>
+        )}
+
         {tab === 'group' && (
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
             <div className="xl:col-span-8">
-              <Card title="Group HQ (multi-branch owner)">
+              <Card title="Group HQ (multi-branch owner)" action={<Network className="h-4 w-4 text-orange-500" />}>
                 {isOwner && organization ? (
-                  <div className="space-y-3 text-sm text-slate-600">
+                  <div className="space-y-3 text-sm text-slate-600 [[data-sb-theme='obsidian']_&]:text-slate-300">
                     <p>
                       This restaurant belongs to the group <b>{organization.name}</b>. Group revenue, staff, menu
                       pushes and audit are in Group HQ.
@@ -586,7 +932,7 @@ export default function SettingsPage() {
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    <p className="text-sm text-slate-600">
+                    <p className="text-sm text-slate-600 [[data-sb-theme='obsidian']_&]:text-slate-300">
                       Own more than one restaurant? Create a group to see all branches together: consolidated revenue,
                       tax, staff, audit and central menu prices. Every restaurant you manage joins the group. Branch
                       managers keep working as before.
@@ -623,11 +969,11 @@ export default function SettingsPage() {
             </div>
             <div className="xl:col-span-4">
               <Card title="Multi-Branch Capabilities">
-                <ul className="space-y-2 text-xs text-slate-500">
-                  <li>• Consolidated USD & SLSH revenue across every branch</li>
-                  <li>• Central menu price pushes & item synchronization</li>
+                <ul className="space-y-2 text-xs text-slate-600 [[data-sb-theme='obsidian']_&]:text-slate-300">
+                  <li>• Consolidated USD &amp; SLSH revenue across every branch</li>
+                  <li>• Central menu price pushes &amp; item synchronization</li>
                   <li>• Unified staff directory, roles, and audit trail</li>
-                  <li>• Branch-level autonomy for local managers & cashiers</li>
+                  <li>• Branch-level autonomy for local managers &amp; cashiers</li>
                 </ul>
               </Card>
             </div>

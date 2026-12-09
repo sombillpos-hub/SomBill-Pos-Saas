@@ -207,6 +207,7 @@ export default function DataImportPage() {
         eyebrow="Zero-Loss Migration Engine"
         title="Data Migration & Import"
         description="Import 100% of your Menu, Inventory, Customers, Suppliers, Tables & Expenses from Odoo, Excel, MS Access, Paper Books, or legacy POS systems with dry-run validation & 1-click rollback."
+        icon={<DatabaseZap className="h-6 w-6" />}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -278,10 +279,10 @@ export default function DataImportPage() {
                 className={cn(
                   'flex items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left transition',
                   active
-                    ? 'border-orange-500/50 bg-orange-500/10 text-brand-navy shadow-sm'
+                    ? "border-orange-500/60 bg-orange-50/90 text-slate-900 shadow-sm [[data-sb-theme='obsidian']_&]:bg-orange-500/15 [[data-sb-theme='obsidian']_&]:text-white"
                     : done
-                      ? 'border-emerald-500/30 bg-emerald-500/5 text-emerald-700'
-                      : 'border-slate-200/70 opacity-70',
+                      ? "border-emerald-500/40 bg-emerald-50/70 text-emerald-800 [[data-sb-theme='obsidian']_&]:bg-emerald-500/10 [[data-sb-theme='obsidian']_&]:text-emerald-300"
+                      : "border-slate-200/80 bg-white/70 text-slate-600 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.03] [[data-sb-theme='obsidian']_&]:text-slate-400",
                 )}
               >
                 <span
