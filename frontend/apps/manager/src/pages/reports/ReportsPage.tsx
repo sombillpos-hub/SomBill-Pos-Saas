@@ -1,5 +1,25 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { Download, Printer } from 'lucide-react';
+import {
+  Activity,
+  BarChart3,
+  Boxes,
+  Calendar,
+  CalendarDays,
+  CalendarRange,
+  Clock,
+  CreditCard,
+  Download,
+  FileBarChart2,
+  Layers,
+  Package,
+  Printer,
+  Receipt,
+  RotateCcw,
+  TrendingUp,
+  UserCheck,
+  Users,
+  Utensils,
+} from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
@@ -37,6 +57,7 @@ import {
   MOVEMENT_LABEL,
   PAYMENT_METHOD_LABEL,
 } from '@sombill/shared-utils/format';
+import { cn } from '@sombill/shared-utils/cn';
 import type { CashierShift, StockMovement } from '@sombill/shared-types/types';
 import { Card, ErrorState, PageHeader, StatCard, TableSkeleton, EmptyState } from '@sombill/shared-ui/ui/Feedback';
 import { DateRangeFilter } from '@sombill/shared-ui/ui/Filters';
@@ -45,24 +66,25 @@ import { Button } from '@sombill/shared-ui/ui/Button';
 import { Modal } from '@sombill/shared-ui/ui/Modal';
 
 const REPORTS = [
-  ['daily', 'Daily sales'],
-  ['weekly', 'Weekly sales'],
-  ['monthly', 'Monthly sales'],
-  ['custom', 'Custom date range'],
-  ['products', 'Product performance'],
-  ['categories', 'Category performance'],
-  ['cashiers', 'Cashier performance'],
-  ['waiters', 'Waiter performance'],
-  ['tables', 'Table performance'],
-  ['methods', 'Payment methods'],
-  ['refunds', 'Refunds'],
-  ['expenses', 'Expenses'],
-  ['inventory', 'Inventory'],
-  ['movements', 'Stock movements'],
-  ['shifts', 'Cashier shifts & variance'],
-  ['profit', 'Profit estimate'],
+  ['daily', 'Daily sales', 'Sales & Revenue', Calendar],
+  ['weekly', 'Weekly sales', 'Sales & Revenue', CalendarDays],
+  ['monthly', 'Monthly sales', 'Sales & Revenue', CalendarRange],
+  ['custom', 'Custom date range', 'Sales & Revenue', BarChart3],
+  ['products', 'Product performance', 'Menu & Team', Package],
+  ['categories', 'Category performance', 'Menu & Team', Layers],
+  ['cashiers', 'Cashier performance', 'Menu & Team', UserCheck],
+  ['waiters', 'Waiter performance', 'Menu & Team', Users],
+  ['tables', 'Table performance', 'Menu & Team', Utensils],
+  ['methods', 'Payment methods', 'Finance & Audit', CreditCard],
+  ['refunds', 'Refunds', 'Finance & Audit', RotateCcw],
+  ['expenses', 'Expenses', 'Finance & Audit', Receipt],
+  ['profit', 'Profit estimate', 'Finance & Audit', TrendingUp],
+  ['inventory', 'Inventory', 'Operations & Stock', Boxes],
+  ['movements', 'Stock movements', 'Operations & Stock', Activity],
+  ['shifts', 'Cashier shifts & variance', 'Operations & Stock', Clock],
 ] as const;
 type ReportId = (typeof REPORTS)[number][0];
+const REPORT_GROUPS = ['Sales & Revenue', 'Menu & Team', 'Finance & Audit', 'Operations & Stock'] as const;
 
 interface Built {
   cards: Array<{ label: string; value: ReactNode; sub?: string; tone?: 'navy' | 'red' | 'orange' | 'green' }>;
@@ -451,13 +473,17 @@ export default function ReportsPage() {
     }
   }, [q.data, report, range, staff.nameOf]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const title = REPORTS.find(([id]) => id === report)?.[1] ?? '';
+  const activeReportMeta = REPORTS.find(([id]) => id === report);
+  const title = activeReportMeta?.[1] ?? '';
+  const ActiveIcon = activeReportMeta?.[3] ?? FileBarChart2;
+
   return (
-    <div>
+    <div className="space-y-6">
       <PageHeader
         eyebrow="Finance & Insights · Analytics"
         title="Reports & Analytics"
         description="All figures are calculated from recorded orders, payments, expenses and stock movements."
+        icon={<FileBarChart2 className="h-6 w-6" />}
         actions={
           <>
             <Button
@@ -489,32 +515,70 @@ export default function ReportsPage() {
           </>
         }
       />
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[220px_minmax(0,1fr)]">
-        <nav className="no-print card h-fit p-2" aria-label="Reports">
-          {REPORTS.map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => pick(id)}
-              aria-current={report === id ? 'page' : undefined}
-              className={`block w-full rounded-lg px-3 py-2 text-left text-sm font-medium ${report === id ? 'bg-brand-red text-white' : 'text-slate-600 hover:bg-slate-100'}`}
-            >
-              {label}
-            </button>
-          ))}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[265px_minmax(0,1fr)]">
+        <nav
+          className="no-print card h-fit space-y-5 p-3.5"
+          aria-label="Reports"
+        >
+          {REPORT_GROUPS.map((group) => {
+            const items = REPORTS.filter((x) => x[2] === group);
+            return (
+              <div key={group}>
+                <p className="mb-2 px-2.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400 [[data-sb-theme='obsidian']_&]:text-slate-500">
+                  {group}
+                </p>
+                <div className="space-y-1.5">
+                  {items.map(([id, label, , Icon]) => {
+                    const active = report === id;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => pick(id)}
+                        aria-current={active ? 'page' : undefined}
+                        className={cn(
+                          'flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13px] font-semibold transition-all',
+                          active
+                            ? 'bg-gradient-to-r from-[#dc2626] to-[#f97316] text-white shadow-md shadow-orange-500/20'
+                            : "text-slate-700 hover:bg-slate-100/90 hover:text-slate-900 [[data-sb-theme='obsidian']_&]:text-slate-300 [[data-sb-theme='obsidian']_&]:hover:bg-white/[0.06] [[data-sb-theme='obsidian']_&]:hover:text-white",
+                        )}
+                      >
+                        <Icon
+                          className={cn(
+                            'h-4 w-4 shrink-0',
+                            active ? 'text-white' : 'text-slate-400 [[data-sb-theme="obsidian"]_&]:text-slate-500',
+                          )}
+                        />
+                        <span className="truncate">{label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
         </nav>
+
         <div className="min-w-0 space-y-6">
-          <div className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h2 className="text-lg font-bold text-brand-navy">{title}</h2>
-              <p className="text-xs text-slate-500">
-                {r.name} · {range.from} to {range.to} ({tz})
-              </p>
+          <div className="card flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+            <div className="flex items-center gap-3.5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#dc2626] to-[#f97316] text-white shadow-md shadow-orange-500/20">
+                <ActiveIcon className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 className="text-lg font-extrabold tracking-tight text-brand-navy [[data-sb-theme='obsidian']_&]:text-white">
+                  {title}
+                </h2>
+                <p className="text-xs font-medium text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
+                  {r.name} · {range.from} to {range.to} ({tz})
+                </p>
+              </div>
             </div>
             <div className="no-print">
               <DateRangeFilter value={range} onChange={setRange} timeZone={tz} />
             </div>
           </div>
+
           {q.error ? (
             <div className="card">
               <ErrorState message={q.error} onRetry={q.reload} />
@@ -526,13 +590,26 @@ export default function ReportsPage() {
           ) : (
             <>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                {built.cards.map((c) => (
-                  <StatCard key={c.label} label={c.label} value={c.value} sub={c.sub} tone={c.tone} />
+                {built.cards.map((c, idx) => (
+                  <StatCard
+                    key={c.label}
+                    featured={idx === 0}
+                    icon={<ActiveIcon className="h-5 w-5" />}
+                    label={c.label}
+                    value={c.value}
+                    sub={c.sub}
+                    tone={c.tone ?? (idx === 0 ? 'orange' : 'navy')}
+                  />
                 ))}
               </div>
               {built.note && (
                 <p
-                  className={`rounded-lg p-3 text-sm ${built.note.startsWith('ESTIMATE') ? 'bg-amber-50 text-amber-900' : 'bg-slate-100 text-slate-600'}`}
+                  className={cn(
+                    'rounded-2xl border px-4 py-3 text-xs font-medium leading-relaxed',
+                    built.note.startsWith('ESTIMATE')
+                      ? "border-amber-200 bg-amber-50 text-amber-900 [[data-sb-theme='obsidian']_&]:border-amber-500/30 [[data-sb-theme='obsidian']_&]:bg-amber-500/10 [[data-sb-theme='obsidian']_&]:text-amber-200"
+                      : "border-slate-200/80 bg-slate-50/90 text-slate-600 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.03] [[data-sb-theme='obsidian']_&]:text-slate-300",
+                  )}
                 >
                   {built.note}
                 </p>
@@ -543,8 +620,8 @@ export default function ReportsPage() {
                   <EmptyState title="No records for this period" />
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-slate-100">
-                      <thead className="bg-slate-50/70">
+                    <table className="min-w-full divide-y divide-slate-100 [[data-sb-theme='obsidian']_&]:divide-white/10">
+                      <thead className="bg-slate-50/80 [[data-sb-theme='obsidian']_&]:bg-white/[0.04]">
                         <tr>
                           {built.headers.map((h, i) => (
                             <th key={h} className={`th ${built.align?.[i] === 'right' ? 'text-right' : ''}`}>
@@ -553,9 +630,12 @@ export default function ReportsPage() {
                           ))}
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100">
+                      <tbody className="divide-y divide-slate-100 [[data-sb-theme='obsidian']_&]:divide-white/10">
                         {built.rows.slice(0, 500).map((row, i) => (
-                          <tr key={i}>
+                          <tr
+                            key={i}
+                            className="transition-colors hover:bg-slate-50/70 [[data-sb-theme='obsidian']_&]:hover:bg-white/[0.03]"
+                          >
                             {row.map((c, j) => (
                               <td
                                 key={j}
