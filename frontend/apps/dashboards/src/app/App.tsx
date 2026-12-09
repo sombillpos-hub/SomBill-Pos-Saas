@@ -17,6 +17,7 @@ import { lazyWithRetry, triggerGuardedChunkReload } from '@/app/router/lazyWithR
 import { SuperAdminLayout } from '@sombill/super-admin/layouts/SuperAdminLayout';
 import { WaiterLayout } from '@sombill/waiter/layouts/WaiterLayout';
 import { CashierLayout } from '@sombill/cashier/layouts/CashierLayout';
+import { KitchenLayout } from '@/features/kitchen/KitchenLayout';
 import { LoginPage } from '@/features/auth/pages/LoginPage';
 import { SignupPage } from '@/features/auth/pages/SignupPage';
 import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
@@ -66,7 +67,10 @@ const ReceiptsPage = lazyWithRetry(() => import('@sombill/cashier/pages/Receipts
 const RefundsPage = lazyWithRetry(() => import('@sombill/cashier/pages/RefundsPage'), 'RefundsPage');
 const ShiftPage = lazyWithRetry(() => import('@sombill/cashier/pages/ShiftPage'), 'ShiftPage');
 const PrintPage = lazyWithRetry(() => import('@sombill/cashier/pages/PrintPage'), 'PrintPage');
-const KitchenDisplayPage = lazyWithRetry(() => import('@/pages/KitchenDisplayPage'), 'KitchenDisplayPage');
+const KitchenDashboardPage = lazyWithRetry(() => import('@/features/kitchen/KitchenDashboardPage'), 'KitchenDashboardPage');
+const KitchenLiveOrdersPage = lazyWithRetry(() => import('@/features/kitchen/KitchenLiveOrdersPage'), 'KitchenLiveOrdersPage');
+const KitchenOrderHistoryPage = lazyWithRetry(() => import('@/features/kitchen/KitchenOrderHistoryPage'), 'KitchenOrderHistoryPage');
+const KitchenMenuAvailabilityPage = lazyWithRetry(() => import('@/features/kitchen/KitchenMenuAvailabilityPage'), 'KitchenMenuAvailabilityPage');
 const CustomerMenuPage = lazyWithRetry(() => import('@/pages/CustomerMenuPage'), 'CustomerMenuPage');
 
 // Super Admin / Group HQ
@@ -116,9 +120,17 @@ export function AppRoutes() {
           </Route>
         </Route>
 
-        {/* Kitchen Display System (KDS) */}
+        {/* Kitchen Display System (KDS — 6-Page Redesign App) */}
         <Route element={<KitchenRoute />}>
-          <Route path="/kitchen" element={<KitchenDisplayPage />} />
+          <Route path="/kitchen" element={<KitchenLayout />}>
+            <Route index element={<KitchenDashboardPage />} />
+            <Route path="live" element={<KitchenLiveOrdersPage />} />
+            <Route path="history" element={<KitchenOrderHistoryPage />} />
+            <Route path="menu" element={<KitchenMenuAvailabilityPage />} />
+            <Route path="notifications" element={<NotificationsPage />} />
+            <Route path="profile" element={<ProfilePage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Route>
         </Route>
 
         {/* Cashier POS */}
