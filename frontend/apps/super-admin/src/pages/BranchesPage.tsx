@@ -293,7 +293,7 @@ export default function BranchesPage() {
             wrapClassName="sm:col-span-2"
             hint="e.g. Africa/Mogadishu"
           />
-          <div className="mt-2 border-t border-slate-200 pt-3 dark:border-white/10 sm:col-span-2">
+          <div className="mt-2 border-t border-slate-200 pt-3 [[data-sb-theme='obsidian']_&]:border-white/10 sm:col-span-2">
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Assign Branch Manager Login (Optional)
             </p>

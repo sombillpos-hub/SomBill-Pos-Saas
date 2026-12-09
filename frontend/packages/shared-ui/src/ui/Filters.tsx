@@ -121,7 +121,7 @@ export function Tabs<T extends string>({
   return (
     <div
       role="tablist"
-      className="sb-tab-list no-print no-scrollbar flex flex-wrap items-center gap-2 border-b border-slate-100 py-3 dark:border-white/10"
+      className="sb-tab-list no-print no-scrollbar flex flex-wrap items-center gap-2 border-b border-slate-100 py-3 [[data-sb-theme='obsidian']_&]:border-white/10"
     >
       {tabs.map((t) => {
         const active = value === t.id;

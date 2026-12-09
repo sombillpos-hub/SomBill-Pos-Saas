@@ -670,12 +670,12 @@ export default function ReportsPage() {
               r.currency === 'USD' ? `${Math.round(v * 11800).toLocaleString('en-US')} SLSH` : null;
             return (
               <div className="space-y-4 font-mono text-xs">
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-white/10 dark:bg-white/[0.04]">
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.04]">
                   <p className="text-sm font-extrabold uppercase">{r.name}</p>
                   <p className="text-[11px] text-slate-500">
                     Period: {range.from} → {range.to} ({tz})
                   </p>
-                  <div className="my-3 border-t border-dashed border-slate-300 dark:border-white/15" />
+                  <div className="my-3 border-t border-dashed border-slate-300 [[data-sb-theme='obsidian']_&]:border-white/15" />
                   <dl className="space-y-1.5">
                     <div className="flex justify-between">
                       <dt>Gross Sales ({s.totalOrders - s.cancelledOrders} orders)</dt>
@@ -685,7 +685,7 @@ export default function ReportsPage() {
                       <dt>{r.tax_label || 'Tax / VAT'}</dt>
                       <dd>{money(s.taxCollected)}</dd>
                     </div>
-                    <div className="flex justify-between text-red-600 dark:text-red-400">
+                    <div className="flex justify-between text-red-600 [[data-sb-theme='obsidian']_&]:text-red-400">
                       <dt>Refunds</dt>
                       <dd>−{money(s.refunds)}</dd>
                     </div>
@@ -693,10 +693,10 @@ export default function ReportsPage() {
                       <dt>Approved Expenses</dt>
                       <dd>−{money(p.expenses)}</dd>
                     </div>
-                    <div className="my-2 border-t border-dashed border-slate-300 dark:border-white/15" />
+                    <div className="my-2 border-t border-dashed border-slate-300 [[data-sb-theme='obsidian']_&]:border-white/15" />
                     <div className="flex justify-between text-sm font-extrabold">
                       <dt>Collected Revenue</dt>
-                      <dd className="text-emerald-600 dark:text-emerald-400">
+                      <dd className="text-emerald-600 [[data-sb-theme='obsidian']_&]:text-emerald-400">
                         {money(s.collected)}
                         {slsh(s.collected) ? ` (${slsh(s.collected)})` : ''}
                       </dd>
@@ -706,7 +706,7 @@ export default function ReportsPage() {
                       <dd>{p.netProfit !== null ? money(p.netProfit) : money(s.collected - p.expenses)}</dd>
                     </div>
                   </dl>
-                  <div className="my-3 border-t border-dashed border-slate-300 dark:border-white/15" />
+                  <div className="my-3 border-t border-dashed border-slate-300 [[data-sb-theme='obsidian']_&]:border-white/15" />
                   <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                     Payment Method Split
                   </p>

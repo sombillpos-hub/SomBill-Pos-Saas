@@ -149,7 +149,7 @@ export default function KitchenOrderHistoryPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-slate-100 text-sm">
-              <thead className="bg-slate-50/80">
+              <thead className="bg-slate-50/80 [[data-sb-theme='obsidian']_&]:bg-white/[0.04]">
                 <tr>
                   <th className="th">Order #</th>
                   <th className="th">Table / Type</th>

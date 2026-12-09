@@ -93,7 +93,7 @@ export function TeamPingModal({
                   setTitle(q.title);
                   setRoles(q.roles);
                 }}
-                className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700 transition hover:border-brand-orange hover:text-brand-orange dark:border-white/15 dark:bg-white/[0.06] dark:text-slate-200"
+                className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700 transition hover:border-brand-orange hover:text-brand-orange [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/[0.06] [[data-sb-theme='obsidian']_&]:text-slate-200"
               >
                 {q.title}
               </button>
@@ -115,7 +115,7 @@ export function TeamPingModal({
                     'rounded-xl border px-3.5 py-2 text-xs font-bold transition',
                     active
                       ? 'border-brand-orange bg-brand-orange/15 text-brand-orange'
-                      : 'border-slate-200 bg-white text-slate-600 dark:border-white/15 dark:bg-white/[0.04] dark:text-slate-300',
+                      : 'border-slate-200 bg-white text-slate-600 [[data-sb-theme=\'obsidian\']_&]:border-white/15 [[data-sb-theme=\'obsidian\']_&]:bg-white/[0.04] [[data-sb-theme=\'obsidian\']_&]:text-slate-300',
                   )}
                 >
                   {item.label}
@@ -256,7 +256,7 @@ export function TeamNotificationBell({
                     setMuted(next);
                     setSoundMuted(next);
                   }}
-                  className="inline-flex items-center rounded-md p-1 text-slate-500 hover:bg-slate-100 dark:hover:bg-white/10"
+                  className="inline-flex items-center rounded-md p-1 text-slate-500 hover:bg-slate-100 [[data-sb-theme='obsidian']_&]:hover:bg-white/10"
                   title={muted ? 'Unmute notification chime' : 'Mute notification chime'}
                   aria-label={muted ? 'Unmute notification chime' : 'Mute notification chime'}
                 >
@@ -266,7 +266,7 @@ export function TeamNotificationBell({
                   <button
                     type="button"
                     onClick={() => void markRead(unread.map((n) => n.id))}
-                    className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold text-brand-orange hover:bg-orange-50 dark:hover:bg-white/10"
+                    className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] font-semibold text-brand-orange hover:bg-orange-50 [[data-sb-theme='obsidian']_&]:hover:bg-white/10"
                   >
                     <CheckCheck className="h-3.5 w-3.5" /> Read all
                   </button>
@@ -292,14 +292,14 @@ export function TeamNotificationBell({
                     type="button"
                     onClick={() => void openNotif(n)}
                     className={cn(
-                      'flex w-full items-start gap-2.5 rounded-xl px-2.5 py-2 text-left transition hover:bg-slate-100/80 dark:hover:bg-white/10',
-                      !n.read_at && 'bg-orange-50/70 dark:bg-orange-500/15',
+                      'flex w-full items-start gap-2.5 rounded-xl px-2.5 py-2 text-left transition hover:bg-slate-100/80 [[data-sb-theme=\'obsidian\']_&]:hover:bg-white/10',
+                      !n.read_at && 'bg-orange-50/70 [[data-sb-theme=\'obsidian\']_&]:bg-orange-500/15',
                     )}
                   >
                     <span
                       className={cn(
                         'mt-1.5 h-2 w-2 shrink-0 rounded-full',
-                        n.read_at ? 'bg-slate-300 dark:bg-slate-600' : 'bg-brand-orange',
+                        n.read_at ? 'bg-slate-300 [[data-sb-theme=\'obsidian\']_&]:bg-slate-600' : 'bg-brand-orange',
                       )}
                     />
                     <span className="min-w-0 flex-1">

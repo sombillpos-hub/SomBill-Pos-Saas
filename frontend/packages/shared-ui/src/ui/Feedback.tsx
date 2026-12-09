@@ -143,7 +143,7 @@ export function Card({
   return (
     <section className={cn('card sb-bento-panel min-w-0 rounded-2xl', className)}>
       {(title || action) && (
-        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5 dark:border-white/10">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5 [[data-sb-theme='obsidian']_&]:border-white/10">
           {title && (
             <h2 className="flex items-center gap-2 text-sm font-bold tracking-tight text-brand-navy">
               <span

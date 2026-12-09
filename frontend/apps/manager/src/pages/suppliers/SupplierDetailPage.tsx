@@ -132,7 +132,7 @@ export default function SupplierDetailPage() {
             </div>
           </dl>
           {s.notes && (
-            <p className="mt-4 whitespace-pre-wrap rounded-xl bg-slate-50 p-3 text-xs text-slate-600 dark:bg-white/[0.04] dark:text-slate-300">
+            <p className="mt-4 whitespace-pre-wrap rounded-xl bg-slate-50 p-3 text-xs text-slate-600 [[data-sb-theme='obsidian']_&]:bg-white/[0.04] [[data-sb-theme='obsidian']_&]:text-slate-300">
               {s.notes}
             </p>
           )}

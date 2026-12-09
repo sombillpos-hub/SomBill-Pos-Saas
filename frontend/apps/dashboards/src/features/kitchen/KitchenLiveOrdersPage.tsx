@@ -269,7 +269,7 @@ export default function KitchenLiveOrdersPage() {
                               ))}
                             </ul>
                             {o.notes && !isQr && (
-                              <p className="rounded-lg bg-slate-50 px-2.5 py-1.5 text-xs text-slate-600">{o.notes}</p>
+                              <p className="rounded-lg bg-slate-50 px-2.5 py-1.5 text-xs text-slate-600 [[data-sb-theme='obsidian']_&]:bg-white/[0.06] [[data-sb-theme='obsidian']_&]:text-slate-300">{o.notes}</p>
                             )}
                             <div className="flex items-center gap-2 pt-1">
                               <Button

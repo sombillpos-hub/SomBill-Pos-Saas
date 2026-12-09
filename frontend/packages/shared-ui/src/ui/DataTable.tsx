@@ -49,8 +49,8 @@ export function DataTable<T>({
   if (!rows.length) return <>{empty ?? <EmptyState title="Nothing here yet" />}</>;
   return (
     <div className="overflow-x-auto">
-      <table className="min-w-full divide-y divide-slate-100 dark:divide-white/10">
-        <thead className="bg-[#faf6f0]/90 dark:bg-white/[0.04]">
+      <table className="min-w-full divide-y divide-slate-100 [[data-sb-theme='obsidian']_&]:divide-white/10">
+        <thead className="bg-[#faf6f0]/90 [[data-sb-theme='obsidian']_&]:bg-white/[0.04]">
           <tr>
             {columns.map((c) => {
               const active = sort?.key === c.key;
@@ -59,7 +59,7 @@ export function DataTable<T>({
                   key={c.key}
                   scope="col"
                   className={cn(
-                    'th text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400',
+                    'th text-[11px] font-extrabold uppercase tracking-wider text-slate-500 [[data-sb-theme=\'obsidian\']_&]:text-slate-400',
                     c.align === 'right' && 'text-right',
                     c.align === 'center' && 'text-center',
                     c.className,
@@ -92,14 +92,14 @@ export function DataTable<T>({
             })}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100 bg-white dark:divide-white/10 dark:bg-transparent">
+        <tbody className="divide-y divide-slate-100 bg-white [[data-sb-theme='obsidian']_&]:divide-white/10 [[data-sb-theme='obsidian']_&]:bg-transparent">
           {rows.map((r) => (
             <tr
               key={rowKey(r)}
               onClick={onRowClick ? () => onRowClick(r) : undefined}
               className={cn(
                 'transition-all duration-150',
-                onRowClick ? 'cursor-pointer hover:bg-orange-50/50 dark:hover:bg-orange-500/10' : 'hover:bg-slate-50/70 dark:hover:bg-white/[0.03]',
+                onRowClick ? 'cursor-pointer hover:bg-orange-50/50 [[data-sb-theme=\'obsidian\']_&]:hover:bg-orange-500/10' : 'hover:bg-slate-50/70 [[data-sb-theme=\'obsidian\']_&]:hover:bg-white/[0.03]',
               )}
             >
               {columns.map((c) => (
@@ -140,26 +140,26 @@ export function Pagination({
   const from = (page - 1) * pageSize + 1;
   const to = Math.min(total, page * pageSize);
   return (
-    <div className="no-print flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-sm text-slate-600 dark:border-white/10 dark:text-slate-300">
+    <div className="no-print flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-sm text-slate-600 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:text-slate-300">
       <span>
         Showing <b>{from}</b>–<b>{to}</b> of <b>{total}</b>
       </span>
       <div className="flex items-center gap-1.5">
         <button
           type="button"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/80 bg-white text-slate-600 shadow-2xs transition hover:border-orange-300 hover:text-brand-orange disabled:opacity-40 dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/80 bg-white text-slate-600 shadow-2xs transition hover:border-orange-300 hover:text-brand-orange disabled:opacity-40 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/5 [[data-sb-theme='obsidian']_&]:text-slate-300"
           onClick={() => onPage(page - 1)}
           disabled={page <= 1}
           aria-label="Previous page"
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
-        <span className="rounded-xl border border-slate-200/80 bg-slate-50/80 px-3 py-1.5 font-mono text-xs font-bold text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-200">
+        <span className="rounded-xl border border-slate-200/80 bg-slate-50/80 px-3 py-1.5 font-mono text-xs font-bold text-slate-700 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/5 [[data-sb-theme='obsidian']_&]:text-slate-200">
           Page {page} of {pages}
         </span>
         <button
           type="button"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/80 bg-white text-slate-600 shadow-2xs transition hover:border-orange-300 hover:text-brand-orange disabled:opacity-40 dark:border-white/10 dark:bg-white/5 dark:text-slate-300"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200/80 bg-white text-slate-600 shadow-2xs transition hover:border-orange-300 hover:text-brand-orange disabled:opacity-40 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/5 [[data-sb-theme='obsidian']_&]:text-slate-300"
           onClick={() => onPage(page + 1)}
           disabled={page >= pages}
           aria-label="Next page"

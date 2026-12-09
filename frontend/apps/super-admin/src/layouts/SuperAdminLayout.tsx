@@ -206,7 +206,7 @@ function Shell() {
               new Date(org.license_expires_at).getTime() - Date.now() < 7 * 86_400_000)) && (
             <div
               role="status"
-              className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs font-semibold text-red-700 dark:text-red-200"
+              className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-500/40 bg-red-500/10 px-4 py-3 text-xs font-semibold text-red-700 [[data-sb-theme='obsidian']_&]:text-red-200"
             >
               <span>
                 {org.license_status === 'suspended'
