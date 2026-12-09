@@ -30,51 +30,86 @@ export function BillDetail({
   const { order: o, items, payments, table, customer } = bundle;
   const b = balances(o, payments);
   return (
-    <div className="space-y-4" data-testid="bill-detail">
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-4">
-        <div>
-          <dt className="text-xs text-slate-500">{table ? 'Table' : 'Type'}</dt>
-          <dd className="font-semibold">{table ? table.table_number : ORDER_TYPE_LABEL[o.order_type]}</dd>
+    <div className="space-y-5" data-testid="bill-detail">
+      <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+        <div className="rounded-xl border border-slate-200/80 bg-slate-50/75 px-3 py-2.5 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.03]">
+          <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
+            {table ? 'Table' : 'Type'}
+          </dt>
+          <dd className="mt-0.5 font-bold text-slate-900 [[data-sb-theme='obsidian']_&]:text-white">
+            {table ? table.table_number : ORDER_TYPE_LABEL[o.order_type]}
+          </dd>
         </div>
-        <div>
-          <dt className="text-xs text-slate-500">Waiter</dt>
-          <dd className="font-semibold">{waiterName ?? '—'}</dd>
+        <div className="rounded-xl border border-slate-200/80 bg-slate-50/75 px-3 py-2.5 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.03]">
+          <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
+            Waiter
+          </dt>
+          <dd className="mt-0.5 truncate font-bold text-slate-900 [[data-sb-theme='obsidian']_&]:text-white">
+            {waiterName ?? '—'}
+          </dd>
         </div>
-        <div>
-          <dt className="text-xs text-slate-500">Customer</dt>
-          <dd className="truncate font-semibold">{customer?.name ?? 'Walk-in'}</dd>
+        <div className="rounded-xl border border-slate-200/80 bg-slate-50/75 px-3 py-2.5 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.03]">
+          <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
+            Customer
+          </dt>
+          <dd className="mt-0.5 truncate font-bold text-slate-900 [[data-sb-theme='obsidian']_&]:text-white">
+            {customer?.name ?? 'Walk-in'}
+          </dd>
         </div>
-        <div>
-          <dt className="text-xs text-slate-500">Preparation</dt>
-          <dd className="font-semibold">{ORDER_STATUS_LABEL[o.status]}</dd>
+        <div className="rounded-xl border border-slate-200/80 bg-slate-50/75 px-3 py-2.5 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.03]">
+          <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
+            Preparation
+          </dt>
+          <dd className="mt-0.5 font-bold text-slate-900 [[data-sb-theme='obsidian']_&]:text-white">
+            {ORDER_STATUS_LABEL[o.status]}
+          </dd>
         </div>
       </dl>
-      <div className="overflow-x-auto">
-        <table className="min-w-full text-sm">
-          <thead>
-            <tr className="border-b border-slate-100 text-left text-slate-500">
-              <th className="py-2 font-semibold">Item</th>
-              <th className="py-2 text-right font-semibold">Qty</th>
-              <th className="py-2 text-right font-semibold">Unit</th>
-              <th className="py-2 text-right font-semibold">Total</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-50">
-            {items.map((i) => (
-              <tr key={i.id} className={cn(i.is_voided && 'text-slate-400 line-through')}>
-                <td className="py-2">
-                  {i.product_name}
-                  {i.notes && <span className="block text-xs text-brand-orange no-underline">↳ {i.notes}</span>}
-                </td>
-                <td className="py-2 text-right tabular-nums">{Number(i.quantity)}</td>
-                <td className="py-2 text-right tabular-nums">{money(i.unit_price)}</td>
-                <td className="py-2 text-right tabular-nums">{money(i.line_total)}</td>
+
+      <div className="overflow-hidden rounded-2xl border border-slate-200/80 [[data-sb-theme='obsidian']_&]:border-white/10">
+        <div className="overflow-x-auto">
+          <table className="min-w-full text-sm">
+            <thead>
+              <tr className="border-b border-slate-200/80 bg-slate-50/90 text-left text-xs uppercase tracking-wider text-slate-500 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.04] [[data-sb-theme='obsidian']_&]:text-slate-400">
+                <th className="px-4 py-2.5 font-bold">Item</th>
+                <th className="px-3 py-2.5 text-right font-bold">Qty</th>
+                <th className="px-3 py-2.5 text-right font-bold">Unit</th>
+                <th className="px-4 py-2.5 text-right font-bold">Total</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-slate-100 [[data-sb-theme='obsidian']_&]:divide-white/10">
+              {items.map((i) => (
+                <tr
+                  key={i.id}
+                  className={cn(
+                    "transition-colors hover:bg-slate-50/70 [[data-sb-theme='obsidian']_&]:hover:bg-white/[0.03]",
+                    i.is_voided && 'text-slate-400 line-through opacity-75',
+                  )}
+                >
+                  <td className="px-4 py-3 font-medium text-slate-900 [[data-sb-theme='obsidian']_&]:text-slate-100">
+                    {i.product_name}
+                    {i.notes && <span className="block text-xs text-brand-orange no-underline">↳ {i.notes}</span>}
+                  </td>
+                  <td className="px-3 py-3 text-right font-semibold tabular-nums text-slate-600 [[data-sb-theme='obsidian']_&]:text-slate-300">
+                    {Number(i.quantity)}
+                  </td>
+                  <td className="px-3 py-3 text-right tabular-nums text-slate-600 [[data-sb-theme='obsidian']_&]:text-slate-300">
+                    {money(i.unit_price)}
+                  </td>
+                  <td className="px-4 py-3 text-right font-semibold tabular-nums text-slate-900 [[data-sb-theme='obsidian']_&]:text-white">
+                    {money(i.line_total)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
-      <dl className="space-y-1 border-t border-slate-100 pt-3 text-sm" aria-label="Bill totals">
+
+      <dl
+        className="space-y-2 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4 text-sm [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.03]"
+        aria-label="Bill totals"
+      >
         <Line l="Subtotal" r={money(o.subtotal)} testid="bill-subtotal" />
         {Number(o.discount_amount) > 0 && (
           <Line l="Discount" r={`−${money(o.discount_amount)}`} testid="bill-discount" />
@@ -84,20 +119,29 @@ export function BillDetail({
           r={money(o.tax_amount)}
           testid="bill-tax"
         />
-        <Line l="Grand total" r={money(o.total)} bold testid="bill-total" />
+        <div className="border-t border-slate-200/80 pt-2.5 [[data-sb-theme='obsidian']_&]:border-white/10">
+          <Line l="Grand total" r={money(o.total)} bold testid="bill-total" />
+        </div>
         <Line l="Amount paid" r={money(b.paid)} testid="bill-paid" />
         {b.pending > 0 && <Line l="Awaiting verification" r={money(b.pending)} />}
-        <Line l="Outstanding balance" r={money(b.balance)} bold testid="bill-balance" />
+        <div className="rounded-xl border border-orange-200/80 bg-orange-50/70 px-3.5 py-2.5 [[data-sb-theme='obsidian']_&]:border-orange-500/30 [[data-sb-theme='obsidian']_&]:bg-orange-500/15">
+          <Line l="Outstanding balance" r={money(b.balance)} bold testid="bill-balance" />
+        </div>
       </dl>
       {payments.length > 0 && (
-        <ul className="divide-y divide-slate-100 rounded-xl border border-slate-100 text-sm" aria-label="Payments">
+        <ul
+          className="divide-y divide-slate-100 rounded-2xl border border-slate-200/80 bg-white/80 text-sm [[data-sb-theme='obsidian']_&]:divide-white/10 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.02]"
+          aria-label="Payments"
+        >
           {payments.map((p) => (
-            <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2">
-              <span className="min-w-0">
+            <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+              <span className="min-w-0 font-medium text-slate-800 [[data-sb-theme='obsidian']_&]:text-slate-200">
                 #{p.transaction_number ?? '—'} · {p.kind === 'refund' ? 'Refund · ' : ''}
                 {PAYMENT_METHOD_LABEL[p.method]}
                 {p.reference ? ` · ${p.reference}` : ''}
-                <span className="block text-xs text-slate-500">{formatDateTime(p.created_at, r.timezone)}</span>
+                <span className="block text-xs text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
+                  {formatDateTime(p.created_at, r.timezone)}
+                </span>
               </span>
               <span className="flex items-center gap-2">
                 {p.status !== 'succeeded' || p.verification_status === 'verified' ? (
@@ -107,7 +151,7 @@ export function BillDetail({
                 ) : null}
                 <b
                   className={cn(
-                    'tabular-nums',
+                    'tabular-nums text-slate-900 [[data-sb-theme="obsidian"]_&]:text-white',
                     p.kind === 'refund' && 'text-brand-red',
                     p.status === 'failed' && 'line-through opacity-60',
                   )}
@@ -127,9 +171,14 @@ export function BillDetail({
 
 function Line({ l, r: right, bold, testid }: { l: string; r: string; bold?: boolean; testid?: string }) {
   return (
-    <div className={cn('flex justify-between gap-2', bold && 'text-base font-bold text-brand-navy')}>
-      <dt className={bold ? '' : 'text-slate-500'}>{l}</dt>
-      <dd className="tabular-nums" data-testid={testid}>
+    <div
+      className={cn(
+        'flex justify-between gap-2',
+        bold && "text-base font-extrabold text-brand-navy [[data-sb-theme='obsidian']_&]:text-white",
+      )}
+    >
+      <dt className={bold ? '' : "text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400"}>{l}</dt>
+      <dd className="font-semibold tabular-nums" data-testid={testid}>
         {right}
       </dd>
     </div>

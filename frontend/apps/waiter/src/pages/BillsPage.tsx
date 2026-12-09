@@ -173,8 +173,8 @@ export default function BillsPage() {
           <ErrorState message={list.error} onRetry={list.reload} />
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
-          <Card title="Open bills" bodyClassName="p-0" className="h-fit">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[340px_minmax(0,1fr)]">
+          <Card title="Open bills" bodyClassName="p-0" className="h-fit overflow-hidden">
             {list.loading && !list.data ? (
               <div className="p-4">
                 <Skeleton className="h-32 w-full" />
@@ -182,36 +182,61 @@ export default function BillsPage() {
             ) : !list.data?.orders.length ? (
               <EmptyState title="No open orders" message="Bills appear here for orders you are serving." />
             ) : (
-              <ul className="divide-y divide-slate-100">
-                {list.data.orders.map((x) => (
-                  <li key={x.id}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setParams({ order: x.id });
-                        revealIfStacked(billRef.current, '(max-width: 1023px)');
-                      }}
-                      aria-current={x.id === selectedId}
-                      className={cn(
-                        'flex min-h-[64px] w-full items-center justify-between gap-2 px-4 py-3 text-left transition',
-                        x.id === selectedId
-                          ? 'bg-orange-50 dark:bg-orange-500/15'
-                          : 'hover:bg-slate-50 dark:hover:bg-white/[0.04]',
-                      )}
-                    >
-                      <span className="min-w-0">
-                        <b>#{x.order_number}</b>{' '}
-                        <span className="text-sm text-slate-500">
-                          {x.table_id ? `Table ${list.data!.tables.get(x.table_id)}` : ''}
+              <ul className="max-h-[68vh] divide-y divide-slate-100 overflow-y-auto [[data-sb-theme='obsidian']_&]:divide-white/10">
+                {list.data.orders.map((x) => {
+                  const active = x.id === selectedId;
+                  const state = billState(x);
+                  const bal = orderBalance(x);
+                  return (
+                    <li key={x.id}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setParams({ order: x.id });
+                          revealIfStacked(billRef.current, '(max-width: 1023px)');
+                        }}
+                        aria-current={active}
+                        className={cn(
+                          'group relative flex min-h-[72px] w-full items-center justify-between gap-3 border-l-4 px-4 py-3.5 text-left transition-all',
+                          active
+                            ? "border-l-orange-500 bg-orange-50/85 [[data-sb-theme='obsidian']_&]:bg-orange-500/15"
+                            : "border-l-transparent hover:bg-slate-50/90 [[data-sb-theme='obsidian']_&]:hover:bg-white/[0.04]",
+                        )}
+                      >
+                        <span className="min-w-0 flex-1">
+                          <span className="flex flex-wrap items-center gap-1.5">
+                            <b
+                              className={cn(
+                                'inline-flex items-center rounded-md px-1.5 py-0.5 text-xs font-extrabold tabular-nums',
+                                active
+                                  ? 'bg-orange-500 text-white shadow-sm'
+                                  : "bg-slate-100 text-slate-900 [[data-sb-theme='obsidian']_&]:bg-white/10 [[data-sb-theme='obsidian']_&]:text-white",
+                              )}
+                            >
+                              #{x.order_number}
+                            </b>
+                            <span className="text-xs font-semibold text-slate-600 [[data-sb-theme='obsidian']_&]:text-slate-300">
+                              {x.table_id ? `Table ${list.data!.tables.get(x.table_id)}` : 'Takeaway'}
+                            </span>
+                          </span>
+                          <span className="mt-1.5 block">
+                            <Badge tone={TONE[state]}>{BILL_STATE_LABEL[state]}</Badge>
+                          </span>
                         </span>
-                        <span className="mt-0.5 block">
-                          <Badge tone={TONE[billState(x)]}>{BILL_STATE_LABEL[billState(x)]}</Badge>
+                        <span className="shrink-0 text-right">
+                          <span className="block text-base font-extrabold tabular-nums text-slate-900 [[data-sb-theme='obsidian']_&]:text-white">
+                            {money(x.total)}
+                          </span>
+                          {bal > 0 && bal < Number(x.total) && (
+                            <span className="block text-[11px] font-semibold tabular-nums text-orange-600 [[data-sb-theme='obsidian']_&]:text-orange-400">
+                              due {money(bal)}
+                            </span>
+                          )}
                         </span>
-                      </span>
-                      <span className="shrink-0 font-semibold tabular-nums">{money(x.total)}</span>
-                    </button>
-                  </li>
-                ))}
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </Card>
@@ -227,64 +252,96 @@ export default function BillsPage() {
               {detail.loading && !detail.data ? (
                 <Skeleton className="h-64 w-full" />
               ) : !o ? (
-                <p className="text-sm text-slate-500">Select an order to view its bill.</p>
+                <EmptyState title="Select a bill" message="Select an order on the left to view its bill and actions." />
               ) : (
-                <div className="space-y-4">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge tone={TONE[billState(o)]}>{BILL_STATE_LABEL[billState(o)]}</Badge>
-                    {o.bill_requested_at && (
-                      <span className="text-xs text-slate-500">
-                        Requested {formatDateTime(o.bill_requested_at, r.timezone)}
-                      </span>
-                    )}
-                    {o.bill_acknowledged_at && (
-                      <span className="text-xs text-slate-500">
-                        · Cashier started {formatDateTime(o.bill_acknowledged_at, r.timezone)}
-                      </span>
-                    )}
+                <div className="space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/80 px-3.5 py-2.5 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.03]">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Badge tone={TONE[billState(o)]}>{BILL_STATE_LABEL[billState(o)]}</Badge>
+                      {o.bill_requested_at && (
+                        <span className="text-xs font-medium text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
+                          Requested {formatDateTime(o.bill_requested_at, r.timezone)}
+                        </span>
+                      )}
+                      {o.bill_acknowledged_at && (
+                        <span className="text-xs font-medium text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
+                          · Cashier started {formatDateTime(o.bill_acknowledged_at, r.timezone)}
+                        </span>
+                      )}
+                    </div>
+                    <span className="text-xs font-semibold tabular-nums text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
+                      {detail.data!.items.filter((i) => !i.is_voided).length} item
+                      {detail.data!.items.filter((i) => !i.is_voided).length === 1 ? '' : 's'}
+                    </span>
                   </div>
-                  <div className="overflow-x-auto">
-                    <table className="min-w-full text-sm">
-                      <thead>
-                        <tr className="border-b border-slate-100">
-                          <th className="py-2 text-left font-semibold text-slate-500">Item</th>
-                          <th className="py-2 text-right font-semibold text-slate-500">Qty</th>
-                          <th className="py-2 text-right font-semibold text-slate-500">Unit</th>
-                          <th className="py-2 text-right font-semibold text-slate-500">Total</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-50">
-                        {detail
-                          .data!.items.filter((i) => !i.is_voided)
-                          .map((i) => (
-                            <tr key={i.id}>
-                              <td className="py-2">{i.product_name}</td>
-                              <td className="py-2 text-right tabular-nums">{Number(i.quantity)}</td>
-                              <td className="py-2 text-right tabular-nums">{money(i.unit_price)}</td>
-                              <td className="py-2 text-right tabular-nums">{money(i.line_total)}</td>
-                            </tr>
-                          ))}
-                      </tbody>
-                    </table>
+
+                  <div className="overflow-hidden rounded-2xl border border-slate-200/80 [[data-sb-theme='obsidian']_&]:border-white/10">
+                    <div className="overflow-x-auto">
+                      <table className="min-w-full text-sm">
+                        <thead>
+                          <tr className="border-b border-slate-200/80 bg-slate-50/90 text-xs uppercase tracking-wider text-slate-500 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.04] [[data-sb-theme='obsidian']_&]:text-slate-400">
+                            <th className="px-4 py-2.5 text-left font-bold">Item</th>
+                            <th className="px-3 py-2.5 text-right font-bold">Qty</th>
+                            <th className="px-3 py-2.5 text-right font-bold">Unit</th>
+                            <th className="px-4 py-2.5 text-right font-bold">Total</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100 [[data-sb-theme='obsidian']_&]:divide-white/10">
+                          {detail
+                            .data!.items.filter((i) => !i.is_voided)
+                            .map((i) => (
+                              <tr
+                                key={i.id}
+                                className="transition-colors hover:bg-slate-50/70 [[data-sb-theme='obsidian']_&]:hover:bg-white/[0.03]"
+                              >
+                                <td className="px-4 py-3 font-medium text-slate-900 [[data-sb-theme='obsidian']_&]:text-slate-100">
+                                  {i.product_name}
+                                </td>
+                                <td className="px-3 py-3 text-right font-semibold tabular-nums text-slate-600 [[data-sb-theme='obsidian']_&]:text-slate-300">
+                                  {Number(i.quantity)}
+                                </td>
+                                <td className="px-3 py-3 text-right tabular-nums text-slate-600 [[data-sb-theme='obsidian']_&]:text-slate-300">
+                                  {money(i.unit_price)}
+                                </td>
+                                <td className="px-4 py-3 text-right font-semibold tabular-nums text-slate-900 [[data-sb-theme='obsidian']_&]:text-white">
+                                  {money(i.line_total)}
+                                </td>
+                              </tr>
+                            ))}
+                        </tbody>
+                      </table>
+                    </div>
                   </div>
-                  <dl className="space-y-1 border-t border-slate-100 pt-3 text-sm" aria-label="Bill totals">
+
+                  <dl
+                    className="space-y-2 rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4 text-sm [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.03]"
+                    aria-label="Bill totals"
+                  >
                     <div className="flex justify-between">
-                      <dt className="text-slate-500">Subtotal</dt>
-                      <dd className="tabular-nums">{money(o.subtotal)}</dd>
+                      <dt className="text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">Subtotal</dt>
+                      <dd className="font-medium tabular-nums text-slate-800 [[data-sb-theme='obsidian']_&]:text-slate-200">
+                        {money(o.subtotal)}
+                      </dd>
                     </div>
                     {o.discount_amount > 0 && (
                       <div className="flex justify-between">
-                        <dt className="text-slate-500">Discount (authorised)</dt>
-                        <dd className="tabular-nums">−{money(o.discount_amount)}</dd>
+                        <dt className="text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
+                          Discount (authorised)
+                        </dt>
+                        <dd className="font-medium tabular-nums text-emerald-700 [[data-sb-theme='obsidian']_&]:text-emerald-400">
+                          −{money(o.discount_amount)}
+                        </dd>
                       </div>
                     )}
                     <div className="flex justify-between">
-                      <dt className="text-slate-500">
+                      <dt className="text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
                         {r.tax_label} {(o.tax_rate * 100).toFixed(0)}%{o.tax_inclusive ? ' (included)' : ''}
                       </dt>
-                      <dd className="tabular-nums">{money(o.tax_amount)}</dd>
+                      <dd className="font-medium tabular-nums text-slate-800 [[data-sb-theme='obsidian']_&]:text-slate-200">
+                        {money(o.tax_amount)}
+                      </dd>
                     </div>
-                    <div className="flex justify-between text-base font-bold text-brand-navy">
+                    <div className="flex justify-between border-t border-slate-200/80 pt-2.5 text-base font-bold text-brand-navy [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:text-white">
                       <dt>Grand total</dt>
                       <dd className="tabular-nums">{money(o.total)}</dd>
                     </div>
@@ -294,8 +351,10 @@ export default function BillsPage() {
                         <div
                           key={p.id}
                           className={cn(
-                            'flex justify-between',
-                            p.kind === 'refund' ? 'text-brand-red' : 'text-emerald-700',
+                            'flex justify-between font-medium',
+                            p.kind === 'refund'
+                              ? 'text-brand-red'
+                              : "text-emerald-700 [[data-sb-theme='obsidian']_&]:text-emerald-400",
                           )}
                         >
                           <dt>
@@ -307,14 +366,15 @@ export default function BillsPage() {
                           </dd>
                         </div>
                       ))}
-                    <div className="flex justify-between text-base font-bold">
+                    <div className="flex items-center justify-between rounded-xl border border-orange-200/80 bg-orange-50/70 px-3.5 py-2.5 text-base font-extrabold text-slate-900 [[data-sb-theme='obsidian']_&]:border-orange-500/30 [[data-sb-theme='obsidian']_&]:bg-orange-500/15 [[data-sb-theme='obsidian']_&]:text-white">
                       <dt>Remaining balance</dt>
                       <dd className="tabular-nums" data-testid="balance">
                         {money(orderBalance(o))}
                       </dd>
                     </div>
                   </dl>
-                  <div className="flex flex-wrap gap-2">
+
+                  <div className="flex flex-wrap items-center gap-2.5">
                     {canRequestBill(o, uid, role, r.settings) && (
                       <Button
                         variant="orange"
@@ -346,7 +406,7 @@ export default function BillsPage() {
                       </Button>
                     )}
                   </div>
-                  <p className="text-xs text-slate-500">
+                  <p className="rounded-xl border border-slate-200/70 bg-slate-50/60 px-3.5 py-2.5 text-xs font-medium text-slate-500 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.02] [[data-sb-theme='obsidian']_&]:text-slate-400">
                     {o.payment_status === 'paid'
                       ? 'Receipt available — payment completed by the cashier.'
                       : 'The receipt becomes available once the cashier records full payment.'}
