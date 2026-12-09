@@ -1,7 +1,19 @@
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Archive, ArchiveRestore, Download, ImageOff, Pencil, Plus } from 'lucide-react';
+import {
+  Archive,
+  ArchiveRestore,
+  CheckCircle2,
+  Download,
+  ImageOff,
+  Layers,
+  LayoutGrid,
+  List,
+  Pencil,
+  Plus,
+  UtensilsCrossed,
+} from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
@@ -9,8 +21,9 @@ import { supabase, unwrap, friendlyError } from '@sombill/api-client/supabase';
 import { categorySchema, nullIfEmpty, type CategoryForm } from '@sombill/shared-types/schemas';
 import { fetchCategories, fetchProducts } from '@sombill/api-client/queries';
 import { downloadCsv } from '@sombill/shared-utils/csv';
+import { cn } from '@sombill/shared-utils/cn';
 import type { Category } from '@sombill/shared-types/types';
-import { Badge, Card, PageHeader, EmptyState } from '@sombill/shared-ui/ui/Feedback';
+import { Badge, Card, EmptyState, ErrorState, PageHeader, Skeleton, StatCard } from '@sombill/shared-ui/ui/Feedback';
 import { DataTable, type Column } from '@sombill/shared-ui/ui/DataTable';
 import { SearchInput } from '@sombill/shared-ui/ui/Filters';
 import { Button } from '@sombill/shared-ui/ui/Button';
@@ -26,8 +39,24 @@ export default function CategoriesPage() {
   const toast = useToast();
   const [search, setSearch] = useState('');
   const [showArchived, setShowArchived] = useState(false);
+  const [view, setView] = useState<'cards' | 'list'>(() => {
+    try {
+      return localStorage.getItem('sombill.manager.categories.view') === 'list' ? 'list' : 'cards';
+    } catch {
+      return 'cards';
+    }
+  });
   const [editing, setEditing] = useState<Category | 'new' | null>(null);
   const [archiveTarget, setArchiveTarget] = useState<Category | null>(null);
+
+  const changeView = (next: 'cards' | 'list') => {
+    setView(next);
+    try {
+      localStorage.setItem('sombill.manager.categories.view', next);
+    } catch {
+      /* ignore */
+    }
+  };
 
   const q = useQuery(async () => {
     const [categories, products] = await Promise.all([fetchCategories(r.id), fetchProducts(r.id)]);
@@ -147,12 +176,18 @@ export default function CategoriesPage() {
   const nextOrder = Math.max(0, ...(q.data?.categories ?? []).map((c) => c.display_order)) + 1;
   const archiveCount = archiveTarget ? (q.data?.counts.get(archiveTarget.id)?.total ?? 0) : 0;
 
+  const allCats = q.data?.categories ?? [];
+  const activeCatsCount = allCats.filter((c) => !c.archived_at && c.is_active).length;
+  const archivedCatsCount = allCats.filter((c) => !!c.archived_at).length;
+  const totalLinkedItems = [...(q.data?.counts.values() ?? [])].reduce((s, n) => s + n.total, 0);
+
   return (
-    <div>
+    <div className="space-y-6">
       <PageHeader
         eyebrow="Operations · Menu Structure"
         title="Categories"
         description="Organise the menu. Display order controls how categories appear on POS."
+        icon={<Layers className="h-6 w-6" />}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -181,40 +216,250 @@ export default function CategoriesPage() {
           </div>
         }
       />
-      <Card bodyClassName="p-0">
-        <div className="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <SearchInput value={search} onChange={setSearch} placeholder="Search categories" className="sm:w-80" />
-          <label className="inline-flex items-center gap-2 text-sm text-slate-600">
-            <input
-              type="checkbox"
-              className="accent-brand-red"
-              checked={showArchived}
-              onChange={(e) => setShowArchived(e.target.checked)}
-            />{' '}
-            Show archived
-          </label>
-        </div>
-        <DataTable
-          columns={columns}
-          rows={rows}
-          rowKey={(c) => c.id}
+
+      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+        <StatCard
+          featured
           loading={q.loading && !q.data}
-          error={q.error}
-          onRetry={q.reload}
-          empty={
-            <EmptyState
-              title={showArchived ? 'No archived categories' : 'No categories yet'}
-              message={showArchived ? undefined : 'Create categories like Breakfast, Mains or Drinks.'}
-              action={
-                !showArchived ? (
-                  <Button icon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>
-                    New category
-                  </Button>
-                ) : undefined
-              }
-            />
-          }
+          tone="orange"
+          icon={<Layers className="h-5 w-5" />}
+          label="Total categories"
+          value={allCats.filter((c) => !c.archived_at).length}
+          sub="Live menu sections"
         />
+        <StatCard
+          loading={q.loading && !q.data}
+          tone="green"
+          icon={<CheckCircle2 className="h-5 w-5" />}
+          label="Active on POS"
+          value={activeCatsCount}
+          sub="Visible to waiters & QR"
+        />
+        <StatCard
+          loading={q.loading && !q.data}
+          tone="navy"
+          icon={<UtensilsCrossed className="h-5 w-5" />}
+          label="Linked menu items"
+          value={totalLinkedItems}
+          sub="Across all categories"
+        />
+        <StatCard
+          loading={q.loading && !q.data}
+          tone="red"
+          icon={<Archive className="h-5 w-5" />}
+          label="Archived"
+          value={archivedCatsCount}
+          sub="Hidden from active menu"
+        />
+      </div>
+
+      <Card bodyClassName="p-0">
+        <div className="flex flex-col gap-3 border-b border-slate-200/80 p-4 sm:flex-row sm:items-center sm:justify-between [[data-sb-theme='obsidian']_&]:border-white/10">
+          <SearchInput value={search} onChange={setSearch} placeholder="Search categories" className="sm:w-80" />
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-700 [[data-sb-theme='obsidian']_&]:text-slate-300">
+              <input
+                type="checkbox"
+                className="accent-brand-red"
+                checked={showArchived}
+                onChange={(e) => setShowArchived(e.target.checked)}
+              />
+              Show archived
+            </label>
+            <div
+              className="inline-flex rounded-xl border border-slate-200 bg-slate-100/90 p-1 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/5"
+              role="group"
+              aria-label="Categories view mode"
+            >
+              <button
+                type="button"
+                onClick={() => changeView('cards')}
+                aria-pressed={view === 'cards'}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition',
+                  view === 'cards'
+                    ? "bg-white text-slate-900 shadow-xs [[data-sb-theme='obsidian']_&]:bg-orange-500 [[data-sb-theme='obsidian']_&]:text-white"
+                    : "text-slate-600 hover:text-slate-900 [[data-sb-theme='obsidian']_&]:text-slate-300 [[data-sb-theme='obsidian']_&]:hover:text-white",
+                )}
+              >
+                <LayoutGrid className="h-3.5 w-3.5" />
+                Cards
+              </button>
+              <button
+                type="button"
+                onClick={() => changeView('list')}
+                aria-pressed={view === 'list'}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition',
+                  view === 'list'
+                    ? "bg-white text-slate-900 shadow-xs [[data-sb-theme='obsidian']_&]:bg-orange-500 [[data-sb-theme='obsidian']_&]:text-white"
+                    : "text-slate-600 hover:text-slate-900 [[data-sb-theme='obsidian']_&]:text-slate-300 [[data-sb-theme='obsidian']_&]:hover:text-white",
+                )}
+              >
+                <List className="h-3.5 w-3.5" />
+                List
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {view === 'list' ? (
+          <DataTable
+            columns={columns}
+            rows={rows}
+            rowKey={(c) => c.id}
+            loading={q.loading && !q.data}
+            error={q.error}
+            onRetry={q.reload}
+            empty={
+              <EmptyState
+                title={showArchived ? 'No archived categories' : 'No categories yet'}
+                message={showArchived ? undefined : 'Create categories like Breakfast, Mains or Drinks.'}
+                action={
+                  !showArchived ? (
+                    <Button icon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>
+                      New category
+                    </Button>
+                  ) : undefined
+                }
+              />
+            }
+          />
+        ) : (
+          <div className="p-4 sm:p-5">
+            {q.error ? (
+              <ErrorState message={q.error} onRetry={q.reload} />
+            ) : q.loading && !q.data ? (
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {Array.from({ length: 8 }).map((_, i) => (
+                  <Skeleton key={i} className="h-64 w-full rounded-2xl" />
+                ))}
+              </div>
+            ) : !rows.length ? (
+              <EmptyState
+                title={showArchived ? 'No archived categories' : 'No categories yet'}
+                message={showArchived ? undefined : 'Create categories like Breakfast, Mains or Drinks.'}
+                action={
+                  !showArchived ? (
+                    <Button icon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>
+                      New category
+                    </Button>
+                  ) : undefined
+                }
+              />
+            ) : (
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {rows.map((c) => {
+                  const counts = q.data?.counts.get(c.id) ?? { total: 0, active: 0 };
+                  const pct = counts.total > 0 ? Math.round((counts.active / counts.total) * 100) : 0;
+                  return (
+                    <article
+                      key={c.id}
+                      className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-orange-300 hover:shadow-lg [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/[0.04] [[data-sb-theme='obsidian']_&]:hover:border-orange-500/40"
+                    >
+                      <div className="relative h-40 w-full overflow-hidden bg-slate-100 [[data-sb-theme='obsidian']_&]:bg-white/5">
+                        {c.image_url ? (
+                          <img
+                            src={c.image_url}
+                            alt={c.name}
+                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            loading="lazy"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-slate-100 to-slate-200 [[data-sb-theme='obsidian']_&]:from-white/5 [[data-sb-theme='obsidian']_&]:to-white/10">
+                            <ImageOff className="h-8 w-8 text-slate-300 [[data-sb-theme='obsidian']_&]:text-slate-600" />
+                          </div>
+                        )}
+                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
+
+                        <span className="absolute top-3 left-3 inline-flex items-center rounded-lg bg-black/65 px-2.5 py-1 font-mono text-[11px] font-extrabold text-white backdrop-blur-sm">
+                          #{c.display_order}
+                        </span>
+
+                        <div className="absolute top-3 right-3">
+                          {c.archived_at ? (
+                            <Badge tone="gray">Archived</Badge>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => void toggleActive(c)}
+                              title="Toggle visibility on POS"
+                              className="transition-transform hover:scale-105"
+                            >
+                              <Badge tone={c.is_active ? 'green' : 'red'}>{c.is_active ? 'Active' : 'Inactive'}</Badge>
+                            </button>
+                          )}
+                        </div>
+
+                        <div className="absolute right-3 bottom-3 left-3 flex items-end justify-between gap-2 text-white">
+                          <h3 className="truncate text-base font-extrabold tracking-tight drop-shadow-sm">
+                            {c.name}
+                          </h3>
+                          <span className="shrink-0 rounded-full bg-white/20 px-2.5 py-0.5 text-[11px] font-bold tabular-nums backdrop-blur-sm">
+                            {counts.active}/{counts.total} items
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-1 flex-col justify-between p-4">
+                        <p className="line-clamp-2 min-h-[2.25rem] text-xs leading-relaxed text-slate-600 [[data-sb-theme='obsidian']_&]:text-slate-300">
+                          {c.description || 'No description provided for this menu category.'}
+                        </p>
+
+                        <div className="mt-4 space-y-3">
+                          <div>
+                            <div className="mb-1 flex items-center justify-between text-[11px] font-semibold text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
+                              <span>POS availability</span>
+                              <span className="tabular-nums">{pct}%</span>
+                            </div>
+                            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 [[data-sb-theme='obsidian']_&]:bg-white/10">
+                              <div
+                                className="h-full rounded-full bg-gradient-to-r from-[#dc2626] to-[#f97316] transition-all duration-500"
+                                style={{ width: `${pct}%` }}
+                              />
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-end gap-1.5 border-t border-slate-100 pt-3 [[data-sb-theme='obsidian']_&]:border-white/10">
+                            {!c.archived_at && (
+                              <Button
+                                size="sm"
+                                variant="secondary"
+                                icon={<Pencil className="h-3.5 w-3.5" />}
+                                onClick={() => setEditing(c)}
+                              >
+                                Edit
+                              </Button>
+                            )}
+                            {c.archived_at ? (
+                              <Button
+                                size="sm"
+                                variant="secondary"
+                                icon={<ArchiveRestore className="h-3.5 w-3.5" />}
+                                onClick={() => void setArchived(c, false).catch((e) => toast.error(friendlyError(e)))}
+                              >
+                                Restore
+                              </Button>
+                            ) : (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                icon={<Archive className="h-3.5 w-3.5" />}
+                                onClick={() => setArchiveTarget(c)}
+                              >
+                                Archive
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
       </Card>
       {editing && q.data && (
         <CategoryModal
