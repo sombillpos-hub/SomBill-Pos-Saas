@@ -5,12 +5,12 @@ import { useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime, useRealtimeHealth } from '@sombill/shared-hooks/useRealtime';
 import { fetchActiveOrders, fetchItemsFor, itemsByOrder } from '@sombill/api-client/orderData';
-import { fetchTables } from '@sombill/api-client/queries';
+import { fetchTables, fetchProducts } from '@sombill/api-client/queries';
 import { friendlyError, supabase, unwrap } from '@sombill/api-client/supabase';
 import { formatDuration, ORDER_STATUS_LABEL, ORDER_TYPE_LABEL } from '@sombill/shared-utils/format';
 import { isSoundMuted, playNotificationChime, setSoundMuted } from '@sombill/shared-utils/sound';
 import { cn } from '@sombill/shared-utils/cn';
-import type { Order, OrderStatus } from '@sombill/shared-types/types';
+import type { Order, OrderStatus, PreparationStation } from '@sombill/shared-types/types';
 import { EmptyState, ErrorState, PageHeader, Skeleton, StatCard } from '@sombill/shared-ui/ui/Feedback';
 import { Button } from '@sombill/shared-ui/ui/Button';
 import { AmbientBackdrop } from '@sombill/shared-ui/shell/AmbientBackdrop';
@@ -42,6 +42,14 @@ const KDS_LANES: Array<{
   { status: 'ready', title: 'Ready at Pass', accent: 'border-t-emerald-500' },
 ];
 
+const STATIONS: Array<{ id: 'all' | PreparationStation; label: string }> = [
+  { id: 'all', label: 'All Stations' },
+  { id: 'kitchen', label: 'Kitchen' },
+  { id: 'grill', label: 'Grill' },
+  { id: 'bar', label: 'Bar & Drinks' },
+  { id: 'bakery', label: 'Bakery' },
+];
+
 export default function KitchenDisplayPage() {
   const r = useRestaurant();
   const { profile, signOut } = useAuth();
@@ -51,6 +59,7 @@ export default function KitchenDisplayPage() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [pingOpen, setPingOpen] = useState(false);
   const [muted, setMuted] = useState(() => isSoundMuted());
+  const [station, setStation] = useState<'all' | PreparationStation>('all');
   const [seenCount, setSeenCount] = useState<number | null>(null);
   const [, tick] = useState(0);
 
@@ -60,12 +69,17 @@ export default function KitchenDisplayPage() {
   }, []);
 
   const q = useQuery(async () => {
-    const [orders, tables] = await Promise.all([fetchActiveOrders(r.id), fetchTables(r.id)]);
+    const [orders, tables, products] = await Promise.all([
+      fetchActiveOrders(r.id),
+      fetchTables(r.id),
+      fetchProducts(r.id),
+    ]);
     const items = await fetchItemsFor(orders.map((o) => o.id));
     return {
       orders: orders.filter((o) => o.status !== 'cancelled' && o.status !== 'completed'),
       items: itemsByOrder(items),
       tables: new Map(tables.map((t) => [t.id, t.table_number])),
+      stations: new Map(products.map((p) => [p.id, p.preparation_station])),
     };
   }, [r.id]);
 
@@ -98,8 +112,15 @@ export default function KitchenDisplayPage() {
     }
   };
 
-  const orders = q.data?.orders ?? [];
+  const stationItemsFor = (orderId: string) => {
+    const raw = (q.data?.items.get(orderId) ?? []).filter((i) => !i.is_voided);
+    if (station === 'all') return raw;
+    return raw.filter((i) => (q.data?.stations.get(i.product_id) ?? 'kitchen') === station);
+  };
+
+  const orders = (q.data?.orders ?? []).filter((o) => station === 'all' || stationItemsFor(o.id).length > 0);
   const lane = (s: OrderStatus) => orders.filter((o) => o.status === s);
+  const lateCount = orders.filter((o) => Math.floor((Date.now() - new Date(o.created_at).getTime()) / 60000) >= 15).length;
 
   return (
     <div className="sb-app-root min-h-screen bg-[#0c0407] text-slate-100" data-sb-theme="obsidian">
@@ -163,6 +184,35 @@ export default function KitchenDisplayPage() {
           }
         />
 
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Kitchen station filter">
+            {STATIONS.map((st) => {
+              const active = station === st.id;
+              return (
+                <button
+                  key={st.id}
+                  type="button"
+                  onClick={() => setStation(st.id)}
+                  className={cn(
+                    'rounded-full border px-3.5 py-1.5 text-xs font-bold transition',
+                    active
+                      ? 'border-orange-400 bg-gradient-to-r from-[#dc2626] to-[#f97316] text-white shadow'
+                      : 'border-white/15 bg-white/[0.04] text-slate-300 hover:border-orange-400/50',
+                  )}
+                >
+                  {st.label}
+                </button>
+              );
+            })}
+          </div>
+          {lateCount > 0 && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-red-500/50 bg-red-500/20 px-3 py-1 font-mono text-xs font-extrabold text-red-200">
+              <Flame className="h-3.5 w-3.5 text-red-400" />
+              {lateCount} Late Ticket{lateCount === 1 ? '' : 's'} (15m+)
+            </span>
+          )}
+        </div>
+
         <div className="mb-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
           <StatCard
             loading={q.loading && !q.data}
@@ -217,10 +267,18 @@ export default function KitchenDisplayPage() {
                   </div>
                   {list.map((o) => {
                     const mins = Math.floor((Date.now() - new Date(o.created_at).getTime()) / 60000);
-                    const timerTone = mins >= 20 ? 'text-red-400' : mins >= 10 ? 'text-amber-300' : 'text-slate-400';
-                    const items = (q.data?.items.get(o.id) ?? []).filter((i) => !i.is_voided);
+                    const isLate = mins >= 15;
+                    const timerTone = isLate ? 'text-red-400' : mins >= 10 ? 'text-amber-300' : 'text-slate-400';
+                    const items = stationItemsFor(o.id);
                     return (
-                      <article key={o.id} className={cn('card border-t-4 p-4', col.accent)}>
+                      <article
+                        key={o.id}
+                        className={cn(
+                          'card border-t-4 p-4',
+                          col.accent,
+                          isLate && 'ring-2 ring-red-500/60 shadow-[0_0_24px_rgba(220,38,38,0.28)]',
+                        )}
+                      >
                         <div className="flex items-start justify-between gap-2">
                           <div>
                             <p className="font-mono text-lg font-black text-white">#{o.order_number}</p>
@@ -228,9 +286,16 @@ export default function KitchenDisplayPage() {
                               {o.table_id ? `Table ${q.data?.tables.get(o.table_id) ?? '—'}` : ORDER_TYPE_LABEL[o.order_type]}
                             </p>
                           </div>
-                          <span className={cn('font-mono text-xs font-bold', timerTone)}>
-                            {formatDuration(o.created_at)}
-                          </span>
+                          <div className="text-right">
+                            <span className={cn('font-mono text-xs font-bold', timerTone)}>
+                              {formatDuration(o.created_at)}
+                            </span>
+                            {isLate && (
+                              <span className="mt-1 block rounded-full bg-red-500/25 px-2 py-0.5 font-mono text-[10px] font-extrabold uppercase text-red-200">
+                                LATE
+                              </span>
+                            )}
+                          </div>
                         </div>
                         <ul className="mt-3 space-y-1.5 border-t border-white/10 pt-3 text-sm">
                           {items.map((it) => (

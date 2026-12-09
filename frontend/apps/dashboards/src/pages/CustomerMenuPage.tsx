@@ -356,6 +356,38 @@ export default function CustomerMenuPage() {
                   <span>·</span>
                   <span className="font-mono font-bold">{formatMoney(placedOrder.total, currency)}</span>
                 </p>
+                {/* 4-Step Live Kitchen Progress Stepper */}
+                <div className="mt-2.5 flex flex-wrap items-center gap-1.5" aria-label="Live order progress">
+                  {(
+                    [
+                      { key: 'new', label: 'Received' },
+                      { key: 'accepted', label: 'Accepted' },
+                      { key: 'preparing', label: 'Cooking' },
+                      { key: 'ready', label: 'Ready' },
+                    ] as const
+                  ).map((st, idx) => {
+                    const orderFlow: OrderStatus[] = ['new', 'accepted', 'preparing', 'ready', 'served', 'completed'];
+                    const curIdx = Math.max(0, orderFlow.indexOf(liveOrderStatus));
+                    const reached = curIdx >= idx;
+                    const current = curIdx === idx || (idx === 3 && curIdx >= 3);
+                    return (
+                      <span
+                        key={st.key}
+                        className={cn(
+                          'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold transition',
+                          current
+                            ? 'bg-gradient-to-r from-[#dc2626] to-[#f97316] text-white shadow-sm'
+                            : reached
+                              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
+                              : 'bg-slate-200/70 text-slate-500 dark:bg-white/10 dark:text-slate-400',
+                        )}
+                      >
+                        {reached && !current ? '✓ ' : ''}
+                        {st.label}
+                      </span>
+                    );
+                  })}
+                </div>
               </div>
             </div>
             <Button
