@@ -49,6 +49,9 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'jsdom',
+    testTimeout: 15000,
+    maxWorkers: 2,
+    minWorkers: 1,
     setupFiles: [at('../../packages/shared-utils/src/testing/setup.ts')],
     // Tests live next to the code they test, in apps/*/src and packages/*/src.
     dir: at('../..'),

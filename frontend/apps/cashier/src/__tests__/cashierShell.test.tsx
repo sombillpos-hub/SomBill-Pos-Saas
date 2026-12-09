@@ -65,18 +65,19 @@ describe('cashier POS shell (terminal design)', () => {
     expect(theme()).toBe('obsidian');
   });
 
-  it('shows the operational topbar: clock, connection, shift and notifications', async () => {
+  it('shows the operational topbar: breadcrumbs, search, shift, theme, notifications and account menu', async () => {
     renderWithProviders(<AppRoutes />, '/cashier');
     await screen.findByRole('navigation', { name: 'Cashier navigation' });
     const header = document.querySelector('.sb-topbar') as HTMLElement;
-    expect(header.querySelector('.sb-pos-title')).toHaveTextContent('Cashier POS');
-    expect(within(header).getByLabelText('Restaurant local time')).toBeInTheDocument();
-    expect(within(header).getByRole('status', { name: /^Connection:/ })).toBeInTheDocument();
+    expect(header.querySelector('.sb-crumbs')).toHaveTextContent('Cashier POS');
+    expect(within(header).getByRole('button', { name: 'Search pages and actions' })).toBeInTheDocument();
     expect(await within(header).findByRole('link', { name: /cash shift/i })).toHaveAttribute('href', '/cashier/shift');
+    expect(within(header).getByRole('button', { name: 'Dark mode' })).toBeInTheDocument();
     expect(within(header).getByRole('link', { name: /^Notifications \(\d+ unread\)$/ })).toHaveAttribute(
       'href',
       '/cashier/notifications',
     );
+    expect(within(header).getByRole('button', { name: 'Account menu' })).toBeInTheDocument();
   });
 
   it('has a bottom status bar with real values only', async () => {

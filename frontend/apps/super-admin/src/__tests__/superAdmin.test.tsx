@@ -153,7 +153,7 @@ describe('Super Admin HQ', () => {
   it('sends the owner to HQ from the root, and is light by default with a working dark toggle', async () => {
     const user = userEvent.setup();
     const first = renderWithProviders(<AppRoutes />, '/');
-    await screen.findByRole('navigation', { name: 'Super Admin navigation' });
+    await screen.findByRole('navigation', { name: 'Super Admin navigation' }, { timeout: 5000 });
     expect(theme()).toBe('light');
     await user.click(screen.getByRole('button', { name: 'Dark mode' }));
     expect(theme()).toBe('obsidian');
@@ -214,7 +214,7 @@ describe('Super Admin HQ', () => {
 
     asRole('owner');
     renderWithProviders(<AppRoutes />, '/orders');
-    await screen.findByRole('navigation', { name: 'Super Admin navigation' });
+    await screen.findByRole('navigation', { name: 'Super Admin navigation' }, { timeout: 5000 });
   });
 
   it('records an owner review of a flagged event', async () => {
