@@ -61,6 +61,7 @@ function WaiterShell() {
         },
       ]}
       themed
+      showPing
       dock={DOCK}
     />
   );

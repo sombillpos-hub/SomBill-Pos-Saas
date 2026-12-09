@@ -3,7 +3,6 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useHotkeys } from 'react-hotkeys-hook';
 import '@fontsource-variable/outfit';
 import '@fontsource-variable/jetbrains-mono';
-import { Link } from 'react-router-dom';
 import { BarChart3, Bell, Crown, Keyboard, Settings, UserCircle, Users } from 'lucide-react';
 import { HQ_HOME, useAuth } from '@sombill/shared-hooks/AuthContext';
 import { useSbTheme } from '@sombill/shared-hooks/useSbTheme';
@@ -15,7 +14,6 @@ import { ShellFooter } from '@sombill/shared-ui/shell/ShellFooter';
 import { AmbientBackdrop } from '@sombill/shared-ui/shell/AmbientBackdrop';
 import { CommandPalette } from '@sombill/shared-ui/shell/CommandPalette';
 import { ThemeToggle } from '@sombill/shared-ui/shell/ThemeToggle';
-import { TeamNotificationBell } from '@sombill/shared-ui/shell/TeamNotificationBell';
 import { AttentionBell } from '../components/AttentionBell';
 
 const COLLAPSE_KEY = 'sombill.sidebar.collapsed';
@@ -114,13 +112,7 @@ export function AppLayout() {
           timeZone={restaurant?.timezone}
           actions={
             <>
-              {isOwner && (
-                <Link to={HQ_HOME} onClick={leaveBranch} className="sa-hq-link">
-                  <Crown className="h-4 w-4" aria-hidden /> Group HQ
-                </Link>
-              )}
               <ThemeToggle mode={themeMode} onToggle={toggleTheme} />
-              <TeamNotificationBell restaurantId={restaurant?.id} homePath="/manager" timeZone={restaurant?.timezone} />
               <AttentionBell />
             </>
           }

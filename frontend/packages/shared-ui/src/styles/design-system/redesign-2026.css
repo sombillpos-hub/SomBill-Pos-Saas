@@ -1461,3 +1461,45 @@
     }
   }
 }
+
+@media screen {
+  /* ==========================================================================
+     12. CLEAN 2026 TOPBAR POLISH (MANAGER, CASHIER, WAITER & KITCHEN)
+     ========================================================================== */
+  .sb-topbar:not([data-app='super-admin']) .sb-crumbs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+  }
+  [data-sb-theme='light'] .sb-crumbs a {
+    color: #64748b;
+    font-weight: 600;
+    transition: color 0.2s ease;
+  }
+  [data-sb-theme='light'] .sb-crumbs a:hover {
+    color: #ea580c;
+  }
+  [data-sb-theme='light'] .sb-crumbs [aria-current='page'] {
+    background: #ffffff;
+    color: #0f172a;
+    border: 1px solid rgba(120, 88, 64, 0.14);
+    border-radius: 10px;
+    padding: 4px 12px;
+    font-weight: 700;
+    box-shadow: 0 2px 8px -3px rgba(28, 18, 12, 0.08);
+  }
+  [data-sb-theme='obsidian'] .sb-crumbs [aria-current='page'] {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    padding: 4px 12px;
+    font-weight: 700;
+  }
+  .sb-topbar--pos .sb-pos-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+}

@@ -1,21 +1,22 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Bell, ChevronDown, LogOut, MapPin, Menu, Moon, Sun } from 'lucide-react';
+import { Bell, ChevronDown, ChevronRight, LogOut, Menu, Moon, Search, Sun } from 'lucide-react';
 import type { SbThemeMode } from '@sombill/shared-hooks/useSbTheme';
 import { useRealtimeHealth } from '@sombill/shared-hooks/useRealtime';
-import { ShellClock } from './ShellClock';
-import { ConnectionBadge } from './ConnectionBadge';
 import { ThemeToggle } from './ThemeToggle';
-import type { AccountMenuItem } from './ShellTopbar';
+import type { AccountMenuItem, Crumb } from './ShellTopbar';
 
 interface Props {
   /** App name, e.g. "Cashier POS". */
   title: string;
-  /** Restaurant (branch) shown as a soft pill next to the title. */
+  /** Breadcrumbs: Dashboard > Current Page. */
+  crumbs?: Crumb[];
+  /** Restaurant (branch) shown inside account menu. */
   place?: string;
-  timeZone?: string;
   onOpenMenu: () => void;
-  /** Extra status items before the theme switch (e.g. the open-shift pill). */
+  onOpenSearch?: () => void;
+  searchShortcut?: string;
+  /** Extra status items before the theme switch (e.g. Open Shift on Cashier or Ping Team on Waiter). */
   children?: ReactNode;
   themeMode: SbThemeMode;
   onToggleTheme: () => void;
@@ -30,12 +31,14 @@ interface Props {
   onLogout?: () => void;
 }
 
-/** 2026 operational glass topbar for POS terminals: flush with sidebar, clock, live sync, shift, and account dropdown. */
+/** 2026 clean operational glass topbar for POS & Kitchen: Breadcrumbs, Search, Role action, Theme, Bell, Profile. */
 export function PosTopbar({
   title,
+  crumbs,
   place,
-  timeZone,
   onOpenMenu,
+  onOpenSearch,
+  searchShortcut = 'Ctrl K',
   children,
   themeMode,
   onToggleTheme,
@@ -91,21 +94,35 @@ export function PosTopbar({
         <Menu className="h-5 w-5" />
       </button>
 
-      <div className="sb-pos-ident">
-        <p className="sb-pos-title">{title}</p>
-        {place && (
-          <span className="sb-pos-place">
-            <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden />
-            <span className="truncate">{place}</span>
-          </span>
-        )}
-      </div>
+      <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
+        <ol className="sb-crumbs truncate">
+          {(crumbs && crumbs.length > 0 ? crumbs : [{ label: title }]).map((c, i) => (
+            <li key={i} className="flex min-w-0 items-center gap-1.5">
+              {i > 0 && <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-50" aria-hidden />}
+              {c.to ? (
+                <Link to={c.to} className="truncate">
+                  {c.label}
+                </Link>
+              ) : (
+                <span className="truncate" aria-current="page">
+                  {c.label}
+                </span>
+              )}
+            </li>
+          ))}
+        </ol>
+      </nav>
 
       <div className="sb-pos-right">
-        <div className="sb-pos-clock">
-          <ShellClock timeZone={timeZone} />
-        </div>
-        <ConnectionBadge />
+        {onOpenSearch && (
+          <button type="button" className="sb-search" onClick={onOpenSearch} aria-label="Search pages and actions">
+            <Search className="h-4 w-4 shrink-0" aria-hidden />
+            <span>Search…</span>
+            <kbd className="sb-kbd" aria-hidden>
+              {searchShortcut}
+            </kbd>
+          </button>
+        )}
         {children}
         <ThemeToggle mode={themeMode} onToggle={onToggleTheme} />
         <Link to={notificationsTo} className="sb-icon-btn" aria-label={`Notifications (${unread} unread)`}>

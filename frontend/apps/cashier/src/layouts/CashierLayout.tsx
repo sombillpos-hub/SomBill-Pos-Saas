@@ -12,7 +12,6 @@ import { CartProvider, useCart } from '@sombill/shared-hooks/cart';
 import { CASHIER_NAV } from './navigation';
 import { useOpenShift } from '../hooks/useShift';
 import { ShiftPill } from '../components/ShiftPill';
-import { PrinterPill } from '../components/PrinterPill';
 import { CashierStatusBar } from '../components/CashierStatusBar';
 
 export function CashierLayout() {
@@ -95,12 +94,7 @@ function CashierShell() {
           onClick: () => navigate('/cashier/profile'),
         },
       ]}
-      topbarExtra={
-        <div className="flex items-center gap-2">
-          <PrinterPill />
-          <ShiftPill shift={open.shift} loading={open.loading && !open.data} timeZone={r.timezone} />
-        </div>
-      }
+      topbarExtra={<ShiftPill shift={open.shift} loading={open.loading && !open.data} timeZone={r.timezone} />}
       statusBar={<CashierStatusBar shift={open.shift} timeZone={r.timezone} />}
     />
   );

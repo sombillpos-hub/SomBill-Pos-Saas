@@ -1,4 +1,4 @@
-import { Bell, Flame, History, LayoutDashboard, Printer, UserCircle, UtensilsCrossed } from 'lucide-react';
+import { Bell, Flame, History, LayoutDashboard, UserCircle, UtensilsCrossed } from 'lucide-react';
 import { useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime, useRealtimeHealth } from '@sombill/shared-hooks/useRealtime';
@@ -38,13 +38,6 @@ export function KitchenLayout() {
       homePath="/kitchen"
       storageKey="sombill.kitchen.sidebar.collapsed"
       badge={(to) => (to === '/kitchen/live' ? newCount : 0)}
-      topbarExtra={
-        <span className="hidden items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 md:inline-flex">
-          <Printer className="h-3.5 w-3.5" aria-hidden />
-          <span>Kitchen printer</span>
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden />
-        </span>
-      }
       statusBar={
         <PosStatusBar
           left={
