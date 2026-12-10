@@ -389,6 +389,9 @@
   }
 
   /* Luxury 3D Logout Card Button at bottom of nav */
+  .sb-logout-card {
+    flex-shrink: 0;
+  }
   .sb-logout-card::before {
     content: '';
     position: absolute;

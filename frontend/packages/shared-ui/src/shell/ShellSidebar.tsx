@@ -209,8 +209,8 @@ export function ShellSidebar({
           title={collapsed ? 'Logout' : undefined}
           aria-label="Logout"
           className={cn(
-            'sb-logout-card group relative mt-auto flex w-full items-center gap-3 overflow-hidden transition-all duration-300',
-            collapsed ? 'justify-center rounded-2xl p-2' : 'rounded-2xl px-3 py-2.5',
+            'sb-logout-card group relative mt-auto flex w-full shrink-0 items-center gap-3 overflow-hidden transition-all duration-300',
+            collapsed ? 'min-h-[48px] justify-center rounded-2xl p-2' : 'min-h-[58px] rounded-2xl px-3 py-2.5',
           )}
         >
           <span
