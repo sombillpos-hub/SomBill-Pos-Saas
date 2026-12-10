@@ -1774,6 +1774,53 @@ html[data-sb-theme='obsidian'][data-sb-modal-open='true'] #root {
 }
 
 /* ---- 12. Ultra-Fast GPU Compositing, Zero Tap-Delay & 120fps Scroll ---- */
+html,
+body,
+.sb-main,
+.sb-content {
+  scrollbar-width: thin !important;
+  scrollbar-color: #ea580c rgba(234, 88, 12, 0.08) !important;
+}
+
+html[data-sb-theme='obsidian'],
+[data-sb-theme='obsidian'] body,
+[data-sb-theme='obsidian'] .sb-main,
+[data-sb-theme='obsidian'] .sb-content {
+  scrollbar-color: #f97316 rgba(255, 255, 255, 0.05) !important;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(234, 88, 12, 0.06);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #dc2626 0%, #ea580c 52%, #f59e0b 100%);
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 0 10px rgba(234, 88, 12, 0.35);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #b91c1c 0%, #f97316 50%, #fbbf24 100%);
+}
+
+[data-sb-theme='obsidian'] ::-webkit-scrollbar-track,
+html[data-sb-theme='obsidian']::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+[data-sb-theme='obsidian'] ::-webkit-scrollbar-thumb,
+html[data-sb-theme='obsidian']::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #ef4444 0%, #f97316 55%, #fbbf24 100%);
+  border: 1.5px solid rgba(15, 7, 10, 0.72);
+}
+
 button,
 a,
 [role='button'],
