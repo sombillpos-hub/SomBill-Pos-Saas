@@ -826,6 +826,68 @@ html[data-sb-net='slow'] *::after {
   isolation: isolate;
 }
 
+/* ---- Floating Rounded 3D Topbar Card (All 5 Dashboards) ---- */
+.sb-topbar {
+  top: 10px !important;
+  margin: 10px 12px 0 !important;
+  border-radius: 22px !important;
+  overflow: hidden;
+  transition:
+    box-shadow 0.25s ease,
+    border-color 0.25s ease,
+    background 0.25s ease;
+}
+
+@media (min-width: 768px) {
+  .sb-topbar {
+    margin: 12px 20px 0 !important;
+  }
+}
+
+[data-sb-theme='light'] .sb-topbar {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(255, 248, 244, 0.96) 55%,
+    rgba(255, 241, 235, 0.95) 100%
+  ) !important;
+  border: 1px solid rgba(234, 88, 12, 0.18) !important;
+  box-shadow:
+    0 12px 30px -12px rgba(15, 23, 42, 0.12),
+    0 4px 12px -4px rgba(234, 88, 12, 0.1),
+    inset 0 1px 0 #ffffff !important;
+}
+
+[data-sb-theme='light'] .sb-topbar[data-scrolled='true'] {
+  border-color: rgba(220, 38, 38, 0.28) !important;
+  box-shadow:
+    0 16px 36px -10px rgba(15, 23, 42, 0.16),
+    0 6px 18px -6px rgba(234, 88, 12, 0.18),
+    inset 0 1px 0 #ffffff !important;
+}
+
+[data-sb-theme='obsidian'] .sb-topbar {
+  background: linear-gradient(
+    135deg,
+    rgba(20, 8, 12, 0.95) 0%,
+    rgba(30, 10, 14, 0.93) 58%,
+    rgba(38, 13, 16, 0.95) 100%
+  ) !important;
+  border: 1px solid rgba(249, 115, 22, 0.24) !important;
+  box-shadow:
+    0 16px 36px -12px rgba(0, 0, 0, 0.72),
+    0 0 24px -8px rgba(234, 88, 12, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+
+[data-sb-theme='obsidian'] .sb-topbar[data-scrolled='true'] {
+  border-color: rgba(249, 115, 22, 0.4) !important;
+  box-shadow:
+    0 18px 42px -10px rgba(0, 0, 0, 0.85),
+    0 0 28px -6px rgba(234, 88, 12, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+}
+
 .sb-sidebar-head {
   z-index: 3;
   flex-shrink: 0;
