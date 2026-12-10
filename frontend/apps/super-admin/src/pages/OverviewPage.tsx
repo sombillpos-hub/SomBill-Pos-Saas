@@ -33,7 +33,7 @@ export default function OverviewPage() {
   const series = useSeries(key);
   const mix = usePayMix(key);
   const audit = useAudit(7);
-  const matrix = useQuery(() => menuMatrix(org.id), [org.id]);
+  const matrix = useQuery(() => menuMatrix(org.id), [org.id], { cacheKey: `hq:matrix:${org.id}`, staleMs: 30_000 });
 
   const cur = sum.cur;
   const rev = useMemo(

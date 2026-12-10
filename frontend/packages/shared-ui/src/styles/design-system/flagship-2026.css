@@ -1561,3 +1561,37 @@ textarea {
   content-visibility: auto;
   contain-intrinsic-size: auto 52px;
 }
+
+/* ---- 13. 1G / 2G / Save-Data Ultra-Light Mode ---- */
+html[data-sb-net='slow'] .sb-ambient,
+html[data-sb-net='offline'] .sb-ambient,
+html[data-sb-net='slow'] .sb-hero-particles,
+html[data-sb-net='offline'] .sb-hero-particles {
+  display: none !important;
+}
+
+html[data-sb-net='slow'] *,
+html[data-sb-net='offline'] * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* ---- 14. 80mm Thermal Receipt & Kitchen Ticket Print Optimization ---- */
+@media print {
+  .no-print,
+  .sb-sidebar,
+  .sb-topbar,
+  .sb-ambient {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

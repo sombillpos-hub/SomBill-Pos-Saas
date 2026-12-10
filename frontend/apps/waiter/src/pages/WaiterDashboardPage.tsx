@@ -64,7 +64,7 @@ export default function WaiterDashboardPage() {
       available: tables.filter((t) => t.status === 'available').length,
       occupied: tables.filter((t) => t.status !== 'available' && t.status !== 'cleaning').length,
     };
-  }, [r.id, uid]);
+  }, [r.id, uid], { cacheKey: `waiter:dash:${r.id}:${uid}`, staleMs: 10_000 });
   useRealtime(['orders', 'payments', 'restaurant_tables'], r.id, () => void q.reload());
   useRealtime(['notifications'], r.id, () => void q.reload(), { filter: `user_id=eq.${uid}` });
 

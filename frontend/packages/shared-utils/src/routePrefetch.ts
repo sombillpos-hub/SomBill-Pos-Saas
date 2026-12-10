@@ -1,3 +1,5 @@
+import { isSlowNetwork } from './network';
+
 /**
  * Lightweight route-chunk prefetcher for instant 0ms sidebar navigation.
  * Apps register route -> dynamic import preloader functions at startup, and
@@ -29,9 +31,9 @@ export function prefetchRoute(to: string): void {
   });
 }
 
-/** Preload a batch of routes for the current dashboard during browser idle time. */
+/** Preload a batch of routes for the current dashboard during browser idle time (skipped on 1G/2G/Save-Data). */
 export function scheduleIdlePrefetch(prefix: string): void {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || isSlowNetwork()) return;
   const normPrefix = normalizePath(prefix);
   const run = () => {
     for (const key of registry.keys()) {

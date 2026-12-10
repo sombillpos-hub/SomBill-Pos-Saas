@@ -4316,3 +4316,17 @@ main > section:not(:first-of-type) {
   content-visibility: auto;
   contain-intrinsic-size: auto 640px;
 }
+
+/* 1G / 2G / Save-Data Ultra-Light Mode for Website */
+html[data-sb-net='slow'] canvas,
+html[data-sb-net='offline'] canvas {
+  display: none !important;
+}
+
+html[data-sb-net='slow'] *,
+html[data-sb-net='offline'] * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}

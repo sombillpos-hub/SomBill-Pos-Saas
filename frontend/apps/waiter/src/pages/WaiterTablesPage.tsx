@@ -147,7 +147,7 @@ export default function WaiterTablesPage() {
     const ids = tables.map((t) => t.order_id).filter(Boolean) as string[];
     const orders = ids.length ? (unwrap(await supabase.from('orders').select('*').in('id', ids)) as Order[]) : [];
     return { tables, orders: new Map(orders.map((o) => [o.id, o])) };
-  }, [r.id]);
+  }, [r.id], { cacheKey: `waiter:tables:${r.id}`, staleMs: 8_000 });
   useRealtime(['orders', 'payments', 'restaurant_tables'], r.id, () => void q.reload());
   useEffect(() => {
     const t = setInterval(() => tick((x) => x + 1), 30000);

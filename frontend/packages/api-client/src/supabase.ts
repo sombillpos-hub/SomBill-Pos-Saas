@@ -1,14 +1,13 @@
 import { createClient, type PostgrestError, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@sombill/shared-types/database.types';
+import { getAdaptiveTimeoutMs } from '@sombill/shared-utils/network';
 
-const REQUEST_TIMEOUT_MS = 15_000;
-
-function timeoutFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+async function fetchWithTimeout(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   if (typeof AbortController === 'undefined' || init?.signal) {
     return fetch(input, init);
   }
   const ctrl = new AbortController();
-  const id = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
+  const id = setTimeout(() => ctrl.abort(), getAdaptiveTimeoutMs());
   const method = (init?.method ?? 'GET').toUpperCase();
   const useKeepalive = method !== 'GET' && typeof init?.body === 'string' && init.body.length < 60_000;
   return fetch(input, {
@@ -16,6 +15,21 @@ function timeoutFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Res
     signal: ctrl.signal,
     ...(useKeepalive ? { keepalive: true } : {}),
   }).finally(() => clearTimeout(id));
+}
+
+async function timeoutFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  const method = (init?.method ?? 'GET').toUpperCase();
+  try {
+    return await fetchWithTimeout(input, init);
+  } catch (err) {
+    // On 1G/2G/3G packet drops, transparently retry idempotent GET/HEAD once when online.
+    const isOnline = typeof navigator === 'undefined' || navigator.onLine !== false;
+    if ((method === 'GET' || method === 'HEAD') && isOnline && !init?.signal) {
+      await new Promise((r) => setTimeout(r, 450));
+      return fetchWithTimeout(input, init);
+    }
+    throw err;
+  }
 }
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;

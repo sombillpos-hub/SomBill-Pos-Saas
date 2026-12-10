@@ -75,7 +75,7 @@ export default function DashboardPage() {
       fetchAudit(r.id, { limit: 12 }),
     ]);
     return { summary, orders, payments, items, tables, inventory, activity };
-  }, [r.id, range.from, range.to, tz]);
+  }, [r.id, range.from, range.to, tz], { cacheKey: `mgr:dash:${r.id}:${range.from}:${range.to}:${tz}`, staleMs: 15_000 });
 
   const chartRange = useMemo<DateRange>(() => {
     const today = todayInZone(tz);
@@ -97,7 +97,10 @@ export default function DashboardPage() {
       tz,
       chartMode === 'daily' ? 'day' : chartMode === 'weekly' ? 'week' : 'month',
     );
-  }, [r.id, chartRange.from, chartRange.to, chartMode, tz]);
+  }, [r.id, chartRange.from, chartRange.to, chartMode, tz], {
+    cacheKey: `mgr:chart:${r.id}:${chartRange.from}:${chartRange.to}:${chartMode}`,
+    staleMs: 20_000,
+  });
 
   useRealtime(['orders', 'payments', 'order_items', 'restaurant_tables', 'inventory_items'], r.id, () => {
     void main.reload();

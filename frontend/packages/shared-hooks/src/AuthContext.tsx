@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase, supabaseConfigured, unwrap, friendlyError } from '@sombill/api-client/supabase';
+import { clearQueryCache } from '@sombill/shared-hooks/useQuery';
 import { normalizeSettings } from '@sombill/shared-config/settings';
 import type {
   AppRole,
@@ -91,6 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const load = useCallback(async (s: Session | null) => {
     setError(null);
     if (!s?.user?.id) {
+      clearQueryCache();
       setProfile(null);
       setMembership(null);
       setRestaurant(null);
@@ -211,6 +213,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
+    clearQueryCache();
     await supabase.removeAllChannels();
     await supabase.auth.signOut();
     try {
@@ -237,6 +240,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const role: SessionRole | null = access === 'member' ? (isOwner ? 'owner' : (membership?.role ?? null)) : null;
 
   const enterBranch = useCallback(async (restaurantId: string) => {
+    clearQueryCache();
     const r = unwrap(await supabase.from('restaurants').select('*').eq('id', restaurantId).single()) as Restaurant;
     try {
       sessionStorage.setItem(BRANCH_KEY, restaurantId);
@@ -247,6 +251,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setViewingBranch(true);
   }, []);
   const leaveBranch = useCallback(() => {
+    clearQueryCache();
     try {
       sessionStorage.removeItem(BRANCH_KEY);
     } catch {

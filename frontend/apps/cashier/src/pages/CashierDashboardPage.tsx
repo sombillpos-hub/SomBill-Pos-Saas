@@ -66,7 +66,7 @@ export default function CashierDashboardPage() {
       ),
     ]);
     return { orders, payments };
-  }, [r.id, range.from, range.to]);
+  }, [r.id, range.from, range.to], { cacheKey: `cashier:dash:${r.id}:${range.from}:${range.to}`, staleMs: 10_000 });
   useRealtime(['orders', 'payments'], r.id, () => void q.reload(), { debounceMs: 400 });
   const stats = useMemo(() => computeCashierStats(q.data?.orders ?? [], q.data?.payments ?? []), [q.data]);
   const loading = q.loading && !q.data;

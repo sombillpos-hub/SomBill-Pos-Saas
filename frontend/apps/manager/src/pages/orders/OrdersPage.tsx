@@ -45,7 +45,7 @@ export default function OrdersPage() {
   const [sort, setSort] = useState<SortState>({ key: 'created_at', dir: 'desc' });
   const [exporting, setExporting] = useState(false);
   const staff = useStaffDirectory(r.id);
-  const tables = useQuery(() => fetchTables(r.id), [r.id]);
+  const tables = useQuery(() => fetchTables(r.id), [r.id], { cacheKey: `mgr:tables:${r.id}`, staleMs: 30_000 });
   const tableNo = (id: string | null) => (id ? (tables.data?.find((t) => t.id === id)?.table_number ?? '—') : '—');
 
   const resetPage =
