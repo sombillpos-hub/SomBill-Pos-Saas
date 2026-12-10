@@ -1026,43 +1026,147 @@ html[data-sb-net='slow'] *::after {
   font-weight: 600 !important;
 }
 
-/* 3D Sculpted Ceramic-Glass / Obsidian Icon Cubes */
-[data-sb-theme='light'] .sb-nav-ico {
-  width: 28px !important;
-  height: 28px !important;
-  border-radius: 9px !important;
-  background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%) !important;
-  border: 1px solid rgba(15, 23, 42, 0.08) !important;
-  color: #475569 !important;
-  box-shadow:
-    0 3px 8px -2px rgba(15, 23, 42, 0.08),
-    inset 0 1px 0 #ffffff !important;
+/* 3D Sculpted Jewel-Pod Sidebar Page Icons (Light & Obsidian) */
+.sb-nav-ico {
+  position: relative;
+  overflow: hidden;
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 10px !important;
+  transition:
+    transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.24s ease,
+    background 0.24s ease,
+    border-color 0.24s ease,
+    color 0.24s ease !important;
 }
 
-[data-sb-theme='obsidian'] .sb-nav-ico {
-  width: 28px !important;
-  height: 28px !important;
-  border-radius: 9px !important;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  color: rgba(248, 250, 252, 0.78) !important;
+.sb-nav-ico svg {
+  position: relative;
+  z-index: 1;
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Jewel Palette 1 (Crimson) — default & 6n+1 */
+[data-sb-theme='light'] .sb-nav-ico,
+[data-sb-theme='light'] .sb-nav-link:nth-of-type(6n + 1) .sb-nav-ico {
+  background: linear-gradient(145deg, #ffffff 0%, #fff1f2 55%, #ffe4e6 100%) !important;
+  border: 1px solid rgba(225, 29, 72, 0.18) !important;
+  color: #e11d48 !important;
   box-shadow:
-    0 4px 10px -4px rgba(0, 0, 0, 0.55),
+    0 4px 10px -3px rgba(225, 29, 72, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+/* Jewel Palette 2 (Ember Orange) — 6n+2 */
+[data-sb-theme='light'] .sb-nav-link:nth-of-type(6n + 2) .sb-nav-ico {
+  background: linear-gradient(145deg, #ffffff 0%, #fff7ed 55%, #ffedd5 100%) !important;
+  border: 1px solid rgba(234, 88, 12, 0.2) !important;
+  color: #ea580c !important;
+  box-shadow:
+    0 4px 10px -3px rgba(234, 88, 12, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+/* Jewel Palette 3 (Emerald) — 6n+3 */
+[data-sb-theme='light'] .sb-nav-link:nth-of-type(6n + 3) .sb-nav-ico {
+  background: linear-gradient(145deg, #ffffff 0%, #ecfdf5 55%, #d1fae5 100%) !important;
+  border: 1px solid rgba(5, 150, 105, 0.2) !important;
+  color: #059669 !important;
+  box-shadow:
+    0 4px 10px -3px rgba(5, 150, 105, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+/* Jewel Palette 4 (Sapphire) — 6n+4 */
+[data-sb-theme='light'] .sb-nav-link:nth-of-type(6n + 4) .sb-nav-ico {
+  background: linear-gradient(145deg, #ffffff 0%, #eff6ff 55%, #dbeafe 100%) !important;
+  border: 1px solid rgba(37, 99, 235, 0.18) !important;
+  color: #2563eb !important;
+  box-shadow:
+    0 4px 10px -3px rgba(37, 99, 235, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+/* Jewel Palette 5 (Violet) — 6n+5 */
+[data-sb-theme='light'] .sb-nav-link:nth-of-type(6n + 5) .sb-nav-ico {
+  background: linear-gradient(145deg, #ffffff 0%, #f5f3ff 55%, #ede9fe 100%) !important;
+  border: 1px solid rgba(124, 58, 237, 0.18) !important;
+  color: #7c3aed !important;
+  box-shadow:
+    0 4px 10px -3px rgba(124, 58, 237, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+/* Jewel Palette 6 (Amber Gold) — 6n */
+[data-sb-theme='light'] .sb-nav-link:nth-of-type(6n) .sb-nav-ico {
+  background: linear-gradient(145deg, #ffffff 0%, #fffbeb 55%, #fef3c7 100%) !important;
+  border: 1px solid rgba(217, 119, 6, 0.22) !important;
+  color: #d97706 !important;
+  box-shadow:
+    0 4px 10px -3px rgba(217, 119, 6, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+/* Obsidian Mode Jewel Pods */
+[data-sb-theme='obsidian'] .sb-nav-ico,
+[data-sb-theme='obsidian'] .sb-nav-link:nth-of-type(6n + 1) .sb-nav-ico {
+  background: linear-gradient(145deg, rgba(244, 63, 94, 0.22) 0%, rgba(190, 18, 60, 0.12) 100%) !important;
+  border: 1px solid rgba(244, 63, 94, 0.3) !important;
+  color: #fda4af !important;
+  box-shadow:
+    0 4px 12px -4px rgba(0, 0, 0, 0.6),
     inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
 }
 
+[data-sb-theme='obsidian'] .sb-nav-link:nth-of-type(6n + 2) .sb-nav-ico {
+  background: linear-gradient(145deg, rgba(249, 115, 22, 0.22) 0%, rgba(194, 65, 12, 0.12) 100%) !important;
+  border: 1px solid rgba(249, 115, 22, 0.32) !important;
+  color: #fdba74 !important;
+}
+
+[data-sb-theme='obsidian'] .sb-nav-link:nth-of-type(6n + 3) .sb-nav-ico {
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.22) 0%, rgba(5, 150, 105, 0.12) 100%) !important;
+  border: 1px solid rgba(16, 185, 129, 0.3) !important;
+  color: #6ee7b7 !important;
+}
+
+[data-sb-theme='obsidian'] .sb-nav-link:nth-of-type(6n + 4) .sb-nav-ico {
+  background: linear-gradient(145deg, rgba(59, 130, 246, 0.22) 0%, rgba(29, 78, 216, 0.12) 100%) !important;
+  border: 1px solid rgba(59, 130, 246, 0.3) !important;
+  color: #93c5fd !important;
+}
+
+[data-sb-theme='obsidian'] .sb-nav-link:nth-of-type(6n + 5) .sb-nav-ico {
+  background: linear-gradient(145deg, rgba(139, 92, 246, 0.22) 0%, rgba(109, 40, 217, 0.12) 100%) !important;
+  border: 1px solid rgba(139, 92, 246, 0.3) !important;
+  color: #c4b5fd !important;
+}
+
+[data-sb-theme='obsidian'] .sb-nav-link:nth-of-type(6n) .sb-nav-ico {
+  background: linear-gradient(145deg, rgba(245, 158, 11, 0.22) 0%, rgba(180, 83, 9, 0.12) 100%) !important;
+  border: 1px solid rgba(245, 158, 11, 0.32) !important;
+  color: #fcd34d !important;
+}
+
 [data-sb-theme='light'] .sb-nav-link:hover .sb-nav-ico {
-  background: linear-gradient(145deg, #fff7ed 0%, #ffedd5 100%) !important;
-  border-color: rgba(249, 115, 22, 0.35) !important;
-  color: #ea580c !important;
-  transform: translateY(-1px) scale(1.04);
+  background: linear-gradient(135deg, #dc2626 0%, #ea580c 55%, #f97316 100%) !important;
+  border-color: rgba(255, 255, 255, 0.4) !important;
+  color: #ffffff !important;
+  transform: translateY(-2px) scale(1.08) rotate(-4deg);
+  box-shadow:
+    0 8px 18px -4px rgba(234, 88, 12, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
 }
 
 [data-sb-theme='obsidian'] .sb-nav-link:hover .sb-nav-ico {
-  background: linear-gradient(145deg, rgba(249, 115, 22, 0.25) 0%, rgba(220, 38, 38, 0.16) 100%) !important;
-  border-color: rgba(249, 115, 22, 0.45) !important;
-  color: #fdba74 !important;
-  transform: translateY(-1px) scale(1.04);
+  background: linear-gradient(135deg, #dc2626 0%, #ea580c 55%, #f97316 100%) !important;
+  border-color: rgba(251, 146, 60, 0.65) !important;
+  color: #ffffff !important;
+  transform: translateY(-2px) scale(1.08) rotate(-4deg);
+  box-shadow:
+    0 8px 20px -4px rgba(249, 115, 22, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
 }
 
 /* Unified 2026 Crimson -> Orange Radiant Active Pill + Left Glowing Indicator Bar (All 5 Dashboards) */
@@ -1092,10 +1196,13 @@ html[data-sb-net='slow'] *::after {
 
 [data-sb-theme='light'] .sb-app-root .sb-nav-link.active .sb-nav-ico,
 [data-sb-theme='obsidian'] .sb-app-root .sb-nav-link.active .sb-nav-ico {
-  background: rgba(255, 255, 255, 0.16) !important;
-  border-color: rgba(255, 255, 255, 0.28) !important;
+  background: rgba(255, 255, 255, 0.22) !important;
+  border-color: rgba(255, 255, 255, 0.42) !important;
   color: #ffffff !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+  transform: scale(1.05);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
 }
 
 /* Dedicated Logout Action Pill */
