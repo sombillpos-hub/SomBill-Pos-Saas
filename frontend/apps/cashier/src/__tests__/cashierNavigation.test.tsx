@@ -28,6 +28,7 @@ const HEADINGS: Record<string, string | RegExp> = {
   '/cashier/receipts': 'Receipts',
   '/cashier/refunds': 'Refunds',
   '/cashier/shift': 'Shift Management',
+  '/cashier/notifications': 'Notifications',
   '/cashier/profile': 'My Profile',
 };
 

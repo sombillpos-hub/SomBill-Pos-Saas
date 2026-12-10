@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useHotkeys } from 'react-hotkeys-hook';
 import '@fontsource-variable/outfit';
@@ -6,6 +6,10 @@ import '@fontsource-variable/jetbrains-mono';
 import { BarChart3, Bell, Crown, Keyboard, Settings, UserCircle, Users } from 'lucide-react';
 import { HQ_HOME, useAuth } from '@sombill/shared-hooks/AuthContext';
 import { useSbTheme } from '@sombill/shared-hooks/useSbTheme';
+import { useQuery } from '@sombill/shared-hooks/useQuery';
+import { useRealtime } from '@sombill/shared-hooks/useRealtime';
+import { supabase } from '@sombill/api-client/supabase';
+import { playNotificationChime } from '@sombill/shared-utils/sound';
 import { NAV_ITEMS, breadcrumbsFor } from './navigation';
 import { ConfirmDialog } from '@sombill/shared-ui/ui/ConfirmDialog';
 import { ShellSidebar } from '@sombill/shared-ui/shell/ShellSidebar';
@@ -21,9 +25,32 @@ const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(naviga
 
 export function AppLayout() {
   const { mode: themeMode, toggle: toggleTheme } = useSbTheme();
-  const { restaurant, profile, signOut, isOwner, leaveBranch } = useAuth();
+  const { restaurant, profile, session, signOut, isOwner, leaveBranch } = useAuth();
+  const uid = session?.user.id;
   const location = useLocation();
   const navigate = useNavigate();
+
+  const unread = useQuery(async () => {
+    if (!uid) return 0;
+    const { count } = await supabase
+      .from('notifications')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', uid)
+      .is('read_at', null);
+    return count ?? 0;
+  }, [uid]);
+  const unreadCount = unread.data ?? 0;
+  const prevUnread = useRef(unreadCount);
+  useEffect(() => {
+    if (unreadCount > prevUnread.current) playNotificationChime('alert');
+    prevUnread.current = unreadCount;
+  }, [unreadCount]);
+  const reloadUnread = useCallback(() => {
+    void unread.reload();
+  }, [unread]);
+  useRealtime(['notifications'], uid ? restaurant?.id : undefined, reloadUnread, {
+    filter: uid ? `user_id=eq.${uid}` : undefined,
+  });
   const [collapsed, setCollapsed] = useState(() => {
     try {
       return localStorage.getItem(COLLAPSE_KEY) === '1';
@@ -69,6 +96,7 @@ export function AppLayout() {
       <ShellSidebar
         items={NAV_ITEMS}
         homeTo="/manager"
+        badge={(to) => (to === '/manager/notifications' ? unreadCount : 0)}
         collapsed={collapsed}
         onToggleCollapse={() => setCollapsed((c) => !c)}
         onLogout={() => setConfirmLogout(true)}
@@ -90,6 +118,7 @@ export function AppLayout() {
             variant="drawer"
             items={NAV_ITEMS}
             homeTo="/manager"
+            badge={(to) => (to === '/manager/notifications' ? unreadCount : 0)}
             onClose={() => setMobileOpen(false)}
             onLogout={() => {
               setMobileOpen(false);

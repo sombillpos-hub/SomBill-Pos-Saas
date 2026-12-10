@@ -1,5 +1,6 @@
 import {
   Banknote,
+  Bell,
   ClipboardList,
   CreditCard,
   History,
@@ -25,6 +26,7 @@ export const CASHIER_NAV: PosNavItem[] = [
   { to: '/cashier/receipts', label: 'Receipts', icon: ReceiptText, group: 'Ledger & Cash' },
   { to: '/cashier/refunds', label: 'Refunds', icon: RotateCcw, group: 'Ledger & Cash' },
   { to: '/cashier/shift', label: 'Shift Management', icon: Timer, group: 'Ledger & Cash' },
+  { to: '/cashier/notifications', label: 'Notifications', icon: Bell, group: 'Account' },
   { to: '/cashier/profile', label: 'My Profile', icon: UserCircle, group: 'Account' },
 ];
 export const CASHIER_NAV_ICON_MONEY = Banknote;

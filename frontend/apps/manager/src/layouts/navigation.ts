@@ -13,6 +13,7 @@ import {
   BarChart3,
   Settings,
   DatabaseZap,
+  Bell,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -40,6 +41,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/manager/reports', label: 'Reports', icon: BarChart3, group: 'Finance & insights' },
   { to: '/manager/import', label: 'Data Import', icon: DatabaseZap, group: 'System' },
   { to: '/manager/settings', label: 'Settings', icon: Settings, group: 'System' },
+  { to: '/manager/notifications', label: 'Notifications', icon: Bell, group: 'System' },
 ];
 
 export function breadcrumbsFor(pathname: string): Array<{ label: string; to?: string }> {

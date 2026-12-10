@@ -31,6 +31,7 @@ const HEADINGS: Record<string, string> = {
   '/manager/reports': 'Reports & Analytics',
   '/manager/import': 'Data Migration & Import',
   '/manager/settings': 'Settings',
+  '/manager/notifications': 'Notifications',
 };
 
 describe('manager sidebar', () => {
@@ -40,7 +41,7 @@ describe('manager sidebar', () => {
     authState.role = 'manager';
   });
 
-  it('has all 14 modules plus logout and no dead links', async () => {
+  it('has all 15 modules plus logout and no dead links', async () => {
     expect(NAV_ITEMS.map((n) => n.to)).toEqual(Object.keys(HEADINGS));
     renderWithProviders(<AppRoutes />, '/manager');
     const nav = await screen.findByRole('navigation', { name: 'Main navigation' });
