@@ -174,12 +174,12 @@ export function LoginPage() {
       return;
     }
     try {
-      const res = await signIn(v.email, v.password, captchaToken ?? undefined);
+      const res = captchaToken ? await signIn(v.email, v.password, captchaToken) : await signIn(v.email, v.password);
       setFailCount(0);
       setLockUntil(0);
       writeAuthLock(0, 0);
       applyRememberMe(remember);
-      if (res.mfaRequired) {
+      if (res?.mfaRequired) {
         recovering.current = true;
         setMfaCode('');
         setMfaErr(null);
@@ -191,7 +191,7 @@ export function LoginPage() {
         typeof rawFrom === 'string' && rawFrom.startsWith('/') && !rawFrom.startsWith('//') && rawFrom !== '/login'
           ? rawFrom
           : null;
-      const target = safeFrom ?? (res.role ? roleHome(res.role) : '/');
+      const target = safeFrom ?? (res?.role ? roleHome(res.role) : '/');
       scheduleIdlePrefetch(target);
       navigate(target, { replace: true });
     } catch (e) {
