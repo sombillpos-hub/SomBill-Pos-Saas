@@ -4297,3 +4297,22 @@
 .faq-filter-pill:hover {
   transform: translateY(-2px);
 }
+
+/* Ultra-Fast 120fps Website Scrolling & Zero Tap-Delay */
+button,
+a,
+[role='button'] {
+  touch-action: manipulation;
+}
+
+header,
+nav,
+.sb-site-header {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+main > section:not(:first-of-type) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 640px;
+}

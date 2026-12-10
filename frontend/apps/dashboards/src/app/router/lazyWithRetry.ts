@@ -50,11 +50,15 @@ export function triggerGuardedChunkReload(reason: string): boolean {
  *    instead of crashing the entire dashboard into an ErrorBoundary.
  * 3. Logs structured diagnostics for any genuine import failure.
  */
+export type PreloadableLazy<T extends ComponentType<any>> = LazyExoticComponent<T> & { // eslint-disable-line @typescript-eslint/no-explicit-any
+  preload: () => Promise<{ default: T }>;
+};
+
 export function lazyWithRetry<T extends ComponentType<any>>( // eslint-disable-line @typescript-eslint/no-explicit-any
   factory: () => Promise<{ default: T }>,
   chunkName: string,
-): LazyExoticComponent<T> {
-  return lazy(async () => {
+): PreloadableLazy<T> {
+  const load = async () => {
     try {
       return await factory();
     } catch (firstErr) {
@@ -81,5 +85,8 @@ export function lazyWithRetry<T extends ComponentType<any>>( // eslint-disable-l
         throw secondErr;
       }
     }
-  });
+  };
+  const Component = lazy(load) as PreloadableLazy<T>;
+  Component.preload = load;
+  return Component;
 }

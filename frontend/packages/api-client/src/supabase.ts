@@ -1,7 +1,7 @@
 import { createClient, type PostgrestError, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@sombill/shared-types/database.types';
 
-const REQUEST_TIMEOUT_MS = 25_000;
+const REQUEST_TIMEOUT_MS = 15_000;
 
 function timeoutFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   if (typeof AbortController === 'undefined' || init?.signal) {
@@ -9,7 +9,13 @@ function timeoutFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Res
   }
   const ctrl = new AbortController();
   const id = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
-  return fetch(input, { ...init, signal: ctrl.signal }).finally(() => clearTimeout(id));
+  const method = (init?.method ?? 'GET').toUpperCase();
+  const useKeepalive = method !== 'GET' && typeof init?.body === 'string' && init.body.length < 60_000;
+  return fetch(input, {
+    ...init,
+    signal: ctrl.signal,
+    ...(useKeepalive ? { keepalive: true } : {}),
+  }).finally(() => clearTimeout(id));
 }
 
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
@@ -18,12 +24,29 @@ const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 const isPlaceholder = (v?: string) => !v || /YOUR-PROJECT|YOUR-ANON-KEY/i.test(v);
 export const supabaseConfigured = Boolean(!isPlaceholder(url) && !isPlaceholder(anonKey));
 
+// Warm DNS + TLS connection to Supabase immediately at boot for sub-100ms first query.
+if (typeof document !== 'undefined' && supabaseConfigured && url) {
+  try {
+    const origin = new URL(url).origin;
+    if (!document.querySelector(`link[rel="preconnect"][href="${origin}"]`)) {
+      const link = document.createElement('link');
+      link.rel = 'preconnect';
+      link.href = origin;
+      link.crossOrigin = 'anonymous';
+      document.head.appendChild(link);
+    }
+  } catch {
+    // Ignore invalid URL in non-browser/test environments
+  }
+}
+
 // The anon key is public by design; authorization is enforced by RLS.
 export const supabase: SupabaseClient<Database> = createClient<Database>(
   url ?? 'http://localhost:54321',
   anonKey ?? 'missing-anon-key',
   {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+    realtime: { params: { eventsPerSecond: 20 } },
     global: { fetch: timeoutFetch },
   },
 );

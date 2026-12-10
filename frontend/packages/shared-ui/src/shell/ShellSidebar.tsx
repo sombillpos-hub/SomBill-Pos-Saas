@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { ArrowRight, ChevronDown, Link2, LogOut, ShieldCheck, X, type LucideIcon } from 'lucide-react';
 import { cn } from '@sombill/shared-utils/cn';
+import { prefetchRoute } from '@sombill/shared-utils/routePrefetch';
 import { BrandMark } from './BrandMark';
 
 export interface ShellNavItem {
@@ -183,6 +184,8 @@ export function ShellSidebar({
                     key={to}
                     to={to}
                     end={end}
+                    onMouseEnter={() => prefetchRoute(to)}
+                    onFocus={() => prefetchRoute(to)}
                     title={collapsed ? label : undefined}
                     aria-label={collapsed ? label : undefined}
                     className={({ isActive }) =>

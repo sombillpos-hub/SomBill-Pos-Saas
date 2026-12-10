@@ -1,5 +1,6 @@
-import { Suspense } from 'react';
+import { Suspense, useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { registerRoutePrefetchMap, scheduleIdlePrefetch } from '@sombill/shared-utils/routePrefetch';
 import { AuthProvider } from '@sombill/shared-hooks/AuthContext';
 import { ToastProvider } from '@sombill/shared-ui/ui/Toast';
 import { ErrorBoundary } from '@sombill/shared-ui/ui/ErrorBoundary';
@@ -88,8 +89,81 @@ const HqAuditPage = lazyWithRetry(() => import('@sombill/super-admin/pages/Audit
 const HqSystemPage = lazyWithRetry(() => import('@sombill/super-admin/pages/SystemPage'), 'HqSystemPage');
 const HqSettingsPage = lazyWithRetry(() => import('@sombill/super-admin/pages/SettingsPage'), 'HqSettingsPage');
 
+registerRoutePrefetchMap({
+  // Waiter
+  '/waiter': WaiterDashboardPage.preload,
+  '/waiter/tables': WaiterTablesPage.preload,
+  '/waiter/new-order': NewOrderPage.preload,
+  '/waiter/orders': MyOrdersPage.preload,
+  '/waiter/menu': WaiterMenuPage.preload,
+  '/waiter/kitchen': KitchenStatusPage.preload,
+  '/waiter/bills': BillsPage.preload,
+  '/waiter/notifications': NotificationsPage.preload,
+  '/waiter/profile': ProfilePage.preload,
+  // Kitchen
+  '/kitchen': KitchenDashboardPage.preload,
+  '/kitchen/live': KitchenLiveOrdersPage.preload,
+  '/kitchen/history': KitchenOrderHistoryPage.preload,
+  '/kitchen/menu': KitchenMenuAvailabilityPage.preload,
+  '/kitchen/notifications': NotificationsPage.preload,
+  '/kitchen/profile': ProfilePage.preload,
+  // Cashier
+  '/cashier': CashierDashboardPage.preload,
+  '/cashier/tables': CashierTablesPage.preload,
+  '/cashier/new-sale': NewSalePage.preload,
+  '/cashier/active-orders': ActiveOrdersPage.preload,
+  '/cashier/bills': CashierBillsPage.preload,
+  '/cashier/payments': PaymentProcessingPage.preload,
+  '/cashier/transactions': TransactionsPage.preload,
+  '/cashier/receipts': ReceiptsPage.preload,
+  '/cashier/refunds': RefundsPage.preload,
+  '/cashier/shift': ShiftPage.preload,
+  '/cashier/notifications': NotificationsPage.preload,
+  '/cashier/profile': ProfilePage.preload,
+  // Manager
+  '/manager': DashboardPage.preload,
+  '/manager/dashboard': DashboardPage.preload,
+  '/manager/orders': OrdersPage.preload,
+  '/manager/menu': ProductsPage.preload,
+  '/manager/categories': CategoriesPage.preload,
+  '/manager/tables': TablesPage.preload,
+  '/manager/staff': StaffPage.preload,
+  '/manager/customers': CustomersPage.preload,
+  '/manager/inventory': InventoryPage.preload,
+  '/manager/suppliers': SuppliersPage.preload,
+  '/manager/purchase-orders': PurchaseOrdersPage.preload,
+  '/manager/expenses': ExpensesPage.preload,
+  '/manager/reports': ReportsPage.preload,
+  '/manager/import': DataImportPage.preload,
+  '/manager/settings': SettingsPage.preload,
+  '/manager/notifications': NotificationsPage.preload,
+  '/manager/profile': ProfilePage.preload,
+  // Super Admin
+  '/super-admin': HqOverviewPage.preload,
+  '/super-admin/branches': HqBranchesPage.preload,
+  '/super-admin/terminals': HqTerminalsPage.preload,
+  '/super-admin/revenue': HqRevenuePage.preload,
+  '/super-admin/tax': HqTaxPage.preload,
+  '/super-admin/mobile-money': HqMobileMoneyPage.preload,
+  '/super-admin/licenses': HqLicensesPage.preload,
+  '/super-admin/menu-push': HqMenuPushPage.preload,
+  '/super-admin/users': HqUsersPage.preload,
+  '/super-admin/inventory': HqInventoryPage.preload,
+  '/super-admin/audit': HqAuditPage.preload,
+  '/super-admin/system': HqSystemPage.preload,
+  '/super-admin/settings': HqSettingsPage.preload,
+});
+
 export function AppRoutes() {
   const location = useLocation();
+  useEffect(() => {
+    const p = location.pathname;
+    if (p.startsWith('/waiter')) scheduleIdlePrefetch('/waiter');
+    else if (p.startsWith('/kitchen')) scheduleIdlePrefetch('/kitchen');
+    else if (p.startsWith('/cashier')) scheduleIdlePrefetch('/cashier');
+    else if (p.startsWith('/super-admin')) scheduleIdlePrefetch('/super-admin');
+    else if (p.startsWith('/manager') || p === '/dashboard') scheduleIdlePrefetch('/manager');
+  }, [location.pathname]);
   return (
     <ErrorBoundary resetKey={location.pathname}>
       <Suspense fallback={<FullPageLoader />}>

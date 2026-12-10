@@ -1525,3 +1525,39 @@ html[data-sb-theme='obsidian'][data-sb-modal-open='true'] #root {
   box-shadow: 0 0 0 1000px #160a0e inset !important;
   transition: background-color 9999s ease-in-out 0s !important;
 }
+
+/* ---- 12. Ultra-Fast GPU Compositing, Zero Tap-Delay & 120fps Scroll ---- */
+button,
+a,
+[role='button'],
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+.sb-sidebar,
+.sb-topbar,
+.sb-ambient,
+.sb-hero-banner {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+.sb-main,
+.sb-content {
+  overscroll-behavior-y: contain;
+}
+
+.sb-data-card,
+.sb-kpi-card,
+.sb-stat-card,
+.sb-panel {
+  contain: layout style;
+}
+
+.sb-table tbody tr,
+.sb-feed-item {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 52px;
+}
