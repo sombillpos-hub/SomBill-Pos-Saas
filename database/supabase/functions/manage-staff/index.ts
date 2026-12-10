@@ -9,22 +9,21 @@ import { handleStaffAction, HttpError, type Member, type StaffBackend } from './
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY')!;
 const SERVICE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+const DEFAULT_ALLOWED_ORIGINS = ['https://www.sombill.com', 'https://sombill.com'];
 const ALLOWED_ORIGINS = (Deno.env.get('ALLOWED_ORIGINS') ?? '')
   .split(',')
   .map((s) => s.trim())
   .filter(Boolean);
 
 function cors(origin: string | null): HeadersInit {
-  const allow =
-    ALLOWED_ORIGINS.length === 0
-      ? (origin ?? '*')
-      : origin && ALLOWED_ORIGINS.includes(origin)
-        ? origin
-        : (ALLOWED_ORIGINS[0] ?? '*');
+  const list = ALLOWED_ORIGINS.length > 0 ? ALLOWED_ORIGINS : DEFAULT_ALLOWED_ORIGINS;
+  const allow = origin && list.includes(origin) ? origin : list[0];
   return {
     'Access-Control-Allow-Origin': allow,
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'X-Content-Type-Options': 'nosniff',
+    'Cache-Control': 'no-store',
     Vary: 'Origin',
   };
 }
