@@ -335,7 +335,7 @@ export function getEntitySpec(entity: ImportEntity): EntitySpec {
 export async function parseSpreadsheetFile(file: File): Promise<{ headers: string[]; rows: RawRow[] }> {
   const XLSX = await import('xlsx');
   const buf = await file.arrayBuffer();
-  const wb = XLSX.read(buf, { type: 'array', cellDates: true });
+  const wb = XLSX.read(buf, { type: 'array', cellDates: true, sheetRows: 5001 });
   const firstSheet = wb.SheetNames[0];
   if (!firstSheet) throw new Error('The uploaded file contains no sheets.');
   const ws = wb.Sheets[firstSheet];
@@ -343,7 +343,9 @@ export async function parseSpreadsheetFile(file: File): Promise<{ headers: strin
   const matrix = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' }) as unknown[][];
   if (!matrix.length) throw new Error('The worksheet is empty.');
 
-  const rawHeaders = (matrix[0] ?? []).map((h: unknown, idx: number) => String(h ?? '').trim() || `Column_${idx + 1}`);
+  const rawHeaders = (matrix[0] ?? [])
+    .slice(0, 60)
+    .map((h: unknown, idx: number) => String(h ?? '').trim() || `Column_${idx + 1}`);
   const headers = rawHeaders.filter((h: string) => h.length > 0);
   const rows: RawRow[] = [];
 

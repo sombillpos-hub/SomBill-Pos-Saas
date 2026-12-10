@@ -1,0 +1,46 @@
+name: Security & Quality Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  security-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Secret leak scan (working tree & recent commits)
+        run: |
+          if git grep -nE "(AIza[0-9A-Za-z_-]{35}|sk_live_[0-9A-Za-z]{20,}|sbp_[0-9a-f]{30,}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----)"; then
+            echo "::error::Potential secret key detected in repository!"
+            exit 1
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: ESLint (zero warnings)
+        working-directory: frontend
+        run: npm run lint -- --max-warnings=0
+
+      - name: Build Dashboards (TypeScript + Vite)
+        working-directory: frontend/apps/dashboards
+        run: npm run build
+
+      - name: Install & Build Website
+        working-directory: frontend/apps/website
+        run: npm ci && npm run build

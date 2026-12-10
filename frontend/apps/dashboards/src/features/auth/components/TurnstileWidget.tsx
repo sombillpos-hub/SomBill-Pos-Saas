@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { isProductionRuntime } from '@sombill/shared-utils/env';
 
 interface TurnstileApi {
   render: (
@@ -15,7 +16,7 @@ interface TurnstileApi {
 }
 
 const SITE_KEY = (import.meta.env.VITE_TURNSTILE_SITE_KEY as string | undefined)?.trim() || '';
-export const turnstileEnabled = Boolean(SITE_KEY);
+export const turnstileEnabled = Boolean(SITE_KEY) && isProductionRuntime();
 
 let scriptPromise: Promise<void> | null = null;
 function loadTurnstileScript(): Promise<void> {
@@ -50,7 +51,7 @@ export function TurnstileWidget({
   onTokenRef.current = onToken;
 
   useEffect(() => {
-    if (!SITE_KEY || !hostRef.current) return;
+    if (!turnstileEnabled || !hostRef.current) return;
     let active = true;
     let widgetId: string | null = null;
     onTokenRef.current(null);
@@ -82,6 +83,6 @@ export function TurnstileWidget({
     };
   }, [resetKey]);
 
-  if (!SITE_KEY) return null;
+  if (!turnstileEnabled) return null;
   return <div ref={hostRef} className="my-2 flex min-h-[65px] items-center justify-center" />;
 }

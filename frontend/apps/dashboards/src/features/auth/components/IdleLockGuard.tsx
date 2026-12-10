@@ -2,14 +2,13 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Lock, LogOut, ShieldCheck } from 'lucide-react';
 import { supabase, friendlyError } from '@sombill/api-client/supabase';
 import { useAuth } from '@sombill/shared-hooks/AuthContext';
+import { isProductionRuntime } from '@sombill/shared-utils/env';
 
 const LOCKED_KEY = 'sombill.idle_locked';
 const MINUTES_KEY = 'sombill.idle_lock_minutes';
 const DEFAULT_IDLE_MINUTES = 10;
 
-const isTestEnv =
-  (typeof import.meta !== 'undefined' && (import.meta as { env?: { MODE?: string } }).env?.MODE === 'test') ||
-  (typeof process !== 'undefined' && Boolean(process.env?.VITEST));
+const isGuardActive = () => isProductionRuntime();
 
 function readIdleMinutes(): number {
   try {
@@ -30,7 +29,7 @@ function readIdleMinutes(): number {
 export function IdleLockGuard() {
   const { access, session, profile, role, restaurant, signOut } = useAuth();
   const [locked, setLocked] = useState(() => {
-    if (isTestEnv) return false;
+    if (!isGuardActive()) return false;
     try {
       return sessionStorage.getItem(LOCKED_KEY) === '1';
     } catch {
@@ -43,7 +42,7 @@ export function IdleLockGuard() {
   const lastActivityRef = useRef(Date.now());
 
   const lockNow = useCallback(() => {
-    if (isTestEnv || access !== 'member') return;
+    if (!isGuardActive() || access !== 'member') return;
     try {
       sessionStorage.setItem(LOCKED_KEY, '1');
     } catch {
@@ -66,7 +65,7 @@ export function IdleLockGuard() {
   }, [access]);
 
   useEffect(() => {
-    if (isTestEnv || access !== 'member') return;
+    if (!isGuardActive() || access !== 'member') return;
     let lastStamp = 0;
     const bump = () => {
       const now = Date.now();
@@ -104,7 +103,7 @@ export function IdleLockGuard() {
     };
   }, [access, lockNow]);
 
-  if (isTestEnv || access !== 'member' || !locked) return null;
+  if (!isGuardActive() || access !== 'member' || !locked) return null;
 
   const email = session?.user?.email ?? '';
   const handleUnlock = async (e: FormEvent) => {

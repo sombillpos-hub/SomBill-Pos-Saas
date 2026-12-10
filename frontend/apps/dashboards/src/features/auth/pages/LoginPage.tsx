@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { z } from 'zod';
 import { AlertTriangle, ArrowLeft, ArrowRight, Check, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { roleHome, useAuth } from '@sombill/shared-hooks/AuthContext';
+import { isProductionRuntime } from '@sombill/shared-utils/env';
 import { scheduleIdlePrefetch } from '@sombill/shared-utils/routePrefetch';
 import { loginSchema } from '@sombill/shared-types/schemas';
 import { supabase, supabaseConfigured, friendlyError } from '@sombill/api-client/supabase';
@@ -25,6 +26,7 @@ type View = 'signin' | 'email' | 'otp' | 'new' | 'mfa';
 const FAIL_KEY = 'sombill.auth.failCount';
 const LOCK_KEY = 'sombill.auth.lockUntil';
 function readAuthNum(key: string): number {
+  if (!isProductionRuntime()) return 0;
   try {
     const s = sessionStorage.getItem(key);
     const l = localStorage.getItem(key);
@@ -34,6 +36,7 @@ function readAuthNum(key: string): number {
   }
 }
 function writeAuthLock(fails: number, until: number): void {
+  if (!isProductionRuntime()) return;
   try {
     if (fails === 0 && until === 0) {
       sessionStorage.removeItem(FAIL_KEY);
@@ -165,7 +168,7 @@ export function LoginPage() {
 
   const onSubmit = async (v: LoginForm) => {
     setError(null);
-    if (lockLeft > 0) {
+    if (isProductionRuntime() && lockLeft > 0) {
       setError(`Too many failed attempts. Please wait ${lockLeft}s before trying again.`);
       return;
     }
@@ -195,11 +198,13 @@ export function LoginPage() {
       scheduleIdlePrefetch(target);
       navigate(target, { replace: true });
     } catch (e) {
-      const nextFails = failCount + 1;
-      const nextUntil = nextFails >= 5 ? Date.now() + 30_000 : 0;
-      setFailCount(nextFails);
-      if (nextUntil) setLockUntil(nextUntil);
-      writeAuthLock(nextFails, nextUntil);
+      if (isProductionRuntime()) {
+        const nextFails = failCount + 1;
+        const nextUntil = nextFails >= 5 ? Date.now() + 30_000 : 0;
+        setFailCount(nextFails);
+        if (nextUntil) setLockUntil(nextUntil);
+        writeAuthLock(nextFails, nextUntil);
+      }
       setCaptchaReset((n) => n + 1);
       setError(e instanceof Error ? e.message : String(e));
     }
