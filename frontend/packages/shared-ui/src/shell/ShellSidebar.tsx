@@ -209,23 +209,28 @@ export function ShellSidebar({
           title={collapsed ? 'Logout' : undefined}
           aria-label="Logout"
           className={cn(
-            'sb-logout-card group mt-auto flex w-full items-center gap-3 transition-all',
+            'sb-logout-card group relative mt-auto flex w-full items-center gap-3 overflow-hidden transition-all duration-300',
             collapsed ? 'justify-center rounded-2xl p-2' : 'rounded-2xl px-3 py-2.5',
           )}
         >
           <span
-            className="sb-logout-pod flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-md transition-transform duration-200 group-hover:scale-105"
+            className="sb-logout-pod flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110"
             aria-hidden
           >
             <LogOut className="h-4 w-4" />
           </span>
           {!collapsed && (
             <>
-              <span className="flex-1 text-left text-[13.5px] font-extrabold tracking-tight text-red-700 [[data-sb-theme='obsidian']_&]:text-red-300">
-                Logout
-              </span>
+              <div className="min-w-0 flex-1 text-left">
+                <p className="truncate text-[13.5px] font-extrabold tracking-tight text-rose-700 [[data-sb-theme='obsidian']_&]:text-white">
+                  Logout
+                </p>
+                <p className="mt-0.5 truncate text-[10.5px] font-medium text-rose-700/70 [[data-sb-theme='obsidian']_&]:text-rose-200/70">
+                  End current session
+                </p>
+              </div>
               <span
-                className="sb-logout-arrow flex h-7 w-7 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:translate-x-0.5"
+                className="sb-logout-arrow flex h-7 w-7 shrink-0 items-center justify-center rounded-xl transition-all duration-300 group-hover:translate-x-0.5"
                 aria-hidden
               >
                 <ArrowRight className="h-3.5 w-3.5" />

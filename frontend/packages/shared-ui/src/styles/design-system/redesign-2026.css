@@ -388,38 +388,80 @@
     border-color: rgba(255, 255, 255, 0.3) !important;
   }
 
-  /* Luxury Logout Card Button at bottom of nav */
+  /* Luxury 3D Logout Card Button at bottom of nav */
+  .sb-logout-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 75%;
+    height: 100%;
+    background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.28) 50%, transparent 80%);
+    transition: left 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
+  .sb-logout-card:hover::before {
+    left: 140%;
+  }
   [data-sb-theme='light'] .sb-logout-card {
-    background: #ffffff;
-    border: 1px solid rgba(15, 23, 42, 0.08);
-    box-shadow: 0 8px 22px -12px rgba(15, 23, 42, 0.14);
+    background: linear-gradient(135deg, #ffffff 0%, #fff5f5 62%, #ffe4e6 100%);
+    border: 1px solid rgba(225, 29, 72, 0.18);
+    box-shadow:
+      0 10px 24px -12px rgba(225, 29, 72, 0.24),
+      inset 0 1px 0 #ffffff;
   }
   [data-sb-theme='light'] .sb-logout-card:hover {
-    border-color: rgba(220, 38, 38, 0.28);
-    box-shadow: 0 12px 26px -12px rgba(220, 38, 38, 0.22);
-    transform: translateY(-1px);
+    background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%);
+    border-color: rgba(225, 29, 72, 0.38);
+    box-shadow:
+      0 14px 30px -10px rgba(225, 29, 72, 0.32),
+      inset 0 1px 0 #ffffff;
+    transform: translateY(-2px);
   }
   [data-sb-theme='obsidian'] .sb-logout-card {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.65);
+    background:
+      radial-gradient(110% 110% at 0% 50%, rgba(225, 29, 72, 0.22), transparent 60%),
+      linear-gradient(135deg, rgba(36, 10, 15, 0.94) 0%, rgba(22, 8, 12, 0.98) 100%);
+    border: 1px solid rgba(244, 63, 94, 0.26);
+    box-shadow:
+      0 12px 28px -12px rgba(0, 0, 0, 0.78),
+      inset 0 1px 0 rgba(255, 255, 255, 0.12);
   }
   [data-sb-theme='obsidian'] .sb-logout-card:hover {
-    background: rgba(220, 38, 38, 0.14);
-    border-color: rgba(248, 113, 113, 0.35);
-    transform: translateY(-1px);
+    background:
+      radial-gradient(120% 120% at 10% 50%, rgba(244, 63, 94, 0.34), transparent 62%),
+      linear-gradient(135deg, rgba(58, 13, 21, 0.96) 0%, rgba(32, 9, 14, 0.98) 100%);
+    border-color: rgba(251, 113, 133, 0.5);
+    box-shadow:
+      0 14px 32px -10px rgba(225, 29, 72, 0.42),
+      inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    transform: translateY(-2px);
   }
   .sb-logout-pod {
-    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-    box-shadow: 0 8px 18px -6px rgba(220, 38, 38, 0.48);
+    background: linear-gradient(135deg, #f43f5e 0%, #dc2626 55%, #ea580c 100%);
+    box-shadow:
+      0 8px 18px -5px rgba(225, 29, 72, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.45);
   }
   [data-sb-theme='light'] .sb-logout-arrow {
-    background: rgba(239, 68, 68, 0.08);
-    color: #dc2626;
+    background: rgba(225, 29, 72, 0.1);
+    color: #be123c;
+    border: 1px solid rgba(225, 29, 72, 0.16);
+  }
+  [data-sb-theme='light'] .sb-logout-card:hover .sb-logout-arrow {
+    background: linear-gradient(135deg, #e11d48 0%, #dc2626 100%);
+    color: #ffffff;
+    border-color: transparent;
   }
   [data-sb-theme='obsidian'] .sb-logout-arrow {
-    background: rgba(239, 68, 68, 0.18);
-    color: #fca5a5;
+    background: rgba(244, 63, 94, 0.22);
+    color: #fda4af;
+    border: 1px solid rgba(244, 63, 94, 0.28);
+  }
+  [data-sb-theme='obsidian'] .sb-logout-card:hover .sb-logout-arrow {
+    background: linear-gradient(135deg, #f43f5e 0%, #dc2626 100%);
+    color: #ffffff;
+    border-color: transparent;
   }
 
   /* Sidebar Footer SomLink Card */
