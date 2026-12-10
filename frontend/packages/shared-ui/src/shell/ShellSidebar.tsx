@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import { ChevronDown, LogOut, X, type LucideIcon } from 'lucide-react';
+import { ArrowRight, ChevronDown, Link2, LogOut, ShieldCheck, X, type LucideIcon } from 'lucide-react';
 import { cn } from '@sombill/shared-utils/cn';
 import { BrandMark } from './BrandMark';
 
@@ -205,18 +205,62 @@ export function ShellSidebar({
           onClick={onLogout}
           title={collapsed ? 'Logout' : undefined}
           aria-label="Logout"
-          className={cn('sb-nav-link sb-nav-logout', collapsed && 'sb-nav-link--collapsed')}
+          className={cn(
+            'sb-logout-card group mt-auto flex w-full items-center gap-3 transition-all',
+            collapsed ? 'justify-center rounded-2xl p-2' : 'rounded-2xl px-3 py-2.5',
+          )}
         >
-          <span className="sb-nav-ico" aria-hidden>
-            <LogOut className="h-[15px] w-[15px]" />
+          <span
+            className="sb-logout-pod flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white shadow-md transition-transform duration-200 group-hover:scale-105"
+            aria-hidden
+          >
+            <LogOut className="h-4 w-4" />
           </span>
-          {!collapsed && <span>Logout</span>}
+          {!collapsed && (
+            <>
+              <span className="flex-1 text-left text-[13.5px] font-extrabold tracking-tight text-red-700 [[data-sb-theme='obsidian']_&]:text-red-300">
+                Logout
+              </span>
+              <span
+                className="sb-logout-arrow flex h-7 w-7 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:translate-x-0.5"
+                aria-hidden
+              >
+                <ArrowRight className="h-3.5 w-3.5" />
+              </span>
+            </>
+          )}
         </button>
       </nav>
 
-      {variant === 'fixed' && !collapsed && note && (
+      {variant === 'fixed' && !collapsed && (
         <div className="sb-sidebar-foot">
-          <p className="sb-sidebar-note">{note}</p>
+          <div
+            className="relative flex items-center gap-3 overflow-hidden rounded-2xl p-3 text-white shadow-lg ring-1 ring-white/10"
+            style={{
+              background:
+                'radial-gradient(120% 100% at 88% 20%, rgba(249,115,22,0.42), transparent 56%), linear-gradient(135deg, #1b0608 0%, #3a0d08 60%, #5c190c 100%)',
+            }}
+          >
+            <span
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl shadow-md"
+              style={{
+                background: 'linear-gradient(135deg, #f97316 0%, #ef4444 100%)',
+                boxShadow: '0 8px 18px -6px rgba(249, 115, 22, 0.55)',
+              }}
+              aria-hidden
+            >
+              <Link2 className="h-4 w-4 text-white" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[13px] font-extrabold tracking-tight text-white">
+                SomLink Technology
+              </p>
+              <p className="mt-0.5 flex items-center gap-1 truncate text-[10.5px] font-medium text-orange-100/80">
+                <ShieldCheck className="h-3 w-3 shrink-0 text-orange-400" aria-hidden />
+                <span>{note?.includes('Trusted') ? 'Trusted Hospitality Partner' : note || 'Trusted Hospitality Partner'}</span>
+              </p>
+            </div>
+          </div>
         </div>
       )}
     </aside>

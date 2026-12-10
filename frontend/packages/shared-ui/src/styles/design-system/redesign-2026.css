@@ -388,60 +388,46 @@
     border-color: rgba(255, 255, 255, 0.3) !important;
   }
 
-  /* Logout Card Button at bottom of nav */
-  [data-sb-theme='light'] .sb-nav-logout {
-    margin-top: auto !important;
-    background: #fef2f2 !important;
-    border: 1px solid #fecaca !important;
-    color: #b91c1c !important;
-    border-radius: 12px !important;
+  /* Luxury Logout Card Button at bottom of nav */
+  [data-sb-theme='light'] .sb-logout-card {
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: 0 8px 22px -12px rgba(15, 23, 42, 0.14);
   }
-  [data-sb-theme='obsidian'] .sb-nav-logout {
-    margin-top: auto !important;
-    background: rgba(220, 38, 38, 0.08) !important;
-    border: 1px solid rgba(239, 68, 68, 0.24) !important;
-    color: rgba(254, 202, 202, 0.9) !important;
-    border-radius: 12px !important;
+  [data-sb-theme='light'] .sb-logout-card:hover {
+    border-color: rgba(220, 38, 38, 0.28);
+    box-shadow: 0 12px 26px -12px rgba(220, 38, 38, 0.22);
+    transform: translateY(-1px);
   }
-  [data-sb-theme='light'] .sb-nav-logout:hover {
-    background: #fee2e2 !important;
-    border-color: #fca5a5 !important;
-    color: #991b1b !important;
-    transform: translateY(-1px) !important;
+  [data-sb-theme='obsidian'] .sb-logout-card {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.65);
   }
-  [data-sb-theme='obsidian'] .sb-nav-logout:hover {
-    background: rgba(220, 38, 38, 0.2) !important;
-    border-color: rgba(248, 113, 113, 0.45) !important;
-    color: #ffffff !important;
-    transform: translateY(-1px) !important;
+  [data-sb-theme='obsidian'] .sb-logout-card:hover {
+    background: rgba(220, 38, 38, 0.14);
+    border-color: rgba(248, 113, 113, 0.35);
+    transform: translateY(-1px);
   }
-  [data-sb-theme='light'] .sb-nav-logout .sb-nav-ico {
-    color: #dc2626 !important;
+  .sb-logout-pod {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    box-shadow: 0 8px 18px -6px rgba(220, 38, 38, 0.48);
   }
-  [data-sb-theme='obsidian'] .sb-nav-logout .sb-nav-ico {
-    color: #f87171 !important;
+  [data-sb-theme='light'] .sb-logout-arrow {
+    background: rgba(239, 68, 68, 0.08);
+    color: #dc2626;
+  }
+  [data-sb-theme='obsidian'] .sb-logout-arrow {
+    background: rgba(239, 68, 68, 0.18);
+    color: #fca5a5;
   }
 
-  /* Sidebar Footer Note */
-  [data-sb-theme='light'] .sb-sidebar-foot {
-    border-top: 1px solid rgba(15, 23, 42, 0.07) !important;
-    background: transparent !important;
-    padding: 10px 14px 12px !important;
-  }
+  /* Sidebar Footer SomLink Card */
+  [data-sb-theme='light'] .sb-sidebar-foot,
   [data-sb-theme='obsidian'] .sb-sidebar-foot {
-    border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
+    border-top: none !important;
     background: transparent !important;
-    padding: 10px 14px 12px !important;
-  }
-  [data-sb-theme='light'] .sb-sidebar-note {
-    color: #64748b !important;
-    font-size: 10.5px !important;
-    text-align: center;
-  }
-  [data-sb-theme='obsidian'] .sb-sidebar-note {
-    color: rgba(255, 235, 224, 0.44) !important;
-    font-size: 10.5px !important;
-    text-align: center;
+    padding: 4px 12px 12px !important;
   }
 
   /* ==========================================================================
