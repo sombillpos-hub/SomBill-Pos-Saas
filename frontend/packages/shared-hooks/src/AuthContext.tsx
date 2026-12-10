@@ -21,6 +21,11 @@ import type {
  */
 export type AccessState = 'loading' | 'signed_out' | 'no_restaurant' | 'suspended' | 'member';
 
+export interface SignInResult {
+  mfaRequired: boolean;
+  role: SessionRole | null;
+}
+
 interface AuthValue {
   session: Session | null;
   profile: Profile | null;
@@ -38,7 +43,7 @@ interface AuthValue {
   leaveBranch: () => void;
   reloadOrganization: () => Promise<void>;
   error: string | null;
-  signIn: (email: string, password: string) => Promise<SessionRole | null>;
+  signIn: (email: string, password: string, captchaToken?: string) => Promise<SignInResult>;
   signOut: () => Promise<void>;
   reload: () => Promise<SessionRole | null>;
 }
@@ -216,21 +221,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [session?.user.id, sessionReady]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const signIn = useCallback(
-    async (email: string, password: string): Promise<SessionRole | null> => {
+    async (email: string, password: string, captchaToken?: string): Promise<SignInResult> => {
+      const normalized = email.trim().toLowerCase();
       const { data, error: e } = await supabase.auth.signInWithPassword({
-        email: email.trim().toLowerCase(),
+        email: normalized,
         password,
+        options: captchaToken ? { captchaToken } : undefined,
       });
-      if (e)
+      if (e) {
+        const callRpc = supabase.rpc as unknown as (
+          fn: string,
+          args: { p_email: string; p_reason: string },
+        ) => Promise<unknown>;
+        void Promise.resolve(callRpc('record_failed_login', { p_email: normalized, p_reason: e.message })).catch(
+          () => undefined,
+        );
         throw new Error(e.message === 'Invalid login credentials' ? 'Incorrect email or password.' : friendlyError(e));
+      }
+      // Enforce TOTP MFA (AAL2) when the user has an enrolled factor before granting dashboard access.
+      const mfaApi = (supabase.auth as unknown as { mfa?: typeof supabase.auth.mfa }).mfa;
+      if (mfaApi?.getAuthenticatorAssuranceLevel) {
+        const { data: aal } = await mfaApi.getAuthenticatorAssuranceLevel().catch(() => ({ data: null }));
+        if (aal?.currentLevel === 'aal1' && aal?.nextLevel === 'aal2') {
+          return { mfaRequired: true, role: null };
+        }
+      }
       // Non-blocking audit touch so login redirects in the same tick.
       void Promise.resolve(supabase.rpc('touch_last_login')).catch(() => undefined);
       if (data?.session) {
         setSession(data.session);
         setSessionReady(true);
-        return await load(data.session, { skipVerify: true });
+        const role = await load(data.session, { skipVerify: true });
+        return { mfaRequired: false, role };
       }
-      return null;
+      return { mfaRequired: false, role: null };
     },
     [load],
   );

@@ -14,12 +14,42 @@ import { AuthFrame } from '../components/AuthFrame';
 import { NewPasswordForm } from '../components/NewPasswordForm';
 import { OtpInput } from '../components/OtpInput';
 import { Spinner } from '../components/Spinner';
+import { TurnstileWidget, turnstileEnabled } from '../components/TurnstileWidget';
 import { authConfig } from '../config';
 import { useAuthLang } from '../i18n';
 import { applyRememberMe } from '../session';
 
 type LoginForm = z.input<typeof loginSchema>;
-type View = 'signin' | 'email' | 'otp' | 'new';
+type View = 'signin' | 'email' | 'otp' | 'new' | 'mfa';
+
+const FAIL_KEY = 'sombill.auth.failCount';
+const LOCK_KEY = 'sombill.auth.lockUntil';
+function readAuthNum(key: string): number {
+  try {
+    const s = sessionStorage.getItem(key);
+    const l = localStorage.getItem(key);
+    return Math.max(Number(s ?? 0) || 0, Number(l ?? 0) || 0);
+  } catch {
+    return 0;
+  }
+}
+function writeAuthLock(fails: number, until: number): void {
+  try {
+    if (fails === 0 && until === 0) {
+      sessionStorage.removeItem(FAIL_KEY);
+      sessionStorage.removeItem(LOCK_KEY);
+      localStorage.removeItem(FAIL_KEY);
+      localStorage.removeItem(LOCK_KEY);
+      return;
+    }
+    sessionStorage.setItem(FAIL_KEY, String(fails));
+    sessionStorage.setItem(LOCK_KEY, String(until));
+    localStorage.setItem(FAIL_KEY, String(fails));
+    localStorage.setItem(LOCK_KEY, String(until));
+  } catch {
+    /* storage unavailable */
+  }
+}
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
@@ -79,9 +109,14 @@ export function LoginPage() {
   const [caps, setCaps] = useState(false);
   const [remember, setRemember] = useState(true);
   const [emailFocus, setEmailFocus] = useState(false);
-  const [failCount, setFailCount] = useState(0);
-  const [lockUntil, setLockUntil] = useState(0);
+  const [failCount, setFailCount] = useState(() => readAuthNum(FAIL_KEY));
+  const [lockUntil, setLockUntil] = useState(() => readAuthNum(LOCK_KEY));
   const [lockLeft, setLockLeft] = useState(0);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaReset, setCaptchaReset] = useState(0);
+  const [mfaCode, setMfaCode] = useState('');
+  const [mfaBusy, setMfaBusy] = useState(false);
+  const [mfaErr, setMfaErr] = useState<string | null>(null);
 
   useEffect(() => {
     if (lockUntil <= Date.now()) {
@@ -134,25 +169,38 @@ export function LoginPage() {
       setError(`Too many failed attempts. Please wait ${lockLeft}s before trying again.`);
       return;
     }
+    if (turnstileEnabled && !captchaToken) {
+      setError('Please complete the security check before signing in.');
+      return;
+    }
     try {
-      const resolvedRole = await signIn(v.email, v.password);
+      const res = await signIn(v.email, v.password, captchaToken ?? undefined);
       setFailCount(0);
       setLockUntil(0);
+      writeAuthLock(0, 0);
       applyRememberMe(remember);
+      if (res.mfaRequired) {
+        recovering.current = true;
+        setMfaCode('');
+        setMfaErr(null);
+        go('mfa');
+        return;
+      }
       const rawFrom = (location.state as { from?: string } | null)?.from;
       const safeFrom =
         typeof rawFrom === 'string' && rawFrom.startsWith('/') && !rawFrom.startsWith('//') && rawFrom !== '/login'
           ? rawFrom
           : null;
-      const target = safeFrom ?? (resolvedRole ? roleHome(resolvedRole) : '/');
+      const target = safeFrom ?? (res.role ? roleHome(res.role) : '/');
       scheduleIdlePrefetch(target);
       navigate(target, { replace: true });
     } catch (e) {
       const nextFails = failCount + 1;
+      const nextUntil = nextFails >= 5 ? Date.now() + 30_000 : 0;
       setFailCount(nextFails);
-      if (nextFails >= 5) {
-        setLockUntil(Date.now() + 30_000);
-      }
+      if (nextUntil) setLockUntil(nextUntil);
+      writeAuthLock(nextFails, nextUntil);
+      setCaptchaReset((n) => n + 1);
       setError(e instanceof Error ? e.message : String(e));
     }
   };
@@ -167,12 +215,15 @@ export function LoginPage() {
   const sendCode = async () => {
     const email = resetEmail.trim();
     if (!z.string().email().safeParse(email).success) return setResetErr(t('badEmail'));
+    if (turnstileEnabled && !captchaToken) return setResetErr('Please complete the security check first.');
     setResetErr(null);
     setSending(true);
     const { error: e } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/reset-password`,
+      ...(captchaToken ? { captchaToken } : {}),
     });
     setSending(false);
+    setCaptchaReset((n) => n + 1);
     if (e) {
       const msg = friendlyError(e);
       return setResetErr(
@@ -205,11 +256,38 @@ export function LoginPage() {
   };
 
   const backToSignIn = async () => {
-    if (view === 'new') {
+    if (view === 'new' || view === 'mfa') {
       recovering.current = false;
       await signOut();
     }
     go('signin');
+  };
+
+  const verifyMfa = async (token: string) => {
+    if (mfaBusy || token.length < 6) return;
+    setMfaBusy(true);
+    setMfaErr(null);
+    try {
+      const mfaApi = (supabase.auth as unknown as { mfa?: typeof supabase.auth.mfa }).mfa;
+      if (!mfaApi) throw new Error('Two-factor authentication is unavailable.');
+      const { data: fData, error: fErr } = await mfaApi.listFactors();
+      if (fErr) throw fErr;
+      const factor = fData?.totp?.find((f) => f.status === 'verified') ?? fData?.totp?.[0];
+      if (!factor) throw new Error('No verified authenticator factor found.');
+      const { error: vErr } = await mfaApi.challengeAndVerify({ factorId: factor.id, code: token });
+      if (vErr) throw vErr;
+      recovering.current = false;
+      void Promise.resolve(supabase.rpc('touch_last_login')).catch(() => undefined);
+      const resolvedRole = await reload();
+      const target = resolvedRole ? roleHome(resolvedRole) : '/';
+      scheduleIdlePrefetch(target);
+      navigate(target, { replace: true });
+    } catch (err) {
+      setMfaCode('');
+      setMfaErr(err instanceof Error ? err.message : 'Invalid 2FA code.');
+    } finally {
+      setMfaBusy(false);
+    }
   };
 
   const finishNewPassword = async () => {
@@ -357,6 +435,8 @@ export function LoginPage() {
                     {error || authError}
                   </p>
                 )}
+
+                <TurnstileWidget onToken={setCaptchaToken} resetKey={captchaReset} />
 
                 <button type="submit" className="au-primary" disabled={isSubmitting}>
                   {isSubmitting ? <Spinner /> : null}
@@ -510,6 +590,45 @@ export function LoginPage() {
               <h1 className="au-title">{t('newTitle')}</h1>
               <p className="au-sub">{t('newSub')}</p>
               <NewPasswordForm auth={auth} onSaved={finishNewPassword} />
+            </>
+          )}
+
+          {view === 'mfa' && (
+            <>
+              <div className="au-secure-pill">
+                <span className="au-secure-dot" aria-hidden />
+                <span>2FA VERIFICATION</span>
+              </div>
+              <h1 className="au-title">Authenticator Code</h1>
+              <p className="au-sub">Enter the 6-digit code from your authenticator app to unlock your workspace.</p>
+              <div className="au-form">
+                <OtpInput
+                  value={mfaCode}
+                  onChange={(v) => {
+                    setMfaErr(null);
+                    setMfaCode(v);
+                  }}
+                  onComplete={verifyMfa}
+                  label="Authenticator 6-digit code"
+                  digitLabel={(n) => `Digit ${n}`}
+                  disabled={mfaBusy}
+                  invalid={Boolean(mfaErr)}
+                />
+                {mfaErr && (
+                  <p role="alert" className="au-alert">
+                    {mfaErr}
+                  </p>
+                )}
+                <button
+                  type="button"
+                  className="au-primary"
+                  disabled={mfaBusy || mfaCode.length < 6}
+                  onClick={() => void verifyMfa(mfaCode)}
+                >
+                  {mfaBusy ? <Spinner /> : null}
+                  <span>{mfaBusy ? 'Verifying…' : 'Verify & Sign In'}</span>
+                </button>
+              </div>
             </>
           )}
 

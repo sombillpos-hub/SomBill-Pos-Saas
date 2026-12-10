@@ -20,6 +20,7 @@ import { WaiterLayout } from '@sombill/waiter/layouts/WaiterLayout';
 import { CashierLayout } from '@sombill/cashier/layouts/CashierLayout';
 import { KitchenLayout } from '@/features/kitchen/KitchenLayout';
 import { LoginPage } from '@/features/auth/pages/LoginPage';
+import { IdleLockGuard } from '@/features/auth/components/IdleLockGuard';
 import { SignupPage } from '@/features/auth/pages/SignupPage';
 import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
@@ -166,6 +167,7 @@ export function AppRoutes() {
   }, [location.pathname]);
   return (
     <ErrorBoundary resetKey={location.pathname}>
+      <IdleLockGuard />
       <Suspense fallback={<FullPageLoader />}>
         <Routes>
         {/* Auth & public customer QR menu routes */}
