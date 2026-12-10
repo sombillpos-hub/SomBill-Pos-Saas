@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '@sombill/shared-hooks/AuthContext';
+import { roleHome, useAuth } from '@sombill/shared-hooks/AuthContext';
 import { FullPageLoader } from '@/app/router/ProtectedRoute';
 import { AuthFrame } from '../components/AuthFrame';
 import { NewPasswordForm } from '../components/NewPasswordForm';
@@ -25,8 +25,8 @@ export function ResetPasswordPage() {
           <NewPasswordForm
             auth={auth}
             onSaved={async () => {
-              await reload();
-              navigate('/', { replace: true });
+              const resolvedRole = await reload();
+              navigate(resolvedRole ? roleHome(resolvedRole) : '/', { replace: true });
             }}
           />
         </>

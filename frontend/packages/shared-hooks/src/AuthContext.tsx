@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase, supabaseConfigured, unwrap, friendlyError } from '@sombill/api-client/supabase';
 import { clearQueryCache } from '@sombill/shared-hooks/useQuery';
@@ -38,9 +38,9 @@ interface AuthValue {
   leaveBranch: () => void;
   reloadOrganization: () => Promise<void>;
   error: string | null;
-  signIn: (email: string, password: string) => Promise<void>;
+  signIn: (email: string, password: string) => Promise<SessionRole | null>;
   signOut: () => Promise<void>;
-  reload: () => Promise<void>;
+  reload: () => Promise<SessionRole | null>;
 }
 
 const AuthCtx = createContext<AuthValue | null>(null);
@@ -71,6 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
   const [organization, setOrganization] = useState<Organization | null>(null);
   const [viewingBranch, setViewingBranch] = useState(false);
+  const loadedUserIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -89,9 +90,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const load = useCallback(async (s: Session | null) => {
+  const load = useCallback(async (s: Session | null, opts?: { skipVerify?: boolean }): Promise<SessionRole | null> => {
     setError(null);
     if (!s?.user?.id) {
+      loadedUserIdRef.current = null;
       clearQueryCache();
       setProfile(null);
       setMembership(null);
@@ -99,26 +101,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setOrganization(null);
       setViewingBranch(false);
       setAccess('signed_out');
-      return;
+      return null;
     }
     try {
-      // Server-side JWT verification when running against real Supabase Auth (prevents forged/revoked localStorage tokens).
-      if (supabaseConfigured && typeof supabase.auth.getUser === 'function') {
-        const { data: verified, error: userErr } = await supabase.auth.getUser();
-        if (userErr || !verified?.user || verified.user.id !== s.user.id) {
-          await supabase.auth.signOut().catch(() => undefined);
-          setSession(null);
-          setProfile(null);
-          setMembership(null);
-          setRestaurant(null);
-          setOrganization(null);
-          setViewingBranch(false);
-          setAccess('signed_out');
-          return;
-        }
-      }
       const uid = s.user.id;
-      const [p, members, owned] = await Promise.all([
+      const shouldVerify = !opts?.skipVerify && supabaseConfigured && typeof supabase.auth.getUser === 'function';
+      // Run JWT verification in parallel with profile/membership queries to eliminate a sequential RTT.
+      const [verifiedRes, p, members, owned] = await Promise.all([
+        shouldVerify ? supabase.auth.getUser() : Promise.resolve(null),
         supabase
           .from('profiles')
           .select('*')
@@ -137,34 +127,49 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           .eq('status', 'active')
           .then(unwrap<{ organization_id: string }[]>),
       ]);
+      if (verifiedRes && (verifiedRes.error || !verifiedRes.data?.user || verifiedRes.data.user.id !== uid)) {
+        loadedUserIdRef.current = null;
+        await supabase.auth.signOut().catch(() => undefined);
+        setSession(null);
+        setProfile(null);
+        setMembership(null);
+        setRestaurant(null);
+        setOrganization(null);
+        setViewingBranch(false);
+        setAccess('signed_out');
+        return null;
+      }
+      loadedUserIdRef.current = uid;
       setProfile(p);
       // Group owner (Super Admin): the group comes first; branches are entered from the HQ dashboard.
       const ownedOrg = owned?.[0];
       if (ownedOrg) {
-        const org = (await supabase
-          .from('organizations')
-          .select('*')
-          .eq('id', ownedOrg.organization_id)
-          .single()
-          .then(unwrap<Organization>)) as Organization;
-        setOrganization(org);
-        const list0 = (members ?? []).filter((m) => m.status === 'active');
-        setMembership(list0[0] ?? null);
-        let branch: Restaurant | null = null;
         let saved: string | null = null;
         try {
           saved = sessionStorage.getItem(BRANCH_KEY);
         } catch {
           /* storage unavailable */
         }
-        if (saved) {
-          const r = await supabase.from('restaurants').select('*').eq('id', saved).maybeSingle();
-          branch = !r.error && r.data ? { ...r.data, settings: normalizeSettings(r.data.settings) } : null;
-        }
+        const [org, branchRes] = await Promise.all([
+          supabase
+            .from('organizations')
+            .select('*')
+            .eq('id', ownedOrg.organization_id)
+            .single()
+            .then(unwrap<Organization>) as Promise<Organization>,
+          saved ? supabase.from('restaurants').select('*').eq('id', saved).maybeSingle() : Promise.resolve(null),
+        ]);
+        setOrganization(org);
+        const list0 = (members ?? []).filter((m) => m.status === 'active');
+        setMembership(list0[0] ?? null);
+        const branch =
+          branchRes && !branchRes.error && branchRes.data
+            ? { ...branchRes.data, settings: normalizeSettings(branchRes.data.settings) }
+            : null;
         setRestaurant(branch);
         setViewingBranch(Boolean(branch));
         setAccess('member');
-        return;
+        return 'owner';
       }
       setOrganization(null);
       setViewingBranch(false);
@@ -177,19 +182,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!chosen) {
         setRestaurant(null);
         setAccess('no_restaurant');
-        return;
+        return null;
       }
       if (!active.length) {
         setRestaurant(null);
         setAccess('suspended');
-        return;
+        return null;
       }
       const r = unwrap(
         await supabase.from('restaurants').select('*').eq('id', chosen.restaurant_id).single(),
       ) as Restaurant;
       setRestaurant({ ...r, settings: normalizeSettings(r.settings) });
       setAccess('member');
+      return chosen.role;
     } catch (e) {
+      loadedUserIdRef.current = null;
       setError(friendlyError(e));
       setProfile(null);
       setMembership(null);
@@ -197,22 +204,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setOrganization(null);
       setViewingBranch(false);
       setAccess('signed_out');
+      return null;
     }
   }, []);
 
   useEffect(() => {
     if (!sessionReady) return;
+    const uid = session?.user?.id ?? null;
+    if (uid && loadedUserIdRef.current === uid) return;
     void load(session);
   }, [session?.user.id, sessionReady]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const signIn = useCallback(async (email: string, password: string) => {
-    const { error: e } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
-    if (e)
-      throw new Error(e.message === 'Invalid login credentials' ? 'Incorrect email or password.' : friendlyError(e));
-    await supabase.rpc('touch_last_login');
-  }, []);
+  const signIn = useCallback(
+    async (email: string, password: string): Promise<SessionRole | null> => {
+      const { data, error: e } = await supabase.auth.signInWithPassword({
+        email: email.trim().toLowerCase(),
+        password,
+      });
+      if (e)
+        throw new Error(e.message === 'Invalid login credentials' ? 'Incorrect email or password.' : friendlyError(e));
+      // Non-blocking audit touch so login redirects in the same tick.
+      void Promise.resolve(supabase.rpc('touch_last_login')).catch(() => undefined);
+      if (data?.session) {
+        setSession(data.session);
+        setSessionReady(true);
+        return await load(data.session, { skipVerify: true });
+      }
+      return null;
+    },
+    [load],
+  );
 
   const signOut = useCallback(async () => {
+    loadedUserIdRef.current = null;
     clearQueryCache();
     await supabase.removeAllChannels();
     await supabase.auth.signOut();

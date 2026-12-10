@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { z } from 'zod';
 import { AlertTriangle, ArrowLeft, ArrowRight, Check, Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { roleHome, useAuth } from '@sombill/shared-hooks/AuthContext';
+import { scheduleIdlePrefetch } from '@sombill/shared-utils/routePrefetch';
 import { loginSchema } from '@sombill/shared-types/schemas';
 import { supabase, supabaseConfigured, friendlyError } from '@sombill/api-client/supabase';
 import { FullPageLoader } from '@/app/router/ProtectedRoute';
@@ -134,7 +135,7 @@ export function LoginPage() {
       return;
     }
     try {
-      await signIn(v.email, v.password);
+      const resolvedRole = await signIn(v.email, v.password);
       setFailCount(0);
       setLockUntil(0);
       applyRememberMe(remember);
@@ -142,8 +143,10 @@ export function LoginPage() {
       const safeFrom =
         typeof rawFrom === 'string' && rawFrom.startsWith('/') && !rawFrom.startsWith('//') && rawFrom !== '/login'
           ? rawFrom
-          : '/';
-      navigate(safeFrom, { replace: true });
+          : null;
+      const target = safeFrom ?? (resolvedRole ? roleHome(resolvedRole) : '/');
+      scheduleIdlePrefetch(target);
+      navigate(target, { replace: true });
     } catch (e) {
       const nextFails = failCount + 1;
       setFailCount(nextFails);
@@ -186,6 +189,7 @@ export function LoginPage() {
   };
 
   const verify = async (token: string) => {
+    if (verifying) return;
     setVerifying(true);
     setCodeBad(false);
     recovering.current = true;
@@ -210,17 +214,17 @@ export function LoginPage() {
 
   const finishNewPassword = async () => {
     recovering.current = false;
-    await reload();
-    navigate('/', { replace: true });
+    const resolvedRole = await reload();
+    navigate(resolvedRole ? roleHome(resolvedRole) : '/', { replace: true });
   };
 
   const slide = reduce
     ? {}
     : {
-        initial: { opacity: 0, x: auth.dir === 'rtl' ? -28 : 28, rotateY: -10 },
-        animate: { opacity: 1, x: 0, rotateY: 0 },
-        exit: { opacity: 0, x: auth.dir === 'rtl' ? 28 : -28, rotateY: 10 },
-        transition: { duration: 0.28, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] },
+        initial: { opacity: 0, x: auth.dir === 'rtl' ? -14 : 14 },
+        animate: { opacity: 1, x: 0 },
+        exit: { opacity: 0, x: auth.dir === 'rtl' ? 14 : -14 },
+        transition: { duration: 0.12, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] },
       };
 
   const local = typed.split('@')[0] ?? '';
