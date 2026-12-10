@@ -831,11 +831,15 @@ html[data-sb-net='slow'] *::after {
   top: 10px !important;
   margin: 10px 12px 0 !important;
   border-radius: 22px !important;
-  overflow: hidden;
+  overflow: visible !important;
   transition:
     box-shadow 0.25s ease,
     border-color 0.25s ease,
     background 0.25s ease;
+}
+
+.sb-topbar::before {
+  border-radius: inherit;
 }
 
 @media (min-width: 768px) {
