@@ -116,10 +116,14 @@ export default function CashierDashboardPage() {
         aside={
           <div className="space-y-2.5">
             <div className="flex items-baseline justify-between gap-4">
-              <span className="text-xs font-semibold uppercase tracking-wider text-white/75">Collected</span>
-              <span className="font-mono text-lg font-bold tabular-nums text-amber-300">{collectPct}%</span>
+              <span className="text-xs font-semibold uppercase tracking-wider text-slate-600 [[data-sb-theme='obsidian']_&]:text-white/75">
+                Collected
+              </span>
+              <span className="font-mono text-lg font-bold tabular-nums text-orange-600 [[data-sb-theme='obsidian']_&]:text-amber-300">
+                {collectPct}%
+              </span>
             </div>
-            <div className="h-2 overflow-hidden rounded-full bg-white/15">
+            <div className="h-2 overflow-hidden rounded-full bg-slate-200/80 [[data-sb-theme='obsidian']_&]:bg-white/15">
               <div
                 className="h-full rounded-full bg-gradient-to-r from-red-500 via-orange-400 to-amber-300 transition-all duration-500"
                 style={{ width: `${collectPct}%` }}
@@ -127,12 +131,14 @@ export default function CashierDashboardPage() {
             </div>
             <div className="grid grid-cols-2 gap-3 pt-1 text-xs">
               <div>
-                <p className="text-white/70">Shift status</p>
-                <p className="mt-0.5 font-mono font-bold text-white">{shift.shift ? 'Open' : 'Closed'}</p>
+                <p className="text-slate-500 [[data-sb-theme='obsidian']_&]:text-white/70">Shift status</p>
+                <p className="mt-0.5 font-mono font-bold text-brand-navy [[data-sb-theme='obsidian']_&]:text-white">
+                  {shift.shift ? 'Open' : 'Closed'}
+                </p>
               </div>
               <div>
-                <p className="text-white/70">Awaiting verify</p>
-                <p className="mt-0.5 font-mono font-bold tabular-nums text-amber-300">
+                <p className="text-slate-500 [[data-sb-theme='obsidian']_&]:text-white/70">Awaiting verify</p>
+                <p className="mt-0.5 font-mono font-bold tabular-nums text-orange-600 [[data-sb-theme='obsidian']_&]:text-amber-300">
                   {money(stats.pendingVerification)}
                 </p>
               </div>

@@ -112,30 +112,44 @@ export default function KitchenDashboardPage() {
           </>
         }
         aside={
-          <div className="min-w-[260px] space-y-3 rounded-2xl border border-white/10 bg-white/[0.05] p-4 backdrop-blur-md">
+          <div className="min-w-[260px] space-y-3 rounded-2xl border border-orange-500/20 bg-white/85 p-4 backdrop-blur-md [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.05]">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-orange-300/80">Oldest Ticket</p>
-              <p className="mt-1 font-mono text-2xl font-extrabold tabular-nums text-amber-300">
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-orange-700 [[data-sb-theme='obsidian']_&]:text-orange-300/80">
+                Oldest Ticket
+              </p>
+              <p className="mt-1 font-mono text-2xl font-extrabold tabular-nums text-orange-600 [[data-sb-theme='obsidian']_&]:text-amber-300">
                 {oldest ? formatDuration(oldest.created_at) : '0m'}
               </p>
-              <p className="mt-0.5 truncate text-xs text-white/65">
+              <p className="mt-0.5 truncate text-xs text-slate-500 [[data-sb-theme='obsidian']_&]:text-white/65">
                 {oldest
                   ? `Order #${oldest.order_number} · ${oldest.table_id ? `Table ${q.data?.tables.get(oldest.table_id) ?? '—'}` : 'Takeaway'}`
                   : 'All clear — no waiting tickets'}
               </p>
             </div>
             <div className="grid grid-cols-3 gap-2 pt-1 text-xs">
-              <div className="rounded-xl border border-white/10 bg-black/25 px-2.5 py-2">
-                <p className="font-mono text-base font-extrabold text-white">{newTickets.length}</p>
-                <p className="text-[10px] uppercase tracking-wider text-white/55">New</p>
+              <div className="rounded-xl border border-slate-200/80 bg-slate-50/95 px-2.5 py-2 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-black/25">
+                <p className="font-mono text-base font-extrabold text-brand-navy [[data-sb-theme='obsidian']_&]:text-white">
+                  {newTickets.length}
+                </p>
+                <p className="text-[10px] uppercase tracking-wider text-slate-500 [[data-sb-theme='obsidian']_&]:text-white/55">
+                  New
+                </p>
               </div>
-              <div className="rounded-xl border border-white/10 bg-black/25 px-2.5 py-2">
-                <p className="font-mono text-base font-extrabold text-orange-300">{cookingTickets.length}</p>
-                <p className="text-[10px] uppercase tracking-wider text-white/55">Cooking</p>
+              <div className="rounded-xl border border-slate-200/80 bg-slate-50/95 px-2.5 py-2 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-black/25">
+                <p className="font-mono text-base font-extrabold text-orange-600 [[data-sb-theme='obsidian']_&]:text-orange-300">
+                  {cookingTickets.length}
+                </p>
+                <p className="text-[10px] uppercase tracking-wider text-slate-500 [[data-sb-theme='obsidian']_&]:text-white/55">
+                  Cooking
+                </p>
               </div>
-              <div className="rounded-xl border border-white/10 bg-black/25 px-2.5 py-2">
-                <p className="font-mono text-base font-extrabold text-emerald-300">{readyTickets.length}</p>
-                <p className="text-[10px] uppercase tracking-wider text-white/55">Ready</p>
+              <div className="rounded-xl border border-slate-200/80 bg-slate-50/95 px-2.5 py-2 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-black/25">
+                <p className="font-mono text-base font-extrabold text-emerald-600 [[data-sb-theme='obsidian']_&]:text-emerald-300">
+                  {readyTickets.length}
+                </p>
+                <p className="text-[10px] uppercase tracking-wider text-slate-500 [[data-sb-theme='obsidian']_&]:text-white/55">
+                  Ready
+                </p>
               </div>
             </div>
           </div>

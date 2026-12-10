@@ -134,15 +134,15 @@ export default function WaiterDashboardPage() {
           </>
         }
         aside={
-          <div className="min-w-[260px] rounded-2xl border border-white/15 bg-white/[0.08] p-4 backdrop-blur-md">
+          <div className="min-w-[260px] rounded-2xl border border-orange-500/20 bg-white/85 p-4 backdrop-blur-md [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/[0.08]">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <Timer className="h-4 w-4 text-orange-300" />
+                <Timer className="h-4 w-4 text-orange-600 [[data-sb-theme='obsidian']_&]:text-orange-300" />
                 <div>
-                  <p className="text-xs font-bold text-white">
+                  <p className="text-xs font-bold text-brand-navy [[data-sb-theme='obsidian']_&]:text-white">
                     {d?.shift ? `On shift · ${formatDuration(d.shift.started_at)}` : 'Not on shift'}
                   </p>
-                  <p className="text-[11px] text-white/70">
+                  <p className="text-[11px] text-slate-500 [[data-sb-theme='obsidian']_&]:text-white/70">
                     {d?.shift
                       ? `Started ${formatDateTime(d.shift.started_at, r.timezone)}`
                       : 'Start your shift to begin'}
@@ -158,23 +158,25 @@ export default function WaiterDashboardPage() {
                 {d?.shift ? 'End shift' : 'Start shift'}
               </Button>
             </div>
-            <div className="mt-3.5 border-t border-white/10 pt-3">
-              <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-white/70">
+            <div className="mt-3.5 border-t border-slate-200/80 pt-3 [[data-sb-theme='obsidian']_&]:border-white/10">
+              <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-500 [[data-sb-theme='obsidian']_&]:text-white/70">
                 <span>Floor Occupancy</span>
-                <span className="font-mono text-sm font-extrabold text-amber-300">{floorPct}%</span>
+                <span className="font-mono text-sm font-extrabold text-orange-600 [[data-sb-theme='obsidian']_&]:text-amber-300">
+                  {floorPct}%
+                </span>
               </div>
-              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/10">
+              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-200/80 [[data-sb-theme='obsidian']_&]:bg-white/10">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-[#b91c1c] via-[#dc2626] to-[#f97316] transition-all duration-500"
                   style={{ width: `${Math.min(100, floorPct)}%` }}
                 />
               </div>
-              <div className="mt-2.5 flex items-center justify-between text-xs text-white/75">
+              <div className="mt-2.5 flex items-center justify-between text-xs text-slate-600 [[data-sb-theme='obsidian']_&]:text-white/75">
                 <span>
-                  Pickup ready <b className="font-mono text-white">{ready.length}</b>
+                  Pickup ready <b className="font-mono text-brand-navy [[data-sb-theme='obsidian']_&]:text-white">{ready.length}</b>
                 </span>
                 <span>
-                  In kitchen <b className="font-mono text-white">{pending.length}</b>
+                  In kitchen <b className="font-mono text-brand-navy [[data-sb-theme='obsidian']_&]:text-white">{pending.length}</b>
                 </span>
               </div>
             </div>

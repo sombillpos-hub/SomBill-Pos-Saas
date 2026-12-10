@@ -170,11 +170,11 @@ export default function DashboardPage() {
           </>
         }
         aside={
-          <div className="space-y-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur-md">
+          <div className="space-y-3 rounded-2xl border border-orange-500/20 bg-white/85 p-4 backdrop-blur-md [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.04]">
             <div className="flex items-center gap-3.5">
               <div className="relative flex h-16 w-16 shrink-0 items-center justify-center">
                 <svg viewBox="0 0 64 64" className="h-16 w-16 -rotate-90" aria-hidden>
-                  <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="6" />
+                  <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(234,88,12,0.16)" strokeWidth="6" />
                   <circle
                     cx="32"
                     cy="32"
@@ -194,38 +194,47 @@ export default function DashboardPage() {
                     </linearGradient>
                   </defs>
                 </svg>
-                <span className="absolute font-mono text-sm font-extrabold tabular-nums text-white">
+                <span className="absolute font-mono text-sm font-extrabold tabular-nums text-brand-navy [[data-sb-theme='obsidian']_&]:text-white">
                   {collectionPct}%
                 </span>
               </div>
               <div className="min-w-0">
-                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-orange-300/80">Collected</p>
-                <p className="mt-0.5 truncate font-mono text-xl font-extrabold tabular-nums text-white">
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-orange-700 [[data-sb-theme='obsidian']_&]:text-orange-300/80">
+                  Collected
+                </p>
+                <p className="mt-0.5 truncate font-mono text-xl font-extrabold tabular-nums text-brand-navy [[data-sb-theme='obsidian']_&]:text-white">
                   {money(s?.collected ?? 0)}
                 </p>
-                <p className="truncate text-[11px] text-white/60">of {money(s?.gross_sales ?? 0)} billed</p>
+                <p className="truncate text-[11px] text-slate-500 [[data-sb-theme='obsidian']_&]:text-white/60">
+                  of {money(s?.gross_sales ?? 0)} billed
+                </p>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-2 pt-1 text-xs">
-              <div className="rounded-xl border border-white/10 bg-black/25 px-3 py-2">
-                <p className="text-[10px] font-medium text-white/60">Floor occupancy</p>
-                <p className="mt-0.5 font-mono text-sm font-bold tabular-nums text-white">
-                  {occupied}/{totalTables} <span className="text-[11px] text-orange-300">{occupancyPct}%</span>
+              <div className="rounded-xl border border-slate-200/80 bg-slate-50/95 px-3 py-2 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-black/25">
+                <p className="text-[10px] font-medium text-slate-500 [[data-sb-theme='obsidian']_&]:text-white/60">Floor occupancy</p>
+                <p className="mt-0.5 font-mono text-sm font-bold tabular-nums text-brand-navy [[data-sb-theme='obsidian']_&]:text-white">
+                  {occupied}/{totalTables}{' '}
+                  <span className="text-[11px] text-orange-600 [[data-sb-theme='obsidian']_&]:text-orange-300">
+                    {occupancyPct}%
+                  </span>
                 </p>
               </div>
-              <div className="rounded-xl border border-white/10 bg-black/25 px-3 py-2">
-                <p className="text-[10px] font-medium text-white/60">Low stock</p>
-                <p className="mt-0.5 font-mono text-sm font-bold tabular-nums text-amber-300">
+              <div className="rounded-xl border border-slate-200/80 bg-slate-50/95 px-3 py-2 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-black/25">
+                <p className="text-[10px] font-medium text-slate-500 [[data-sb-theme='obsidian']_&]:text-white/60">Low stock</p>
+                <p className="mt-0.5 font-mono text-sm font-bold tabular-nums text-amber-600 [[data-sb-theme='obsidian']_&]:text-amber-300">
                   {inv?.lowStock.length ?? 0} item{(inv?.lowStock.length ?? 0) === 1 ? '' : 's'}
                 </p>
               </div>
-              <div className="rounded-xl border border-white/10 bg-black/25 px-3 py-2">
-                <p className="text-[10px] font-medium text-white/60">Total orders</p>
-                <p className="mt-0.5 font-mono text-sm font-bold tabular-nums text-white">{s?.total_orders ?? 0}</p>
+              <div className="rounded-xl border border-slate-200/80 bg-slate-50/95 px-3 py-2 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-black/25">
+                <p className="text-[10px] font-medium text-slate-500 [[data-sb-theme='obsidian']_&]:text-white/60">Total orders</p>
+                <p className="mt-0.5 font-mono text-sm font-bold tabular-nums text-brand-navy [[data-sb-theme='obsidian']_&]:text-white">
+                  {s?.total_orders ?? 0}
+                </p>
               </div>
-              <div className="rounded-xl border border-white/10 bg-black/25 px-3 py-2">
-                <p className="text-[10px] font-medium text-white/60">Avg. ticket</p>
-                <p className="mt-0.5 font-mono text-sm font-bold tabular-nums text-emerald-300">
+              <div className="rounded-xl border border-slate-200/80 bg-slate-50/95 px-3 py-2 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-black/25">
+                <p className="text-[10px] font-medium text-slate-500 [[data-sb-theme='obsidian']_&]:text-white/60">Avg. ticket</p>
+                <p className="mt-0.5 font-mono text-sm font-bold tabular-nums text-emerald-600 [[data-sb-theme='obsidian']_&]:text-emerald-300">
                   {money(s?.avg_order_value ?? 0)}
                 </p>
               </div>
