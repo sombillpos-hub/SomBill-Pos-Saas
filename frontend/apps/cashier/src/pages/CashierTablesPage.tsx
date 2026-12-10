@@ -4,15 +4,22 @@ import {
   ArrowRightLeft,
   Ban,
   CheckCheck,
+  Clock,
   CreditCard,
   GitMerge,
+  LayoutGrid,
+  List,
   PlusCircle,
   Printer,
+  Receipt,
   RefreshCw,
   Scissors,
+  Sparkles,
   Split,
   Undo2,
   Users,
+  UtensilsCrossed,
+  Wallet,
 } from 'lucide-react';
 import { useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
@@ -25,7 +32,7 @@ import { fetchActiveOrders, fetchItemsFor, itemsByOrder } from '@sombill/api-cli
 import { formatDateTime, formatDuration, formatMoney, ORDER_STATUS_LABEL } from '@sombill/shared-utils/format';
 import { cn } from '@sombill/shared-utils/cn';
 import type { Order, OrderItem, RestaurantTable, TableStatusRow } from '@sombill/shared-types/types';
-import { Badge, Card, EmptyState, ErrorState, PageHeader, Skeleton } from '@sombill/shared-ui/ui/Feedback';
+import { Badge, Card, DashboardHero, EmptyState, ErrorState, Skeleton, StatCard } from '@sombill/shared-ui/ui/Feedback';
 import { SearchInput } from '@sombill/shared-ui/ui/Filters';
 import { OrderStatusBadge, PaymentStatusBadge } from '@sombill/shared-ui/ui/StatusBadges';
 import { Button } from '@sombill/shared-ui/ui/Button';
@@ -46,14 +53,83 @@ type FloorVisualState =
   | 'merged';
 
 const FLOOR_STYLE: Record<FloorVisualState, string> = {
-  free: 'border-slate-200 bg-slate-50/80 hover:border-slate-400',
-  occupied: 'border-sky-300 bg-sky-50/85 hover:border-sky-500',
-  in_kitchen: 'border-amber-300 bg-amber-50/85 hover:border-amber-500',
-  served: 'border-emerald-300 bg-emerald-50/85 hover:border-emerald-500',
-  bill_requested: 'border-orange-400 bg-orange-50 ring-2 ring-orange-400/40 animate-pulse',
-  cleaning: 'border-violet-300 bg-violet-50/85 hover:border-violet-500',
-  merged: 'border-indigo-300 border-dashed bg-indigo-50/60 hover:border-indigo-500',
+  free: 'border-slate-200/90 bg-white/95 hover:border-emerald-400/70 [[data-sb-theme=\'obsidian\']_&]:border-white/10 [[data-sb-theme=\'obsidian\']_&]:bg-[#170b0e]/90 [[data-sb-theme=\'obsidian\']_&]:hover:border-emerald-400/50',
+  occupied: 'border-sky-300/80 bg-gradient-to-b from-sky-50/90 to-white hover:border-sky-500 [[data-sb-theme=\'obsidian\']_&]:border-sky-400/35 [[data-sb-theme=\'obsidian\']_&]:from-sky-950/40 [[data-sb-theme=\'obsidian\']_&]:to-[#170b0e]',
+  in_kitchen: 'border-amber-300/85 bg-gradient-to-b from-amber-50/90 to-white hover:border-amber-500 [[data-sb-theme=\'obsidian\']_&]:border-amber-400/40 [[data-sb-theme=\'obsidian\']_&]:from-amber-950/35 [[data-sb-theme=\'obsidian\']_&]:to-[#170b0e]',
+  served: 'border-emerald-300/85 bg-gradient-to-b from-emerald-50/90 to-white hover:border-emerald-500 [[data-sb-theme=\'obsidian\']_&]:border-emerald-400/40 [[data-sb-theme=\'obsidian\']_&]:from-emerald-950/35 [[data-sb-theme=\'obsidian\']_&]:to-[#170b0e]',
+  bill_requested: 'border-orange-400 bg-gradient-to-b from-orange-50 to-rose-50/70 ring-2 ring-orange-400/40 [[data-sb-theme=\'obsidian\']_&]:border-orange-400/70 [[data-sb-theme=\'obsidian\']_&]:from-orange-950/45 [[data-sb-theme=\'obsidian\']_&]:to-[#1a0a0d]',
+  cleaning: 'border-violet-300/85 bg-gradient-to-b from-violet-50/90 to-white hover:border-violet-500 [[data-sb-theme=\'obsidian\']_&]:border-violet-400/40 [[data-sb-theme=\'obsidian\']_&]:from-violet-950/35 [[data-sb-theme=\'obsidian\']_&]:to-[#170b0e]',
+  merged: 'border-indigo-300 border-dashed bg-gradient-to-b from-indigo-50/80 to-white hover:border-indigo-500 [[data-sb-theme=\'obsidian\']_&]:border-indigo-400/40 [[data-sb-theme=\'obsidian\']_&]:from-indigo-950/35 [[data-sb-theme=\'obsidian\']_&]:to-[#170b0e]',
 };
+
+const FLOOR_SVG_TONE: Record<FloorVisualState, { fill: string; stroke: string; chair: string; dot: string }> = {
+  free: { fill: 'rgba(16, 185, 129, 0.12)', stroke: 'rgba(16, 185, 129, 0.55)', chair: 'rgba(100, 116, 139, 0.32)', dot: '#10b981' },
+  occupied: { fill: 'rgba(14, 165, 233, 0.16)', stroke: 'rgba(14, 165, 233, 0.72)', chair: 'rgba(14, 165, 233, 0.45)', dot: '#0ea5e9' },
+  in_kitchen: { fill: 'rgba(245, 158, 11, 0.18)', stroke: 'rgba(245, 158, 11, 0.78)', chair: 'rgba(245, 158, 11, 0.48)', dot: '#f59e0b' },
+  served: { fill: 'rgba(16, 185, 129, 0.18)', stroke: 'rgba(16, 185, 129, 0.78)', chair: 'rgba(16, 185, 129, 0.48)', dot: '#10b981' },
+  bill_requested: { fill: 'rgba(249, 115, 22, 0.24)', stroke: 'rgba(234, 88, 12, 0.92)', chair: 'rgba(249, 115, 22, 0.6)', dot: '#f97316' },
+  cleaning: { fill: 'rgba(139, 92, 246, 0.16)', stroke: 'rgba(139, 92, 246, 0.72)', chair: 'rgba(139, 92, 246, 0.45)', dot: '#8b5cf6' },
+  merged: { fill: 'rgba(99, 102, 241, 0.16)', stroke: 'rgba(99, 102, 241, 0.72)', chair: 'rgba(99, 102, 241, 0.45)', dot: '#6366f1' },
+};
+
+function CashierFloorTableSvg({
+  tableNumber,
+  capacity,
+  state,
+  mergedCount,
+}: {
+  tableNumber: number;
+  capacity: number;
+  state: FloorVisualState;
+  mergedCount: number;
+}) {
+  const tone = FLOOR_SVG_TONE[state];
+  const seats = Math.max(2, Math.min(8, capacity));
+  const topCount = Math.ceil(seats / 2);
+  const bottomCount = Math.floor(seats / 2);
+  return (
+    <svg viewBox="0 0 112 68" className="mx-auto h-14 w-24 shrink-0" aria-hidden>
+      {/* Top chairs */}
+      {Array.from({ length: topCount }).map((_, i) => {
+        const step = 64 / (topCount + 1);
+        const x = 24 + step * (i + 1) - 6;
+        return <rect key={`t-${i}`} x={x} y={4} width={12} height={7} rx={3} fill={tone.chair} />;
+      })}
+      {/* Bottom chairs */}
+      {Array.from({ length: bottomCount }).map((_, i) => {
+        const step = 64 / (bottomCount + 1);
+        const x = 24 + step * (i + 1) - 6;
+        return <rect key={`b-${i}`} x={x} y={57} width={12} height={7} rx={3} fill={tone.chair} />;
+      })}
+      {/* Side chairs for 6+ capacity */}
+      {capacity >= 6 && (
+        <>
+          <rect x={8} y={26} width={7} height={16} rx={3} fill={tone.chair} />
+          <rect x={97} y={26} width={7} height={16} rx={3} fill={tone.chair} />
+        </>
+      )}
+      {/* Tabletop */}
+      <rect
+        x={20}
+        y={15}
+        width={72}
+        height={38}
+        rx={12}
+        fill={tone.fill}
+        stroke={tone.stroke}
+        strokeWidth={2}
+      />
+      <text
+        x={56}
+        y={38}
+        textAnchor="middle"
+        className="fill-brand-navy font-mono text-[14px] font-black [[data-sb-theme='obsidian']_&]:fill-white"
+      >
+        T{tableNumber}{mergedCount > 0 ? `+${mergedCount}` : ''}
+      </text>
+    </svg>
+  );
+}
 
 const FLOOR_LABEL: Record<FloorVisualState, string> = {
   free: 'Free',
@@ -111,6 +187,8 @@ export default function CashierTablesPage() {
   const [filter, setFilter] = useState<'all' | 'occupied' | 'bill_requested' | 'free'>('all');
   const [section, setSection] = useState('');
   const [search, setSearch] = useState('');
+  const [sortBy, setSortBy] = useState<'table' | 'urgent' | 'longest' | 'balance'>('table');
+  const [viewMode, setViewMode] = useState<'floor' | 'list'>('floor');
   const [selectedTableId, setSelectedTableId] = useState<string | null>(null);
   const [selectedOrderId, setSelectedOrderId] = useState<string | null>(null);
   const [highlightedTables, setHighlightedTables] = useState<Record<string, boolean>>({});
@@ -219,7 +297,7 @@ export default function CashierTablesPage() {
 
   const filteredTables = useMemo(() => {
     const term = search.trim().toLowerCase();
-    return (q.data?.statusRows ?? []).filter((t) => {
+    const list = (q.data?.statusRows ?? []).filter((t) => {
       const vs = visualStateOf(t);
       if (section && t.section !== section) return false;
       if (filter === 'occupied' && vs === 'free') return false;
@@ -232,7 +310,56 @@ export default function CashierTablesPage() {
         t.section.toLowerCase().includes(term)
       );
     });
-  }, [q.data, filter, section, search]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (sortBy === 'table') return list;
+    return [...list].sort((a, b) => {
+      const aOrders = q.data?.ordersByTable.get(a.id) ?? [];
+      const bOrders = q.data?.ordersByTable.get(b.id) ?? [];
+      if (sortBy === 'urgent') {
+        const rank = (t: TableStatusRow) => {
+          const v = visualStateOf(t);
+          if (v === 'bill_requested') return 0;
+          if (v === 'served') return 1;
+          if (v === 'in_kitchen') return 2;
+          if (v === 'occupied') return 3;
+          if (v === 'cleaning') return 4;
+          return 5;
+        };
+        const diff = rank(a) - rank(b);
+        if (diff !== 0) return diff;
+      }
+      if (sortBy === 'longest') {
+        const aTime = aOrders[0]?.created_at ? new Date(aOrders[0].created_at).getTime() : Infinity;
+        const bTime = bOrders[0]?.created_at ? new Date(bOrders[0].created_at).getTime() : Infinity;
+        if (aTime !== bTime) return aTime - bTime;
+      }
+      if (sortBy === 'balance') {
+        const bal = (orders: ExtendedOrder[]) =>
+          orders.reduce((s, o) => s + Math.max(Number(o.total) - Number(o.amount_paid) + Number(o.amount_refunded), 0), 0);
+        const diff = bal(bOrders) - bal(aOrders);
+        if (diff !== 0) return diff;
+      }
+      return a.table_number - b.table_number;
+    });
+  }, [q.data, filter, section, search, sortBy]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const floorStats = useMemo(() => {
+    const rows = q.data?.statusRows ?? [];
+    let occupiedCount = 0;
+    let billRequestedCount = 0;
+    let freeCount = 0;
+    let openBalance = 0;
+    for (const t of rows) {
+      const vs = visualStateOf(t);
+      if (vs === 'free') freeCount += 1;
+      else occupiedCount += 1;
+      if (vs === 'bill_requested') billRequestedCount += 1;
+      const tOrders = q.data?.ordersByTable.get(t.id) ?? [];
+      for (const o of tOrders) {
+        openBalance += Math.max(Number(o.total) - Number(o.amount_paid) + Number(o.amount_refunded), 0);
+      }
+    }
+    return { total: rows.length, occupiedCount, billRequestedCount, freeCount, openBalance };
+  }, [q.data]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const selectedTable = (q.data?.statusRows ?? []).find((t) => t.id === selectedTableId) ?? null;
   const selectedRaw = selectedTable ? (q.data?.rawById.get(selectedTable.id) ?? null) : null;
@@ -420,34 +547,78 @@ export default function CashierTablesPage() {
   );
 
   return (
-    <div>
-      <PageHeader
+    <div className="space-y-6">
+      <DashboardHero
         eyebrow="Point of Sale · Live Dining Floor"
         title="Tables"
         description="Real-time waiter orders by table. Click any table to view rounds, add items, merge, split, transfer, print pre-bill, or take payment."
         actions={
-          <Button variant="secondary" icon={<RefreshCw className="h-4 w-4" />} onClick={() => void q.reload()}>
-            Refresh floor
-          </Button>
+          <>
+            <Button
+              size="sm"
+              variant="primary"
+              icon={<PlusCircle className="h-4 w-4" />}
+              onClick={() => navigate('/cashier/new-sale')}
+            >
+              New Walk-in Sale
+            </Button>
+            <Button
+              size="sm"
+              variant="secondary"
+              icon={<RefreshCw className="h-4 w-4" />}
+              onClick={() => void q.reload()}
+            >
+              Refresh floor
+            </Button>
+          </>
         }
       />
 
-      {/* Floor Filter Bar */}
-      <div className="mb-4 flex flex-wrap items-center gap-2">
+      {/* 3D Bento Floor KPIs */}
+      <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+        <StatCard
+          featured
+          tone="navy"
+          icon={<LayoutGrid className="h-5 w-5" />}
+          label="Total Tables"
+          value={floorStats.total}
+          sub={`${sections.length || 1} floor area${sections.length === 1 ? '' : 's'}`}
+          loading={q.loading && !q.data}
+        />
+        <StatCard
+          tone="orange"
+          icon={<UtensilsCrossed className="h-5 w-5" />}
+          label="Occupied / Active"
+          value={floorStats.occupiedCount}
+          sub={`${floorStats.freeCount} free & ready`}
+          loading={q.loading && !q.data}
+        />
+        <StatCard
+          tone="red"
+          icon={<Receipt className="h-5 w-5" />}
+          label="Bill Requested"
+          value={floorStats.billRequestedCount}
+          sub={floorStats.billRequestedCount > 0 ? 'Waiting for settlement' : 'All bills settled'}
+          loading={q.loading && !q.data}
+        />
+        <StatCard
+          tone="green"
+          icon={<Wallet className="h-5 w-5" />}
+          label="Open Floor Balance"
+          value={money(floorStats.openBalance)}
+          sub="Live unpaid table total"
+          loading={q.loading && !q.data}
+        />
+      </div>
+
+      {/* Floor Filter & View Bar */}
+      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200/80 bg-white/85 p-3 shadow-xs backdrop-blur-md [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-[#170b0e]/80">
         {(
           [
-            ['all', 'All Tables', (q.data?.statusRows ?? []).length],
-            [
-              'occupied',
-              'Occupied / Active',
-              (q.data?.statusRows ?? []).filter((t) => visualStateOf(t) !== 'free').length,
-            ],
-            [
-              'bill_requested',
-              'Bill Requested',
-              (q.data?.statusRows ?? []).filter((t) => visualStateOf(t) === 'bill_requested').length,
-            ],
-            ['free', 'Free', (q.data?.statusRows ?? []).filter((t) => visualStateOf(t) === 'free').length],
+            ['all', 'All Tables', floorStats.total],
+            ['occupied', 'Occupied / Active', floorStats.occupiedCount],
+            ['bill_requested', 'Bill Requested', floorStats.billRequestedCount],
+            ['free', 'Free', floorStats.freeCount],
           ] as const
         ).map(([id, label, cnt]) => (
           <button
@@ -455,17 +626,19 @@ export default function CashierTablesPage() {
             type="button"
             onClick={() => setFilter(id)}
             className={cn(
-              'inline-flex h-10 items-center gap-2 rounded-full border px-4 text-xs font-bold transition',
+              'inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-xs font-bold transition',
               filter === id
-                ? 'border-brand-navy bg-brand-navy text-white shadow-sm'
-                : 'border-slate-300 bg-white text-slate-700 hover:border-brand-orange',
+                ? 'border-brand-orange bg-gradient-to-r from-brand-red to-brand-orange text-white shadow-sm'
+                : 'border-slate-200 bg-white text-slate-700 hover:border-brand-orange [[data-sb-theme=\'obsidian\']_&]:border-white/15 [[data-sb-theme=\'obsidian\']_&]:bg-white/5 [[data-sb-theme=\'obsidian\']_&]:text-slate-200',
             )}
           >
             {label}
             <span
               className={cn(
                 'rounded-full px-1.5 py-0.5 font-mono text-[11px]',
-                filter === id ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600',
+                filter === id
+                  ? 'bg-white/20 text-white'
+                  : 'bg-slate-100 text-slate-600 [[data-sb-theme=\'obsidian\']_&]:bg-white/10 [[data-sb-theme=\'obsidian\']_&]:text-slate-300',
               )}
             >
               {cnt}
@@ -478,11 +651,11 @@ export default function CashierTablesPage() {
             value={search}
             onChange={setSearch}
             placeholder="Search table # or section"
-            className="w-52"
+            className="w-48"
           />
           {sections.length > 1 && (
             <select
-              className="input h-10 w-auto"
+              className="input h-9 w-auto text-xs"
               aria-label="Filter by area"
               value={section}
               onChange={(e) => setSection(e.target.value)}
@@ -495,6 +668,49 @@ export default function CashierTablesPage() {
               ))}
             </select>
           )}
+          <select
+            className="input h-9 w-auto text-xs"
+            aria-label="Sort tables"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+          >
+            <option value="table">Sort: Table #</option>
+            <option value="urgent">Sort: Bill Requested First</option>
+            <option value="longest">Sort: Longest Seated</option>
+            <option value="balance">Sort: Highest Balance</option>
+          </select>
+          <div
+            className="inline-flex rounded-xl border border-slate-200 bg-slate-100/80 p-0.5 [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/5"
+            role="group"
+            aria-label="Floor view mode"
+          >
+            <button
+              type="button"
+              onClick={() => setViewMode('floor')}
+              aria-pressed={viewMode === 'floor'}
+              className={cn(
+                'inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold transition',
+                viewMode === 'floor'
+                  ? 'bg-white text-brand-navy shadow-xs [[data-sb-theme=\'obsidian\']_&]:bg-white/15 [[data-sb-theme=\'obsidian\']_&]:text-white'
+                  : 'text-slate-500 hover:text-brand-navy [[data-sb-theme=\'obsidian\']_&]:text-slate-400',
+              )}
+            >
+              <LayoutGrid className="h-3.5 w-3.5" /> Floor
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('list')}
+              aria-pressed={viewMode === 'list'}
+              className={cn(
+                'inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold transition',
+                viewMode === 'list'
+                  ? 'bg-white text-brand-navy shadow-xs [[data-sb-theme=\'obsidian\']_&]:bg-white/15 [[data-sb-theme=\'obsidian\']_&]:text-white'
+                  : 'text-slate-500 hover:text-brand-navy [[data-sb-theme=\'obsidian\']_&]:text-slate-400',
+              )}
+            >
+              <List className="h-3.5 w-3.5" /> List
+            </button>
+          </div>
         </div>
       </div>
 
@@ -509,107 +725,203 @@ export default function CashierTablesPage() {
           <EmptyState title="No tables match this filter" message="Try switching filter tabs or clearing your search." />
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_430px]">
-          {/* LEFT: Floor Grid */}
-          <div
-            className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 2xl:grid-cols-5"
-            role="list"
-            aria-label="Floor tables"
-          >
-            {filteredTables.map((t) => {
-              const vs = visualStateOf(t);
-              const raw = q.data?.rawById.get(t.id);
-              const mergedInto = raw?.merged_into_id ? q.data?.rawById.get(raw.merged_into_id) : null;
-              const tOrders = q.data?.ordersByTable.get(t.id) ?? [];
-              const pri = tOrders[0] ?? null;
-              const mergedNums = pri?.merged_table_numbers ?? [];
-              const totalRunning = tOrders.reduce((s, o) => s + Number(o.total), 0);
-              const totalBalance = tOrders.reduce(
-                (s, o) => s + Math.max(Number(o.total) - Number(o.amount_paid) + Number(o.amount_refunded), 0),
-                0,
-              );
-              const isHighlighted = Boolean(highlightedTables[t.id]);
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_430px]">
+          {/* LEFT: Floor Grid or Compact List */}
+          {viewMode === 'floor' ? (
+            <div
+              className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 md:grid-cols-4 2xl:grid-cols-5"
+              role="list"
+              aria-label="Floor tables"
+            >
+              {filteredTables.map((t) => {
+                const vs = visualStateOf(t);
+                const raw = q.data?.rawById.get(t.id);
+                const mergedInto = raw?.merged_into_id ? q.data?.rawById.get(raw.merged_into_id) : null;
+                const tOrders = q.data?.ordersByTable.get(t.id) ?? [];
+                const pri = tOrders[0] ?? null;
+                const mergedNums = pri?.merged_table_numbers ?? [];
+                const totalRunning = tOrders.reduce((s, o) => s + Number(o.total), 0);
+                const totalBalance = tOrders.reduce(
+                  (s, o) => s + Math.max(Number(o.total) - Number(o.amount_paid) + Number(o.amount_refunded), 0),
+                  0,
+                );
+                const isHighlighted = Boolean(highlightedTables[t.id]);
+                const tone = FLOOR_SVG_TONE[vs];
 
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  role="listitem"
-                  data-sb="table-card"
-                  data-state={t.status}
-                  onClick={() => {
-                    if (mergedInto) {
-                      setSelectedTableId(mergedInto.id);
-                      setSelectedOrderId(null);
-                    } else {
-                      setSelectedTableId(t.id);
-                      setSelectedOrderId(pri?.id ?? null);
-                    }
-                    revealIfStacked(panelRef.current);
-                  }}
-                  aria-pressed={selectedTableId === t.id}
-                  className={cn(
-                    'flex min-h-[142px] flex-col justify-between rounded-2xl border-2 p-3.5 text-left transition-all',
-                    FLOOR_STYLE[vs],
-                    selectedTableId === t.id && 'ring-4 ring-brand-orange/40',
-                    isHighlighted && 'ring-4 ring-red-500 animate-bounce',
-                  )}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <p className="font-mono text-2xl font-black leading-none text-brand-navy">
-                          T{t.table_number}
-                          {mergedNums.length > 0 ? ` + T${mergedNums.join('+T')}` : ''}
-                        </p>
-                      </div>
-                      <p className="mt-1 truncate text-xs text-slate-500">
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="listitem"
+                    data-sb="table-card"
+                    data-state={t.status}
+                    onClick={() => {
+                      if (mergedInto) {
+                        setSelectedTableId(mergedInto.id);
+                        setSelectedOrderId(null);
+                      } else {
+                        setSelectedTableId(t.id);
+                        setSelectedOrderId(pri?.id ?? null);
+                      }
+                      revealIfStacked(panelRef.current);
+                    }}
+                    aria-pressed={selectedTableId === t.id}
+                    className={cn(
+                      'group relative flex min-h-[192px] flex-col justify-between overflow-hidden rounded-2xl border-2 p-3.5 text-left shadow-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-lg',
+                      FLOOR_STYLE[vs],
+                      selectedTableId === t.id && 'ring-4 ring-brand-orange/40',
+                      isHighlighted && 'ring-4 ring-red-500 animate-bounce',
+                    )}
+                  >
+                    {/* Top bar: Status dot + label + Capacity pill */}
+                    <div className="flex items-center justify-between gap-1.5">
+                      <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-600 [[data-sb-theme='obsidian']_&]:text-slate-300">
+                        <span
+                          className={cn('h-2 w-2 rounded-full', vs === 'bill_requested' && 'animate-ping')}
+                          style={{ background: tone.dot }}
+                          aria-hidden
+                        />
+                        {FLOOR_LABEL[vs]}
+                      </span>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-slate-900/5 px-2 py-0.5 text-[11px] font-bold text-slate-600 [[data-sb-theme='obsidian']_&]:bg-white/10 [[data-sb-theme='obsidian']_&]:text-slate-300">
+                        <Users className="h-3 w-3" />
+                        {pri?.guest_count ?? t.capacity}
+                      </span>
+                    </div>
+
+                    {/* Top-down SVG Table & Chairs */}
+                    <div className="my-1.5">
+                      <CashierFloorTableSvg
+                        tableNumber={t.table_number}
+                        capacity={t.capacity}
+                        state={vs}
+                        mergedCount={mergedNums.length}
+                      />
+                      <p className="mt-0.5 truncate text-center text-[11px] font-medium text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
                         {t.name ? `${t.name} · ${t.section}` : t.section}
                       </p>
                     </div>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-white/80 px-2 py-0.5 text-xs font-semibold text-slate-600">
-                      <Users className="h-3.5 w-3.5" />
-                      {pri?.guest_count ?? t.capacity}
-                    </span>
-                  </div>
 
-                  {mergedInto ? (
-                    <div className="mt-2 rounded-lg bg-indigo-100/80 px-2.5 py-1.5 text-xs font-bold text-indigo-900">
-                      Merged into Table {mergedInto.table_number}
-                    </div>
-                  ) : pri ? (
-                    <div className="mt-2 space-y-0.5 text-xs">
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-brand-navy">
-                          #{pri.order_number}
-                          {tOrders.length > 1 ? ` (+${tOrders.length - 1} split)` : ''}
+                    {/* Footer telemetry */}
+                    {mergedInto ? (
+                      <div className="rounded-xl bg-indigo-100/90 px-2.5 py-1.5 text-center text-xs font-bold text-indigo-900 [[data-sb-theme='obsidian']_&]:bg-indigo-500/20 [[data-sb-theme='obsidian']_&]:text-indigo-200">
+                        Merged into T{mergedInto.table_number}
+                      </div>
+                    ) : pri ? (
+                      <div className="space-y-1 border-t border-slate-200/70 pt-2 text-xs [[data-sb-theme='obsidian']_&]:border-white/10">
+                        <div className="flex items-center justify-between">
+                          <span className="font-bold text-brand-navy [[data-sb-theme='obsidian']_&]:text-white">
+                            #{pri.order_number}
+                            {tOrders.length > 1 ? ` (+${tOrders.length - 1})` : ''}
+                          </span>
+                          <span className="inline-flex items-center gap-1 font-mono text-[11px] text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
+                            <Clock className="h-3 w-3" />
+                            {formatDuration(pri.created_at)}
+                          </span>
+                        </div>
+                        <div className="flex items-baseline justify-between">
+                          <span className="max-w-[95px] truncate text-[11px] text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
+                            {pri.waiter_id ? staff.nameOf(pri.waiter_id) : 'QR Self-Order'}
+                          </span>
+                          <span className="font-mono text-sm font-black tabular-nums text-brand-red [[data-sb-theme='obsidian']_&]:text-orange-300">
+                            {money(totalBalance > 0 ? totalBalance : totalRunning)}
+                          </span>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-between border-t border-slate-200/70 pt-2 text-xs [[data-sb-theme='obsidian']_&]:border-white/10">
+                        <span className="font-bold text-emerald-600 [[data-sb-theme='obsidian']_&]:text-emerald-400">
+                          Ready
                         </span>
-                        <span className="font-mono text-[11px] text-slate-500">
-                          {formatDuration(pri.created_at)}
+                        <span className="font-semibold text-slate-400 transition group-hover:text-brand-orange">
+                          Tap to open →
                         </span>
                       </div>
-                      <p className="truncate text-slate-600">
-                        {pri.waiter_id ? staff.nameOf(pri.waiter_id) : 'QR Self-Order'}
-                      </p>
-                      <div className="flex items-baseline justify-between pt-1">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-[#170b0e]">
+              <div className="divide-y divide-slate-100 [[data-sb-theme='obsidian']_&]:divide-white/10" role="list" aria-label="Floor tables">
+                {filteredTables.map((t) => {
+                  const vs = visualStateOf(t);
+                  const raw = q.data?.rawById.get(t.id);
+                  const mergedInto = raw?.merged_into_id ? q.data?.rawById.get(raw.merged_into_id) : null;
+                  const tOrders = q.data?.ordersByTable.get(t.id) ?? [];
+                  const pri = tOrders[0] ?? null;
+                  const totalBalance = tOrders.reduce(
+                    (s, o) => s + Math.max(Number(o.total) - Number(o.amount_paid) + Number(o.amount_refunded), 0),
+                    0,
+                  );
+                  const tone = FLOOR_SVG_TONE[vs];
+                  return (
+                    <div
+                      key={t.id}
+                      role="listitem"
+                      data-sb="table-card"
+                      data-state={t.status}
+                      onClick={() => {
+                        if (mergedInto) {
+                          setSelectedTableId(mergedInto.id);
+                          setSelectedOrderId(null);
+                        } else {
+                          setSelectedTableId(t.id);
+                          setSelectedOrderId(pri?.id ?? null);
+                        }
+                        revealIfStacked(panelRef.current);
+                      }}
+                      className={cn(
+                        'flex cursor-pointer flex-wrap items-center justify-between gap-3 px-4 py-3 transition hover:bg-orange-50/50 [[data-sb-theme=\'obsidian\']_&]:hover:bg-white/[0.04]',
+                        selectedTableId === t.id && 'bg-orange-50/70 [[data-sb-theme=\'obsidian\']_&]:bg-orange-500/10',
+                      )}
+                    >
+                      <div className="flex items-center gap-3">
+                        <span
+                          className="inline-flex h-10 w-10 items-center justify-center rounded-xl font-mono text-sm font-black"
+                          style={{ background: tone.fill, border: `1.5px solid ${tone.stroke}` }}
+                        >
+                          T{t.table_number}
+                        </span>
+                        <div>
+                          <p className="text-sm font-bold text-brand-navy [[data-sb-theme='obsidian']_&]:text-white">
+                            {t.name || `Table ${t.table_number}`} · <span className="font-normal text-slate-500">{t.section}</span>
+                          </p>
+                          <p className="text-xs text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
+                            {pri
+                              ? `#${pri.order_number} · ${pri.waiter_id ? staff.nameOf(pri.waiter_id) : 'QR Self-Order'} · ${formatDuration(pri.created_at)}`
+                              : `${t.capacity} seats · Available`}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <Badge tone={vs === 'bill_requested' ? 'red' : vs === 'free' ? 'green' : 'blue'}>
                           {FLOOR_LABEL[vs]}
-                        </span>
-                        <span className="font-mono text-sm font-black tabular-nums text-brand-red">
-                          {money(totalBalance > 0 ? totalBalance : totalRunning)}
-                        </span>
+                        </Badge>
+                        {pri ? (
+                          <span className="min-w-[80px] text-right font-mono text-sm font-black tabular-nums text-brand-red [[data-sb-theme='obsidian']_&]:text-orange-300">
+                            {money(totalBalance)}
+                          </span>
+                        ) : (
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openNewOrderOnTable(t);
+                            }}
+                          >
+                            Open
+                          </Button>
+                        )}
                       </div>
                     </div>
-                  ) : (
-                    <div className="mt-2 flex items-center justify-between text-xs">
-                      <span className="font-bold text-emerald-700">{FLOOR_LABEL[vs]}</span>
-                      <span className="text-slate-400">Tap to open</span>
-                    </div>
-                  )}
-                </button>
-              );
-            })}
-          </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {/* RIGHT: Table Detail Drawer */}
           <div ref={panelRef} className="scroll-mt-20">
@@ -621,15 +933,63 @@ export default function CashierTablesPage() {
                         ? ` + Table ${activeOrder!.merged_table_numbers!.join(', ')}`
                         : ''
                     }`
-                  : 'Select a table'
+                  : 'Floor Command Center'
               }
               className="h-fit xl:sticky xl:top-20"
             >
               {!selectedTable ? (
-                <p className="text-sm text-slate-500">
-                  Tap any table on the floor to view waiter rounds, print a pre-bill, merge, split, transfer, or take
-                  payment.
-                </p>
+                <div className="space-y-4">
+                  <div className="rounded-2xl border border-orange-500/20 bg-gradient-to-br from-orange-50/80 to-amber-50/50 p-4 [[data-sb-theme='obsidian']_&]:border-orange-400/20 [[data-sb-theme='obsidian']_&]:from-orange-500/10 [[data-sb-theme='obsidian']_&]:to-red-500/5">
+                    <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-brand-orange">
+                      <Sparkles className="h-3.5 w-3.5" /> Select any table
+                    </div>
+                    <p className="mt-1.5 text-sm leading-relaxed text-slate-600 [[data-sb-theme='obsidian']_&]:text-slate-300">
+                      Tap any table on the floor to inspect waiter rounds, add items, merge tables, split bills, transfer, print a pre-bill, or collect payment.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2.5 text-xs">
+                    <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.04]">
+                      <p className="text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">Free Tables</p>
+                      <p className="mt-0.5 font-mono text-lg font-extrabold text-emerald-600 [[data-sb-theme='obsidian']_&]:text-emerald-400">
+                        {floorStats.freeCount}
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.04]">
+                      <p className="text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">Active Checks</p>
+                      <p className="mt-0.5 font-mono text-lg font-extrabold text-brand-navy [[data-sb-theme='obsidian']_&]:text-white">
+                        {floorStats.occupiedCount}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    <Button
+                      size="sm"
+                      variant="primary"
+                      icon={<PlusCircle className="h-4 w-4" />}
+                      onClick={() => navigate('/cashier/new-sale')}
+                    >
+                      New Walk-in Sale
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      icon={<CreditCard className="h-4 w-4" />}
+                      onClick={() => navigate('/cashier/pay')}
+                    >
+                      Payment Queue
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      icon={<Receipt className="h-4 w-4" />}
+                      onClick={() => navigate('/cashier/bills')}
+                    >
+                      Bills & Tabs
+                    </Button>
+                  </div>
+                </div>
               ) : !activeOrder ? (
                 <div className="space-y-4">
                   <dl className="grid grid-cols-2 gap-2 text-sm">
