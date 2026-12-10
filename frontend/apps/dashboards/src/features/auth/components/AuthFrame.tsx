@@ -86,18 +86,6 @@ export function AuthFrame({ auth, children }: { auth: AuthLang; children: ReactN
             <span className="au-orbit-glow" />
             <span className="au-orbit-ring au-orbit-ring--lg" />
             <span className="au-orbit-ring au-orbit-ring--sm" />
-            <span className="au-pay-chip au-pay-chip--zaad">
-              <i className="au-pay-dot au-pay-dot--green">Z</i>
-              <span>Zaad</span>
-            </span>
-            <span className="au-pay-chip au-pay-chip--evc">
-              <i className="au-pay-dot au-pay-dot--orange">E</i>
-              <span>EVC Plus</span>
-            </span>
-            <span className="au-pay-chip au-pay-chip--somtel">
-              <i className="au-pay-dot au-pay-dot--blue">S</i>
-              <span>Somtel Money</span>
-            </span>
           </div>
           <Squircle />
           <div className="au-showcase-copy">
