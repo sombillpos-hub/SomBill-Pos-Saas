@@ -725,7 +725,7 @@ export default function CashierTablesPage() {
           <EmptyState title="No tables match this filter" message="Try switching filter tabs or clearing your search." />
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_430px]">
+        <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_430px]">
           {/* LEFT: Floor Grid or Compact List */}
           {viewMode === 'floor' ? (
             <div
@@ -924,7 +924,7 @@ export default function CashierTablesPage() {
           )}
 
           {/* RIGHT: Table Detail Drawer */}
-          <div ref={panelRef} className="scroll-mt-20">
+          <div ref={panelRef} className="scroll-mt-20 self-start xl:sticky xl:top-20">
             <Card
               title={
                 selectedTable
@@ -935,7 +935,7 @@ export default function CashierTablesPage() {
                     }`
                   : 'Floor Command Center'
               }
-              className="h-fit xl:sticky xl:top-20"
+              className="h-fit"
             >
               {!selectedTable ? (
                 <div className="space-y-4">
