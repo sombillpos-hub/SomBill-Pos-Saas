@@ -93,6 +93,15 @@ export default function DataImportPage() {
   };
 
   const handleFile = async (file: File) => {
+    const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
+    if (!['xlsx', 'xls', 'ods', 'csv'].includes(ext)) {
+      toast.error('Unsupported file type. Allowed: .xlsx, .xls, .ods, .csv');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('Spreadsheet file is too large (max 5 MB).');
+      return;
+    }
     try {
       const parsed = await parseSpreadsheetFile(file);
       if (!parsed.rows.length) {

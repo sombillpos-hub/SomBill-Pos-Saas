@@ -7,7 +7,6 @@ const EXT: Record<string, string> = {
   'image/jpeg': 'jpg',
   'image/webp': 'webp',
   'application/pdf': 'pdf',
-  'image/svg+xml': 'svg',
 };
 
 export function validateFile(file: File, types: string[], maxBytes: number): string | null {
