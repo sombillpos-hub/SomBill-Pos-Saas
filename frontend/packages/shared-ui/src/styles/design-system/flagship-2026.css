@@ -973,22 +973,33 @@ html[data-sb-net='slow'] *::after {
 }
 
 .sb-nav-group {
-  margin: 10px 8px 4px !important;
-  font-size: 0.7rem !important;
+  margin: 12px 8px 5px !important;
+  font-size: 0.82rem !important;
   font-weight: 800 !important;
-  letter-spacing: 0.14em !important;
-  color: #475569 !important;
+  letter-spacing: 0.1em !important;
+  color: #1e293b !important;
 }
 
 .sb-nav-group-btn {
-  margin-top: 8px !important;
-  margin-bottom: 3px !important;
-  padding: 6px 10px !important;
-  font-size: 0.7rem !important;
+  margin-top: 10px !important;
+  margin-bottom: 4px !important;
+  padding: 7px 10px !important;
+  font-size: 0.82rem !important;
   font-weight: 800 !important;
-  letter-spacing: 0.14em !important;
-  color: #475569 !important;
+  letter-spacing: 0.1em !important;
+  color: #1e293b !important;
   border-radius: 10px !important;
+}
+
+.sb-nav-group-count {
+  min-width: 22px !important;
+  height: 22px !important;
+  font-size: 0.72rem !important;
+}
+
+.sb-nav-chevron {
+  width: 16px !important;
+  height: 16px !important;
 }
 
 .sb-nav-group-btn:hover {
@@ -1002,7 +1013,7 @@ html[data-sb-net='slow'] *::after {
 
 [data-sb-theme='obsidian'] .sb-nav-group,
 [data-sb-theme='obsidian'] .sb-nav-group-btn {
-  color: #cbd5e1 !important;
+  color: #e2e8f0 !important;
 }
 
 [data-sb-theme='obsidian'] .sb-nav-group-btn:hover {
