@@ -8,10 +8,15 @@ import {
   Check,
   CheckCheck,
   ChefHat,
+  Clock,
   CreditCard,
   Flame,
+  MapPin,
+  MessageSquareReply,
   QrCode,
+  Radio,
   Receipt,
+  Send,
   Sparkles,
   Trash2,
 } from 'lucide-react';
@@ -21,11 +26,14 @@ import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import { supabase, unwrap, friendlyError } from '@sombill/api-client/supabase';
 import { formatDateTime } from '@sombill/shared-utils/format';
 import { cn } from '@sombill/shared-utils/cn';
-import type { AppNotification } from '@sombill/shared-types/types';
+import type { AppNotification, AppRole } from '@sombill/shared-types/types';
 import { Badge, Card, EmptyState, ErrorState, PageHeader, Skeleton, StatCard } from '@sombill/shared-ui/ui/Feedback';
 import { SearchInput } from '@sombill/shared-ui/ui/Filters';
 import { Button } from '@sombill/shared-ui/ui/Button';
 import { ConfirmDialog } from '@sombill/shared-ui/ui/ConfirmDialog';
+import { Modal } from '@sombill/shared-ui/ui/Modal';
+import { Textarea } from '@sombill/shared-ui/ui/Field';
+import { TeamPingModal } from '@sombill/shared-ui/shell/TeamNotificationBell';
 import { useToast } from '@sombill/shared-ui/ui/Toast';
 import { fetchNotifications } from '@sombill/api-client/orderData';
 
@@ -63,9 +71,84 @@ function notifVisual(type: string): {
   }
 }
 
+const REPLY_ROLES: Array<{ role: AppRole; label: string }> = [
+  { role: 'waiter', label: 'Waiters' },
+  { role: 'cashier', label: 'Cashiers' },
+  { role: 'kitchen', label: 'Kitchen' },
+  { role: 'manager', label: 'Managers' },
+];
+
+const QUICK_REPLIES = ['Received ✓', 'On it now', 'Handled & closed', 'Please check table'];
+
+function notifOrigin(n: AppNotification): { label: string; defaultRoles: AppRole[] } {
+  if (n.body) {
+    const match = n.body.match(/^From\s+([^:(\n]+(?:\([^)]+\))?):/i);
+    if (match?.[1]) {
+      return { label: match[1].trim(), defaultRoles: ['manager', 'waiter', 'cashier', 'kitchen'] };
+    }
+  }
+  switch (n.type) {
+    case 'qr_order':
+      return { label: 'Customer QR', defaultRoles: ['waiter', 'kitchen'] };
+    case 'waiter_call':
+      return { label: 'Dining Floor', defaultRoles: ['waiter'] };
+    case 'order_ready':
+    case 'order_preparing':
+    case 'order_accepted':
+    case 'order_cancelled':
+      return { label: 'Kitchen Pass', defaultRoles: ['kitchen', 'waiter'] };
+    case 'payment_completed':
+    case 'bill_acknowledged':
+      return { label: 'Cashier Desk', defaultRoles: ['cashier'] };
+    default:
+      return { label: 'Team / Management', defaultRoles: ['manager', 'waiter', 'cashier', 'kitchen'] };
+  }
+}
+
+function formatDayHeading(iso: string, timeZone: string): string {
+  try {
+    return new Intl.DateTimeFormat('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      timeZone,
+    })
+      .format(new Date(iso))
+      .toUpperCase();
+  } catch {
+    return iso.slice(0, 10);
+  }
+}
+
+function formatTimeOnly(iso: string, timeZone: string): string {
+  try {
+    return new Intl.DateTimeFormat('en-GB', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+      timeZone,
+    }).format(new Date(iso));
+  } catch {
+    return iso.slice(11, 16);
+  }
+}
+
+function formatDateOnly(iso: string, timeZone: string): string {
+  try {
+    return new Intl.DateTimeFormat('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      timeZone,
+    }).format(new Date(iso));
+  } catch {
+    return iso.slice(0, 10);
+  }
+}
+
 export default function NotificationsPage() {
   const r = useRestaurant();
-  const { session } = useAuth();
+  const { session, profile, role } = useAuth();
   const uid = session?.user.id ?? '';
   const toast = useToast();
   const navigate = useNavigate();
@@ -74,6 +157,11 @@ export default function NotificationsPage() {
   const [tab, setTab] = useState<CategoryFilter>('all');
   const [search, setSearch] = useState('');
   const [confirmClear, setConfirmClear] = useState(false);
+  const [pingOpen, setPingOpen] = useState(false);
+  const [selected, setSelected] = useState<AppNotification | null>(null);
+  const [replyText, setReplyText] = useState('');
+  const [replyRoles, setReplyRoles] = useState<AppRole[]>(['manager', 'waiter', 'cashier', 'kitchen']);
+  const [replyBusy, setReplyBusy] = useState(false);
 
   const q = useQuery(() => fetchNotifications(uid), [uid]);
   useRealtime(['notifications'], r.id, () => void q.reload(), { filter: `user_id=eq.${uid}`, debounceMs: 200 });
@@ -114,8 +202,7 @@ export default function NotificationsPage() {
     }
   };
 
-  const open = async (n: AppNotification) => {
-    if (!n.read_at) await markRead([n.id]);
+  const navigateToOrder = (n: AppNotification) => {
     if (!n.order_id) return;
     if (location.pathname.startsWith('/kitchen')) {
       navigate('/kitchen/live');
@@ -135,6 +222,84 @@ export default function NotificationsPage() {
       );
     }
   };
+
+  const openDetail = async (n: AppNotification) => {
+    setSelected(n);
+    setReplyText('');
+    setReplyRoles(notifOrigin(n).defaultRoles);
+    if (!n.read_at) await markRead([n.id]);
+  };
+
+  const openOrderDirect = async (n: AppNotification) => {
+    if (!n.read_at) await markRead([n.id]);
+    navigateToOrder(n);
+  };
+
+  const toggleReplyRole = (targetRole: AppRole) =>
+    setReplyRoles((prev) => (prev.includes(targetRole) ? prev.filter((x) => x !== targetRole) : [...prev, targetRole]));
+
+  const sendReply = async () => {
+    if (!selected) return;
+    const clean = replyText.trim();
+    if (clean.length < 2) {
+      toast.error('Enter a reply message (2+ characters).');
+      return;
+    }
+    if (!replyRoles.length) {
+      toast.error('Select at least one recipient role.');
+      return;
+    }
+    setReplyBusy(true);
+    try {
+      const senderName = profile?.full_name || profile?.email || 'Staff';
+      const senderRole = role ? role.charAt(0).toUpperCase() + role.slice(1) : 'Team';
+      const replyTitle = selected.title.startsWith('Re:') ? selected.title : `Re: ${selected.title}`;
+      const count = unwrap(
+        await supabase.rpc('send_team_notification', {
+          p_restaurant: r.id,
+          p_roles: replyRoles,
+          p_title: replyTitle.slice(0, 120),
+          p_body: `From ${senderName} (${senderRole}): ${clean}`,
+          p_type: 'team_alert',
+        }),
+      ) as number;
+      toast.success(`Reply sent to ${count ?? 0} team member${count === 1 ? '' : 's'}.`);
+      setReplyText('');
+      setSelected(null);
+      await q.reload();
+    } catch (e) {
+      toast.error(friendlyError(e));
+    } finally {
+      setReplyBusy(false);
+    }
+  };
+
+  const deleteOne = async (id: string) => {
+    try {
+      unwrap(await supabase.from('notifications').delete().eq('id', id).select('id'));
+      toast.success('Notification removed.');
+      setSelected(null);
+      await q.reload();
+    } catch (e) {
+      toast.error(friendlyError(e));
+    }
+  };
+
+  const groupedList = useMemo(() => {
+    const groups: Array<{ day: string; items: AppNotification[] }> = [];
+    const byDay = new Map<string, AppNotification[]>();
+    for (const n of list) {
+      const day = formatDayHeading(n.created_at, r.timezone);
+      const arr = byDay.get(day);
+      if (arr) arr.push(n);
+      else {
+        const next = [n];
+        byDay.set(day, next);
+        groups.push({ day, items: next });
+      }
+    }
+    return groups;
+  }, [list, r.timezone]);
 
   const clearRead = async () => {
     unwrap(await supabase.from('notifications').delete().eq('user_id', uid).not('read_at', 'is', null).select('id'));
@@ -160,6 +325,9 @@ export default function NotificationsPage() {
         icon={<BellRing className="h-6 w-6" />}
         actions={
           <>
+            <Button variant="primary" icon={<Radio className="h-4 w-4" />} onClick={() => setPingOpen(true)}>
+              New Team Alert
+            </Button>
             <Button
               variant="secondary"
               icon={<CheckCheck className="h-4 w-4" />}
@@ -273,101 +441,129 @@ export default function NotificationsPage() {
               message="Live alerts from Kitchen, Cashiers, Waiters, and QR tables appear here instantaneously."
             />
           ) : (
-            <ul className="space-y-3" aria-label="Notifications">
-              {list.map((n) => {
-                const v = notifVisual(n.type);
-                const Icon = v.icon;
-                const isUnread = !n.read_at;
-                return (
-                  <li key={n.id}>
-                    <div
-                      className={cn(
-                        'group relative flex items-start gap-4 rounded-2xl border px-4 py-4 shadow-sm transition-all sm:items-center sm:px-5',
-                        isUnread
-                          ? "border-orange-300/90 border-l-4 border-l-orange-500 bg-orange-50/60 hover:border-orange-400 hover:bg-orange-50/90 hover:shadow-md [[data-sb-theme='obsidian']_&]:border-orange-500/40 [[data-sb-theme='obsidian']_&]:border-l-orange-500 [[data-sb-theme='obsidian']_&]:bg-orange-500/12 [[data-sb-theme='obsidian']_&]:hover:bg-orange-500/20"
-                          : "border-slate-200/95 bg-white hover:border-slate-300 hover:bg-slate-50/70 hover:shadow-md [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/[0.04] [[data-sb-theme='obsidian']_&]:hover:border-white/25 [[data-sb-theme='obsidian']_&]:hover:bg-white/[0.07]",
-                      )}
-                    >
-                      <div
-                        data-tone={v.tone}
-                        className="sb-icon-cube-3d mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-105 sm:mt-0"
-                        aria-hidden
-                      >
-                        <Icon className="h-5 w-5" />
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => void open(n)}
-                        className="min-w-0 flex-1 text-left"
-                        aria-label={`${isUnread ? 'Unread: ' : ''}${n.title}`}
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                          <div className="flex min-w-0 flex-wrap items-center gap-2">
-                            {isUnread && (
-                              <span
-                                className="h-2 w-2 shrink-0 rounded-full bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.75)]"
-                                aria-hidden
-                              />
+            <div className="space-y-6" aria-label="Notifications">
+              {groupedList.map((group) => (
+                <section key={group.day} className="space-y-2.5">
+                  <div className="flex items-center justify-between border-b border-slate-200/70 pb-1.5 [[data-sb-theme='obsidian']_&]:border-white/10">
+                    <h3 className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400 [[data-sb-theme='obsidian']_&]:text-slate-400">
+                      {group.day}
+                    </h3>
+                    <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-bold text-slate-500 [[data-sb-theme='obsidian']_&]:bg-white/10 [[data-sb-theme='obsidian']_&]:text-slate-300">
+                      {group.items.length}
+                    </span>
+                  </div>
+                  <ul className="space-y-2.5">
+                    {group.items.map((n) => {
+                      const v = notifVisual(n.type);
+                      const origin = notifOrigin(n);
+                      const Icon = v.icon;
+                      const isUnread = !n.read_at;
+                      return (
+                        <li key={n.id}>
+                          <div
+                            className={cn(
+                              'group relative flex items-start gap-4 rounded-2xl border px-4 py-3.5 shadow-sm transition-all sm:items-center sm:px-5',
+                              isUnread
+                                ? "border-orange-300/90 border-l-4 border-l-orange-500 bg-orange-50/60 hover:border-orange-400 hover:bg-orange-50/90 hover:shadow-md [[data-sb-theme='obsidian']_&]:border-orange-500/40 [[data-sb-theme='obsidian']_&]:border-l-orange-500 [[data-sb-theme='obsidian']_&]:bg-orange-500/12 [[data-sb-theme='obsidian']_&]:hover:bg-orange-500/20"
+                                : "border-slate-200/95 bg-white hover:border-slate-300 hover:bg-slate-50/70 hover:shadow-md [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/[0.04] [[data-sb-theme='obsidian']_&]:hover:border-white/25 [[data-sb-theme='obsidian']_&]:hover:bg-white/[0.07]",
                             )}
-                            <span
-                              className={cn(
-                                "truncate text-[15px] tracking-tight text-[#0f172a] [[data-sb-theme='obsidian']_&]:text-white",
-                                isUnread ? 'font-extrabold' : 'font-bold',
-                              )}
+                          >
+                            <div
+                              data-tone={v.tone}
+                              className="sb-icon-cube-3d mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-105 sm:mt-0"
+                              aria-hidden
                             >
-                              {n.title}
-                            </span>
-                            <Badge tone={v.badgeTone}>{v.tag}</Badge>
-                            {isUnread && (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-orange-500/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-orange-700 [[data-sb-theme='obsidian']_&]:text-orange-300">
-                                New
-                              </span>
-                            )}
-                          </div>
-                          <time
-                            dateTime={n.created_at}
-                            className="shrink-0 font-mono text-[11px] font-semibold text-[#475569] [[data-sb-theme='obsidian']_&]:text-slate-300"
-                          >
-                            {formatDateTime(n.created_at, r.timezone)}
-                          </time>
-                        </div>
-                        {n.body && (
-                          <p className="mt-1 line-clamp-2 text-[13px] font-medium leading-relaxed text-[#334155] [[data-sb-theme='obsidian']_&]:text-slate-200">
-                            {n.body}
-                          </p>
-                        )}
-                      </button>
+                              <Icon className="h-5 w-5" />
+                            </div>
 
-                      <div className="flex shrink-0 items-center gap-2">
-                        {isUnread && (
-                          <button
-                            type="button"
-                            onClick={() => void markRead([n.id])}
-                            title="Mark as read"
-                            aria-label="Mark as read"
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-300 bg-white text-[#334155] shadow-xs transition hover:border-emerald-500 hover:bg-emerald-50 hover:text-emerald-700 [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/5 [[data-sb-theme='obsidian']_&]:text-slate-200"
-                          >
-                            <Check className="h-4 w-4" />
-                          </button>
-                        )}
-                        {n.order_id && (
-                          <button
-                            type="button"
-                            onClick={() => void open(n)}
-                            title="Open order"
-                            aria-label="Open order"
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-300 bg-white text-[#334155] shadow-xs transition hover:border-orange-500 hover:bg-orange-50 hover:text-orange-600 [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/5 [[data-sb-theme='obsidian']_&]:text-slate-200"
-                          >
-                            <ArrowUpRight className="h-4 w-4" />
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
+                            <button
+                              type="button"
+                              onClick={() => void openDetail(n)}
+                              className="min-w-0 flex-1 text-left"
+                              aria-label={`${isUnread ? 'Unread: ' : ''}${n.title}`}
+                            >
+                              <div className="flex flex-wrap items-center gap-2">
+                                {isUnread && (
+                                  <span
+                                    className="h-2 w-2 shrink-0 rounded-full bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.75)]"
+                                    aria-hidden
+                                  />
+                                )}
+                                <span
+                                  className={cn(
+                                    "truncate text-[15px] tracking-tight text-[#0f172a] [[data-sb-theme='obsidian']_&]:text-white",
+                                    isUnread ? 'font-extrabold' : 'font-bold',
+                                  )}
+                                >
+                                  {n.title}
+                                </span>
+                                <Badge tone={v.badgeTone}>{v.tag}</Badge>
+                                <span className="inline-flex items-center gap-1 rounded-full border border-slate-200/80 bg-slate-100/80 px-2 py-0.5 text-[10px] font-semibold text-slate-600 [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/[0.06] [[data-sb-theme='obsidian']_&]:text-slate-300">
+                                  <MapPin className="h-2.5 w-2.5" aria-hidden />
+                                  {origin.label}
+                                </span>
+                                {isUnread && (
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-orange-500/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-orange-700 [[data-sb-theme='obsidian']_&]:text-orange-300">
+                                    New
+                                  </span>
+                                )}
+                              </div>
+                              {n.body && (
+                                <p className="mt-1 line-clamp-2 text-[13px] font-medium leading-relaxed text-[#334155] [[data-sb-theme='obsidian']_&]:text-slate-200">
+                                  {n.body}
+                                </p>
+                              )}
+                            </button>
+
+                            <div className="flex shrink-0 items-center gap-2.5">
+                              <time dateTime={n.created_at} className="hidden text-right sm:block">
+                                <span className="block font-mono text-xs font-extrabold text-[#0f172a] [[data-sb-theme='obsidian']_&]:text-white">
+                                  {formatTimeOnly(n.created_at, r.timezone)}
+                                </span>
+                                <span className="block font-mono text-[10px] font-medium text-slate-400">
+                                  {formatDateOnly(n.created_at, r.timezone)}
+                                </span>
+                              </time>
+                              <button
+                                type="button"
+                                onClick={() => void openDetail(n)}
+                                title="Read & reply"
+                                aria-label="Read and reply"
+                                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-xs transition hover:border-orange-500 hover:bg-orange-50 hover:text-orange-600 [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/5 [[data-sb-theme='obsidian']_&]:text-slate-200"
+                              >
+                                <MessageSquareReply className="h-4 w-4" />
+                              </button>
+                              {isUnread && (
+                                <button
+                                  type="button"
+                                  onClick={() => void markRead([n.id])}
+                                  title="Mark as read"
+                                  aria-label="Mark as read"
+                                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-300 bg-white text-[#334155] shadow-xs transition hover:border-emerald-500 hover:bg-emerald-50 hover:text-emerald-700 [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/5 [[data-sb-theme='obsidian']_&]:text-slate-200"
+                                >
+                                  <Check className="h-4 w-4" />
+                                </button>
+                              )}
+                              {n.order_id && (
+                                <button
+                                  type="button"
+                                  onClick={() => void openOrderDirect(n)}
+                                  title="Open order"
+                                  aria-label="Open order"
+                                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-300 bg-white text-[#334155] shadow-xs transition hover:border-orange-500 hover:bg-orange-50 hover:text-orange-600 [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/5 [[data-sb-theme='obsidian']_&]:text-slate-200"
+                                >
+                                  <ArrowUpRight className="h-4 w-4" />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              ))}
+            </div>
           )}
         </div>
       </Card>
@@ -380,6 +576,139 @@ export default function NotificationsPage() {
         onConfirm={clearRead}
         onClose={() => setConfirmClear(false)}
       />
+
+      <TeamPingModal open={pingOpen} onClose={() => setPingOpen(false)} restaurantId={r.id} />
+
+      <Modal
+        open={Boolean(selected)}
+        onClose={() => setSelected(null)}
+        title={selected?.title ?? 'Notification'}
+        description={
+          selected
+            ? `${notifOrigin(selected).label} · ${formatDateTime(selected.created_at, r.timezone)}`
+            : undefined
+        }
+        size="md"
+      >
+        {selected && (
+          <div className="space-y-5">
+            {/* Metadata pills */}
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge tone={notifVisual(selected.type).badgeTone}>{notifVisual(selected.type).tag}</Badge>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/5 [[data-sb-theme='obsidian']_&]:text-slate-200">
+                <MapPin className="h-3.5 w-3.5 text-brand-orange" />
+                From: {notifOrigin(selected).label}
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs font-semibold text-slate-700 [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/5 [[data-sb-theme='obsidian']_&]:text-slate-200">
+                <Clock className="h-3.5 w-3.5 text-slate-400" />
+                {formatDateTime(selected.created_at, r.timezone)}
+              </span>
+            </div>
+
+            {/* Full unabridged message body */}
+            <div className="rounded-2xl border border-slate-200/90 bg-slate-50/80 p-4 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.04]">
+              <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-700 [[data-sb-theme='obsidian']_&]:text-slate-200">
+                {selected.body || selected.title}
+              </p>
+            </div>
+
+            {selected.order_id && (
+              <div className="flex justify-end">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  icon={<ArrowUpRight className="h-4 w-4" />}
+                  onClick={() => {
+                    const target = selected;
+                    setSelected(null);
+                    navigateToOrder(target);
+                  }}
+                >
+                  Open Linked Order / Bill
+                </Button>
+              </div>
+            )}
+
+            {/* Reply Composer */}
+            <div className="space-y-3 border-t border-slate-200/80 pt-4 [[data-sb-theme='obsidian']_&]:border-white/10">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
+                  Reply to team
+                </p>
+                <span className="text-[11px] text-slate-400">Instant live alert</span>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                {REPLY_ROLES.map((item) => {
+                  const active = replyRoles.includes(item.role);
+                  return (
+                    <button
+                      key={item.role}
+                      type="button"
+                      onClick={() => toggleReplyRole(item.role)}
+                      className={cn(
+                        'rounded-xl border px-3 py-1.5 text-xs font-bold transition',
+                        active
+                          ? 'border-brand-orange bg-brand-orange/15 text-brand-orange'
+                          : 'border-slate-200 bg-white text-slate-600 [[data-sb-theme=\'obsidian\']_&]:border-white/15 [[data-sb-theme=\'obsidian\']_&]:bg-white/5 [[data-sb-theme=\'obsidian\']_&]:text-slate-300',
+                      )}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                {QUICK_REPLIES.map((qr) => (
+                  <button
+                    key={qr}
+                    type="button"
+                    onClick={() => setReplyText(qr)}
+                    className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-slate-700 transition hover:border-brand-orange hover:text-brand-orange [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/[0.06] [[data-sb-theme='obsidian']_&]:text-slate-200"
+                  >
+                    {qr}
+                  </button>
+                ))}
+              </div>
+
+              <Textarea
+                label="Reply message"
+                value={replyText}
+                onChange={(e) => setReplyText(e.target.value)}
+                rows={3}
+                maxLength={280}
+                placeholder="Type your reply to the sender or team..."
+              />
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  icon={<Trash2 className="h-4 w-4" />}
+                  onClick={() => void deleteOne(selected.id)}
+                >
+                  Delete
+                </Button>
+                <div className="flex items-center gap-2">
+                  <Button variant="secondary" size="sm" onClick={() => setSelected(null)}>
+                    Close
+                  </Button>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    icon={<Send className="h-4 w-4" />}
+                    loading={replyBusy}
+                    onClick={() => void sendReply()}
+                  >
+                    Send Reply
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }
