@@ -47,11 +47,11 @@ export function Hero({ orgName, branches, registers, onDuty, revenue, revenueNot
           : `Managing ${branches} branch${branches === 1 ? '' : 'es'}, ${registers} open register${registers === 1 ? '' : 's'}, ${onDuty} staff on duty, and ${formatMoney(revenue, fx.reporting)}${revenueNote ?? ''} in sales today.`
       }
       aside={
-        <div className="min-w-[260px] space-y-3 rounded-2xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur-md">
+        <div className="min-w-[260px] space-y-3 rounded-2xl border border-orange-500/20 bg-white/80 p-4 backdrop-blur-md [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.04]">
           <div className="flex items-center gap-3.5">
             <div className="relative flex h-16 w-16 shrink-0 items-center justify-center">
               <svg viewBox="0 0 64 64" className="h-16 w-16 -rotate-90" aria-hidden>
-                <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="6" />
+                <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(234,88,12,0.16)" strokeWidth="6" />
                 <circle
                   cx="32"
                   cy="32"
@@ -71,32 +71,36 @@ export function Hero({ orgName, branches, registers, onDuty, revenue, revenueNot
                   </linearGradient>
                 </defs>
               </svg>
-              <span className="absolute font-mono text-sm font-extrabold tabular-nums text-white">
+              <span className="absolute font-mono text-sm font-extrabold tabular-nums text-brand-navy [[data-sb-theme='obsidian']_&]:text-white">
                 {occupancyPct === null ? '—' : `${occ}%`}
               </span>
             </div>
             <div className="min-w-0">
-              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-orange-300/80">
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-orange-700 [[data-sb-theme='obsidian']_&]:text-orange-300/80">
                 Gross revenue today
               </p>
-              <p className="mt-0.5 truncate font-mono text-xl font-extrabold tabular-nums text-white">
+              <p className="mt-0.5 truncate font-mono text-xl font-extrabold tabular-nums text-brand-navy [[data-sb-theme='obsidian']_&]:text-white">
                 {loading ? '—' : formatMoney(revenue, fx.reporting)}
               </p>
-              {sec && !loading && <p className="truncate font-mono text-[11px] text-amber-300/90">{sec}</p>}
+              {sec && !loading && (
+                <p className="truncate font-mono text-[11px] text-orange-600 [[data-sb-theme='obsidian']_&]:text-amber-300/90">
+                  {sec}
+                </p>
+              )}
             </div>
           </div>
           <div className="grid grid-cols-3 gap-2 pt-1 text-xs">
-            <div className="rounded-xl border border-white/10 bg-black/25 px-2.5 py-2">
-              <p className="text-[10px] text-white/60">Branches</p>
-              <p className="mt-0.5 font-mono text-sm font-bold text-white">{branches}</p>
+            <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 px-2.5 py-2 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-black/25">
+              <p className="text-[10px] text-slate-500 [[data-sb-theme='obsidian']_&]:text-white/60">Branches</p>
+              <p className="mt-0.5 font-mono text-sm font-bold text-brand-navy [[data-sb-theme='obsidian']_&]:text-white">{branches}</p>
             </div>
-            <div className="rounded-xl border border-white/10 bg-black/25 px-2.5 py-2">
-              <p className="text-[10px] text-white/60">Registers</p>
-              <p className="mt-0.5 font-mono text-sm font-bold text-emerald-300">{registers}</p>
+            <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 px-2.5 py-2 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-black/25">
+              <p className="text-[10px] text-slate-500 [[data-sb-theme='obsidian']_&]:text-white/60">Registers</p>
+              <p className="mt-0.5 font-mono text-sm font-bold text-emerald-600 [[data-sb-theme='obsidian']_&]:text-emerald-300">{registers}</p>
             </div>
-            <div className="rounded-xl border border-white/10 bg-black/25 px-2.5 py-2">
-              <p className="text-[10px] text-white/60">On duty</p>
-              <p className="mt-0.5 font-mono text-sm font-bold text-amber-300">{onDuty}</p>
+            <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 px-2.5 py-2 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-black/25">
+              <p className="text-[10px] text-slate-500 [[data-sb-theme='obsidian']_&]:text-white/60">On duty</p>
+              <p className="mt-0.5 font-mono text-sm font-bold text-orange-600 [[data-sb-theme='obsidian']_&]:text-amber-300">{onDuty}</p>
             </div>
           </div>
         </div>

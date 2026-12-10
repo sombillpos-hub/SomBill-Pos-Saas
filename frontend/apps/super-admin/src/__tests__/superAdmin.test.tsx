@@ -276,7 +276,7 @@ describe('Super Admin HQ', () => {
   it('shows plan usage on the subscription page without any billing controls', async () => {
     renderWithProviders(<AppRoutes />, `${HQ}/licenses`);
     expect(await screen.findByText('Growth')).toBeInTheDocument();
-    expect(screen.getByText('2 of 4')).toBeInTheDocument();
+    expect(await screen.findByText('2 of 4')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /upgrade|pay|subscribe/i })).toBeNull();
   });
 });
