@@ -695,7 +695,8 @@ describe('Transactions, receipts and dashboard', () => {
     await u.selectOptions(screen.getByLabelText('Status'), 'pending');
     expect(screen.queryByText('#7')).not.toBeInTheDocument();
     expect(screen.getByText('#9')).toBeInTheDocument();
-    await u.click(screen.getByRole('button', { name: 'Export CSV' }));
+    await u.click(screen.getByRole('button', { name: 'Export' }));
+    await u.click(screen.getByRole('menuitem', { name: /CSV Data/ }));
     const blob = createObjectURL.mock.calls[0]![0];
     const text = await new Promise<string>((res) => {
       const fr = new FileReader();
