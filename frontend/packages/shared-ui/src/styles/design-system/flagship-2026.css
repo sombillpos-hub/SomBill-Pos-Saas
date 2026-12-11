@@ -842,6 +842,100 @@ html[data-sb-net='slow'] *::after {
   border-radius: inherit;
 }
 
+/* ---- Modern 3D Topbar Breadcrumb Capsule (Workspace > Active Page) ---- */
+.sb-crumbs-capsule {
+  display: inline-flex !important;
+  align-items: center;
+  max-width: 100%;
+  gap: 6px !important;
+  padding: 4px 6px !important;
+  border-radius: 16px !important;
+  transition: all 0.25s ease;
+}
+
+[data-sb-theme='light'] .sb-crumbs-capsule {
+  background: rgba(255, 255, 255, 0.78) !important;
+  border: 1px solid rgba(234, 88, 12, 0.14) !important;
+  box-shadow:
+    0 4px 14px -6px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 #ffffff !important;
+}
+
+[data-sb-theme='obsidian'] .sb-crumbs-capsule {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow:
+    0 6px 16px -8px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+}
+
+.sb-crumb-link {
+  padding: 4px 10px !important;
+  border-radius: 11px !important;
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-sb-theme='light'] .sb-crumb-link {
+  color: #334155 !important;
+}
+
+[data-sb-theme='light'] .sb-crumb-link:hover {
+  color: #c2410c !important;
+  background: rgba(234, 88, 12, 0.08) !important;
+}
+
+[data-sb-theme='obsidian'] .sb-crumb-link {
+  color: #cbd5e1 !important;
+}
+
+[data-sb-theme='obsidian'] .sb-crumb-link:hover {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.sb-crumb-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #dc2626 0%, #f97316 100%);
+  color: #ffffff;
+  box-shadow: 0 3px 8px -2px rgba(234, 88, 12, 0.45);
+  flex-shrink: 0;
+}
+
+.sb-crumb-sep {
+  color: #ea580c;
+  opacity: 0.75;
+}
+
+.sb-crumb-active {
+  padding: 5px 12px !important;
+  border-radius: 11px !important;
+  font-size: 0.8rem !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.01em;
+  color: #ffffff !important;
+  background: linear-gradient(135deg, #dc2626 0%, #ea580c 55%, #f97316 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  box-shadow:
+    0 6px 16px -4px rgba(234, 88, 12, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+
+.sb-crumb-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #fef08a;
+  box-shadow: 0 0 8px rgba(254, 240, 138, 0.95);
+  flex-shrink: 0;
+}
+
 @media (min-width: 768px) {
   .sb-topbar {
     margin: 12px 20px 0 !important;

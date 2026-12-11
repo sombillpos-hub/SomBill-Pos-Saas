@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronDown, ChevronRight, LogOut, MapPin, Menu, Moon, Search, Sun, type LucideIcon } from 'lucide-react';
+import { ChevronDown, ChevronRight, Layers, LogOut, MapPin, Menu, Moon, Search, Sun, type LucideIcon } from 'lucide-react';
 import { useRealtimeHealth } from '@sombill/shared-hooks/useRealtime';
 import { ConnectionBadge } from './ConnectionBadge';
 
@@ -100,21 +100,43 @@ export function ShellTopbar({
       </button>
 
       <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
-        <ol className="sb-crumbs truncate">
-          {crumbs.map((c, i) => (
-            <li key={i} className="flex min-w-0 items-center gap-1.5">
-              {i > 0 && <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-50" aria-hidden />}
-              {c.to ? (
-                <Link to={c.to} className="truncate">
-                  {c.label}
-                </Link>
-              ) : (
-                <span className="truncate" aria-current="page">
-                  {c.label}
-                </span>
-              )}
-            </li>
-          ))}
+        <ol className="sb-crumbs sb-crumbs-capsule truncate">
+          {crumbs.map((c, i) => {
+            const isLast = i === crumbs.length - 1;
+            const isRoot = i === 0;
+            return (
+              <li key={i} className="flex min-w-0 items-center gap-1.5">
+                {i > 0 && <ChevronRight className="sb-crumb-sep h-3.5 w-3.5 shrink-0" aria-hidden />}
+                {c.to ? (
+                  <Link to={c.to} className="sb-crumb-link inline-flex min-w-0 items-center gap-1.5 truncate">
+                    {isRoot && (
+                      <span className="sb-crumb-ico" aria-hidden>
+                        <Layers className="h-3 w-3" />
+                      </span>
+                    )}
+                    <span className="truncate">{c.label}</span>
+                  </Link>
+                ) : (
+                  <span
+                    className={
+                      isLast
+                        ? 'sb-crumb-active inline-flex min-w-0 items-center gap-1.5 truncate'
+                        : 'sb-crumb-link inline-flex min-w-0 items-center gap-1.5 truncate'
+                    }
+                    aria-current={isLast ? 'page' : undefined}
+                  >
+                    {isRoot && !isLast && (
+                      <span className="sb-crumb-ico" aria-hidden>
+                        <Layers className="h-3 w-3" />
+                      </span>
+                    )}
+                    {isLast && <span className="sb-crumb-dot" aria-hidden />}
+                    <span className="truncate">{c.label}</span>
+                  </span>
+                )}
+              </li>
+            );
+          })}
         </ol>
       </nav>
 
