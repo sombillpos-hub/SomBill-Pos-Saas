@@ -198,6 +198,7 @@ export function ShellSidebar({
                     }}
                     onMouseLeave={() => setHoverTip(null)}
                     onFocus={() => prefetchRoute(to)}
+                    title={collapsed ? label : undefined}
                     aria-label={collapsed ? label : undefined}
                     className={({ isActive }) =>
                       cn('sb-nav-link', isActive && 'active', collapsed && 'sb-nav-link--collapsed')

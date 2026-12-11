@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronDown, ChevronRight, Layers, LogOut, MapPin, Menu, Moon, Search, Sun, type LucideIcon } from 'lucide-react';
+import { ChevronDown, ChevronRight, Layers, Lock, LogOut, MapPin, Menu, Moon, Search, ShieldCheck, Sun, type LucideIcon } from 'lucide-react';
 import { useRealtimeHealth } from '@sombill/shared-hooks/useRealtime';
 import { ConnectionBadge } from './ConnectionBadge';
 
@@ -141,8 +141,10 @@ export function ShellTopbar({
       </nav>
 
       <button type="button" className="sb-search" onClick={onOpenSearch} aria-label="Search pages and actions">
-        <Search className="h-4 w-4 shrink-0" aria-hidden />
-        <span>Search…</span>
+        <span className="sb-search-ico" aria-hidden>
+          <Search className="h-3.5 w-3.5 shrink-0" />
+        </span>
+        <span className="sb-search-text">Search…</span>
         <kbd className="sb-kbd" aria-hidden>
           {searchShortcut}
         </kbd>
@@ -199,6 +201,12 @@ export function ShellTopbar({
                   <span className="sb-account-org-pill inline-flex items-center gap-1.5 truncate">
                     <MapPin className="h-3 w-3 shrink-0 opacity-80" aria-hidden />
                     <span className="truncate">{orgName}</span>
+                  </span>
+                )}
+                {displayRole && (
+                  <span className="sb-account-role-pill inline-flex items-center gap-1 truncate">
+                    <ShieldCheck className="h-3 w-3 shrink-0" aria-hidden />
+                    <span className="truncate">{displayRole}</span>
                   </span>
                 )}
                 <span className="sb-account-sync" data-state={health}>
@@ -276,6 +284,28 @@ export function ShellTopbar({
                   <span className="sb-account-switch" data-checked={themeMode === 'dark'} aria-hidden>
                     <span />
                   </span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="sb-account-item"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    window.dispatchEvent(
+                      new KeyboardEvent('keydown', { key: 'l', ctrlKey: true, shiftKey: true, bubbles: true }),
+                    );
+                  }}
+                >
+                  <span className="sb-account-item-ico sb-account-item-ico--lock" aria-hidden>
+                    <Lock className="h-4 w-4" />
+                  </span>
+                  <span className="min-w-0 flex-1 text-left">
+                    <span className="block text-[13px] font-semibold leading-tight">Lock screen</span>
+                    <span className="sb-account-item-desc block text-[11px]">Secure terminal immediately</span>
+                  </span>
+                  <kbd className="rounded border border-slate-200/80 bg-slate-50/90 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600 [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/10 [[data-sb-theme='obsidian']_&]:text-slate-200">
+                    Ctrl+Shift+L
+                  </kbd>
                 </button>
               </div>
             )}
