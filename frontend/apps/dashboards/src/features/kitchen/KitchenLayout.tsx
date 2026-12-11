@@ -1,4 +1,5 @@
 import { Bell, Flame, History, LayoutDashboard, UserCircle, UtensilsCrossed } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime, useRealtimeHealth } from '@sombill/shared-hooks/useRealtime';
@@ -20,6 +21,7 @@ export function KitchenLayout() {
   const r = useRestaurant();
   const { profile } = useAuth();
   const health = useRealtimeHealth();
+  const navigate = useNavigate();
 
   const queue = useQuery(async () => {
     const orders = await fetchActiveOrders(r.id);
@@ -32,12 +34,33 @@ export function KitchenLayout() {
   return (
     <PosShell
       themed
+      appTone="kitchen"
       nav={KITCHEN_NAV}
       navLabel="Kitchen navigation"
       appLabel="Kitchen Display"
       homePath="/kitchen"
       storageKey="sombill.kitchen.sidebar.collapsed"
       badge={(to) => (to === '/kitchen/live' ? newCount : 0)}
+      accountItems={[
+        {
+          label: 'Live Orders',
+          description: 'Active kitchen tickets & prep queue',
+          icon: Flame,
+          onClick: () => navigate('/kitchen/live'),
+        },
+        {
+          label: 'Menu Availability',
+          description: 'Toggle 86d items in real time',
+          icon: UtensilsCrossed,
+          onClick: () => navigate('/kitchen/menu'),
+        },
+        {
+          label: 'My Profile',
+          description: 'Account, PIN & security settings',
+          icon: UserCircle,
+          onClick: () => navigate('/kitchen/profile'),
+        },
+      ]}
       statusBar={
         <PosStatusBar
           left={

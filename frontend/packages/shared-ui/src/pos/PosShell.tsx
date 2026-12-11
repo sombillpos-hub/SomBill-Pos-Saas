@@ -40,8 +40,8 @@ export interface PosShellProps {
   statusBar?: ReactNode;
   /** Themed shell only: floating bottom dock on phones and portrait tablets (shortcuts plus a centre action). */
   dock?: { items: NavItem[]; fab: NavItem };
-  /** Accent palette identifier (e.g. "cashier" or "waiter") for subtle role color differentiation. */
-  appTone?: 'cashier' | 'waiter';
+  /** Accent palette identifier (e.g. "cashier", "waiter", or "kitchen") for subtle role color differentiation. */
+  appTone?: 'cashier' | 'waiter' | 'kitchen';
   /** Show the Ping Team button in the topbar (Waiter POS). */
   showPing?: boolean;
   /** Account dropdown quick-action items. */
@@ -236,7 +236,9 @@ export function PosShell({
           subtitle={appLabel}
           note={note}
           branchName={r.name}
-          branchMeta={appTone === 'cashier' ? 'Counter terminal' : 'Floor service'}
+          branchMeta={
+            appTone === 'cashier' ? 'Counter terminal' : appTone === 'kitchen' ? 'Kitchen pass' : 'Floor service'
+          }
         />
         {mobileOpen && (
           <div className="no-print fixed inset-0 z-[100] lg:hidden">
@@ -259,7 +261,9 @@ export function PosShell({
               subtitle={appLabel}
               note={note}
               branchName={r.name}
-              branchMeta={appTone === 'cashier' ? 'Counter terminal' : 'Floor service'}
+              branchMeta={
+                appTone === 'cashier' ? 'Counter terminal' : appTone === 'kitchen' ? 'Kitchen pass' : 'Floor service'
+              }
             />
           </div>
         )}

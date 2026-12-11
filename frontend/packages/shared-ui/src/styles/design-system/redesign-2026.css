@@ -148,7 +148,8 @@
     align-items: center !important;
     gap: 5px !important;
   }
-  [data-sb-theme='obsidian'] .sb-brand-sub {
+  [data-sb-theme='obsidian'] .sb-brand-sub,
+  [data-sb-theme='obsidian'] .sb-app-root[data-app] .sb-brand-sub {
     background: transparent !important;
     border: 0 !important;
     padding: 0 !important;
