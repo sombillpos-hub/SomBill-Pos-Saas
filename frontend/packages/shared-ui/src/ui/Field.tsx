@@ -126,7 +126,7 @@ export const Checkbox = forwardRef<
   return (
     <label
       htmlFor={fid}
-      className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 hover:bg-slate-50"
+      className="sb-check-card flex cursor-pointer items-start gap-3 rounded-2xl border border-slate-200/90 bg-white/80 p-3.5 transition hover:border-orange-300/80 hover:bg-orange-50/30 has-[:checked]:border-orange-400/70 has-[:checked]:bg-orange-50/55 [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/[0.04] [[data-sb-theme='obsidian']_&]:hover:border-orange-400/45 [[data-sb-theme='obsidian']_&]:has-[:checked]:border-orange-400/60 [[data-sb-theme='obsidian']_&]:has-[:checked]:bg-orange-500/15"
     >
       <input
         ref={ref}
@@ -136,8 +136,14 @@ export const Checkbox = forwardRef<
         {...rest}
       />
       <span>
-        <span className="block text-sm font-medium">{label}</span>
-        {description && <span className="block text-xs text-slate-500">{description}</span>}
+        <span className="block text-sm font-semibold text-slate-800 [[data-sb-theme='obsidian']_&]:text-slate-100">
+          {label}
+        </span>
+        {description && (
+          <span className="mt-0.5 block text-xs text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
+            {description}
+          </span>
+        )}
       </span>
     </label>
   );

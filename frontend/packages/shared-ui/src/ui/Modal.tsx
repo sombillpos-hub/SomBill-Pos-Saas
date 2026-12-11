@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
+import { FilePenLine, X } from 'lucide-react';
 import { cn } from '@sombill/shared-utils/cn';
 
 interface ModalProps {
@@ -96,13 +96,18 @@ export function Modal({
         {!hideHeader && (
           <div
             data-sb="modal-header"
-            className="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-4"
+            className="sb-modal-head flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-4"
           >
-            <div className="min-w-0">
-              <h2 id={titleId} className="text-lg font-extrabold tracking-tight text-brand-navy">
-                {title}
-              </h2>
-              {description && <p className="mt-0.5 text-sm text-slate-500">{description}</p>}
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="sb-modal-ico" aria-hidden>
+                <FilePenLine className="h-4 w-4" />
+              </span>
+              <div className="min-w-0">
+                <h2 id={titleId} className="sb-modal-title text-lg font-extrabold tracking-tight text-brand-navy">
+                  {title}
+                </h2>
+                {description && <p className="sb-modal-desc mt-0.5 text-xs font-medium text-slate-500">{description}</p>}
+              </div>
             </div>
             <button
               type="button"
@@ -114,11 +119,11 @@ export function Modal({
             </button>
           </div>
         )}
-        <div className={cn('flex-1 overflow-y-auto', hideHeader ? 'p-0' : 'px-6 py-5')}>{children}</div>
+        <div className={cn('sb-modal-body flex-1 overflow-y-auto', hideHeader ? 'p-0' : 'px-6 py-5')}>{children}</div>
         {footer && (
           <div
             data-sb="modal-footer"
-            className="flex flex-wrap justify-end gap-2 border-t border-slate-100 bg-slate-50/60 px-6 py-3.5"
+            className="sb-modal-foot flex flex-wrap justify-end gap-2.5 border-t border-slate-100 bg-slate-50/60 px-6 py-3.5"
           >
             {footer}
           </div>

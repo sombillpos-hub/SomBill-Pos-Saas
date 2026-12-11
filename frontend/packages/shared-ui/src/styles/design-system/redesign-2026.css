@@ -1040,22 +1040,63 @@
       0 10px 20px -8px rgba(234, 88, 12, 0.2) !important;
   }
 
-  /* 9D. 3D Sculpted Inputs & Selects */
+  /* 9D. 3D Sculpted Inputs & Selects (Light & Obsidian) */
   [data-sb-theme='light'] .input {
-    background: #ffffff !important;
-    border: 1px solid rgba(120, 88, 64, 0.16) !important;
-    border-radius: 13px !important;
+    background: linear-gradient(180deg, #ffffff 0%, #fffcfa 100%) !important;
+    border: 1px solid rgba(120, 88, 64, 0.18) !important;
+    border-radius: 14px !important;
+    color: #0f172a !important;
     box-shadow:
-      inset 0 2px 4px rgba(28, 18, 12, 0.04),
-      0 1px 0 rgba(255, 255, 255, 0.85) !important;
-    transition: border-color 0.2s ease, box-shadow 0.22s ease, transform 0.2s ease !important;
+      inset 0 2px 4px rgba(28, 18, 12, 0.035),
+      0 1px 2px rgba(28, 18, 12, 0.03),
+      0 1px 0 rgba(255, 255, 255, 0.9) !important;
+    transition: border-color 0.2s ease, box-shadow 0.22s ease, transform 0.2s ease, background 0.2s ease !important;
+  }
+  [data-sb-theme='light'] .input:hover:not(:focus):not(:disabled) {
+    border-color: rgba(234, 88, 12, 0.36) !important;
   }
   [data-sb-theme='light'] .input:focus {
+    background: #ffffff !important;
     border-color: #f97316 !important;
     box-shadow:
       0 0 0 3.5px rgba(249, 115, 22, 0.16),
-      0 6px 16px -6px rgba(234, 88, 12, 0.2) !important;
+      0 8px 18px -6px rgba(234, 88, 12, 0.22) !important;
     transform: translateY(-0.5px);
+  }
+  [data-sb-theme='obsidian'] .input {
+    background: rgba(255, 255, 255, 0.055) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-radius: 14px !important;
+    color: #f8fafc !important;
+    box-shadow:
+      inset 0 2px 6px rgba(0, 0, 0, 0.35),
+      0 1px 0 rgba(255, 255, 255, 0.06) !important;
+    transition: border-color 0.2s ease, box-shadow 0.22s ease, transform 0.2s ease, background 0.2s ease !important;
+  }
+  [data-sb-theme='obsidian'] .input:hover:not(:focus):not(:disabled) {
+    border-color: rgba(249, 115, 22, 0.42) !important;
+    background: rgba(255, 255, 255, 0.075) !important;
+  }
+  [data-sb-theme='obsidian'] .input:focus {
+    background: rgba(255, 255, 255, 0.09) !important;
+    border-color: #fb923c !important;
+    box-shadow:
+      0 0 0 3.5px rgba(249, 115, 22, 0.22),
+      0 10px 22px -8px rgba(234, 88, 12, 0.32) !important;
+    transform: translateY(-0.5px);
+  }
+  .label {
+    font-size: 0.71rem !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.07em !important;
+    text-transform: uppercase;
+    margin-bottom: 6px !important;
+  }
+  [data-sb-theme='light'] .label {
+    color: #475569 !important;
+  }
+  [data-sb-theme='obsidian'] .label {
+    color: rgba(248, 250, 252, 0.78) !important;
   }
 
   /* 9E. 3D Glossy Status Badges */
@@ -2157,5 +2198,52 @@
   }
   .sb-account-switch[data-checked='true'] > span {
     transform: translateX(16px);
+  }
+
+  /* ==========================================================================
+     17. 2026 ULTRA-PREMIUM DATA-ENTRY MODALS & FORMS (ALL 5 DASHBOARDS)
+     ========================================================================== */
+  [data-sb-theme='light'] .sb-modal-head {
+    background: linear-gradient(180deg, rgba(255, 247, 237, 0.85) 0%, rgba(255, 255, 255, 0.4) 100%) !important;
+    border-bottom-color: rgba(234, 88, 12, 0.12) !important;
+  }
+  [data-sb-theme='obsidian'] .sb-modal-head {
+    background: linear-gradient(180deg, rgba(249, 115, 22, 0.12) 0%, rgba(255, 255, 255, 0.01) 100%) !important;
+    border-bottom-color: rgba(255, 255, 255, 0.09) !important;
+  }
+  .sb-modal-ico {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #dc2626 0%, #f97316 100%);
+    color: #ffffff;
+    box-shadow:
+      0 8px 18px -6px rgba(234, 88, 12, 0.55),
+      inset 0 1px 0 rgba(255, 255, 255, 0.42);
+  }
+  [data-sb-theme='obsidian'] .sb-modal-title {
+    color: #ffffff !important;
+  }
+  [data-sb-theme='obsidian'] .sb-modal-desc {
+    color: rgba(248, 250, 252, 0.65) !important;
+  }
+  [data-sb-theme='light'] .sb-modal-foot {
+    background: linear-gradient(180deg, #fffaf6 0%, #fff5ee 100%) !important;
+    border-top-color: rgba(234, 88, 12, 0.12) !important;
+  }
+  [data-sb-theme='obsidian'] .sb-modal-foot {
+    background: rgba(255, 255, 255, 0.03) !important;
+    border-top-color: rgba(255, 255, 255, 0.08) !important;
+  }
+  .sb-check-card {
+    box-shadow: 0 2px 8px -4px rgba(15, 23, 42, 0.06);
+  }
+  .sb-check-card:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px -8px rgba(234, 88, 12, 0.18);
   }
 }
