@@ -192,11 +192,15 @@ export function ShellSidebar({
                     onMouseEnter={(e) => {
                       prefetchRoute(to);
                       if (collapsed) {
+                        e.currentTarget.removeAttribute('title');
                         const rect = e.currentTarget.getBoundingClientRect();
                         setHoverTip({ label, top: rect.top + rect.height / 2, left: rect.right + 14, count: badge?.(to) });
                       }
                     }}
-                    onMouseLeave={() => setHoverTip(null)}
+                    onMouseLeave={(e) => {
+                      if (collapsed) e.currentTarget.setAttribute('title', label);
+                      setHoverTip(null);
+                    }}
                     onFocus={() => prefetchRoute(to)}
                     title={collapsed ? label : undefined}
                     aria-label={collapsed ? label : undefined}
@@ -218,6 +222,17 @@ export function ShellSidebar({
         <button
           type="button"
           onClick={onLogout}
+          onMouseEnter={(e) => {
+            if (collapsed) {
+              e.currentTarget.removeAttribute('title');
+              const rect = e.currentTarget.getBoundingClientRect();
+              setHoverTip({ label: 'Logout', top: rect.top + rect.height / 2, left: rect.right + 14 });
+            }
+          }}
+          onMouseLeave={(e) => {
+            if (collapsed) e.currentTarget.setAttribute('title', 'Logout');
+            setHoverTip(null);
+          }}
           title={collapsed ? 'Logout' : undefined}
           aria-label="Logout"
           className={cn(
