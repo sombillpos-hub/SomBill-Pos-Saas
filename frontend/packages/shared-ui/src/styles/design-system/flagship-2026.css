@@ -1134,6 +1134,104 @@ html[data-sb-net='slow'] *::after {
   transform: scale(0.4) rotate(90deg);
 }
 
+/* ---- Collapsed Sidebar Floating 3D Portal Tooltip (All 5 Dashboards) ---- */
+.sb-collapsed-tip {
+  position: fixed;
+  z-index: 200;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  pointer-events: none;
+  white-space: nowrap;
+  animation: sb-tip-pop 0.18s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes sb-tip-pop {
+  from {
+    opacity: 0;
+    transform: translate(-6px, -50%) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate(0, -50%) scale(1);
+  }
+}
+
+[data-sb-theme='light'] .sb-collapsed-tip {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 247, 237, 0.96) 100%);
+  border: 1px solid rgba(234, 88, 12, 0.28);
+  color: #0f172a;
+  box-shadow:
+    0 14px 32px -8px rgba(15, 23, 42, 0.18),
+    0 6px 16px -4px rgba(234, 88, 12, 0.22),
+    inset 0 1px 0 #ffffff;
+}
+
+[data-sb-theme='obsidian'] .sb-collapsed-tip {
+  background: linear-gradient(135deg, rgba(24, 9, 14, 0.96) 0%, rgba(40, 13, 18, 0.96) 100%);
+  border: 1px solid rgba(249, 115, 22, 0.42);
+  color: #ffffff;
+  box-shadow:
+    0 16px 36px -8px rgba(0, 0, 0, 0.8),
+    0 0 22px -4px rgba(234, 88, 12, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.sb-collapsed-tip-arrow {
+  position: absolute;
+  left: -5px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  transform: translateY(-50%) rotate(45deg);
+  border-radius: 2px;
+}
+
+[data-sb-theme='light'] .sb-collapsed-tip-arrow {
+  background: #ffffff;
+  border-left: 1px solid rgba(234, 88, 12, 0.28);
+  border-bottom: 1px solid rgba(234, 88, 12, 0.28);
+}
+
+[data-sb-theme='obsidian'] .sb-collapsed-tip-arrow {
+  background: #1b0a10;
+  border-left: 1px solid rgba(249, 115, 22, 0.42);
+  border-bottom: 1px solid rgba(249, 115, 22, 0.42);
+}
+
+.sb-collapsed-tip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #dc2626 0%, #f97316 100%);
+  box-shadow: 0 0 10px rgba(249, 115, 22, 0.75);
+  flex-shrink: 0;
+}
+
+.sb-collapsed-tip-label {
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.sb-collapsed-tip-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #ffffff;
+  background: linear-gradient(135deg, #dc2626 0%, #f97316 100%);
+  box-shadow: 0 4px 10px -2px rgba(234, 88, 12, 0.45);
+}
+
 @media (min-width: 768px) {
   .sb-topbar {
     margin: 12px 20px 0 !important;

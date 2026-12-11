@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { NavLink } from 'react-router-dom';
 import { ArrowRight, ChevronDown, Link2, LogOut, ShieldCheck, X, type LucideIcon } from 'lucide-react';
 import { cn } from '@sombill/shared-utils/cn';
@@ -114,6 +115,10 @@ export function ShellSidebar({
   crown,
 }: Props) {
   const [closedGroups, setClosedGroups] = useState<Record<string, boolean>>({});
+  const [hoverTip, setHoverTip] = useState<{ label: string; top: number; left: number; count?: number } | null>(null);
+  useEffect(() => {
+    if (!collapsed) setHoverTip(null);
+  }, [collapsed]);
   const sections = useMemo(() => {
     const out: Array<{ group?: string; items: ShellNavItem[] }> = [];
     for (const item of items) {
@@ -151,7 +156,7 @@ export function ShellSidebar({
         )}
       </div>
 
-      <nav className="sb-nav" aria-label={navLabel}>
+      <nav className="sb-nav" aria-label={navLabel} onScroll={() => setHoverTip(null)}>
         {sections.map((sec, idx) => {
           const isDropdown = Boolean(sec.group && sec.items.length > 1);
           const isOpen = !sec.group || !closedGroups[sec.group];
@@ -184,9 +189,15 @@ export function ShellSidebar({
                     key={to}
                     to={to}
                     end={end}
-                    onMouseEnter={() => prefetchRoute(to)}
+                    onMouseEnter={(e) => {
+                      prefetchRoute(to);
+                      if (collapsed) {
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        setHoverTip({ label, top: rect.top + rect.height / 2, left: rect.right + 14, count: badge?.(to) });
+                      }
+                    }}
+                    onMouseLeave={() => setHoverTip(null)}
                     onFocus={() => prefetchRoute(to)}
-                    title={collapsed ? label : undefined}
                     aria-label={collapsed ? label : undefined}
                     className={({ isActive }) =>
                       cn('sb-nav-link', isActive && 'active', collapsed && 'sb-nav-link--collapsed')
@@ -271,6 +282,22 @@ export function ShellSidebar({
           </div>
         </div>
       )}
+      {collapsed &&
+        hoverTip &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            role="tooltip"
+            className="sb-collapsed-tip"
+            style={{ top: hoverTip.top, left: hoverTip.left }}
+          >
+            <span className="sb-collapsed-tip-arrow" aria-hidden />
+            <span className="sb-collapsed-tip-dot" aria-hidden />
+            <span className="sb-collapsed-tip-label">{hoverTip.label}</span>
+            {(hoverTip.count ?? 0) > 0 && <span className="sb-collapsed-tip-badge">{hoverTip.count}</span>}
+          </div>,
+          document.body,
+        )}
     </aside>
   );
 }
