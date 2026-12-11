@@ -18,7 +18,6 @@ import { HqProvider, useHq } from '../features/HqContext';
 import { HQ, SUPER_ADMIN_NAV, crumbsFor } from './navigation';
 import { BranchSwitcher } from '../components/BranchSwitcher';
 import { BroadcastModal } from '../components/BroadcastModal';
-import { formatNumber } from '@sombill/shared-utils/format';
 
 const COLLAPSE_KEY = 'sombill.hq.collapsed';
 const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent);
@@ -34,7 +33,7 @@ export function SuperAdminLayout() {
 function Shell() {
   const { mode: themeMode, toggle: toggleTheme } = useSbTheme();
   const { profile, signOut, leaveBranch } = useAuth();
-  const { org, fx, live, alerts, branches } = useHq();
+  const { org, live, alerts, branches } = useHq();
   const location = useLocation();
   const navigate = useNavigate();
   const [collapsed, setCollapsed] = useState(() => {
@@ -84,7 +83,6 @@ function Shell() {
     await signOut();
     navigate('/login', { replace: true });
   };
-  const rate = fx.rates.SLS;
 
   return (
     <div
@@ -142,14 +140,6 @@ function Shell() {
           actions={
             <>
               <BranchSwitcher />
-              <span className="sa-pill sa-pill--live" title="Cash registers with an open shift right now">
-                <i aria-hidden /> {formatNumber(registers)} register{registers === 1 ? '' : 's'} open
-              </span>
-              {rate ? (
-                <span className="sa-pill sa-pill--rate" title="Group exchange rate (Platform Controls)">
-                  USD/SLS {formatNumber(rate)}
-                </span>
-              ) : null}
               <button
                 type="button"
                 className="sa-broadcast"
