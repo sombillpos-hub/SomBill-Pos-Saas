@@ -1,8 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Download } from 'lucide-react';
 import { Card, PageHeader } from '@sombill/shared-ui/ui/Feedback';
-import { Button } from '@sombill/shared-ui/ui/Button';
-import { downloadCsv } from '@sombill/shared-utils/csv';
+import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import { AuditTable } from '../components/AuditTable';
 import { useHq } from '../features/HqContext';
 import { useAudit } from '../hooks/hq';
@@ -69,29 +67,25 @@ export default function AuditPage() {
               <option value="cleared">Cleared</option>
               <option value="all">Everything</option>
             </select>
-            <Button
-              variant="secondary"
-              icon={<Download className="h-4 w-4" />}
+            <ExportMenu
+              filename={`audit-${days}d`}
+              title="Audit & Anti-Fraud Report"
+              subtitle={`Last ${days} days · Risk: ${risk} · Status: ${state}`}
               disabled={!items.length}
-              onClick={() =>
-                downloadCsv(
-                  `audit-${days}d`,
-                  ['Time', 'Branch', 'Employee', 'Event', 'Detail', 'Risk', 'Review', 'Note'],
-                  items.map((i) => [
-                    i.at,
-                    name(i.restaurantId),
-                    i.actorName,
-                    i.title,
-                    i.detail,
-                    i.risk,
-                    i.review?.status ?? 'open',
-                    i.review?.note,
-                  ]),
-                )
+              headers={['Time', 'Branch', 'Employee', 'Event', 'Detail', 'Risk', 'Review', 'Note']}
+              rows={() =>
+                items.map((i) => [
+                  i.at,
+                  name(i.restaurantId),
+                  i.actorName,
+                  i.title,
+                  i.detail,
+                  i.risk,
+                  i.review?.status ?? 'open',
+                  i.review?.note,
+                ])
               }
-            >
-              Export CSV
-            </Button>
+            />
           </>
         }
       />

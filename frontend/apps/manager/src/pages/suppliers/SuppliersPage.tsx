@@ -7,7 +7,6 @@ import {
   Archive,
   ArchiveRestore,
   ClipboardList,
-  Download,
   PackageCheck,
   Pencil,
   Plus,
@@ -19,7 +18,7 @@ import { fetchAll, supabase, unwrap, friendlyError } from '@sombill/api-client/s
 import { nullIfEmpty, supplierSchema, type SupplierForm } from '@sombill/shared-types/schemas';
 import { fetchSuppliers } from '@sombill/api-client/queries';
 import { formatMoney } from '@sombill/shared-utils/format';
-import { downloadCsv } from '@sombill/shared-utils/csv';
+import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import type { PurchaseOrder, PurchaseOrderItem, Supplier } from '@sombill/shared-types/types';
 import { Badge, Card, PageHeader, EmptyState, StatCard } from '@sombill/shared-ui/ui/Feedback';
 import { DataTable, type Column } from '@sombill/shared-ui/ui/DataTable';
@@ -194,26 +193,23 @@ export default function SuppliersPage() {
         icon={<Truck className="h-6 w-6" />}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Button
-              variant="secondary"
-              icon={<Download className="h-4 w-4" />}
+            <ExportMenu
+              filename="suppliers"
+              title="Suppliers Directory"
+              subtitle={`${rows.length} vendors`}
+              branchName={r.name}
               disabled={!rows.length}
-              onClick={() =>
-                downloadCsv(
-                  'suppliers',
-                  ['Name', 'Contact', 'Phone', 'Email', 'Balance'],
-                  rows.map((s) => [
-                    s.name,
-                    s.contact_person ?? '',
-                    s.phone ?? '',
-                    s.email ?? '',
-                    formatMoney(q.data?.balances.get(s.id)?.balance ?? 0, r.currency),
-                  ]),
-                )
+              headers={['Name', 'Contact', 'Phone', 'Email', 'Balance']}
+              rows={() =>
+                rows.map((s) => [
+                  s.name,
+                  s.contact_person ?? '',
+                  s.phone ?? '',
+                  s.email ?? '',
+                  formatMoney(q.data?.balances.get(s.id)?.balance ?? 0, r.currency),
+                ])
               }
-            >
-              Export CSV
-            </Button>
+            />
             <Button icon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>
               New supplier
             </Button>

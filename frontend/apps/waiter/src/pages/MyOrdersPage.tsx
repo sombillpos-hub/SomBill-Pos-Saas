@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertCircle, CheckCircle2, Download, Flame, PlusCircle, Wallet } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Flame, PlusCircle, Wallet } from 'lucide-react';
 import { useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
@@ -8,7 +8,7 @@ import { supabase, unwrap } from '@sombill/api-client/supabase';
 import { presetRange, rangeToIso, type DateRange } from '@sombill/shared-utils/dates';
 import { fetchTables } from '@sombill/api-client/queries';
 import { formatDate, formatMoney, ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL } from '@sombill/shared-utils/format';
-import { downloadCsv } from '@sombill/shared-utils/csv';
+import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import type { Customer, Order, OrderStatus } from '@sombill/shared-types/types';
 import { Card, EmptyState, PageHeader, StatCard } from '@sombill/shared-ui/ui/Feedback';
 import { DataTable, Pagination, type Column } from '@sombill/shared-ui/ui/DataTable';
@@ -149,30 +149,27 @@ export default function MyOrdersPage() {
         description="Orders you opened. Updates arrive live from the kitchen and cashier."
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Button
-              variant="secondary"
-              icon={<Download className="h-4 w-4" />}
+            <ExportMenu
+              filename={`my-orders-${range.from}`}
+              title="Waiter Orders"
+              subtitle={`${range.from} to ${range.to}`}
+              branchName={r.name}
               disabled={!rows.length}
-              onClick={() =>
-                downloadCsv(
-                  `my-orders-${range.from}`,
-                  ['Order #', 'Table', 'Items', 'Total', 'Status', 'Payment'],
-                  rows.map((o) => [
-                    `#${o.order_number}`,
-                    o.table_id ? `Table ${q.data?.tables.get(o.table_id) ?? ''}` : 'Takeaway',
-                    (q.data?.items.get(o.id) ?? [])
-                      .filter((i) => !i.is_voided)
-                      .map((i) => `${Number(i.quantity)}x ${i.product_name}`)
-                      .join('; '),
-                    formatMoney(o.total, r.currency),
-                    ORDER_STATUS_LABEL[o.status],
-                    PAYMENT_STATUS_LABEL[o.payment_status],
-                  ]),
-                )
+              headers={['Order #', 'Table', 'Items', 'Total', 'Status', 'Payment']}
+              rows={() =>
+                rows.map((o) => [
+                  `#${o.order_number}`,
+                  o.table_id ? `Table ${q.data?.tables.get(o.table_id) ?? ''}` : 'Takeaway',
+                  (q.data?.items.get(o.id) ?? [])
+                    .filter((i) => !i.is_voided)
+                    .map((i) => `${Number(i.quantity)}x ${i.product_name}`)
+                    .join('; '),
+                  formatMoney(o.total, r.currency),
+                  ORDER_STATUS_LABEL[o.status],
+                  PAYMENT_STATUS_LABEL[o.payment_status],
+                ])
               }
-            >
-              Export CSV
-            </Button>
+            />
             <Button icon={<PlusCircle className="h-4 w-4" />} onClick={() => navigate('/waiter/new-order')}>
               New order
             </Button>

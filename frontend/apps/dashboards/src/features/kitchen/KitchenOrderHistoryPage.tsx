@@ -1,15 +1,14 @@
 import { useMemo, useState } from 'react';
-import { CheckCircle2, ChefHat, Clock, Download, History, XCircle } from 'lucide-react';
+import { CheckCircle2, ChefHat, Clock, History, XCircle } from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import { fetchOrdersInRange, fetchTables } from '@sombill/api-client/queries';
 import { presetRange, rangeToIso, type DateRange } from '@sombill/shared-utils/dates';
 import { formatDateTime, ORDER_STATUS_LABEL, ORDER_TYPE_LABEL } from '@sombill/shared-utils/format';
-import { downloadCsv } from '@sombill/shared-utils/csv';
 import { Card, EmptyState, ErrorState, PageHeader, StatCard } from '@sombill/shared-ui/ui/Feedback';
 import { DateRangeFilter, SearchInput, Tabs } from '@sombill/shared-ui/ui/Filters';
-import { Button } from '@sombill/shared-ui/ui/Button';
+import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import { OrderStatusBadge } from '@sombill/shared-ui/ui/StatusBadges';
 
 export default function KitchenOrderHistoryPage() {
@@ -55,19 +54,15 @@ export default function KitchenOrderHistoryPage() {
     });
   }, [tab, served, cancelled, search, q.data?.tables]);
 
-  const exportCsv = () => {
-    downloadCsv(
-      `kitchen-history-${range.from}.csv`,
-      ['Order #', 'Type', 'Table', 'Status', 'Created'],
-      visible.map((o) => [
-        `#${o.order_number}`,
-        ORDER_TYPE_LABEL[o.order_type],
-        o.table_id ? `Table ${q.data?.tables.get(o.table_id) ?? ''}` : '—',
-        ORDER_STATUS_LABEL[o.status],
-        formatDateTime(o.created_at, r.timezone),
-      ]),
-    );
-  };
+  const exportHeaders = ['Order #', 'Type', 'Table', 'Status', 'Created'];
+  const exportRows = () =>
+    visible.map((o) => [
+      `#${o.order_number}`,
+      ORDER_TYPE_LABEL[o.order_type],
+      o.table_id ? `Table ${q.data?.tables.get(o.table_id) ?? ''}` : '—',
+      ORDER_STATUS_LABEL[o.status],
+      formatDateTime(o.created_at, r.timezone),
+    ]);
 
   return (
     <div className="space-y-6">
@@ -77,15 +72,21 @@ export default function KitchenOrderHistoryPage() {
         description="Tickets the kitchen finished or cancelled. The history is kept for every shift."
         icon={<History className="h-6 w-6" />}
         actions={
-          <Button
+          <ExportMenu
             size="sm"
-            variant="secondary"
-            icon={<Download className="h-4 w-4" />}
+            filename={`kitchen-history-${range.from}`}
+            title="Kitchen Order History"
+            subtitle={`${range.from} to ${range.to} · ${tab === 'served' ? 'Served' : 'Cancelled'}`}
+            branchName={r.name}
+            headers={exportHeaders}
+            rows={exportRows}
+            kpis={[
+              { label: 'Served', value: String(served.length) },
+              { label: 'Ready', value: String(ready.length) },
+              { label: 'Cancelled', value: String(cancelled.length) },
+            ]}
             disabled={!visible.length}
-            onClick={exportCsv}
-          >
-            Export CSV
-          </Button>
+          />
         }
       />
 

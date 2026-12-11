@@ -7,7 +7,6 @@ import {
   ChefHat,
   Clock,
   CreditCard,
-  Download,
   KeyRound,
   LayoutGrid,
   List,
@@ -27,7 +26,7 @@ import { supabase } from '@sombill/api-client/supabase';
 import { staffSchema, nullIfEmpty, type StaffForm } from '@sombill/shared-types/schemas';
 import { fetchAudit } from '@sombill/api-client/queries';
 import { formatDateTime, ROLE_LABEL } from '@sombill/shared-utils/format';
-import { downloadCsv } from '@sombill/shared-utils/csv';
+import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import { cn } from '@sombill/shared-utils/cn';
 import type { AppRole } from '@sombill/shared-types/types';
 import { Badge, Card, EmptyState, ErrorState, PageHeader, Skeleton, StatCard } from '@sombill/shared-ui/ui/Feedback';
@@ -298,26 +297,23 @@ export default function StaffPage() {
         icon={<Users className="h-6 w-6" />}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Button
-              variant="secondary"
-              icon={<Download className="h-4 w-4" />}
+            <ExportMenu
+              filename="staff"
+              title="Staff Directory"
+              subtitle={`${rows.length} team members`}
+              branchName={r.name}
               disabled={!rows.length}
-              onClick={() =>
-                downloadCsv(
-                  'staff',
-                  ['Name', 'Email', 'Phone', 'Role', 'Status'],
-                  rows.map((m) => [
-                    m.profile?.full_name ?? '',
-                    m.profile?.email ?? '',
-                    m.profile?.phone ?? '',
-                    ROLE_LABEL[m.role],
-                    m.status,
-                  ]),
-                )
+              headers={['Name', 'Email', 'Phone', 'Role', 'Status']}
+              rows={() =>
+                rows.map((m) => [
+                  m.profile?.full_name ?? '',
+                  m.profile?.email ?? '',
+                  m.profile?.phone ?? '',
+                  ROLE_LABEL[m.role],
+                  m.status,
+                ])
               }
-            >
-              Export CSV
-            </Button>
+            />
             <Button icon={<Plus className="h-4 w-4" />} onClick={() => setCreating(true)}>
               Add staff
             </Button>

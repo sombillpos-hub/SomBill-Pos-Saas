@@ -8,7 +8,6 @@ import {
   ArchiveRestore,
   ArrowDownUp,
   Boxes,
-  Download,
   Package,
   PackageCheck,
   Pencil,
@@ -30,7 +29,7 @@ import {
 import { fetchInventory, fetchSuppliers } from '@sombill/api-client/queries';
 import { inventoryValuation } from '@sombill/shared-utils/reports';
 import { presetRange, rangeToIso, type DateRange } from '@sombill/shared-utils/dates';
-import { downloadCsv } from '@sombill/shared-utils/csv';
+import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import { formatDate, formatDateTime, formatMoney, formatQty, MOVEMENT_LABEL } from '@sombill/shared-utils/format';
 import type { InventoryItem, StockMovement, StockMovementType, Supplier } from '@sombill/shared-types/types';
 import { Badge, Card, PageHeader, EmptyState, StatCard } from '@sombill/shared-ui/ui/Feedback';
@@ -429,23 +428,20 @@ function MovementsTab({ items }: { items: InventoryItem[] }) {
     },
     { key: 'by', header: 'By', cell: (m) => staff.nameOf(m.created_by) },
   ];
-  const exportCsv = () =>
-    downloadCsv(
-      `stock_movements_${range.from}_${range.to}`,
-      ['Date', 'Item', 'Type', 'Change', 'Balance after', 'Unit', 'Unit cost', 'Reason', 'Reference type', 'By'],
-      rows.map((m) => [
-        formatDateTime(m.created_at, r.timezone),
-        itemOf(m.inventory_item_id)?.name,
-        MOVEMENT_LABEL[m.movement_type],
-        m.quantity_change,
-        m.quantity_after,
-        itemOf(m.inventory_item_id)?.unit,
-        m.unit_cost,
-        m.reason,
-        m.reference_type,
-        staff.nameOf(m.created_by),
-      ]),
-    );
+  const exportHeaders = ['Date', 'Item', 'Type', 'Change', 'Balance after', 'Unit', 'Unit cost', 'Reason', 'Reference type', 'By'];
+  const exportRows = () =>
+    rows.map((m) => [
+      formatDateTime(m.created_at, r.timezone),
+      itemOf(m.inventory_item_id)?.name,
+      MOVEMENT_LABEL[m.movement_type],
+      m.quantity_change,
+      m.quantity_after,
+      itemOf(m.inventory_item_id)?.unit,
+      m.unit_cost,
+      m.reason,
+      m.reference_type,
+      staff.nameOf(m.created_by),
+    ]);
   return (
     <>
       <div className="flex flex-col gap-3 border-b border-slate-100 p-4 xl:flex-row xl:items-center">
@@ -489,15 +485,17 @@ function MovementsTab({ items }: { items: InventoryItem[] }) {
             </option>
           ))}
         </select>
-        <Button
-          variant="secondary"
-          className="xl:ml-auto"
-          icon={<Download className="h-4 w-4" />}
-          onClick={exportCsv}
-          disabled={!rows.length}
-        >
-          Export CSV
-        </Button>
+        <div className="xl:ml-auto">
+          <ExportMenu
+            filename={`stock_movements_${range.from}_${range.to}`}
+            title="Stock Movements Report"
+            subtitle={`${range.from} to ${range.to}`}
+            branchName={r.name}
+            headers={exportHeaders}
+            rows={exportRows}
+            disabled={!rows.length}
+          />
+        </div>
       </div>
       <DataTable
         columns={columns}

@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
-import { ArrowRightLeft, Banknote, Download, Printer, RotateCcw, Smartphone, Wallet } from 'lucide-react';
+import { ArrowRightLeft, Banknote, Printer, RotateCcw, Smartphone, Wallet } from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import { useStaffDirectory } from '@sombill/shared-hooks/useStaffDirectory';
 import { fetchAll, supabase, unwrap } from '@sombill/api-client/supabase';
 import { presetRange, rangeToIso, type DateRange } from '@sombill/shared-utils/dates';
-import { downloadCsv } from '@sombill/shared-utils/csv';
+import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import { formatDateTime, formatMoney, PAYMENT_METHOD_LABEL } from '@sombill/shared-utils/format';
 import type { Customer, Order, Payment, PaymentMethod } from '@sombill/shared-types/types';
 import { Badge, Card, EmptyState, PageHeader, StatCard } from '@sombill/shared-ui/ui/Feedback';
@@ -166,40 +166,37 @@ export default function TransactionsPage() {
       ),
     },
   ];
-  const exportCsv = () =>
-    downloadCsv(
-      `transactions_${range.from}_${range.to}`,
-      [
-        'Transaction #',
-        'Order #',
-        'Kind',
-        'Method',
-        'Amount',
-        'Reference',
-        'Customer',
-        'Cashier',
-        'Date',
-        'Verification',
-        'Status',
-        'Cash received',
-        'Change',
-      ],
-      rows.map((p) => [
-        p.transaction_number,
-        q.data?.orders.get(p.order_id)?.no,
-        p.kind,
-        PAYMENT_METHOD_LABEL[p.method],
-        p.amount,
-        p.reference,
-        q.data?.orders.get(p.order_id)?.customer,
-        staff.nameOf(p.cashier_id),
-        formatDateTime(p.created_at, r.timezone),
-        VERIFICATION_LABEL[p.verification_status ?? 'not_required'],
-        txStatus(p),
-        p.amount_received,
-        p.change_given,
-      ]),
-    );
+  const exportHeaders = [
+    'Transaction #',
+    'Order #',
+    'Kind',
+    'Method',
+    'Amount',
+    'Reference',
+    'Customer',
+    'Cashier',
+    'Date',
+    'Verification',
+    'Status',
+    'Cash received',
+    'Change',
+  ];
+  const exportRows = () =>
+    rows.map((p) => [
+      p.transaction_number,
+      q.data?.orders.get(p.order_id)?.no,
+      p.kind,
+      PAYMENT_METHOD_LABEL[p.method],
+      p.amount,
+      p.reference,
+      q.data?.orders.get(p.order_id)?.customer,
+      staff.nameOf(p.cashier_id),
+      formatDateTime(p.created_at, r.timezone),
+      VERIFICATION_LABEL[p.verification_status ?? 'not_required'],
+      txStatus(p),
+      p.amount_received,
+      p.change_given,
+    ]);
 
   const txStats = useMemo(() => {
     let collected = 0;
@@ -227,14 +224,21 @@ export default function TransactionsPage() {
         description="Every payment and refund. The history is permanent — nothing can be deleted."
         icon={<ArrowRightLeft className="h-6 w-6" />}
         actions={
-          <Button
-            variant="secondary"
-            icon={<Download className="h-4 w-4" />}
+          <ExportMenu
+            filename={`transactions_${range.from}_${range.to}`}
+            title="Transactions Ledger"
+            subtitle={`${range.from} to ${range.to}`}
+            branchName={r.name}
+            headers={exportHeaders}
+            rows={exportRows}
+            kpis={[
+              { label: 'Collected', value: formatMoney(txStats.collected, r.currency) },
+              { label: 'Cash', value: formatMoney(txStats.cash, r.currency) },
+              { label: 'Mobile Money', value: formatMoney(txStats.mobile, r.currency) },
+              { label: 'Refunds', value: formatMoney(txStats.refunds, r.currency) },
+            ]}
             disabled={!rows.length}
-            onClick={exportCsv}
-          >
-            Export CSV
-          </Button>
+          />
         }
       />
       <div className="mb-6 grid grid-cols-2 gap-4 xl:grid-cols-4">

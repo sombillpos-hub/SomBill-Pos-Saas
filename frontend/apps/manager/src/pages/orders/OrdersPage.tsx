@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Download } from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
@@ -9,7 +8,7 @@ import { fetchAll, supabase, unwrap } from '@sombill/api-client/supabase';
 import { presetRange, rangeToIso, type DateRange } from '@sombill/shared-utils/dates';
 import { fetchTables } from '@sombill/api-client/queries';
 import { orderBalance } from '@sombill/shared-utils/reports';
-import { downloadCsv } from '@sombill/shared-utils/csv';
+import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import {
   formatDateTime,
   formatMoney,
@@ -22,7 +21,6 @@ import { Card, PageHeader, EmptyState } from '@sombill/shared-ui/ui/Feedback';
 import { DataTable, Pagination, type Column, type SortState } from '@sombill/shared-ui/ui/DataTable';
 import { DateRangeFilter, SearchInput, Tabs } from '@sombill/shared-ui/ui/Filters';
 import { OrderStatusBadge, PaymentStatusBadge } from '@sombill/shared-ui/ui/StatusBadges';
-import { Button } from '@sombill/shared-ui/ui/Button';
 import { useToast } from '@sombill/shared-ui/ui/Toast';
 
 const PAGE = 25;
@@ -43,7 +41,6 @@ export default function OrdersPage() {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState<SortState>({ key: 'created_at', dir: 'desc' });
-  const [exporting, setExporting] = useState(false);
   const staff = useStaffDirectory(r.id);
   const tables = useQuery(() => fetchTables(r.id), [r.id], { cacheKey: `mgr:tables:${r.id}`, staleMs: 30_000 });
   const tableNo = (id: string | null) => (id ? (tables.data?.find((t) => t.id === id)?.table_number ?? '—') : '—');
@@ -112,8 +109,26 @@ export default function OrdersPage() {
     void counts.reload();
   });
 
-  const exportCsv = async () => {
-    setExporting(true);
+  const exportHeaders = [
+    'Order #',
+    'Created',
+    'Type',
+    'Table',
+    'Waiter',
+    'Cashier',
+    'Status',
+    'Payment status',
+    'Subtotal',
+    'Discount',
+    'Tax',
+    'Total',
+    'Paid',
+    'Refunded',
+    'Balance',
+    'Cancel reason',
+  ];
+
+  const loadExportRows = async () => {
     try {
       const rows = await fetchAll<Order>(async (a, b) => {
         const { q } = await buildQuery('*', true);
@@ -122,49 +137,27 @@ export default function OrdersPage() {
           error: null;
         };
       });
-      downloadCsv(
-        `orders_${range.from}_${range.to}`,
-        [
-          'Order #',
-          'Created',
-          'Type',
-          'Table',
-          'Waiter',
-          'Cashier',
-          'Status',
-          'Payment status',
-          'Subtotal',
-          'Discount',
-          'Tax',
-          'Total',
-          'Paid',
-          'Refunded',
-          'Balance',
-          'Cancel reason',
-        ],
-        rows.map((o) => [
-          o.order_number,
-          formatDateTime(o.created_at, tz),
-          ORDER_TYPE_LABEL[o.order_type],
-          tableNo(o.table_id),
-          staff.nameOf(o.waiter_id),
-          staff.nameOf(o.cashier_id),
-          ORDER_STATUS_LABEL[o.status],
-          PAYMENT_STATUS_LABEL[o.payment_status],
-          o.subtotal,
-          o.discount_amount,
-          o.tax_amount,
-          o.total,
-          o.amount_paid,
-          o.amount_refunded,
-          orderBalance(o),
-          o.cancel_reason,
-        ]),
-      );
+      return rows.map((o) => [
+        o.order_number,
+        formatDateTime(o.created_at, tz),
+        ORDER_TYPE_LABEL[o.order_type],
+        tableNo(o.table_id),
+        staff.nameOf(o.waiter_id),
+        staff.nameOf(o.cashier_id),
+        ORDER_STATUS_LABEL[o.status],
+        PAYMENT_STATUS_LABEL[o.payment_status],
+        o.subtotal,
+        o.discount_amount,
+        o.tax_amount,
+        o.total,
+        o.amount_paid,
+        o.amount_refunded,
+        orderBalance(o),
+        o.cancel_reason,
+      ]);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : String(e));
-    } finally {
-      setExporting(false);
+      return [];
     }
   };
 
@@ -249,9 +242,14 @@ export default function OrdersPage() {
         title="Orders"
         description="Every order from Waiter and Cashier POS, updated live."
         actions={
-          <Button variant="secondary" icon={<Download className="h-4 w-4" />} onClick={exportCsv} loading={exporting}>
-            Export CSV
-          </Button>
+          <ExportMenu
+            filename={`orders_${range.from}_${range.to}`}
+            title="Orders Report"
+            subtitle={`${range.from} to ${range.to}`}
+            branchName={r.name}
+            headers={exportHeaders}
+            rows={loadExportRows}
+          />
         }
       />
       <Card bodyClassName="p-0">

@@ -2,14 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CheckCircle2, ClipboardList, Download, Plus, Trash2, Truck, Wallet } from 'lucide-react';
+import { CheckCircle2, ClipboardList, Plus, Trash2, Truck, Wallet } from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { fetchAll, supabase, unwrap, friendlyError } from '@sombill/api-client/supabase';
 import { nullIfEmpty, purchaseOrderSchema, type PurchaseOrderForm } from '@sombill/shared-types/schemas';
 import { fetchInventory, fetchSuppliers } from '@sombill/api-client/queries';
 import { formatDate, formatDateTime, formatMoney, PO_STATUS_LABEL } from '@sombill/shared-utils/format';
-import { downloadCsv } from '@sombill/shared-utils/csv';
+import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import type { InventoryItem, POStatus, PurchaseOrder, PurchaseOrderItem, Supplier } from '@sombill/shared-types/types';
 import { Card, PageHeader, EmptyState, StatCard } from '@sombill/shared-ui/ui/Feedback';
 import { DataTable, Pagination, type Column } from '@sombill/shared-ui/ui/DataTable';
@@ -86,27 +86,24 @@ export default function PurchaseOrdersPage() {
         icon={<ClipboardList className="h-6 w-6" />}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Button
-              variant="secondary"
-              icon={<Download className="h-4 w-4" />}
+            <ExportMenu
+              filename="purchase-orders"
+              title="Purchase Orders"
+              subtitle={`${rows.length} purchase orders`}
+              branchName={r.name}
               disabled={!rows.length}
-              onClick={() =>
-                downloadCsv(
-                  'purchase-orders',
-                  ['PO #', 'Supplier', 'Created', 'Expected', 'Status', 'Total'],
-                  rows.map((p) => [
-                    `PO-${p.po_number}`,
-                    supplierName(p.supplier_id),
-                    formatDateTime(p.created_at, r.timezone),
-                    formatDate(p.expected_date),
-                    PO_STATUS_LABEL[p.status],
-                    money(p.total),
-                  ]),
-                )
+              headers={['PO #', 'Supplier', 'Created', 'Expected', 'Status', 'Total']}
+              rows={() =>
+                rows.map((p) => [
+                  `PO-${p.po_number}`,
+                  supplierName(p.supplier_id),
+                  formatDateTime(p.created_at, r.timezone),
+                  formatDate(p.expected_date),
+                  PO_STATUS_LABEL[p.status],
+                  money(p.total),
+                ])
               }
-            >
-              Export CSV
-            </Button>
+            />
             <Button icon={<Plus className="h-4 w-4" />} onClick={() => setCreating(true)}>
               New purchase order
             </Button>

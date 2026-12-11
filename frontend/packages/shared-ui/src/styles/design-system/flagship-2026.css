@@ -2404,13 +2404,21 @@ html[data-sb-net='offline'] * {
   transition-duration: 0.01ms !important;
 }
 
-/* ---- 14. 80mm Thermal Receipt & Kitchen Ticket Print Optimization ---- */
+/* ---- 14. 80mm Thermal Receipt, Kitchen Ticket & A4 PDF Print Optimization ---- */
 @media print {
   .no-print,
   .sb-sidebar,
   .sb-topbar,
-  .sb-ambient {
+  .sb-ambient,
+  .sb-shell-footer,
+  .sb-dock,
+  .sb-hero-particles {
     display: none !important;
+  }
+
+  .sb-content {
+    margin-left: 0 !important;
+    padding: 0 !important;
   }
 
   html,
@@ -2419,5 +2427,12 @@ html[data-sb-net='offline'] * {
     color: #000000 !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+
+  .card,
+  .sb-card,
+  table {
+    box-shadow: none !important;
+    break-inside: avoid;
   }
 }

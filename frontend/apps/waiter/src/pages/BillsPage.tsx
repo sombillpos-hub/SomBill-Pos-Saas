@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { revealIfStacked } from '@sombill/shared-hooks/useMediaQuery';
 import { useSearchParams } from 'react-router-dom';
-import { BellRing, CheckCircle2, Download, Printer, Receipt, Undo2 } from 'lucide-react';
+import { BellRing, CheckCircle2, Printer, Receipt, Undo2 } from 'lucide-react';
 import { useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import { supabase, unwrap, friendlyError } from '@sombill/api-client/supabase';
 import { fetchTables } from '@sombill/api-client/queries';
 import { formatDateTime, formatMoney, PAYMENT_METHOD_LABEL } from '@sombill/shared-utils/format';
-import { downloadCsv } from '@sombill/shared-utils/csv';
+import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import { orderBalance } from '@sombill/shared-utils/reports';
 import { cn } from '@sombill/shared-utils/cn';
 import type { Order, OrderItem, Payment } from '@sombill/shared-types/types';
@@ -118,26 +118,23 @@ export default function BillsPage() {
         title="Bills"
         description="Request bills and follow the cashier’s progress. Payments are recorded only by the cashier."
         actions={
-          <Button
-            variant="secondary"
-            icon={<Download className="h-4 w-4" />}
+          <ExportMenu
+            filename="waiter-bills"
+            title="Waiter Open Bills"
+            subtitle="Active table checkouts"
+            branchName={r.name}
             disabled={!openOrders.length}
-            onClick={() =>
-              downloadCsv(
-                'waiter-bills',
-                ['Order #', 'Table', 'Total', 'Balance', 'Bill State'],
-                openOrders.map((x) => [
-                  `#${x.order_number}`,
-                  x.table_id ? `Table ${list.data?.tables.get(x.table_id) ?? ''}` : 'Takeaway',
-                  formatMoney(x.total, r.currency),
-                  formatMoney(orderBalance(x), r.currency),
-                  BILL_STATE_LABEL[billState(x)],
-                ]),
-              )
+            headers={['Order #', 'Table', 'Total', 'Balance', 'Bill State']}
+            rows={() =>
+              openOrders.map((x) => [
+                `#${x.order_number}`,
+                x.table_id ? `Table ${list.data?.tables.get(x.table_id) ?? ''}` : 'Takeaway',
+                formatMoney(x.total, r.currency),
+                formatMoney(orderBalance(x), r.currency),
+                BILL_STATE_LABEL[billState(x)],
+              ])
             }
-          >
-            Export CSV
-          </Button>
+          />
         }
       />
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">

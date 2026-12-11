@@ -8,7 +8,6 @@ import {
   CalendarRange,
   Clock,
   CreditCard,
-  Download,
   FileBarChart2,
   Layers,
   Package,
@@ -49,7 +48,8 @@ import {
   fetchProducts,
   fetchTables,
 } from '@sombill/api-client/queries';
-import { downloadCsv, type CsvValue } from '@sombill/shared-utils/csv';
+import { type CsvValue } from '@sombill/shared-utils/csv';
+import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import {
   formatDateTime,
   formatMoney,
@@ -502,16 +502,18 @@ export default function ReportsPage() {
             >
               Print
             </Button>
-            <Button
-              variant="secondary"
-              icon={<Download className="h-4 w-4" />}
+            <ExportMenu
+              filename={`${report}_report_${range.from}_${range.to}`}
+              title={activeReportMeta?.[1] ?? 'Business Report'}
+              subtitle={`${range.from} to ${range.to}`}
+              branchName={r.name}
+              headers={built?.headers ?? []}
+              rows={built?.rows ?? []}
+              kpis={built?.cards
+                .filter((c) => typeof c.value === 'string' || typeof c.value === 'number')
+                .map((c) => ({ label: c.label, value: String(c.value) }))}
               disabled={!built?.rows.length}
-              onClick={() =>
-                built && downloadCsv(`${report}_report_${range.from}_${range.to}`, built.headers, built.rows)
-              }
-            >
-              Export CSV
-            </Button>
+            />
           </>
         }
       />

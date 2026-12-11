@@ -1,8 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Download } from 'lucide-react';
 import { Card, ErrorState, PageHeader, TableSkeleton } from '@sombill/shared-ui/ui/Feedback';
-import { Button } from '@sombill/shared-ui/ui/Button';
-import { downloadCsv } from '@sombill/shared-utils/csv';
+import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import { formatMoney, formatNumber } from '@sombill/shared-utils/format';
 import { useHq } from '../features/HqContext';
 import { useSeries, useSummary } from '../hooks/hq';
@@ -75,36 +73,33 @@ export default function RevenuePage() {
     return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0]));
   }, [series.rows, branches, fx]);
 
-  const exportCsv = () =>
-    downloadCsv(
-      `group-revenue-${key}`,
-      [
-        'Branch',
-        'Currency',
-        'Orders',
-        'Gross',
-        'Net of tax',
-        'Tax',
-        'Discounts',
-        'Cancelled orders',
-        'Collected',
-        'Refunded',
-        'Guests',
-      ],
-      cur.map((r) => [
-        r.name,
-        r.currency,
-        r.orders_count,
-        r.gross,
-        r.net,
-        r.tax,
-        r.discounts,
-        r.cancelled_count,
-        r.collected,
-        r.refunded,
-        r.guests,
-      ]),
-    );
+  const exportHeaders = [
+    'Branch',
+    'Currency',
+    'Orders',
+    'Gross',
+    'Net of tax',
+    'Tax',
+    'Discounts',
+    'Cancelled orders',
+    'Collected',
+    'Refunded',
+    'Guests',
+  ];
+  const exportRows = () =>
+    cur.map((r) => [
+      r.name,
+      r.currency,
+      r.orders_count,
+      r.gross,
+      r.net,
+      r.tax,
+      r.discounts,
+      r.cancelled_count,
+      r.collected,
+      r.refunded,
+      r.guests,
+    ]);
 
   return (
     <div>
@@ -115,14 +110,19 @@ export default function RevenuePage() {
         actions={
           <>
             <RangeTabs value={key} onChange={setKey} />
-            <Button
-              variant="secondary"
-              icon={<Download className="h-4 w-4" />}
-              onClick={exportCsv}
+            <ExportMenu
+              filename={`group-revenue-${key}`}
+              title="Global Revenues Report"
+              subtitle={`Range: ${key.toUpperCase()} · ${cur.length} branches`}
+              headers={exportHeaders}
+              rows={exportRows}
+              kpis={[
+                { label: 'Gross Sales', value: formatConverted(total, fx) },
+                { label: 'Net of Tax', value: formatConverted(net, fx) },
+                { label: 'Tax Collected', value: formatConverted(tax, fx) },
+              ]}
               disabled={!cur.length}
-            >
-              Export CSV
-            </Button>
+            />
           </>
         }
       />

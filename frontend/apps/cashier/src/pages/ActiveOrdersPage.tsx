@@ -6,7 +6,6 @@ import {
   CheckCheck,
   CheckCircle2,
   CreditCard,
-  Download,
   Eye,
   Flame,
   PlusCircle,
@@ -21,7 +20,7 @@ import { useStaffDirectory } from '@sombill/shared-hooks/useStaffDirectory';
 import { supabase, friendlyError } from '@sombill/api-client/supabase';
 import { fetchTables, fetchTableStatus } from '@sombill/api-client/queries';
 import { formatDateTime, formatMoney, ORDER_STATUS_LABEL, ORDER_TYPE_LABEL, PAYMENT_STATUS_LABEL } from '@sombill/shared-utils/format';
-import { downloadCsv } from '@sombill/shared-utils/csv';
+import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import type { Order, OrderStatus, OrderType, PaymentStatus } from '@sombill/shared-types/types';
 import { Badge, Card, EmptyState, PageHeader, Skeleton, StatCard } from '@sombill/shared-ui/ui/Feedback';
 import { DataTable, type Column } from '@sombill/shared-ui/ui/DataTable';
@@ -224,29 +223,30 @@ export default function ActiveOrdersPage() {
         description="All open orders from waiters and the counter, updated live."
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Button
-              variant="secondary"
-              icon={<Download className="h-4 w-4" />}
+            <ExportMenu
+              filename="active-orders"
+              title="Active Orders"
+              subtitle="Live cashier order queue"
+              branchName={r.name}
               disabled={!rows.length}
-              onClick={() =>
-                downloadCsv(
-                  'active-orders',
-                  ['Order #', 'Table', 'Type', 'Subtotal', 'Tax', 'Total', 'Status', 'Payment'],
-                  rows.map((o) => [
-                    `#${o.order_number}`,
-                    o.table_id ? String(q.data?.tables.get(o.table_id) ?? '') : '—',
-                    ORDER_TYPE_LABEL[o.order_type],
-                    formatMoney(o.subtotal, r.currency),
-                    formatMoney(o.tax_amount, r.currency),
-                    formatMoney(o.total, r.currency),
-                    ORDER_STATUS_LABEL[o.status],
-                    PAYMENT_STATUS_LABEL[o.payment_status],
-                  ]),
-                )
+              headers={['Order #', 'Table', 'Type', 'Subtotal', 'Tax', 'Total', 'Status', 'Payment']}
+              rows={() =>
+                rows.map((o) => [
+                  `#${o.order_number}`,
+                  o.table_id ? String(q.data?.tables.get(o.table_id) ?? '') : '—',
+                  ORDER_TYPE_LABEL[o.order_type],
+                  formatMoney(o.subtotal, r.currency),
+                  formatMoney(o.tax_amount, r.currency),
+                  formatMoney(o.total, r.currency),
+                  ORDER_STATUS_LABEL[o.status],
+                  PAYMENT_STATUS_LABEL[o.payment_status],
+                ])
               }
-            >
-              Export CSV
-            </Button>
+              kpis={[
+                { label: 'Open Orders', value: String(allOpen.length) },
+                { label: 'Queue Value', value: formatMoney(queueValue, r.currency) },
+              ]}
+            />
             <Button icon={<PlusCircle className="h-4 w-4" />} onClick={() => navigate('/cashier/new-sale')}>
               New sale
             </Button>

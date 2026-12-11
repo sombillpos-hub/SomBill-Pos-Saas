@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
-import { CheckCircle2, Download, FileCheck2 } from 'lucide-react';
+import { CheckCircle2, FileCheck2 } from 'lucide-react';
 import { Badge, Card, ErrorState, PageHeader, TableSkeleton } from '@sombill/shared-ui/ui/Feedback';
 import { Button } from '@sombill/shared-ui/ui/Button';
+import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import { Modal } from '@sombill/shared-ui/ui/Modal';
 import { Input, Select, Textarea } from '@sombill/shared-ui/ui/Field';
 import { useToast } from '@sombill/shared-ui/ui/Toast';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
-import { downloadCsv } from '@sombill/shared-utils/csv';
 import { friendlyError } from '@sombill/api-client/supabase';
 import { formatDate, formatMoney, formatNumber } from '@sombill/shared-utils/format';
 import { recordTaxFiling, taxDue, taxFilings } from '../services/hq';
@@ -90,29 +90,26 @@ export default function TaxPage() {
                 </option>
               ))}
             </Select>
-            <Button
-              variant="secondary"
-              icon={<Download className="h-4 w-4" />}
+            <ExportMenu
+              filename={`tax-${period}`}
+              title="Tax Filings Report"
+              subtitle={`Period: ${p.label}`}
               disabled={!rows.length}
-              onClick={() =>
-                downloadCsv(
-                  `tax-${period}`,
-                  ['Branch', 'Currency', 'Rate', 'Taxable sales', 'Tax collected', 'Orders', 'Filed', 'Reference'],
-                  rows.map((r) => [
-                    name(r.restaurant_id),
-                    r.currency,
-                    r.tax_rate,
-                    r.taxable_sales,
-                    r.tax_collected,
-                    r.orders_count,
-                    r.filed_at ? 'yes' : 'no',
-                    r.filing_reference,
-                  ]),
-                )
+              headers={['Branch', 'Currency', 'Rate', 'Taxable sales', 'Tax collected', 'Orders', 'Filed', 'Reference']}
+              rows={() =>
+                rows.map((r) => [
+                  name(r.restaurant_id),
+                  r.currency,
+                  r.tax_rate,
+                  r.taxable_sales,
+                  r.tax_collected,
+                  r.orders_count,
+                  r.filed_at ? 'yes' : 'no',
+                  r.filing_reference,
+                ])
               }
-            >
-              Export CSV
-            </Button>
+              kpis={[{ label: 'Group Tax Total', value: formatConverted(total, fx) }]}
+            />
           </>
         }
       />

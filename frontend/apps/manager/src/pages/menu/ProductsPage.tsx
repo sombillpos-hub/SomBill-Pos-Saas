@@ -4,7 +4,6 @@ import {
   ArchiveRestore,
   ChefHat,
   CheckCircle2,
-  Download,
   Eye,
   Flame,
   History,
@@ -26,7 +25,7 @@ import { useStaffDirectory } from '@sombill/shared-hooks/useStaffDirectory';
 import { supabase, unwrap, friendlyError } from '@sombill/api-client/supabase';
 import { fetchAudit, fetchCategories, fetchInventory, fetchProducts } from '@sombill/api-client/queries';
 import { formatDateTime, formatMoney } from '@sombill/shared-utils/format';
-import { downloadCsv } from '@sombill/shared-utils/csv';
+import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import type { Product } from '@sombill/shared-types/types';
 import { Badge, Card, PageHeader, EmptyState, StatCard, Skeleton } from '@sombill/shared-ui/ui/Feedback';
 import { DataTable, Pagination, type Column, type SortState } from '@sombill/shared-ui/ui/DataTable';
@@ -309,28 +308,25 @@ export default function ProductsPage() {
         description="Products here appear instantly on Waiter and Cashier POS when available."
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Button
-              variant="secondary"
-              icon={<Download className="h-4 w-4" />}
+            <ExportMenu
+              filename="menu-products"
+              title="Menu Catalog"
+              subtitle={`${filtered.length} products`}
+              branchName={r.name}
               disabled={!filtered.length}
-              onClick={() =>
-                downloadCsv(
-                  'menu-products',
-                  ['Name', 'SKU', 'Category', 'Price', 'Cost', 'Available', 'Station'],
-                  filtered.map((p) => [
-                    p.name,
-                    p.sku ?? '',
-                    catName(p.category_id),
-                    formatMoney(p.price, r.currency),
-                    p.cost_price !== null ? formatMoney(p.cost_price, r.currency) : '',
-                    p.is_available ? 'Yes' : 'No',
-                    p.preparation_station,
-                  ]),
-                )
+              headers={['Name', 'SKU', 'Category', 'Price', 'Cost', 'Available', 'Station']}
+              rows={() =>
+                filtered.map((p) => [
+                  p.name,
+                  p.sku ?? '',
+                  catName(p.category_id),
+                  formatMoney(p.price, r.currency),
+                  p.cost_price !== null ? formatMoney(p.cost_price, r.currency) : '',
+                  p.is_available ? 'Yes' : 'No',
+                  p.preparation_station,
+                ])
               }
-            >
-              Export CSV
-            </Button>
+            />
             <Button icon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>
               New product
             </Button>
