@@ -708,15 +708,6 @@
     .sa-root .sb-clock {
       display: none;
     }
-    .sa-root .sb-search {
-      width: 40px;
-      padding: 0;
-      justify-content: center;
-    }
-    .sa-root .sb-search span,
-    .sa-root .sb-search kbd {
-      display: none;
-    }
     .sa-root .sa-btn-label {
       display: none;
     }
@@ -727,6 +718,15 @@
     }
   }
   @media (max-width: 1279px) {
+    .sa-root .sb-search {
+      width: 40px !important;
+      padding: 0 !important;
+      justify-content: center !important;
+    }
+    .sa-root .sb-search .sb-search-text,
+    .sa-root .sb-search kbd {
+      display: none !important;
+    }
     .sa-root .sb-avatar-text {
       display: none;
     }

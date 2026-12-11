@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Bell, ChevronDown, ChevronRight, LogOut, MapPin, Menu, Moon, Search, Sun } from 'lucide-react';
+import { Bell, ChevronDown, ChevronRight, Layers, Lock, LogOut, MapPin, Menu, Moon, Search, ShieldCheck, Sun } from 'lucide-react';
 import type { SbThemeMode } from '@sombill/shared-hooks/useSbTheme';
 import { useRealtimeHealth } from '@sombill/shared-hooks/useRealtime';
+import { ConnectionBadge } from './ConnectionBadge';
 import { ThemeToggle } from './ThemeToggle';
 import type { AccountMenuItem, Crumb } from './ShellTopbar';
 
@@ -95,39 +96,69 @@ export function PosTopbar({
       </button>
 
       <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
-        <ol className="sb-crumbs truncate">
-          {(crumbs && crumbs.length > 0 ? crumbs : [{ label: title }]).map((c, i) => (
-            <li key={i} className="flex min-w-0 items-center gap-1.5">
-              {i > 0 && <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-50" aria-hidden />}
-              {c.to ? (
-                <Link to={c.to} className="truncate">
-                  {c.label}
-                </Link>
-              ) : (
-                <span className="truncate" aria-current="page">
-                  {c.label}
-                </span>
-              )}
-            </li>
-          ))}
+        <ol className="sb-crumbs sb-crumbs-capsule truncate">
+          {(crumbs && crumbs.length > 0 ? crumbs : [{ label: title }]).map((c, i, arr) => {
+            const isLast = i === arr.length - 1;
+            const isRoot = i === 0;
+            return (
+              <li key={i} className="flex min-w-0 items-center gap-1.5">
+                {i > 0 && <ChevronRight className="sb-crumb-sep h-3.5 w-3.5 shrink-0" aria-hidden />}
+                {c.to ? (
+                  <Link to={c.to} className="sb-crumb-link inline-flex min-w-0 items-center gap-1.5 truncate">
+                    {isRoot && (
+                      <span className="sb-crumb-ico" aria-hidden>
+                        <Layers className="h-3 w-3" />
+                      </span>
+                    )}
+                    <span className="truncate">{c.label}</span>
+                  </Link>
+                ) : (
+                  <span
+                    className={
+                      isLast
+                        ? 'sb-crumb-active inline-flex min-w-0 items-center gap-1.5 truncate'
+                        : 'sb-crumb-link inline-flex min-w-0 items-center gap-1.5 truncate'
+                    }
+                    aria-current={isLast ? 'page' : undefined}
+                  >
+                    {isRoot && !isLast && (
+                      <span className="sb-crumb-ico" aria-hidden>
+                        <Layers className="h-3 w-3" />
+                      </span>
+                    )}
+                    {isLast && <span className="sb-crumb-dot" aria-hidden />}
+                    <span className="truncate">{c.label}</span>
+                  </span>
+                )}
+              </li>
+            );
+          })}
         </ol>
       </nav>
 
       <div className="sb-pos-right">
         {onOpenSearch && (
           <button type="button" className="sb-search" onClick={onOpenSearch} aria-label="Search pages and actions">
-            <Search className="h-4 w-4 shrink-0" aria-hidden />
-            <span>Search…</span>
+            <span className="sb-search-ico" aria-hidden>
+              <Search className="h-3.5 w-3.5 shrink-0" />
+            </span>
+            <span className="sb-search-text">Search…</span>
             <kbd className="sb-kbd" aria-hidden>
               {searchShortcut}
             </kbd>
           </button>
         )}
+        {health !== 'live' && <ConnectionBadge />}
         {children}
         <ThemeToggle mode={themeMode} onToggle={onToggleTheme} />
-        <Link to={notificationsTo} className="sb-icon-btn" aria-label={`Notifications (${unread} unread)`}>
+        <Link
+          to={notificationsTo}
+          className="sb-icon-btn sb-alerts-btn"
+          aria-label={`Notifications (${unread} unread)`}
+        >
           {unread > 0 && <span className="sb-bell-ping" aria-hidden />}
-          <Bell className="h-[18px] w-[18px]" aria-hidden />
+          <Bell className="h-[16px] w-[16px] shrink-0" aria-hidden />
+          <span className="hidden text-[12.5px] font-bold tracking-tight sm:inline">Alerts</span>
           {unread > 0 && <span className="sb-bell-badge">{unread > 9 ? '9+' : unread}</span>}
         </Link>
 
@@ -180,6 +211,12 @@ export function PosTopbar({
                       <span className="truncate">{place}</span>
                     </span>
                   )}
+                  {userRole && (
+                    <span className="sb-account-role-pill inline-flex items-center gap-1 truncate">
+                      <ShieldCheck className="h-3 w-3 shrink-0" aria-hidden />
+                      <span className="truncate">{userRole}</span>
+                    </span>
+                  )}
                   <span className="sb-account-sync" data-state={health}>
                     <i aria-hidden />{' '}
                     {health === 'live' ? 'Live sync' : health === 'connecting' ? 'Connecting…' : 'Offline'}
@@ -191,6 +228,7 @@ export function PosTopbar({
                 <div className="sb-account-group">
                   {accountItems.map((item, idx) => {
                     const Icon = item.icon;
+                    const isCmd = item.label.toLowerCase().includes('command');
                     return (
                       <button
                         key={item.label}
@@ -211,7 +249,18 @@ export function PosTopbar({
                             <span className="sb-account-item-desc block truncate text-[11px]">{item.description}</span>
                           )}
                         </span>
-                        <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-40" aria-hidden />
+                        {isCmd ? (
+                          <span className="inline-flex shrink-0 items-center gap-1" aria-hidden>
+                            <kbd className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600">
+                              Ctrl
+                            </kbd>
+                            <kbd className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600">
+                              K
+                            </kbd>
+                          </span>
+                        ) : (
+                          <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-40" aria-hidden />
+                        )}
                       </button>
                     );
                   })}
@@ -242,6 +291,28 @@ export function PosTopbar({
                   <span className="sb-account-switch" data-checked={themeMode === 'dark'} aria-hidden>
                     <span />
                   </span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="sb-account-item"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    window.dispatchEvent(
+                      new KeyboardEvent('keydown', { key: 'l', ctrlKey: true, shiftKey: true, bubbles: true }),
+                    );
+                  }}
+                >
+                  <span className="sb-account-item-ico sb-account-item-ico--lock" aria-hidden>
+                    <Lock className="h-4 w-4" />
+                  </span>
+                  <span className="min-w-0 flex-1 text-left">
+                    <span className="block text-[13px] font-semibold leading-tight">Lock screen</span>
+                    <span className="sb-account-item-desc block text-[11px]">Secure terminal immediately</span>
+                  </span>
+                  <kbd className="rounded border border-slate-200/80 bg-slate-50/90 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600 [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/10 [[data-sb-theme='obsidian']_&]:text-slate-200">
+                    Ctrl+Shift+L
+                  </kbd>
                 </button>
               </div>
 

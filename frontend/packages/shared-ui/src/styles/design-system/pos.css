@@ -624,8 +624,11 @@
     .pos-root[data-dock] {
       --sb-pos-topbar: 56px;
     }
-    .pos-root[data-dock] .sb-topbar--pos .sb-icon-btn {
+    .pos-root[data-dock] .sb-topbar--pos .sb-icon-btn:not(.sb-alerts-btn) {
       width: 44px;
+      height: 44px;
+    }
+    .pos-root[data-dock] .sb-topbar--pos .sb-alerts-btn {
       height: 44px;
     }
   }
