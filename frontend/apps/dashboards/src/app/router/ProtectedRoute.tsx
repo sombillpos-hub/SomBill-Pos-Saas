@@ -1,25 +1,11 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
 import { HQ_HOME, roleHome, useAuth } from '@sombill/shared-hooks/AuthContext';
 import type { SessionRole } from '@sombill/shared-types/types';
 import { AccessDeniedPage } from '@/features/auth/pages/AccessDeniedPage';
 import { SetupRestaurantPage } from '@/features/auth/pages/SetupRestaurantPage';
 
 export function FullPageLoader() {
-  return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-4" aria-busy="true">
-      <div className="relative flex h-14 w-14 items-center justify-center">
-        <span className="sb-loader-orbit absolute inset-0 rounded-2xl" aria-hidden />
-        <div
-          className="relative flex h-11 w-11 items-center justify-center rounded-xl shadow-lg"
-          style={{ background: 'linear-gradient(135deg, #dc2626 0%, #f97316 100%)' }}
-        >
-          <Loader2 className="h-5 w-5 animate-spin text-white" aria-label="Loading" />
-        </div>
-      </div>
-      <div className="sb-skeleton-shimmer h-1.5 w-28 rounded-full" aria-hidden />
-    </div>
-  );
+  return null;
 }
 
 /**
