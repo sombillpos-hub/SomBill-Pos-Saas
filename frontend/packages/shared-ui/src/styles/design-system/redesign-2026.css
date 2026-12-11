@@ -1040,8 +1040,14 @@
       0 10px 20px -8px rgba(234, 88, 12, 0.2) !important;
   }
 
-  /* 9D. 3D Sculpted Inputs & Selects (Light & Obsidian) */
-  [data-sb-theme='light'] .input {
+  /* 9D. 3D Sculpted Inputs, Selects & Textareas (ALL Forms & Modals — Light & Obsidian) */
+  [data-sb-theme='light'] .input,
+  [data-sb-theme='light'] form input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='hidden']),
+  [data-sb-theme='light'] form select,
+  [data-sb-theme='light'] form textarea,
+  [data-sb-theme='light'] [data-sb='modal'] input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='hidden']),
+  [data-sb-theme='light'] [data-sb='modal'] select,
+  [data-sb-theme='light'] [data-sb='modal'] textarea {
     background: linear-gradient(180deg, #ffffff 0%, #fffcfa 100%) !important;
     border: 1px solid rgba(120, 88, 64, 0.18) !important;
     border-radius: 14px !important;
@@ -1052,10 +1058,22 @@
       0 1px 0 rgba(255, 255, 255, 0.9) !important;
     transition: border-color 0.2s ease, box-shadow 0.22s ease, transform 0.2s ease, background 0.2s ease !important;
   }
-  [data-sb-theme='light'] .input:hover:not(:focus):not(:disabled) {
+  [data-sb-theme='light'] .input:hover:not(:focus):not(:disabled),
+  [data-sb-theme='light'] form input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='hidden']):hover:not(:focus):not(:disabled),
+  [data-sb-theme='light'] form select:hover:not(:focus):not(:disabled),
+  [data-sb-theme='light'] form textarea:hover:not(:focus):not(:disabled),
+  [data-sb-theme='light'] [data-sb='modal'] input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='hidden']):hover:not(:focus):not(:disabled),
+  [data-sb-theme='light'] [data-sb='modal'] select:hover:not(:focus):not(:disabled),
+  [data-sb-theme='light'] [data-sb='modal'] textarea:hover:not(:focus):not(:disabled) {
     border-color: rgba(234, 88, 12, 0.36) !important;
   }
-  [data-sb-theme='light'] .input:focus {
+  [data-sb-theme='light'] .input:focus,
+  [data-sb-theme='light'] form input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='hidden']):focus,
+  [data-sb-theme='light'] form select:focus,
+  [data-sb-theme='light'] form textarea:focus,
+  [data-sb-theme='light'] [data-sb='modal'] input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='hidden']):focus,
+  [data-sb-theme='light'] [data-sb='modal'] select:focus,
+  [data-sb-theme='light'] [data-sb='modal'] textarea:focus {
     background: #ffffff !important;
     border-color: #f97316 !important;
     box-shadow:
@@ -1063,7 +1081,13 @@
       0 8px 18px -6px rgba(234, 88, 12, 0.22) !important;
     transform: translateY(-0.5px);
   }
-  [data-sb-theme='obsidian'] .input {
+  [data-sb-theme='obsidian'] .input,
+  [data-sb-theme='obsidian'] form input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='hidden']),
+  [data-sb-theme='obsidian'] form select,
+  [data-sb-theme='obsidian'] form textarea,
+  [data-sb-theme='obsidian'] [data-sb='modal'] input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='hidden']),
+  [data-sb-theme='obsidian'] [data-sb='modal'] select,
+  [data-sb-theme='obsidian'] [data-sb='modal'] textarea {
     background: rgba(255, 255, 255, 0.055) !important;
     border: 1px solid rgba(255, 255, 255, 0.14) !important;
     border-radius: 14px !important;
@@ -1073,17 +1097,35 @@
       0 1px 0 rgba(255, 255, 255, 0.06) !important;
     transition: border-color 0.2s ease, box-shadow 0.22s ease, transform 0.2s ease, background 0.2s ease !important;
   }
-  [data-sb-theme='obsidian'] .input:hover:not(:focus):not(:disabled) {
+  [data-sb-theme='obsidian'] .input:hover:not(:focus):not(:disabled),
+  [data-sb-theme='obsidian'] form input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='hidden']):hover:not(:focus):not(:disabled),
+  [data-sb-theme='obsidian'] form select:hover:not(:focus):not(:disabled),
+  [data-sb-theme='obsidian'] form textarea:hover:not(:focus):not(:disabled),
+  [data-sb-theme='obsidian'] [data-sb='modal'] input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='hidden']):hover:not(:focus):not(:disabled),
+  [data-sb-theme='obsidian'] [data-sb='modal'] select:hover:not(:focus):not(:disabled),
+  [data-sb-theme='obsidian'] [data-sb='modal'] textarea:hover:not(:focus):not(:disabled) {
     border-color: rgba(249, 115, 22, 0.42) !important;
     background: rgba(255, 255, 255, 0.075) !important;
   }
-  [data-sb-theme='obsidian'] .input:focus {
+  [data-sb-theme='obsidian'] .input:focus,
+  [data-sb-theme='obsidian'] form input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='hidden']):focus,
+  [data-sb-theme='obsidian'] form select:focus,
+  [data-sb-theme='obsidian'] form textarea:focus,
+  [data-sb-theme='obsidian'] [data-sb='modal'] input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='hidden']):focus,
+  [data-sb-theme='obsidian'] [data-sb='modal'] select:focus,
+  [data-sb-theme='obsidian'] [data-sb='modal'] textarea:focus {
     background: rgba(255, 255, 255, 0.09) !important;
     border-color: #fb923c !important;
     box-shadow:
       0 0 0 3.5px rgba(249, 115, 22, 0.22),
       0 10px 22px -8px rgba(234, 88, 12, 0.32) !important;
     transform: translateY(-0.5px);
+  }
+  form input[type='checkbox'],
+  form input[type='radio'],
+  [data-sb='modal'] input[type='checkbox'],
+  [data-sb='modal'] input[type='radio'] {
+    accent-color: #ea580c;
   }
   .label {
     font-size: 0.71rem !important;
