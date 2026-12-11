@@ -936,6 +936,21 @@ html[data-sb-net='slow'] *::after {
   flex-shrink: 0;
 }
 
+/* Alerts Pill Button (Bell Icon + "Alerts" Label) */
+.sb-alerts-btn {
+  width: auto !important;
+  padding: 0 12px !important;
+  gap: 7px !important;
+  border-radius: 14px !important;
+}
+
+@media (max-width: 639px) {
+  .sb-alerts-btn {
+    width: 38px !important;
+    padding: 0 !important;
+  }
+}
+
 @media (min-width: 768px) {
   .sb-topbar {
     margin: 12px 20px 0 !important;

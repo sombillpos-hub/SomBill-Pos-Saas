@@ -235,12 +235,13 @@ export function TeamNotificationBell({
         <Popover.Trigger asChild>
           <button
             type="button"
-            className="sb-icon-btn"
+            className="sb-icon-btn sb-alerts-btn"
             aria-label={unread.length ? `Team notifications, ${unread.length} unread` : 'Team notifications'}
             title="Live team notifications"
           >
             {unread.length > 0 && <span className="sb-bell-ping" aria-hidden />}
-            <Bell className="h-[18px] w-[18px]" aria-hidden />
+            <Bell className="h-[16px] w-[16px] shrink-0" aria-hidden />
+            <span className="hidden text-[12.5px] font-bold tracking-tight sm:inline">Alerts</span>
             {unread.length > 0 && <span className="sb-bell-badge">{unread.length > 9 ? '9+' : unread.length}</span>}
           </button>
         </Popover.Trigger>
