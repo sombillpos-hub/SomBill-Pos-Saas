@@ -856,8 +856,8 @@ export const WebsiteHomePage: React.FC<SharedPageProps> = ({
               tier: 'SMALL VENUES',
               name: 'Café & Qawa Starter',
               desc: 'Ideal for single-counter cafes, tea lounges, juice bars, and bakeries.',
-              monthlyUsd: 39,
-              annualUsd: 29,
+              monthlyUsd: 15,
+              annualUsd: 15,
               popular: false,
               icon: 'local_cafe',
               features: [
@@ -873,8 +873,8 @@ export const WebsiteHomePage: React.FC<SharedPageProps> = ({
               tier: 'FULL SERVICE',
               name: 'Restaurant Pro',
               desc: 'Complete suite for sit-down restaurants, grill houses, and high-volume kitchens.',
-              monthlyUsd: 99,
-              annualUsd: 79,
+              monthlyUsd: 25,
+              annualUsd: 25,
               popular: true,
               icon: 'restaurant',
               features: [
@@ -891,8 +891,8 @@ export const WebsiteHomePage: React.FC<SharedPageProps> = ({
               tier: 'MULTI-UNIT & HOTELS',
               name: 'Chain & Hotel OS',
               desc: 'Engineered for hospitality groups, hotel room billing, and multi-city branches.',
-              monthlyUsd: 199,
-              annualUsd: 169,
+              monthlyUsd: 45,
+              annualUsd: 45,
               popular: false,
               icon: 'domain',
               features: [

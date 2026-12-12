@@ -285,23 +285,31 @@
 
 .pf-socials {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 9px;
-  padding-top: 2px;
+  gap: 8px;
+  padding-top: 4px;
 }
 
 .pf-social-btn {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: #cbd5e1;
+  height: 36px;
+  padding: 0 12px 0 8px;
+  gap: 7px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.03) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 4px 12px -4px rgba(0, 0, 0, 0.45);
+  color: #e2e8f0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   text-decoration: none;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   transition:
     border-color 0.25s ease,
     color 0.25s ease,
@@ -309,11 +317,32 @@
     background 0.25s ease;
 }
 
+.pf-social-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--sc, #f97316);
+  transition:
+    background 0.25s ease,
+    color 0.25s ease;
+}
+
 .pf-social-btn:hover {
   color: #ffffff;
   border-color: var(--sc, #f97316);
-  background: rgba(249, 115, 22, 0.12);
-  box-shadow: 0 6px 20px var(--sc-glow, rgba(249, 115, 22, 0.35));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.05) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 8px 22px -4px var(--sc-glow, rgba(249, 115, 22, 0.4));
+}
+
+.pf-social-btn:hover .pf-social-ico {
+  background: var(--sc, #f97316);
+  color: #ffffff;
 }
 
 /* Columns 2, 3, 4: Navigation & Company Modal Columns */

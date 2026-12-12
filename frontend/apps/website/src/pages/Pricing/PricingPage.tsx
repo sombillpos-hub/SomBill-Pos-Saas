@@ -180,8 +180,8 @@ export const WebsitePricingPage: React.FC<Part2Props> = ({ exchangeRate, onNavig
               tag: 'Single Outlet',
               name: 'Starter',
               desc: 'Ideal for single cafes, tea spots, & quick-service takeouts needing fast orders and mobile money.',
-              monthlyUsd: 49,
-              annualUsd: 39,
+              monthlyUsd: 15,
+              annualUsd: 15,
               popular: false,
               icon: 'local_cafe',
               included: [
@@ -198,8 +198,8 @@ export const WebsitePricingPage: React.FC<Part2Props> = ({ exchangeRate, onNavig
               tag: 'Full Dining & Bars',
               name: 'Professional',
               desc: 'Engineered for busy casual dining, steakhouses, & high-volume floor operations with table turnover speed.',
-              monthlyUsd: 109,
-              annualUsd: 89,
+              monthlyUsd: 25,
+              annualUsd: 25,
               popular: true,
               icon: 'restaurant',
               included: [
@@ -217,8 +217,8 @@ export const WebsitePricingPage: React.FC<Part2Props> = ({ exchangeRate, onNavig
               tag: 'Multi-Property',
               name: 'Enterprise & Chains',
               desc: 'Multi-branch franchises, hotel resorts, and regional hospitality groups requiring central control and ERP sync.',
-              monthlyUsd: 249,
-              annualUsd: 199,
+              monthlyUsd: 45,
+              annualUsd: 45,
               popular: false,
               icon: 'domain',
               included: [

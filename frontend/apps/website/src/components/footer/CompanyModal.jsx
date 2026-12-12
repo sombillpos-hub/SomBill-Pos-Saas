@@ -422,12 +422,12 @@ export const CompanyModal = ({ activeModal, onClose, onNavigateContact, onOpenDe
                       {
                         icon: <PhoneCall size={16} className="text-[#fbbf24]" />,
                         title: 'WhatsApp / Phone',
-                        sub: '+252 63 440 8910',
-                        action: 'Request Callback →',
+                        sub: '+252 63 8486667',
+                        action: 'Chat on WhatsApp →',
                         onClick: () => {
-                          if (onToast) onToast('Priority WhatsApp callback requested (+252 63 440 8910)');
+                          window.open('https://wa.me/252638486667', '_blank', 'noopener,noreferrer');
+                          if (onToast) onToast('Opening WhatsApp (+252 63 8486667)');
                           onClose();
-                          if (onOpenDemoModal) onOpenDemoModal();
                         },
                       },
                     ].map((ch, idx) => (

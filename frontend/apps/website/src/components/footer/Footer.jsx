@@ -17,7 +17,7 @@ import {
   Utensils,
   Zap,
 } from 'lucide-react';
-import { FaFacebook, FaLinkedin, FaTwitter, FaWhatsapp, FaYoutube } from 'react-icons/fa';
+import { FaFacebook, FaTiktok, FaWhatsapp } from 'react-icons/fa';
 import { CompanyModal } from './CompanyModal';
 import './Footer.css';
 
@@ -188,62 +188,48 @@ export const Footer = ({ onNavigate, onOpenDemoModal, onToast }) => {
                 </span>
               </div>
 
-              {/* 5 Spring-Animated Social Buttons */}
+              {/* 3 Direct-Link 3D Social Pills (WhatsApp, Facebook, TikTok) */}
               <div className="pf-socials">
                 {[
                   {
-                    icon: <FaFacebook size={15} />,
-                    label: 'Facebook',
-                    href: '#facebook',
-                    sc: '#3b82f6',
-                    glow: 'rgba(59, 130, 246, 0.35)',
-                  },
-                  {
                     icon: <FaWhatsapp size={15} />,
                     label: 'WhatsApp',
-                    href: '#whatsapp',
+                    href: 'https://wa.me/252638486667',
                     sc: '#10b981',
-                    glow: 'rgba(16, 185, 129, 0.35)',
+                    glow: 'rgba(16, 185, 129, 0.38)',
                   },
                   {
-                    icon: <FaLinkedin size={15} />,
-                    label: 'LinkedIn',
-                    href: '#linkedin',
+                    icon: <FaFacebook size={15} />,
+                    label: 'Facebook',
+                    href: 'https://www.facebook.com/share/1A72skW1Pd/?mibextid=wwXIfr',
+                    sc: '#3b82f6',
+                    glow: 'rgba(59, 130, 246, 0.38)',
+                  },
+                  {
+                    icon: <FaTiktok size={14} />,
+                    label: 'TikTok',
+                    href: 'https://www.tiktok.com/@sombill01?_r=1&_t=ZS-9C9sK2wlVaO',
                     sc: '#f97316',
-                    glow: 'rgba(249, 115, 22, 0.35)',
+                    glow: 'rgba(249, 115, 22, 0.42)',
                   },
-                  {
-                    icon: <FaTwitter size={15} />,
-                    label: 'Twitter',
-                    href: '#twitter',
-                    sc: '#fbbf24',
-                    glow: 'rgba(251, 191, 36, 0.35)',
-                  },
-                  {
-                    icon: <FaYoutube size={15} />,
-                    label: 'YouTube',
-                    href: '#youtube',
-                    sc: '#dc2626',
-                    glow: 'rgba(220, 38, 38, 0.38)',
-                  },
-                ].map((soc, idx) => (
+                ].map((soc) => (
                   <motion.a
-                    key={idx}
+                    key={soc.label}
                     href={soc.href}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      if (onToast) onToast(`Connected to SomBill Official ${soc.label}`);
-                    }}
-                    whileHover={{ y: -4, scale: 1.12 }}
-                    whileTap={{ scale: 0.9 }}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    whileHover={{ y: -3, scale: 1.04 }}
+                    whileTap={{ scale: 0.94 }}
                     aria-label={soc.label}
+                    title={`Open SomBill on ${soc.label}`}
                     className="pf-social-btn"
                     style={{
                       '--sc': soc.sc,
                       '--sc-glow': soc.glow,
                     }}
                   >
-                    {soc.icon}
+                    <span className="pf-social-ico">{soc.icon}</span>
+                    <span className="pf-social-lbl">{soc.label}</span>
                   </motion.a>
                 ))}
               </div>

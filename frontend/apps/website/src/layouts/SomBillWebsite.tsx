@@ -1157,7 +1157,7 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
                       Start 14-Day Free Trial Account Now →
                     </a>
                     <a
-                      href={`https://wa.me/252634408910?text=${encodeURIComponent(
+                      href={`https://wa.me/252638486667?text=${encodeURIComponent(
                         `Salam SomBill Team, I requested a Demo & Trial:\nName: ${demoName}\nBusiness: ${demoBusiness}\nCity: ${demoCity}\nPhone: ${demoPhone}`,
                       )}`}
                       target="_blank"

@@ -29,7 +29,7 @@ export const SITE_CONFIG = {
   logoPath: '/images/sombill-logo.jpeg',
   defaultTheme: 'light' as const,
   defaultLang: 'en' as const,
-  supportPhone: '+252 63 440 8910',
+  supportPhone: '+252 63 8486667',
   supportEmail: 'support@sombill.com',
   salesEmail: 'sales@sombill.com',
   headquarters: '26 June District, Presidential Road, Hargeisa, Somaliland',
