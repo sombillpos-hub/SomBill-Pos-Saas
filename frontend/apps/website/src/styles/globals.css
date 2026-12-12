@@ -2150,20 +2150,23 @@
 .nb-live-os-btn {
   position: relative;
   overflow: hidden;
-  height: 36px;
+  height: 38px;
   padding: 0 13px;
   font-family: 'Outfit', sans-serif;
-  font-size: 0.84rem;
-  font-weight: 600;
-  border-radius: 10px;
+  font-size: 0.83rem;
+  font-weight: 700;
+  border-radius: 12px;
   display: none;
   align-items: center;
   gap: 7px;
   white-space: nowrap;
   flex-shrink: 0;
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.045);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.03) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 4px 12px -4px rgba(0, 0, 0, 0.4);
   transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
   cursor: pointer;
 }
@@ -2176,31 +2179,38 @@
 
 .light-theme .nb-live-os-btn {
   color: #0f172a;
-  background: #ffffff;
-  border-color: rgba(15, 23, 42, 0.16);
+  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  border-color: rgba(15, 23, 42, 0.15);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 4px 12px -4px rgba(15, 23, 42, 0.1);
 }
 
 .nb-live-os-btn:hover {
-  border-color: #f97316;
-  background: rgba(249, 115, 22, 0.09);
-  transform: translateY(-1px);
+  border-color: rgba(16, 185, 129, 0.55);
+  background: rgba(16, 185, 129, 0.12);
+  transform: translateY(-1.5px);
+  box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.3);
 }
 
-/* Log In Button (Uniform 36px height) */
+/* Log In Button (High-Contrast 3D Pill, Uniform 38px height) */
 .nb-login-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-family: 'Outfit', sans-serif;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #e2e8f0;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #ffffff;
   text-decoration: none;
   padding: 0 14px;
-  height: 36px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  height: 38px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.045) 100%);
+  border: 1px solid rgba(249, 115, 22, 0.38);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 6px 16px -6px rgba(234, 88, 12, 0.28);
   transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
   white-space: nowrap;
   flex-shrink: 0;
@@ -2208,35 +2218,40 @@
 }
 
 .light-theme .nb-login-btn {
-  color: #1e293b;
-  background: rgba(15, 23, 42, 0.04);
-  border-color: rgba(15, 23, 42, 0.14);
+  color: #0f172a;
+  background: linear-gradient(180deg, #ffffff 0%, #fff7f2 100%);
+  border: 1px solid rgba(234, 88, 12, 0.3);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 4px 12px -4px rgba(234, 88, 12, 0.16);
 }
 
 .nb-login-btn:hover {
   color: #ffffff;
-  background: rgba(249, 115, 22, 0.1);
-  border-color: rgba(249, 115, 22, 0.45);
-  box-shadow: 0 0 20px rgba(249, 115, 22, 0.2);
-  transform: translateY(-1px);
+  background: rgba(249, 115, 22, 0.16);
+  border-color: rgba(249, 115, 22, 0.65);
+  box-shadow: 0 8px 22px -6px rgba(249, 115, 22, 0.35);
+  transform: translateY(-1.5px);
 }
 
 .light-theme .nb-login-btn:hover {
-  color: #ea580c;
-  background: rgba(249, 115, 22, 0.1);
+  color: #c2410c;
+  background: linear-gradient(180deg, #ffffff 0%, #ffedd5 100%);
+  border-color: rgba(234, 88, 12, 0.55);
+  box-shadow: 0 8px 20px -6px rgba(234, 88, 12, 0.25);
 }
 
-/* Request Demo Button (Uniform 36px height) */
+/* Request Demo Button (Uniform 38px height) */
 .nb-signup-btn,
 .nb-demo-cta-btn {
   position: relative;
   overflow: hidden;
-  height: 36px;
+  height: 38px;
   padding: 0 16px;
-  font-size: 0.86rem;
-  font-weight: 700;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #dc2626 0%, #f97316 55%, #fbbf24 100%);
+  font-size: 0.85rem;
+  font-weight: 800;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #dc2626 0%, #ea580c 55%, #f97316 100%);
   background-size: 200% 200%;
   color: #ffffff;
   display: inline-flex;
@@ -2245,7 +2260,9 @@
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
-  box-shadow: 0 6px 20px rgba(220, 38, 38, 0.38);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.38),
+    0 8px 22px -4px rgba(220, 38, 38, 0.45);
   transition:
     transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 0.25s ease;

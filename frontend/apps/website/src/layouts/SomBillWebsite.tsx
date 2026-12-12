@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, CheckCircle2, ChevronDown, ChevronRight, Globe, Menu, Moon, Sparkles, Sun, X } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ChevronDown, ChevronRight, Globe, LogIn, Menu, Moon, Sparkles, Sun, X } from 'lucide-react';
 import { Language } from '../utils/currency';
 import {
   CompanySlug,
@@ -379,11 +379,15 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
                   className="relative z-10 w-9 h-9 rounded-[10px] object-cover block"
                 />
               </div>
-              <div className="flex flex-col">
-                <span className="text-xl font-extrabold tracking-tight text-white [.light-theme_&]:text-slate-900 leading-none">
-                  Som<span className="text-[#f97316]">Bill</span>
+              <div className="flex flex-col text-left">
+                <span className="text-[21px] font-black tracking-tight text-white [.light-theme_&]:text-slate-900 leading-none">
+                  Som
+                  <span className="bg-gradient-to-r from-[#dc2626] via-[#ea580c] to-[#f59e0b] bg-clip-text text-transparent">
+                    Bill
+                  </span>
                 </span>
-                <span className="text-[10.5px] font-mono uppercase tracking-widest text-slate-400 [.light-theme_&]:text-slate-500 mt-0.5">
+                <span className="inline-flex items-center gap-1.5 text-[9.5px] font-extrabold uppercase tracking-[0.16em] text-orange-400 [.light-theme_&]:text-orange-700 mt-1">
+                  <span className="h-1.5 w-1.5 rounded-full bg-orange-500 shadow-[0_0_6px_rgba(249,115,22,0.8)]" aria-hidden="true" />
                   Hospitality OS
                 </span>
               </div>
@@ -569,11 +573,12 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
                 <span>{lang === 'so' ? 'Live OS' : 'Launch Live OS'}</span>
               </a>
 
-              {/* Group B.2: Log In Button (.nb-login-btn, Uniform 36px height) */}
+              {/* Group B.2: Log In Button (.nb-login-btn, Uniform 38px height) */}
               <a
                 href={SITE_CONFIG.signInUrl}
                 className="nb-login-btn hidden sm:inline-flex"
               >
+                <LogIn className="w-3.5 h-3.5 shrink-0 text-[#ea580c] [.light-theme_&]:text-[#dc2626]" aria-hidden="true" />
                 <span>{lang === 'so' ? 'Gal (Log In)' : 'Log In'}</span>
               </a>
 
