@@ -168,8 +168,9 @@ export const Footer = ({ onNavigate, onOpenDemoModal, onToast }) => {
               </div>
 
               <p className="pf-brand-desc">
-                SomBill is the leading all-in-one POS, Hotel PMS, Restaurant Billing, Smart NFC/QR Ordering, and
-                Inventory platform engineered for modern hospitality venues.
+                SomBill is East Africa&apos;s #1 AI-powered Hospitality OS — uniting Voice &amp; Text AI Assistants,
+                Multi-Role Dashboards (Manager, Cashier, Waiter, Kitchen &amp; HQ), Smart POS, NFC/QR Ordering,
+                Inventory, Offline LAN Sync, and live ZAAD, EVC Plus &amp; e-Dahab transactions.
               </p>
 
               {/* 3 Frosted Trust Badges */}
