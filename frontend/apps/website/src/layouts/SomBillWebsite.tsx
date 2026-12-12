@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, CheckCircle2, ChevronDown, ChevronRight, Globe, LogIn, Menu, Moon, Sparkles, Sun, X } from 'lucide-react';
+import { ArrowRight, Building2, CheckCircle2, ChevronDown, ChevronRight, Globe, LogIn, Mail, Menu, Moon, Phone, ShieldCheck, Sparkles, Sun, User, X } from 'lucide-react';
 import { Language } from '../utils/currency';
 import {
   CompanySlug,
@@ -74,9 +74,14 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
 
   // Demo Modal Form State
   const [demoName, setDemoName] = useState('');
+  const [demoEmail, setDemoEmail] = useState('');
   const [demoBusiness, setDemoBusiness] = useState('');
+  const [demoBusinessType, setDemoBusinessType] = useState('Restaurant & Dining');
+  const [demoPlan, setDemoPlan] = useState('Professional ($25/mo)');
+  const [demoBranches, setDemoBranches] = useState('1 Branch · 1–2 Terminals');
   const [demoPhone, setDemoPhone] = useState('+252 63 ');
   const [demoCity, setDemoCity] = useState('Hargeisa');
+  const [demoNotes, setDemoNotes] = useState('');
   const [demoSubmitted, setDemoSubmitted] = useState(false);
 
   useEffect(() => {
@@ -173,9 +178,14 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
     if (!demoName.trim() || !demoBusiness.trim()) return;
     const payload = {
       name: demoName.trim(),
+      email: demoEmail.trim() || null,
       business_name: demoBusiness.trim(),
+      business_type: demoBusinessType,
+      plan: demoPlan,
+      branches: demoBranches,
       city: demoCity,
       phone: demoPhone.trim(),
+      notes: demoNotes.trim() || null,
       source: 'website_demo_modal',
       created_at: new Date().toISOString(),
     };
@@ -1113,128 +1123,240 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4"
+            onMouseDown={(e) => {
+              if (e.target === e.currentTarget) setDemoModalOpen(false);
+            }}
+            className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.94, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.94, y: 20 }}
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className="premium-waali-card w-full max-w-md rounded-3xl p-6 sm:p-8 shadow-2xl space-y-5 text-white [.light-theme_&]:text-slate-900"
+              className="premium-waali-card relative w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl text-white [.light-theme_&]:text-slate-900 my-auto"
             >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl overflow-hidden border border-white/15 shadow-md shrink-0">
+              {/* Top 3px Signature Gradient Accent Beam */}
+              <div
+                className="h-1 w-full bg-gradient-to-r from-[#dc2626] via-[#f97316] to-[#fbbf24]"
+                aria-hidden="true"
+              />
+
+              {/* Frosted Header */}
+              <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-4 border-b border-white/10 [.light-theme_&]:border-orange-200/60 bg-gradient-to-b from-orange-500/10 to-transparent [.light-theme_&]:from-orange-50/80">
+                <div className="flex items-center gap-3.5">
+                  <div className="w-11 h-11 rounded-2xl overflow-hidden border border-orange-400/35 shadow-lg shadow-orange-500/20 shrink-0">
                     <img src="/images/sombill-logo.jpeg" alt="SomBill" className="w-full h-full object-cover" />
                   </div>
                   <div>
-                    <div className="text-[11px] font-mono font-bold uppercase text-[#f97316]">
-                      14-Day Pilot & Live Walkthrough
+                    <div className="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-[#fb923c] [.light-theme_&]:text-[#ea580c]">
+                      <Sparkles className="w-3 h-3" aria-hidden="true" />
+                      14-Day Pilot &amp; Live Walkthrough
                     </div>
-                    <h3 className="text-xl font-extrabold">Book Your SomBill Demo</h3>
+                    <h3 className="text-xl font-black tracking-tight mt-0.5">Book Your SomBill Demo</h3>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setDemoModalOpen(false)}
-                  className="p-1.5 rounded-lg text-slate-400 hover:text-white"
+                  aria-label="Close modal"
+                  className="p-2 rounded-xl border border-white/10 [.light-theme_&]:border-slate-200 bg-white/5 [.light-theme_&]:bg-white text-slate-400 hover:text-white [.light-theme_&]:hover:text-slate-900 hover:border-orange-400/50 transition-all cursor-pointer"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-4 h-4" />
                 </button>
               </div>
 
-              {demoSubmitted ? (
-                <div className="py-6 text-center space-y-4">
-                  <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 mx-auto flex items-center justify-center">
-                    <CheckCircle2 className="w-6 h-6" />
-                  </div>
-                  <div className="font-extrabold text-base">Demo & Trial Request Confirmed!</div>
-                  <p className="text-xs text-slate-400">
-                    Our Hargeisa & regional hospitality team will reach out to{' '}
-                    <strong className="text-white [.light-theme_&]:text-slate-900">{demoName}</strong> ({demoPhone})
-                    shortly. You can also create your restaurant workspace immediately or message us on WhatsApp:
-                  </p>
-                  <div className="space-y-2.5">
-                    <a
-                      href={SITE_CONFIG.signUpUrl}
-                      className="btn-sombill-grad block w-full py-3 rounded-xl text-white font-bold text-xs cursor-pointer"
-                    >
-                      Start 14-Day Free Trial Account Now →
-                    </a>
-                    <a
-                      href={`https://wa.me/252638486667?text=${encodeURIComponent(
-                        `Salam SomBill Team, I requested a Demo & Trial:\nName: ${demoName}\nBusiness: ${demoBusiness}\nCity: ${demoCity}\nPhone: ${demoPhone}`,
-                      )}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="block w-full py-2.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 text-emerald-400 [.light-theme_&]:text-emerald-700 font-bold text-xs hover:bg-emerald-500/20 transition-colors"
-                    >
-                      Send Instant WhatsApp Confirmation
-                    </a>
-                  </div>
-                </div>
-              ) : (
-                <form onSubmit={handleDemoSubmit} className="space-y-4">
-                  <div>
-                    <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1">Your Full Name</label>
-                    <input
-                      type="text"
-                      required
-                      value={demoName}
-                      onChange={(e) => setDemoName(e.target.value)}
-                      placeholder="e.g. Mohamed Sheikh"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 [.light-theme_&]:bg-slate-100 border border-white/10 [.light-theme_&]:border-slate-300 text-xs"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1">
-                      Restaurant / Hotel Name
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={demoBusiness}
-                      onChange={(e) => setDemoBusiness(e.target.value)}
-                      placeholder="e.g. Gulf Star Hotel & Dining"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 [.light-theme_&]:bg-slate-100 border border-white/10 [.light-theme_&]:border-slate-300 text-xs"
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1">City</label>
-                      <select
-                        value={demoCity}
-                        onChange={(e) => setDemoCity(e.target.value)}
-                        className="w-full px-3 py-2.5 rounded-xl bg-[#120609] [.light-theme_&]:bg-slate-100 border border-white/10 [.light-theme_&]:border-slate-300 text-xs"
-                      >
-                        <option>Hargeisa</option>
-                        <option>Berbera</option>
-                        <option>Burao</option>
-                        <option>Borama</option>
-                        <option>Mogadishu</option>
-                      </select>
+              <div className="p-6 max-h-[78vh] overflow-y-auto">
+                {demoSubmitted ? (
+                  <div className="py-5 text-center space-y-4">
+                    <div className="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 mx-auto flex items-center justify-center shadow-lg shadow-emerald-500/15">
+                      <CheckCircle2 className="w-7 h-7" />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-bold uppercase text-slate-400 mb-1">
-                        WhatsApp / Phone
+                      <div className="font-black text-lg">Demo &amp; Trial Request Confirmed!</div>
+                      <p className="text-xs text-slate-400 [.light-theme_&]:text-slate-600 mt-1.5 leading-relaxed">
+                        Our Hargeisa &amp; regional hospitality team will reach out to{' '}
+                        <strong className="text-white [.light-theme_&]:text-slate-900">{demoName}</strong> ({demoPhone})
+                        for <strong className="text-orange-400 [.light-theme_&]:text-orange-600">{demoPlan}</strong>.
+                      </p>
+                    </div>
+                    <div className="space-y-2.5 pt-2">
+                      <a
+                        href={SITE_CONFIG.signUpUrl}
+                        className="btn-sombill-grad block w-full py-3 rounded-xl text-white font-extrabold text-xs cursor-pointer"
+                      >
+                        Start 14-Day Free Trial Account Now →
+                      </a>
+                      <a
+                        href={`https://wa.me/252638486667?text=${encodeURIComponent(
+                          `Salam SomBill Team, I requested a Demo & Trial:\nName: ${demoName}\nEmail: ${demoEmail || 'N/A'}\nBusiness: ${demoBusiness} (${demoBusinessType})\nPlan: ${demoPlan}\nScale: ${demoBranches}\nCity: ${demoCity}\nPhone: ${demoPhone}${demoNotes ? `\nNotes: ${demoNotes}` : ''}`,
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="block w-full py-2.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 text-emerald-400 [.light-theme_&]:text-emerald-700 font-bold text-xs hover:bg-emerald-500/20 transition-colors"
+                      >
+                        Send Instant WhatsApp Confirmation
+                      </a>
+                    </div>
+                  </div>
+                ) : (
+                  <form onSubmit={handleDemoSubmit} className="space-y-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      <div>
+                        <label className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400 [.light-theme_&]:text-slate-600 mb-1.5">
+                          <User className="w-3 h-3 text-[#f97316]" aria-hidden="true" />
+                          Your Full Name <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={demoName}
+                          onChange={(e) => setDemoName(e.target.value)}
+                          placeholder="e.g. Mohamed Sheikh"
+                          className="w-full px-3.5 py-2.5 text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400 [.light-theme_&]:text-slate-600 mb-1.5">
+                          <Mail className="w-3 h-3 text-[#f97316]" aria-hidden="true" />
+                          Email Address
+                        </label>
+                        <input
+                          type="email"
+                          value={demoEmail}
+                          onChange={(e) => setDemoEmail(e.target.value)}
+                          placeholder="you@restaurant.com"
+                          className="w-full px-3.5 py-2.5 text-xs"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      <div>
+                        <label className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400 [.light-theme_&]:text-slate-600 mb-1.5">
+                          <Building2 className="w-3 h-3 text-[#f97316]" aria-hidden="true" />
+                          Restaurant / Hotel <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={demoBusiness}
+                          onChange={(e) => setDemoBusiness(e.target.value)}
+                          placeholder="e.g. Gulf Star Hotel & Dining"
+                          className="w-full px-3.5 py-2.5 text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-400 [.light-theme_&]:text-slate-600 mb-1.5">
+                          Business Type
+                        </label>
+                        <select
+                          value={demoBusinessType}
+                          onChange={(e) => setDemoBusinessType(e.target.value)}
+                          className="w-full px-3 py-2.5 text-xs"
+                        >
+                          <option>Restaurant &amp; Dining</option>
+                          <option>Café / Coffee Shop</option>
+                          <option>Hotel &amp; Resort</option>
+                          <option>Bakery / Fast Food</option>
+                          <option>Multi-Branch Chain</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      <div>
+                        <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-400 [.light-theme_&]:text-slate-600 mb-1.5">
+                          City
+                        </label>
+                        <select
+                          value={demoCity}
+                          onChange={(e) => setDemoCity(e.target.value)}
+                          className="w-full px-3 py-2.5 text-xs"
+                        >
+                          <option>Hargeisa</option>
+                          <option>Berbera</option>
+                          <option>Burao</option>
+                          <option>Borama</option>
+                          <option>Mogadishu</option>
+                          <option>Garowe</option>
+                          <option>Bosaso</option>
+                          <option>Other</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400 [.light-theme_&]:text-slate-600 mb-1.5">
+                          <Phone className="w-3 h-3 text-[#f97316]" aria-hidden="true" />
+                          WhatsApp / Phone <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          type="tel"
+                          required
+                          value={demoPhone}
+                          onChange={(e) => setDemoPhone(e.target.value)}
+                          className="w-full px-3.5 py-2.5 text-xs font-mono"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                      <div>
+                        <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-400 [.light-theme_&]:text-slate-600 mb-1.5">
+                          Preferred Plan
+                        </label>
+                        <select
+                          value={demoPlan}
+                          onChange={(e) => setDemoPlan(e.target.value)}
+                          className="w-full px-3 py-2.5 text-xs"
+                        >
+                          <option>Starter ($15/mo)</option>
+                          <option>Professional ($25/mo)</option>
+                          <option>Enterprise ($45/mo)</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-400 [.light-theme_&]:text-slate-600 mb-1.5">
+                          Branches &amp; Terminals
+                        </label>
+                        <select
+                          value={demoBranches}
+                          onChange={(e) => setDemoBranches(e.target.value)}
+                          className="w-full px-3 py-2.5 text-xs"
+                        >
+                          <option>1 Branch · 1–2 Terminals</option>
+                          <option>1 Branch · 3–5 Terminals</option>
+                          <option>2–5 Branches</option>
+                          <option>6+ Branches / Hotel</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-extrabold uppercase tracking-wider text-slate-400 [.light-theme_&]:text-slate-600 mb-1.5">
+                        Notes / Features You Need
                       </label>
-                      <input
-                        type="tel"
-                        required
-                        value={demoPhone}
-                        onChange={(e) => setDemoPhone(e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 [.light-theme_&]:bg-slate-100 border border-white/10 [.light-theme_&]:border-slate-300 text-xs font-mono"
+                      <textarea
+                        rows={2}
+                        value={demoNotes}
+                        onChange={(e) => setDemoNotes(e.target.value)}
+                        placeholder="e.g. POS + Kitchen Display, ZAAD/e-Dahab settlement, QR menu..."
+                        className="w-full px-3.5 py-2 text-xs resize-none"
                       />
                     </div>
-                  </div>
-                  <button
-                    type="submit"
-                    className="btn-sombill-grad w-full py-3 rounded-xl text-white font-bold text-xs cursor-pointer"
-                  >
-                    Confirm Demo & Start 14-Day Free Trial
-                  </button>
-                </form>
-              )}
+
+                    <button
+                      type="submit"
+                      className="btn-sombill-grad w-full py-3.5 rounded-xl text-white font-extrabold text-xs tracking-wide cursor-pointer shadow-lg shadow-orange-600/25"
+                    >
+                      Confirm Demo &amp; Start 14-Day Free Trial →
+                    </button>
+
+                    <div className="flex items-center justify-center gap-2 text-[11px] text-slate-400 [.light-theme_&]:text-slate-500 pt-0.5">
+                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" aria-hidden="true" />
+                      <span>14-day free trial · No credit card required · Local setup included</span>
+                    </div>
+                  </form>
+                )}
+              </div>
             </motion.div>
           </motion.div>
         )}
