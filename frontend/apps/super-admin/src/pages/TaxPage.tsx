@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { CheckCircle2, FileCheck2 } from 'lucide-react';
 import { Badge, Card, ErrorState, PageHeader, TableSkeleton } from '@sombill/shared-ui/ui/Feedback';
 import { Button } from '@sombill/shared-ui/ui/Button';
@@ -7,6 +7,7 @@ import { Modal } from '@sombill/shared-ui/ui/Modal';
 import { Input, Select, Textarea } from '@sombill/shared-ui/ui/Field';
 import { useToast } from '@sombill/shared-ui/ui/Toast';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
+import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import { friendlyError } from '@sombill/api-client/supabase';
 import { formatDate, formatMoney, formatNumber } from '@sombill/shared-utils/format';
 import { recordTaxFiling, taxDue, taxFilings } from '../services/hq';
@@ -38,6 +39,11 @@ export default function TaxPage() {
   const p = opts.find((o) => o.value === period) ?? opts[0]!;
   const due = useQuery(() => taxDue(org.id, p.from, p.to), [org.id, period]);
   const filings = useQuery(() => taxFilings(org.id), [org.id]);
+  const reloadTax = useCallback(() => {
+    void due.reload();
+    void filings.reload();
+  }, [due, filings]);
+  useRealtime(['orders'], org.id, reloadTax, { filter: null, debounceMs: 600 });
   const [target, setTarget] = useState<TaxDueRow | null>(null);
   const [ref, setRef] = useState('');
   const [notes, setNotes] = useState('');

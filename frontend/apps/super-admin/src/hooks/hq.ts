@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { useAuth } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
+import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import {
   auditFeed,
   auditReviews,
@@ -30,6 +31,8 @@ export function useSummary(key: RangeKey, withPrev = false) {
     ]);
     return { cur, prev };
   }, [org.id, key, withPrev]);
+  const reload = useCallback(() => void q.reload(), [q]);
+  useRealtime(['orders', 'payments', 'refunds'], org.id, reload, { filter: null, debounceMs: 500 });
   const inScope = <T extends { restaurant_id: string }>(rows: T[]) =>
     rows.filter((r) => scopeIds.includes(r.restaurant_id));
   return { ...q, range, cur: inScope(q.data?.cur ?? []), prev: inScope(q.data?.prev ?? []) };
@@ -39,6 +42,8 @@ export function useSeries(key: RangeKey) {
   const { org, scopeIds } = useHq();
   const range = useRange(key);
   const q = useQuery(() => revenueSeries(org.id, range.from, range.to, range.bucket), [org.id, key]);
+  const reload = useCallback(() => void q.reload(), [q]);
+  useRealtime(['orders', 'payments', 'refunds'], org.id, reload, { filter: null, debounceMs: 500 });
   return { ...q, range, rows: (q.data ?? []).filter((r) => scopeIds.includes(r.restaurant_id)) };
 }
 
@@ -46,6 +51,8 @@ export function usePayMix(key: RangeKey) {
   const { org, scopeIds } = useHq();
   const range = useRange(key);
   const q = useQuery(() => paymentMix(org.id, range.from, range.to), [org.id, key]);
+  const reload = useCallback(() => void q.reload(), [q]);
+  useRealtime(['payments', 'refunds'], org.id, reload, { filter: null, debounceMs: 500 });
   return { ...q, range, rows: (q.data ?? []).filter((r) => scopeIds.includes(r.restaurant_id)) };
 }
 
@@ -72,6 +79,11 @@ export function useAudit(days: number) {
     const names = await nameMap(flagged.map((f) => f.actorId ?? ''));
     return { flagged, reviews, names };
   }, [org.id, days, branches.length]);
+  const reload = useCallback(() => void q.reload(), [q]);
+  useRealtime(['audit_reviews', 'orders', 'refunds', 'cashier_shifts'], org.id, reload, {
+    filter: null,
+    debounceMs: 600,
+  });
 
   const items: AuditItem[] = useMemo(() => {
     const rev = new Map((q.data?.reviews ?? []).map((r) => [r.event_key, r]));

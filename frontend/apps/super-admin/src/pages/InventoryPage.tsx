@@ -1,7 +1,9 @@
+import { useCallback } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { Badge, Card, ErrorState, PageHeader, TableSkeleton } from '@sombill/shared-ui/ui/Feedback';
 import { Button } from '@sombill/shared-ui/ui/Button';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
+import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import { formatMoney, formatNumber, formatQty } from '@sombill/shared-utils/format';
 import { inventorySummary, lowStock } from '../services/hq';
 import { useHq } from '../features/HqContext';
@@ -12,6 +14,11 @@ export default function InventoryPage() {
   const { org, branches, scopeIds, fx } = useHq();
   const enter = useEnterBranch();
   const q = useQuery(async () => ({ sum: await inventorySummary(org.id), low: await lowStock(org.id, 200) }), [org.id]);
+  const reload = useCallback(() => void q.reload(), [q]);
+  useRealtime(['inventory_items'], org.id, reload, {
+    filter: null,
+    debounceMs: 500,
+  });
   const name = (id: string) => branches.find((b) => b.id === id)?.name ?? '—';
   const cur = (id: string) => branches.find((b) => b.id === id)?.currency ?? fx.reporting;
   const sum = (q.data?.sum ?? []).filter((r) => scopeIds.includes(r.restaurant_id));

@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Check, X } from 'lucide-react';
 import { Badge, Card, EmptyState, ErrorState, PageHeader, TableSkeleton } from '@sombill/shared-ui/ui/Feedback';
 import { Button } from '@sombill/shared-ui/ui/Button';
 import { ConfirmDialog } from '@sombill/shared-ui/ui/ConfirmDialog';
 import { useToast } from '@sombill/shared-ui/ui/Toast';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
+import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import { friendlyError } from '@sombill/api-client/supabase';
 import { formatDateTime, formatMoney, PAYMENT_METHOD_LABEL } from '@sombill/shared-utils/format';
 import type { PaymentMethod } from '@sombill/shared-types/types';
@@ -20,11 +21,13 @@ const label = (m: string) => PAYMENT_METHOD_LABEL[m as PaymentMethod] ?? m;
 
 /** Mobile money (Zaad, EVC Plus, Somtel Money) across branches, and payments waiting for someone to check the merchant statement. */
 export default function MobileMoneyPage() {
-  const { branches, scopeIds, fx, refreshLive } = useHq();
+  const { org, branches, scopeIds, fx, refreshLive } = useHq();
   const toast = useToast();
   const [key, setKey] = useState<RangeKey>('week');
   const mix = usePayMix(key);
   const pending = useQuery(() => pendingPayments(branches.map((b) => b.id)), [branches.length]);
+  const reloadPending = useCallback(() => void pending.reload(), [pending]);
+  useRealtime(['payments'], org.id, reloadPending, { filter: null, debounceMs: 400 });
   const [act, setAct] = useState<{ p: PendingPayment; approve: boolean } | null>(null);
   const cur = (id: string) => branches.find((b) => b.id === id)?.currency ?? fx.reporting;
   const name = (id: string) => branches.find((b) => b.id === id)?.name ?? '—';

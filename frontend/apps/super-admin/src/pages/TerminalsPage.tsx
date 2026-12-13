@@ -1,8 +1,9 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import { Monitor, UserRound } from 'lucide-react';
 import { Badge, Card, EmptyState, ErrorState, PageHeader, Skeleton } from '@sombill/shared-ui/ui/Feedback';
 import { Button } from '@sombill/shared-ui/ui/Button';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
+import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import { formatDuration, formatMoney } from '@sombill/shared-utils/format';
 import { openRegisters, staffOnDuty } from '../services/hq';
 import { useHq } from '../features/HqContext';
@@ -13,13 +14,15 @@ const ROLE: Record<string, string> = { manager: 'Manager', cashier: 'Cashier', w
 
 /** What is running right now: open cash drawers and staff clocked in, per branch. Refreshes every 30 seconds. */
 export default function TerminalsPage() {
-  const { branches, scopeBranches, scopeIds } = useHq();
+  const { org, branches, scopeBranches, scopeIds } = useHq();
   const enter = useEnterBranch();
   const q = useQuery(async () => {
     const ids = branches.map((b) => b.id);
     const [regs, duty] = await Promise.all([openRegisters(ids), staffOnDuty(ids)]);
     return { regs, duty };
   }, [branches.length]);
+  const reload = useCallback(() => void q.reload(), [q]);
+  useRealtime(['cashier_shifts', 'staff_shifts'], org.id, reload, { filter: null, debounceMs: 400 });
   useEffect(() => {
     const t = setInterval(() => void q.reload(), 30000);
     return () => clearInterval(t);
