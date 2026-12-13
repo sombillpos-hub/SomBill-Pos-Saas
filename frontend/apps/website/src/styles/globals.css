@@ -4460,3 +4460,55 @@ html.light-theme::-webkit-scrollbar-thumb {
 ::-webkit-scrollbar-thumb:hover {
   background: linear-gradient(180deg, #ef4444 0%, #f97316 50%, #fbbf24 100%);
 }
+
+/* ============================================================================
+   2026 MOBILE, TABLET, iOS/ANDROID & CROSS-BROWSER SAFEGUARDS (WEBSITE)
+   ============================================================================ */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+.sombill-website-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+@media (max-width: 767px) {
+  /* Prevent iOS Safari zoom on input focus */
+  form input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']),
+  form select,
+  form textarea {
+    font-size: 16px !important;
+  }
+
+  .pf-stats-bar {
+    gap: 10px;
+  }
+  .pf-social-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+  .lcb-root {
+    bottom: max(16px, env(safe-area-inset-bottom, 0px)) !important;
+    right: max(14px, env(safe-area-inset-right, 0px)) !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .nb-pill-shell {
+    border-radius: 16px !important;
+  }
+  .nb-lang-toggle {
+    padding: 3px !important;
+  }
+  .nb-tc-wrap,
+  .nb-theme-btn {
+    transform: scale(0.92);
+  }
+}
