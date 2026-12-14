@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { NavLink } from 'react-router-dom';
-import { ArrowRight, ChevronDown, Link2, LogOut, ShieldCheck, X, type LucideIcon } from 'lucide-react';
+import { ArrowRight, ChevronDown, Link2, LogOut, Search, ShieldCheck, X, type LucideIcon } from 'lucide-react';
 import { cn } from '@sombill/shared-utils/cn';
 import { prefetchRoute } from '@sombill/shared-utils/routePrefetch';
 import { BrandMark } from './BrandMark';
@@ -99,7 +99,7 @@ function SidebarToggleIcon({ collapsed }: { collapsed: boolean }) {
   );
 }
 
-/** Floating glass sidebar: grouped navigation, glowing active state, collapse control. */
+/** Floating glass sidebar: grouped navigation, glowing active state, quick menu search, collapse control. */
 export function ShellSidebar({
   items,
   homeTo,
@@ -115,19 +115,27 @@ export function ShellSidebar({
   crown,
 }: Props) {
   const [closedGroups, setClosedGroups] = useState<Record<string, boolean>>({});
+  const [menuQuery, setMenuQuery] = useState('');
   const [hoverTip, setHoverTip] = useState<{ label: string; top: number; left: number; count?: number } | null>(null);
+
   useEffect(() => {
     if (!collapsed) setHoverTip(null);
+    if (collapsed) setMenuQuery('');
   }, [collapsed]);
+
   const sections = useMemo(() => {
+    const q = menuQuery.trim().toLowerCase();
+    const filtered = q
+      ? items.filter((item) => item.label.toLowerCase().includes(q) || item.group?.toLowerCase().includes(q))
+      : items;
     const out: Array<{ group?: string; items: ShellNavItem[] }> = [];
-    for (const item of items) {
+    for (const item of filtered) {
       const last = out[out.length - 1];
       if (last && last.group === item.group) last.items.push(item);
       else out.push({ group: item.group, items: [item] });
     }
     return out;
-  }, [items]);
+  }, [items, menuQuery]);
 
   const toggleGroup = (g: string) => setClosedGroups((prev) => ({ ...prev, [g]: !prev[g] }));
 
@@ -156,10 +164,38 @@ export function ShellSidebar({
         )}
       </div>
 
-      <nav className="sb-nav" aria-label={navLabel} onScroll={() => setHoverTip(null)}>
+      {!collapsed && (
+        <div className="sb-menu-search-wrap">
+          <Search className="sb-menu-search-ico h-3.5 w-3.5" aria-hidden />
+          <input
+            type="text"
+            value={menuQuery}
+            onChange={(e) => setMenuQuery(e.target.value)}
+            placeholder="Search menu…"
+            aria-label="Filter sidebar menu"
+            className="sb-menu-search-input"
+          />
+          {menuQuery && (
+            <button
+              type="button"
+              onClick={() => setMenuQuery('')}
+              aria-label="Clear menu filter"
+              className="sb-menu-search-clear"
+            >
+              <X className="h-3 w-3" />
+            </button>
+          )}
+        </div>
+      )}
+
+      <nav
+        className="sb-nav"
+        aria-label={navLabel}
+        onScroll={() => setHoverTip(null)}
+      >
         {sections.map((sec, idx) => {
-          const isDropdown = Boolean(sec.group && sec.items.length > 1);
-          const isOpen = !sec.group || !closedGroups[sec.group];
+          const isDropdown = Boolean(sec.group && sec.items.length > 1 && !menuQuery.trim());
+          const isOpen = Boolean(menuQuery.trim()) || !sec.group || !closedGroups[sec.group];
           return (
             <div key={sec.group ?? `sec-${idx}`} className="sb-nav-section">
               {sec.group &&
