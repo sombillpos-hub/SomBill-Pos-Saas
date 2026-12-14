@@ -345,3 +345,114 @@ export async function downloadReceiptPdf(d: PrintableReceiptInput): Promise<void
   const fileTag = d.receiptNumber != null ? `receipt_${d.receiptNumber}` : `order_${d.order.order_number}_${d.kind}`;
   doc.save(`SomBill_${fileTag}.pdf`);
 }
+
+export interface KitchenTicketInput {
+  restaurantName: string;
+  timezone: string;
+  orderNumber: number;
+  orderType: OrderType;
+  tableNumber?: number | null;
+  statusLabel: string;
+  createdAt: string;
+  notes?: string | null;
+  items: Array<{ product_name: string; quantity: number; notes?: string | null }>;
+}
+
+/**
+ * Generates a bold, high-legibility 80mm Kitchen Order Ticket (KOT) `.pdf`
+ * designed for kitchen pass & thermal prep printers.
+ */
+export async function downloadKitchenTicketPdf(k: KitchenTicketInput): Promise<void> {
+  const { jsPDF } = await import('jspdf');
+  const paperMm = 80;
+  const pad = 4;
+  const cw = paperMm - pad * 2;
+  const cx = paperMm / 2;
+  const estHeight = Math.max(95, 68 + k.items.length * 10 + (k.notes ? 14 : 0));
+
+  const doc = new jsPDF({
+    orientation: 'portrait',
+    unit: 'mm',
+    format: [paperMm, estHeight],
+    compress: true,
+  });
+
+  const when = new Intl.DateTimeFormat('en-GB', {
+    timeZone: k.timezone,
+    dateStyle: 'short',
+    timeStyle: 'short',
+  }).format(new Date(k.createdAt));
+
+  let y = 7;
+
+  // Inverted KITCHEN ORDER TICKET header
+  doc.setFillColor(12, 12, 12);
+  doc.roundedRect(pad, 3, cw, 9, 1, 1, 'F');
+  doc.setFont('courier', 'bold');
+  doc.setFontSize(10.5);
+  doc.setTextColor(255, 255, 255);
+  doc.text('KITCHEN PREP TICKET (KOT)', cx, 8.8, { align: 'center' });
+  y = 17;
+
+  // Big Order # + Table/Service
+  doc.setTextColor(0, 0, 0);
+  doc.setFontSize(15);
+  doc.text(`#${k.orderNumber}`, pad, y);
+  doc.setFontSize(11);
+  doc.text(pdfSafe(k.tableNumber ? `TABLE ${k.tableNumber}` : ORDER_TYPE_LABEL[k.orderType].toUpperCase()), paperMm - pad, y, {
+    align: 'right',
+  });
+  y += 5;
+
+  doc.setFont('courier', 'normal');
+  doc.setFontSize(7.5);
+  doc.text(pdfSafe(k.restaurantName), pad, y);
+  doc.text(pdfSafe(when), paperMm - pad, y, { align: 'right' });
+  y += 3.8;
+  doc.setFont('courier', 'bold');
+  doc.text(`STATUS: ${pdfSafe(k.statusLabel.toUpperCase())}`, pad, y);
+  y += 3;
+
+  doc.setDrawColor(0, 0, 0);
+  doc.setLineWidth(0.5);
+  doc.line(pad, y, paperMm - pad, y);
+  y += 5;
+
+  // Bold Kitchen Prep Items
+  for (const it of k.items) {
+    doc.setFont('courier', 'bold');
+    doc.setFontSize(10.5);
+    doc.text(pdfSafe(`${Number(it.quantity)}x  ${it.product_name}`), pad, y, { maxWidth: cw });
+    y += 4.8;
+    if (it.notes) {
+      doc.setFont('courier', 'bold');
+      doc.setFontSize(8.2);
+      doc.text(pdfSafe(`    *** ${it.notes} ***`), pad, y, { maxWidth: cw });
+      y += 4.2;
+    }
+  }
+
+  if (k.notes) {
+    y += 1;
+    doc.setDrawColor(80, 80, 80);
+    doc.setLineDashPattern([1, 1], 0);
+    doc.line(pad, y, paperMm - pad, y);
+    doc.setLineDashPattern([], 0);
+    y += 4;
+    doc.setFont('courier', 'bold');
+    doc.setFontSize(8.2);
+    doc.text(pdfSafe(`ORDER NOTE: ${k.notes}`), pad, y, { maxWidth: cw });
+    y += 5;
+  }
+
+  y += 2;
+  doc.setDrawColor(0, 0, 0);
+  doc.setLineWidth(0.4);
+  doc.line(pad, y, paperMm - pad, y);
+  y += 4;
+  doc.setFont('courier', 'normal');
+  doc.setFontSize(6.8);
+  doc.text('SomBill Kitchen KDS · SomLink Technology', cx, y, { align: 'center' });
+
+  doc.save(`SomBill_KOT_${k.orderNumber}.pdf`);
+}

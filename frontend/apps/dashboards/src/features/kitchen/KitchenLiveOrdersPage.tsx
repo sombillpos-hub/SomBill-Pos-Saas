@@ -7,6 +7,7 @@ import { fetchActiveOrders, fetchItemsFor, itemsByOrder } from '@sombill/api-cli
 import { fetchProducts, fetchTables } from '@sombill/api-client/queries';
 import { friendlyError, supabase, unwrap } from '@sombill/api-client/supabase';
 import { formatDuration, ORDER_STATUS_LABEL } from '@sombill/shared-utils/format';
+import { downloadKitchenTicketPdf } from '@sombill/shared-utils/receiptPdf';
 import { isSoundMuted, playNotificationChime, setSoundMuted } from '@sombill/shared-utils/sound';
 import type { Order, OrderStatus, OrderType } from '@sombill/shared-types/types';
 import { ErrorState, PageHeader, Skeleton, StatCard } from '@sombill/shared-ui/ui/Feedback';
@@ -277,9 +278,25 @@ export default function KitchenLiveOrdersPage() {
                                 variant="secondary"
                                 className="flex-1"
                                 icon={<Printer className="h-3.5 w-3.5" />}
-                                onClick={() => window.print()}
+                                onClick={() =>
+                                  void downloadKitchenTicketPdf({
+                                    restaurantName: r.name,
+                                    timezone: r.timezone,
+                                    orderNumber: o.order_number,
+                                    orderType: o.order_type,
+                                    tableNumber: tableNum,
+                                    statusLabel: ORDER_STATUS_LABEL[o.status],
+                                    createdAt: o.created_at,
+                                    notes: !isQr ? o.notes : null,
+                                    items: lines.map((li) => ({
+                                      product_name: li.product_name,
+                                      quantity: li.quantity,
+                                      notes: li.notes,
+                                    })),
+                                  })
+                                }
                               >
-                                Print
+                                Print KOT
                               </Button>
                               {lane.next && (
                                 <Button
