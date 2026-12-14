@@ -205,27 +205,37 @@ export default function WaiterOrderDetailPage() {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <Card title="Items" className="lg:col-span-2" bodyClassName="p-0">
-          <ul className="divide-y divide-slate-100">
+          <ul className="divide-y divide-slate-100 [[data-sb-theme='obsidian']_&]:divide-white/[0.07]">
             {items.map((it) => (
               <li
                 key={it.id}
-                className={cn('flex items-start justify-between gap-3 px-5 py-3', it.is_voided && 'text-slate-400')}
+                className={cn(
+                  'flex items-start justify-between gap-3 px-5 py-3.5 transition-colors hover:bg-slate-50/70 [[data-sb-theme="obsidian"]_&]:hover:bg-white/[0.03]',
+                  it.is_voided && 'opacity-50',
+                )}
               >
                 <div className="min-w-0">
-                  <p className={cn('font-medium', it.is_voided && 'line-through')}>
-                    {Number(it.quantity)} × {it.product_name}
+                  <p className={cn('flex items-center gap-2 font-semibold text-slate-900 [[data-sb-theme="obsidian"]_&]:text-white', it.is_voided && 'line-through')}>
+                    <span className="rounded-md bg-orange-500/15 px-1.5 py-0.5 font-mono text-xs font-extrabold text-orange-700 [[data-sb-theme='obsidian']_&]:text-orange-300">
+                      {Number(it.quantity)}×
+                    </span>
+                    <span>{it.product_name}</span>
                   </p>
-                  {it.notes && <p className="text-sm text-brand-orange">Note: {it.notes}</p>}
-                  {it.is_voided && <p className="text-xs text-red-600">Voided: {it.void_reason}</p>}
+                  {it.notes && <p className="mt-0.5 pl-8 text-xs font-medium text-brand-orange">↳ {it.notes}</p>}
+                  {it.is_voided && <p className="mt-0.5 pl-8 text-xs text-red-600">Voided: {it.void_reason}</p>}
                 </div>
                 <div className="shrink-0 text-right text-sm tabular-nums">
-                  <p className="font-semibold">{money(it.line_total)}</p>
-                  <p className="text-xs text-slate-500">{money(it.unit_price)} each</p>
+                  <p className="font-mono font-bold text-slate-900 [[data-sb-theme='obsidian']_&]:text-white">
+                    {money(it.line_total)}
+                  </p>
+                  <p className="font-mono text-xs text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
+                    {money(it.unit_price)} each
+                  </p>
                 </div>
               </li>
             ))}
           </ul>
-          <dl className="space-y-1 border-t border-slate-100 px-5 py-4 text-sm">
+          <dl className="space-y-1.5 border-t border-slate-100 bg-slate-50/50 px-5 py-4 text-sm [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.02]">
             <div className="flex justify-between">
               <dt className="text-slate-500">Subtotal</dt>
               <dd className="tabular-nums">{money(o.subtotal)}</dd>
@@ -284,7 +294,7 @@ export default function WaiterOrderDetailPage() {
             )}
           </Card>
           <Card title="Order history" bodyClassName="p-0">
-            <ol className="divide-y divide-slate-100">
+            <ol className="divide-y divide-slate-100 [[data-sb-theme='obsidian']_&]:divide-white/[0.07]">
               {[...rounds.entries()].map(([k, its], i) => (
                 <li key={k} className="px-5 py-3 text-sm">
                   <p className="font-semibold">

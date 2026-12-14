@@ -268,23 +268,25 @@ export default function WaiterDashboardPage() {
               {!(d?.mine.length ?? 0) ? (
                 <EmptyState title="No active orders" message="New table and QR orders appear here live." />
               ) : (
-                <ul className="divide-y divide-slate-100">
+                <ul className="divide-y divide-slate-100 [[data-sb-theme='obsidian']_&]:divide-white/[0.07]">
                   {d!.mine.slice(0, 8).map((o) => (
                     <li key={o.id}>
                       <Link
                         to={`/waiter/orders/${o.id}`}
-                        className="flex min-h-[56px] items-center justify-between gap-2 px-5 py-3 hover:bg-slate-50"
+                        className="flex min-h-[58px] items-center justify-between gap-2 border-l-[3px] border-l-transparent px-5 py-3 transition-colors hover:border-l-orange-500 hover:bg-orange-50/40 [[data-sb-theme='obsidian']_&]:hover:bg-white/[0.04]"
                       >
                         <span className="min-w-0">
                           <span className="inline-flex items-center gap-1.5">
-                            <b>#{o.order_number}</b>
+                            <span className="rounded-md bg-orange-500/15 px-1.5 py-0.5 font-mono text-xs font-extrabold text-orange-700 [[data-sb-theme='obsidian']_&]:text-orange-300">
+                              #{o.order_number}
+                            </span>
                             {o.waiter_id === null && (
-                              <span className="rounded bg-orange-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-orange-700">
+                              <span className="rounded bg-orange-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-orange-700 [[data-sb-theme='obsidian']_&]:bg-orange-500/20 [[data-sb-theme='obsidian']_&]:text-orange-300">
                                 QR
                               </span>
                             )}
                           </span>
-                          <span className="block truncate text-xs text-slate-500">
+                          <span className="mt-1 block truncate text-xs text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
                             {o.table_id ? `Table ${d!.tablesById.get(o.table_id) ?? '—'}` : 'Order'} ·{' '}
                             {formatDuration(o.created_at)}
                           </span>
@@ -311,20 +313,24 @@ export default function WaiterDashboardPage() {
               {!ready.length ? (
                 <EmptyState title="Nothing waiting" message="Ready orders appear here instantly." />
               ) : (
-                <ul className="divide-y divide-slate-100">
+                <ul className="divide-y divide-slate-100 [[data-sb-theme='obsidian']_&]:divide-white/[0.07]">
                   {ready.map((o) => (
                     <li key={o.id}>
                       <Link
                         to={`/waiter/orders/${o.id}`}
-                        className="flex min-h-[56px] items-center justify-between px-5 py-3 hover:bg-emerald-50"
+                        className="flex min-h-[58px] items-center justify-between border-l-[3px] border-l-emerald-500 px-5 py-3 transition-colors hover:bg-emerald-50/70 [[data-sb-theme='obsidian']_&]:hover:bg-emerald-500/10"
                       >
-                        <span>
-                          <b>#{o.order_number}</b>{' '}
-                          <span className="text-sm text-slate-500">
-                            ready · {formatDuration(o.created_at)} since order
+                        <span className="flex items-center gap-2">
+                          <span className="rounded-md bg-emerald-500/15 px-1.5 py-0.5 font-mono text-xs font-extrabold text-emerald-700 [[data-sb-theme='obsidian']_&]:text-emerald-300">
+                            #{o.order_number}
+                          </span>
+                          <span className="text-sm text-slate-600 [[data-sb-theme='obsidian']_&]:text-slate-300">
+                            ready · {formatDuration(o.created_at)}
                           </span>
                         </span>
-                        <span className="text-sm font-semibold text-emerald-700">Serve →</span>
+                        <span className="rounded-lg bg-emerald-500/15 px-2.5 py-1 text-xs font-bold text-emerald-700 [[data-sb-theme='obsidian']_&]:text-emerald-300">
+                          Serve →
+                        </span>
                       </Link>
                     </li>
                   ))}
@@ -346,11 +352,24 @@ export default function WaiterDashboardPage() {
               {!d?.notes.length ? (
                 <EmptyState title="No activity yet" />
               ) : (
-                <ul className="divide-y divide-slate-100">
+                <ul className="divide-y divide-slate-100 [[data-sb-theme='obsidian']_&]:divide-white/[0.07]">
                   {d.notes.map((n) => (
-                    <li key={n.id} className="px-5 py-3">
-                      <p className={`text-sm ${n.read_at ? '' : 'font-semibold'}`}>{n.title}</p>
-                      <p className="text-xs text-slate-500">{formatDateTime(n.created_at, r.timezone)}</p>
+                    <li
+                      key={n.id}
+                      className="px-5 py-3 transition-colors hover:bg-slate-50/70 [[data-sb-theme='obsidian']_&]:hover:bg-white/[0.03]"
+                    >
+                      <p
+                        className={`text-sm ${
+                          n.read_at
+                            ? 'text-slate-600 [[data-sb-theme="obsidian"]_&]:text-slate-300'
+                            : 'font-semibold text-slate-900 [[data-sb-theme="obsidian"]_&]:text-white'
+                        }`}
+                      >
+                        {n.title}
+                      </p>
+                      <p className="mt-0.5 font-mono text-[11px] text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
+                        {formatDateTime(n.created_at, r.timezone)}
+                      </p>
                     </li>
                   ))}
                 </ul>

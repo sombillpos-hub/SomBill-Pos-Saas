@@ -90,43 +90,93 @@ export default function MyOrdersPage() {
       header: 'Order',
       cell: (o) => (
         <span className="inline-flex items-center gap-1.5">
-          <b>#{o.order_number}</b>
+          <span className="inline-flex items-center rounded-lg bg-gradient-to-r from-[#dc2626]/10 to-[#f97316]/15 px-2.5 py-1 font-mono text-xs font-extrabold text-orange-700 ring-1 ring-orange-500/20 [[data-sb-theme='obsidian']_&]:from-red-500/20 [[data-sb-theme='obsidian']_&]:to-orange-500/20 [[data-sb-theme='obsidian']_&]:text-orange-300">
+            #{o.order_number}
+          </span>
           {o.waiter_id === null && (
-            <span className="rounded bg-orange-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-orange-700">
+            <span className="rounded-md bg-orange-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-orange-700 [[data-sb-theme='obsidian']_&]:bg-orange-500/20 [[data-sb-theme='obsidian']_&]:text-orange-300">
               QR
             </span>
           )}
         </span>
       ),
     },
-    { key: 'table', header: 'Table', cell: (o) => (o.table_id ? (q.data?.tables.get(o.table_id) ?? '—') : '—') },
+    {
+      key: 'table',
+      header: 'Table',
+      cell: (o) =>
+        o.table_id ? (
+          <span className="inline-flex items-center rounded-lg border border-slate-200/90 bg-slate-50 px-2 py-0.5 text-xs font-bold text-slate-700 [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/[0.06] [[data-sb-theme='obsidian']_&]:text-slate-200">
+            Table {q.data?.tables.get(o.table_id) ?? '—'}
+          </span>
+        ) : (
+          <span className="text-slate-400 [[data-sb-theme='obsidian']_&]:text-slate-500">—</span>
+        ),
+    },
     {
       key: 'cust',
       header: 'Customer',
-      cell: (o) => (o.customer_id ? (q.data?.customers.get(o.customer_id) ?? '—') : '—'),
+      cell: (o) =>
+        o.customer_id ? (
+          <span className="font-medium text-slate-800 [[data-sb-theme='obsidian']_&]:text-slate-200">
+            {q.data?.customers.get(o.customer_id) ?? '—'}
+          </span>
+        ) : (
+          <span className="text-slate-400 [[data-sb-theme='obsidian']_&]:text-slate-500">—</span>
+        ),
     },
     {
       key: 'date',
       header: 'Date',
-      cell: (o) => <span className="whitespace-nowrap">{formatDate(o.created_at, r.timezone)}</span>,
+      cell: (o) => (
+        <span className="whitespace-nowrap font-mono text-xs text-slate-600 [[data-sb-theme='obsidian']_&]:text-slate-300">
+          {formatDate(o.created_at, r.timezone)}
+        </span>
+      ),
     },
-    { key: 'time', header: 'Time', cell: (o) => time(o.created_at) },
+    {
+      key: 'time',
+      header: 'Time',
+      cell: (o) => (
+        <span className="whitespace-nowrap font-mono text-xs text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
+          {time(o.created_at)}
+        </span>
+      ),
+    },
     {
       key: 'items',
       header: 'Items',
       cell: (o) => {
         const its = (q.data?.items.get(o.id) ?? []).filter((i) => !i.is_voided);
+        const qtySum = its.reduce((s, i) => s + Number(i.quantity || 0), 0);
+        const txt = its.map((i) => `${Number(i.quantity)}× ${i.product_name}`).join(', ');
         return (
-          <span
-            className="block max-w-[14rem] truncate text-slate-600"
-            title={its.map((i) => `${Number(i.quantity)}× ${i.product_name}`).join(', ')}
-          >
-            {its.map((i) => `${Number(i.quantity)}× ${i.product_name}`).join(', ') || '—'}
-          </span>
+          <div className="flex items-center gap-2">
+            {qtySum > 0 && (
+              <span className="shrink-0 rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[10.5px] font-bold text-slate-600 [[data-sb-theme='obsidian']_&]:bg-white/10 [[data-sb-theme='obsidian']_&]:text-slate-300">
+                {qtySum}
+              </span>
+            )}
+            <span
+              className="block max-w-[14rem] truncate text-[13px] font-medium text-slate-700 [[data-sb-theme='obsidian']_&]:text-slate-200"
+              title={txt}
+            >
+              {txt || '—'}
+            </span>
+          </div>
         );
       },
     },
-    { key: 'total', header: 'Total', align: 'right', cell: (o) => formatMoney(o.total, r.currency) },
+    {
+      key: 'total',
+      header: 'Total',
+      align: 'right',
+      cell: (o) => (
+        <span className="inline-flex items-center rounded-lg bg-slate-900/[0.04] px-2 py-0.5 font-mono text-[13px] font-extrabold text-slate-900 [[data-sb-theme='obsidian']_&]:bg-white/[0.08] [[data-sb-theme='obsidian']_&]:text-white">
+          {formatMoney(o.total, r.currency)}
+        </span>
+      ),
+    },
     { key: 'status', header: 'Status', cell: (o) => <OrderStatusBadge s={o.status} /> },
     { key: 'pay', header: 'Payment', cell: (o) => <PaymentStatusBadge s={o.payment_status} /> },
   ];
@@ -211,7 +261,7 @@ export default function MyOrdersPage() {
         />
       </div>
       <Card bodyClassName="p-0">
-        <div className="flex flex-col gap-3 border-b border-slate-100 p-4 xl:flex-row xl:items-center xl:justify-between">
+        <div className="flex flex-col gap-3 border-b border-slate-100 p-4 xl:flex-row xl:items-center xl:justify-between [[data-sb-theme='obsidian']_&]:border-white/10">
           <SearchInput
             value={search}
             onChange={(v) => {
