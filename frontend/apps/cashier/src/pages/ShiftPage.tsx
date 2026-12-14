@@ -125,7 +125,7 @@ export default function ShiftPage() {
                 <div>
                   <span className="label">Shift session (optional)</span>
                   <div className="mt-1.5 flex flex-wrap gap-2">
-                    {(['Morning Shift', 'Evening Shift', 'Night Shift'] as const).map((lbl) => {
+                    {(['Full Day', 'Morning Shift', 'Evening Shift', 'Night Shift'] as const).map((lbl) => {
                       const active = shiftLabel === lbl;
                       return (
                         <button
