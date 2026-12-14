@@ -12,7 +12,7 @@ export async function fetchReceiptData(
   kind: DocKind,
   id: string,
   restaurant?: ReceiptRestaurant,
-  fallbackCashierName = '—',
+  fallbackCashierName = 'Cashier',
   receiptNumberOverride?: number | null,
 ): Promise<ReceiptData | null> {
   let orderId = id;

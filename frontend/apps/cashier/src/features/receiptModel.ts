@@ -81,7 +81,7 @@ export function receiptText(
   const totalQty = activeItems.reduce((s, i) => s + Number(i.quantity || 0), 0);
   const title =
     d.kind === 'receipt'
-      ? 'OFFICIAL TAX RECEIPT'
+      ? 'OFFICIAL RECEIPT'
       : d.kind === 'bill'
         ? 'PROFORMA BILL (NOT A RECEIPT)'
         : 'TRANSACTION VOUCHER';
@@ -96,7 +96,7 @@ export function receiptText(
     ...(d.restaurant.phone ? [{ text: d.restaurant.phone, align: 'center' as const }] : []),
     ...(d.restaurant.receipt_header ? [{ text: d.restaurant.receipt_header, align: 'center' as const }] : []),
     { text: dblRule },
-    { text: title + (d.reprint && d.reprint > 1 ? ` (REPRINT #${d.reprint})` : ''), align: 'center', bold: true },
+    { text: title + (d.reprint && d.reprint > 1 ? ' (REPRINT)' : ''), align: 'center', bold: true },
     { text: rule },
     ...(d.receiptNumber ? [{ text: lr('Receipt #', `#${String(d.receiptNumber).padStart(5, '0')}`) }] : []),
     { text: lr('Order #', `#${d.order.order_number}`) },
@@ -138,8 +138,8 @@ export function receiptText(
       if (p.reference) out.push({ text: `  Ref ${p.reference}`.slice(0, width) });
       if (p.amount_received != null)
         out.push(
-          { text: lr('  Cash tendered', m(Number(p.amount_received))) },
-          { text: lr('  CHANGE DUE', m(Number(p.change_given ?? 0))), bold: true },
+          { text: lr('  Cash received', m(Number(p.amount_received))) },
+          { text: lr('  Change', m(Number(p.change_given ?? 0))), bold: true },
         );
     }
     out.push({ text: lr('Amount paid', m(t.paid - t.refunded)) });

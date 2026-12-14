@@ -36,6 +36,7 @@ import { computeTotals, lineTotal, MAX_QTY, posErrorMessage } from '@sombill/sha
 import { cashierErrorMessage, parseMoney, r2, type PosMethod } from '../features/payment';
 import type { ReceiptData } from '../features/receiptModel';
 import { ReceiptView } from '../components/ReceiptView';
+import { useOpenShift } from '../hooks/useShift';
 import { printReceiptFor } from './PaymentProcessingPage';
 
 const TYPES: OrderType[] = ['dine_in', 'takeaway', 'delivery'];
@@ -142,6 +143,7 @@ export default function NewSalePage() {
   const r = useRestaurant();
   const { role, profile } = useAuth();
   const cart = useCart();
+  const shift = useOpenShift();
   const toast = useToast();
   const navigate = useNavigate();
   const money = (n: number) => formatMoney(n, r.currency);
@@ -294,6 +296,10 @@ export default function NewSalePage() {
     }
     if (unavailable.length) {
       setError(`${unavailable.map((l) => l.name).join(', ')} is no longer available.`);
+      return;
+    }
+    if (mode === 'quickpay' && shift.blocked) {
+      setError('Open a shift in Shift Management before taking Quick Pay.');
       return;
     }
     if (!addMode) {

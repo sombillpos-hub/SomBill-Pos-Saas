@@ -75,7 +75,7 @@ export default function TransactionsPage() {
       ),
     };
   }, [r.id, range.from, range.to]);
-  useRealtime(['payments'], r.id, () => void q.reload());
+  useRealtime(['payments', 'refunds'], r.id, () => void q.reload());
 
   const rows = useMemo(() => {
     const t = search.trim().toLowerCase().replace(/^#/, '');

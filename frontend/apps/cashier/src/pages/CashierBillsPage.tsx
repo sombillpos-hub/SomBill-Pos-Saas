@@ -124,15 +124,29 @@ export default function CashierBillsPage() {
             subtitle={`${range.from} to ${range.to}`}
             branchName={r.name}
             disabled={!list.length}
-            headers={['Order #', 'Table', 'Total', 'Payment Status']}
+            headers={['Order #', 'Table', 'Total', 'Paid', 'Balance Due', 'Payment Status']}
             rows={() =>
-              list.map((o) => [
-                `#${o.order_number}`,
-                tableNo(o.table_id) ? `Table ${tableNo(o.table_id)}` : 'Takeaway',
-                formatMoney(o.total, r.currency),
-                o.payment_status,
-              ])
+              list.map((o) => {
+                const netPaid = Math.max(Number(o.amount_paid) - Number(o.amount_refunded), 0);
+                const due = Math.max(Number(o.total) - netPaid, 0);
+                return [
+                  `#${o.order_number}`,
+                  tableNo(o.table_id) ? `Table ${tableNo(o.table_id)}` : 'Takeaway',
+                  formatMoney(o.total, r.currency),
+                  formatMoney(netPaid, r.currency),
+                  formatMoney(due, r.currency),
+                  o.payment_status,
+                ];
+              })
             }
+            summaryRow={[
+              'TOTAL',
+              `${list.length} bills`,
+              formatMoney(list.reduce((s, o) => s + Number(o.total), 0), r.currency),
+              formatMoney(list.reduce((s, o) => s + Math.max(Number(o.amount_paid) - Number(o.amount_refunded), 0), 0), r.currency),
+              formatMoney(list.reduce((s, o) => s + Math.max(Number(o.total) - Math.max(Number(o.amount_paid) - Number(o.amount_refunded), 0), 0), 0), r.currency),
+              '',
+            ]}
           />
         }
       />

@@ -28,6 +28,7 @@ import { useOpenShift } from '../hooks/useShift';
 export async function printReceiptFor(
   orderId: string,
   toast: { error: (m: string) => void; success?: (m: string) => void },
+  fallbackCashierName = 'Cashier',
 ) {
   const { data, error } = await supabase.rpc('issue_receipt', { p_order: orderId });
   if (error) {
@@ -40,7 +41,7 @@ export async function printReceiptFor(
   // Direct hardware thermal print (USB, Serial, Bluetooth, or LAN) — zero browser popup
   if (thermalPrinter.isDirectHardwareReady()) {
     try {
-      const receiptData = await fetchReceiptData('receipt', orderId, undefined, '—', rec.receipt_number ?? null);
+      const receiptData = await fetchReceiptData('receipt', orderId, undefined, fallbackCashierName, rec.receipt_number ?? null);
       if (receiptData) {
         await thermalPrinter.printReceiptDirect(receiptData);
         await supabase.rpc('mark_receipt_printed', { p_receipt: rec.receipt_id });
