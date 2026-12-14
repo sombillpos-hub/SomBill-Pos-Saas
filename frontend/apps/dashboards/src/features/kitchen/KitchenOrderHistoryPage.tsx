@@ -6,7 +6,8 @@ import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import { fetchOrdersInRange, fetchTables } from '@sombill/api-client/queries';
 import { presetRange, rangeToIso, type DateRange } from '@sombill/shared-utils/dates';
 import { formatDateTime, ORDER_STATUS_LABEL, ORDER_TYPE_LABEL } from '@sombill/shared-utils/format';
-import { Card, EmptyState, ErrorState, PageHeader, StatCard } from '@sombill/shared-ui/ui/Feedback';
+import { Card, EmptyState, PageHeader, StatCard } from '@sombill/shared-ui/ui/Feedback';
+import { DataTable, type Column } from '@sombill/shared-ui/ui/DataTable';
 import { DateRangeFilter, SearchInput, Tabs } from '@sombill/shared-ui/ui/Filters';
 import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import { OrderStatusBadge } from '@sombill/shared-ui/ui/StatusBadges';
@@ -123,13 +124,13 @@ export default function KitchenOrderHistoryPage() {
       </div>
 
       <Card bodyClassName="p-0 overflow-hidden">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-4 [[data-sb-theme='obsidian']_&]:border-white/10">
           <div className="w-full max-w-sm">
             <SearchInput value={search} onChange={setSearch} placeholder="Order #, table or note..." />
           </div>
           <DateRangeFilter value={range} onChange={setRange} timeZone={r.timezone} />
         </div>
-        <div className="border-b border-slate-100 px-4 pt-2">
+        <div className="border-b border-slate-100 px-4 pt-2 [[data-sb-theme='obsidian']_&]:border-white/10">
           <Tabs
             value={tab}
             onChange={setTab}
@@ -139,42 +140,61 @@ export default function KitchenOrderHistoryPage() {
             ]}
           />
         </div>
-        {q.error ? (
-          <ErrorState message={q.error} onRetry={q.reload} />
-        ) : !visible.length ? (
-          <EmptyState
-            title="No finished tickets in this period"
-            message="Try another filter or date range."
-            icon={<History className="h-6 w-6" />}
-          />
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-100 text-sm">
-              <thead className="bg-slate-50/80 [[data-sb-theme='obsidian']_&]:bg-white/[0.04]">
-                <tr>
-                  <th className="th">Order #</th>
-                  <th className="th">Table / Type</th>
-                  <th className="th">Status</th>
-                  <th className="th">Time</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {visible.map((o) => (
-                  <tr key={o.id}>
-                    <td className="td font-mono font-bold">#{o.order_number}</td>
-                    <td className="td">
-                      {o.table_id ? `Table ${q.data?.tables.get(o.table_id) ?? '—'}` : ORDER_TYPE_LABEL[o.order_type]}
-                    </td>
-                    <td className="td">
-                      <OrderStatusBadge s={o.status} />
-                    </td>
-                    <td className="td font-mono text-xs text-slate-500">{formatDateTime(o.created_at, r.timezone)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+        <DataTable
+          columns={
+            [
+              {
+                key: 'no',
+                header: 'Order #',
+                cell: (o) => (
+                  <span className="inline-flex items-center rounded-lg bg-gradient-to-r from-[#dc2626]/10 to-[#f97316]/15 px-2.5 py-1 font-mono text-xs font-extrabold text-orange-700 ring-1 ring-orange-500/20 [[data-sb-theme='obsidian']_&]:from-red-500/20 [[data-sb-theme='obsidian']_&]:to-orange-500/20 [[data-sb-theme='obsidian']_&]:text-orange-300">
+                    #{o.order_number}
+                  </span>
+                ),
+              },
+              {
+                key: 'table',
+                header: 'Table / Type',
+                cell: (o) =>
+                  o.table_id ? (
+                    <span className="inline-flex items-center rounded-lg border border-slate-200/90 bg-slate-50 px-2 py-0.5 text-xs font-bold text-slate-700 [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/[0.06] [[data-sb-theme='obsidian']_&]:text-slate-200">
+                      Table {q.data?.tables.get(o.table_id) ?? '—'}
+                    </span>
+                  ) : (
+                    <span className="text-xs font-semibold text-slate-600 [[data-sb-theme='obsidian']_&]:text-slate-300">
+                      {ORDER_TYPE_LABEL[o.order_type]}
+                    </span>
+                  ),
+              },
+              {
+                key: 'status',
+                header: 'Status',
+                cell: (o) => <OrderStatusBadge s={o.status} />,
+              },
+              {
+                key: 'time',
+                header: 'Time',
+                cell: (o) => (
+                  <span className="whitespace-nowrap font-mono text-xs text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
+                    {formatDateTime(o.created_at, r.timezone)}
+                  </span>
+                ),
+              },
+            ] satisfies Column<(typeof visible)[number]>[]
+          }
+          rows={visible}
+          rowKey={(o) => o.id}
+          loading={q.loading && !q.data}
+          error={q.error}
+          onRetry={q.reload}
+          empty={
+            <EmptyState
+              title="No finished tickets in this period"
+              message="Try another filter or date range."
+              icon={<History className="h-6 w-6" />}
+            />
+          }
+        />
       </Card>
     </div>
   );

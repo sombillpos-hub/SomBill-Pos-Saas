@@ -104,7 +104,7 @@ export default function KitchenMenuAvailabilityPage() {
               className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
                 catId === 'all'
                   ? 'bg-gradient-to-r from-[#dc2626] to-[#f97316] text-white shadow'
-                  : 'border border-slate-200 bg-white text-slate-600 hover:border-orange-300'
+                  : "border border-slate-200 bg-white text-slate-600 hover:border-orange-300 [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/[0.05] [[data-sb-theme='obsidian']_&]:text-slate-300"
               }`}
             >
               All
@@ -117,7 +117,7 @@ export default function KitchenMenuAvailabilityPage() {
                 className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
                   catId === c.id
                     ? 'bg-gradient-to-r from-[#dc2626] to-[#f97316] text-white shadow'
-                    : 'border border-slate-200 bg-white text-slate-600 hover:border-orange-300'
+                    : "border border-slate-200 bg-white text-slate-600 hover:border-orange-300 [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/[0.05] [[data-sb-theme='obsidian']_&]:text-slate-300"
                 }`}
               >
                 {c.name}
@@ -153,13 +153,17 @@ export default function KitchenMenuAvailabilityPage() {
                       className="h-12 w-12 shrink-0 rounded-xl object-cover shadow-sm"
                     />
                   ) : (
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-orange-600 [[data-sb-theme='obsidian']_&]:bg-orange-500/15 [[data-sb-theme='obsidian']_&]:text-orange-300">
                       <UtensilsCrossed className="h-5 w-5" />
                     </span>
                   )}
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-slate-900">{p.name}</p>
-                    <p className="font-mono text-xs text-slate-500">{formatMoney(p.price, r.currency)}</p>
+                    <p className="truncate text-sm font-bold text-slate-900 [[data-sb-theme='obsidian']_&]:text-white">
+                      {p.name}
+                    </p>
+                    <p className="font-mono text-xs text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
+                      {formatMoney(p.price, r.currency)}
+                    </p>
                   </div>
                 </div>
                 <div className="flex shrink-0 flex-col items-end gap-1">

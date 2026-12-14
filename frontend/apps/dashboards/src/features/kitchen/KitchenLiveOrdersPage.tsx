@@ -263,8 +263,8 @@ export default function KitchenLiveOrdersPage() {
                                     {i.quantity}x
                                   </span>
                                   <div className="min-w-0 flex-1">
-                                    <p className="font-semibold text-slate-900">{i.product_name}</p>
-                                    {i.notes && <p className="text-xs italic text-orange-700">Note: {i.notes}</p>}
+                                    <p className="font-semibold text-slate-900 [[data-sb-theme='obsidian']_&]:text-white">{i.product_name}</p>
+                                    {i.notes && <p className="text-xs italic text-orange-700 [[data-sb-theme='obsidian']_&]:text-orange-300">Note: {i.notes}</p>}
                                   </div>
                                 </li>
                               ))}
