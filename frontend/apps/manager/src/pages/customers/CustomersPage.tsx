@@ -2,13 +2,13 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertCircle, Archive, ArchiveRestore, Award, Download, Pencil, Plus, Users, Wallet } from 'lucide-react';
+import { AlertCircle, Archive, ArchiveRestore, Award, Pencil, Plus, Users, Wallet } from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { fetchAll, supabase, unwrap, friendlyError } from '@sombill/api-client/supabase';
 import { customerSchema, nullIfEmpty, type CustomerForm } from '@sombill/shared-types/schemas';
 import { orderBalance } from '@sombill/shared-utils/reports';
-import { downloadCsv } from '@sombill/shared-utils/csv';
+import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import { formatDate, formatMoney } from '@sombill/shared-utils/format';
 import { cn } from '@sombill/shared-utils/cn';
 import type { Customer, Order } from '@sombill/shared-types/types';
@@ -179,23 +179,6 @@ export default function CustomersPage() {
     },
   ];
 
-  const exportCsv = () =>
-    downloadCsv(
-      'customers',
-      ['Name', 'Phone', 'Email', 'Address', 'Orders', 'Total purchases', 'Outstanding', 'Last order', 'Notes'],
-      rows.map((c) => [
-        c.name,
-        c.phone,
-        c.email,
-        c.address,
-        c.orders,
-        c.spent.toFixed(2),
-        c.outstanding.toFixed(2),
-        formatDate(c.last, r.timezone),
-        c.notes,
-      ]),
-    );
-
   const allCustomers = q.data ?? [];
   const activeCustomers = allCustomers.filter((c) => !c.archived_at);
   const vipRegularCount = activeCustomers.filter((c) => c.spent >= 200 || c.orders >= 3).length;
@@ -211,14 +194,31 @@ export default function CustomersPage() {
         icon={<Users className="h-6 w-6" />}
         actions={
           <>
-            <Button
-              variant="secondary"
-              icon={<Download className="h-4 w-4" />}
-              onClick={exportCsv}
-              disabled={!rows.length}
-            >
-              Export CSV
-            </Button>
+            <ExportMenu
+              filename="customers"
+              title="Customer Directory & CRM Report"
+              subtitle={`${rows.length} customers in current view`}
+              branchName={r.name}
+              roleBadge="MANAGER ANALYTICS"
+              headers={['Name', 'Phone', 'Email', 'Orders', 'Total Purchases', 'Outstanding', 'Last Order']}
+              rows={rows.map((c) => [
+                c.name,
+                c.phone ?? '-',
+                c.email ?? '-',
+                c.orders,
+                money(c.spent),
+                money(c.outstanding),
+                formatDate(c.last, r.timezone),
+              ])}
+              kpis={[
+                { label: 'Active Customers', value: String(activeCustomers.length), tone: 'ember' },
+                { label: 'VIP & Regulars', value: String(vipRegularCount), tone: 'gold' },
+                { label: 'Total Purchases', value: money(totalPurchases), tone: 'emerald' },
+                { label: 'Outstanding', value: money(totalOutstanding), tone: 'crimson' },
+              ]}
+              summaryRow={['TOTAL', '', '', activeCustomers.reduce((s, c) => s + c.orders, 0), money(totalPurchases), money(totalOutstanding), '']}
+              disabled={q.loading && !q.data}
+            />
             <Button icon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>
               New customer
             </Button>

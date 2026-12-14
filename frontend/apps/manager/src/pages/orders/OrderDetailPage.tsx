@@ -10,6 +10,7 @@ import { useStaffDirectory } from '@sombill/shared-hooks/useStaffDirectory';
 import { supabase, unwrap, friendlyError } from '@sombill/api-client/supabase';
 import { fetchAudit } from '@sombill/api-client/queries';
 import { orderBalance } from '@sombill/shared-utils/reports';
+import { downloadPdfReport } from '@sombill/shared-utils/export';
 import { refundSchema, type RefundForm } from '@sombill/shared-types/schemas';
 import {
   formatDateTime,
@@ -172,8 +173,35 @@ export default function OrderDetailPage() {
                 ))}
               </select>
             )}
-            <Button variant="secondary" icon={<Printer className="h-4 w-4" />} onClick={() => window.print()}>
-              Print
+            <Button
+              variant="secondary"
+              icon={<Printer className="h-4 w-4" />}
+              onClick={() =>
+                void downloadPdfReport({
+                  filename: `order_${o.order_number}`,
+                  title: `Order #${o.order_number} Statement`,
+                  subtitle: `${ORDER_TYPE_LABEL[o.order_type]} · ${formatDateTime(o.created_at, tz)}`,
+                  branchName: r.name,
+                  roleBadge: 'MANAGER ANALYTICS',
+                  kpis: [
+                    { label: 'Grand Total', value: money(o.total), tone: 'ember' },
+                    { label: 'Net Paid', value: money(net), tone: 'emerald' },
+                    { label: 'Balance Due', value: money(orderBalance(o)), tone: orderBalance(o) > 0 ? 'crimson' : 'emerald' },
+                    { label: 'Status', value: ORDER_STATUS_LABEL[o.status], tone: 'gold' },
+                  ],
+                  headers: ['Item', 'Qty', 'Unit Price', 'Line Total'],
+                  rows: q.data!.items.map((it) => [
+                    it.product_name,
+                    formatQty(it.quantity),
+                    money(it.unit_price),
+                    money(it.line_total),
+                  ]),
+                  summaryRow: ['GRAND TOTAL', '', '', money(o.total)],
+                  note: `Subtotal: ${money(o.subtotal)} | Tax: ${money(o.tax_amount)} | Discount: ${money(o.discount_amount)}`,
+                })
+              }
+            >
+              Print / PDF
             </Button>
             {net > 0 && (
               <Button variant="secondary" icon={<RotateCcw className="h-4 w-4" />} onClick={() => setRefundOpen(true)}>

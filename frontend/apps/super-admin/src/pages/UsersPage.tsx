@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { KeyRound, UserPlus } from 'lucide-react';
 import { Badge, Card, EmptyState, ErrorState, PageHeader, TableSkeleton } from '@sombill/shared-ui/ui/Feedback';
+import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import { Button } from '@sombill/shared-ui/ui/Button';
 import { Modal } from '@sombill/shared-ui/ui/Modal';
 import { ConfirmDialog } from '@sombill/shared-ui/ui/ConfirmDialog';
@@ -24,7 +25,7 @@ const ROLE_LABEL: Record<AppRole, string> = {
 
 /** Everyone who works in the group, with role changes, suspension, password reset and invitations. Runs through the same secure function the branch managers use. */
 export default function UsersPage() {
-  const { branches, scopeIds } = useHq();
+  const { org, branches, scopeIds } = useHq();
   const toast = useToast();
   const q = useQuery(() => staffList(branches.map((b) => b.id)), [branches.length]);
   const [search, setSearch] = useState('');
@@ -131,16 +132,40 @@ export default function UsersPage() {
         title="Global Staff & RBAC"
         description="Roles are per branch: a person can be a cashier in one branch and a manager in another."
         actions={
-          <Button
-            icon={<UserPlus className="h-4 w-4" />}
-            onClick={() => {
-              setError(null);
-              setForm((f) => ({ ...f, restaurant_id: f.restaurant_id || branches[0]?.id || '' }));
-              setInvite(true);
-            }}
-          >
-            Add staff
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <ExportMenu
+              filename="hq_global_staff"
+              title="Global Staff & RBAC Directory"
+              subtitle={`${rows.length} staff accounts in current view`}
+              branchName={org.name}
+              roleBadge="PLATFORM EXECUTIVE"
+              headers={['Name', 'Email', 'Branch', 'Role', 'Status', 'Joined']}
+              rows={rows.map((m) => [
+                m.full_name,
+                m.email ?? '-',
+                branch(m.restaurant_id),
+                ROLE_LABEL[m.role],
+                m.status,
+                formatDate(m.created_at),
+              ])}
+              kpis={[
+                { label: 'Total Staff', value: String(rows.length), tone: 'ember' },
+                { label: 'Active', value: String(rows.filter((m) => m.status === 'active').length), tone: 'emerald' },
+                { label: 'Suspended', value: String(rows.filter((m) => m.status !== 'active').length), tone: 'crimson' },
+              ]}
+              disabled={q.loading && !q.data}
+            />
+            <Button
+              icon={<UserPlus className="h-4 w-4" />}
+              onClick={() => {
+                setError(null);
+                setForm((f) => ({ ...f, restaurant_id: f.restaurant_id || branches[0]?.id || '' }));
+                setInvite(true);
+              }}
+            >
+              Add staff
+            </Button>
+          </div>
         }
       />
       <div className="mb-4 flex flex-wrap gap-2">

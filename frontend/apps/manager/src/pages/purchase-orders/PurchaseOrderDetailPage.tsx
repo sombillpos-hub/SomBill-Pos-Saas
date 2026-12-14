@@ -7,6 +7,7 @@ import { useStaffDirectory } from '@sombill/shared-hooks/useStaffDirectory';
 import { supabase, unwrap, friendlyError } from '@sombill/api-client/supabase';
 import { fetchInventory, fetchSuppliers } from '@sombill/api-client/queries';
 import { formatDate, formatDateTime, formatMoney, formatQty } from '@sombill/shared-utils/format';
+import { downloadPdfReport } from '@sombill/shared-utils/export';
 import type { PurchaseOrder, PurchaseOrderItem } from '@sombill/shared-types/types';
 import { Card, EmptyState, ErrorState, PageHeader, Skeleton } from '@sombill/shared-ui/ui/Feedback';
 import { POStatusBadge } from '@sombill/shared-ui/ui/StatusBadges';
@@ -108,8 +109,41 @@ export default function PurchaseOrderDetailPage() {
         description={`${supplier?.name ?? ''} · created ${formatDateTime(po.created_at, r.timezone)}`}
         actions={
           <>
-            <Button variant="secondary" icon={<Printer className="h-4 w-4" />} onClick={() => window.print()}>
-              Print
+            <Button
+              variant="secondary"
+              icon={<Printer className="h-4 w-4" />}
+              onClick={() => {
+                const totalOrdered = lines.reduce((s, l) => s + Number(l.line_total || 0), 0);
+                void downloadPdfReport({
+                  filename: `PO_${po.po_number}`,
+                  title: `Purchase Order PO-${po.po_number}`,
+                  subtitle: `${supplier?.name ?? 'Supplier'} · Created ${formatDateTime(po.created_at, r.timezone)}`,
+                  branchName: r.name,
+                  roleBadge: 'MANAGER ANALYTICS',
+                  kpis: [
+                    { label: 'Ordered Value', value: money(totalOrdered), tone: 'ember' },
+                    { label: 'Received Value', value: money(receivedValue), tone: 'emerald' },
+                    { label: 'Line Items', value: String(lines.length), tone: 'cyan' },
+                    { label: 'Status', value: po.status.replace(/_/g, ' ').toUpperCase(), tone: 'gold' },
+                  ],
+                  headers: ['Item', 'Ordered Qty', 'Received Qty', 'Unit Cost', 'Line Total'],
+                  rows: lines.map((l) => {
+                    const inv = itemOf(l.inventory_item_id);
+                    const unit = inv?.unit ? ` ${inv.unit}` : '';
+                    return [
+                      inv?.name ?? 'Item',
+                      `${formatQty(l.quantity_ordered)}${unit}`,
+                      `${formatQty(l.quantity_received)}${unit}`,
+                      money(l.unit_cost),
+                      money(l.line_total),
+                    ];
+                  }),
+                  summaryRow: ['TOTAL PURCHASE ORDER', '', '', '', money(totalOrdered)],
+                  note: supplier?.phone ? `Supplier Contact: ${supplier.phone}` : undefined,
+                });
+              }}
+            >
+              Print / PDF
             </Button>
             {lines.length > 0 && (
               <Button

@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Check, X } from 'lucide-react';
 import { Badge, Card, EmptyState, ErrorState, PageHeader, TableSkeleton } from '@sombill/shared-ui/ui/Feedback';
+import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import { Button } from '@sombill/shared-ui/ui/Button';
 import { ConfirmDialog } from '@sombill/shared-ui/ui/ConfirmDialog';
 import { useToast } from '@sombill/shared-ui/ui/Toast';
@@ -72,7 +73,35 @@ export default function MobileMoneyPage() {
         eyebrow="Consolidated Finance · Settlement"
         title="Mobile Money Portals"
         description="Zaad, EVC Plus and Somtel Money takings. Mobile payments stay “awaiting verification” until someone checks the merchant statement."
-        actions={<RangeTabs value={key} onChange={setKey} />}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <RangeTabs value={key} onChange={setKey} />
+            <ExportMenu
+              filename={`hq_mobile_money_${key}`}
+              title="Mobile Money Settlement Report"
+              subtitle={`Period: ${key} · ${branches.filter((b) => scopeIds.includes(b.id)).length} branches`}
+              branchName={org.name}
+              roleBadge="PLATFORM EXECUTIVE"
+              headers={['Branch', ...methods.map((m) => label(m))]}
+              rows={branches
+                .filter((b) => scopeIds.includes(b.id))
+                .map((b) => [
+                  b.name,
+                  ...methods.map((m) => formatMoney(matrix.get(`${b.id}:${m}`) ?? 0, b.currency)),
+                ])}
+              kpis={[
+                { label: 'Mobile Money Taken', value: formatConverted({ total: mobileTotal, unconverted: {} }, fx), tone: 'ember' },
+                ...mobile.slice(0, 2).map((s) => ({
+                  label: s.label,
+                  value: formatMoney(s.amount, fx.reporting),
+                  sub: `${s.pct.toFixed(0)}% of takings`,
+                  tone: 'emerald' as const,
+                })),
+              ]}
+              disabled={mix.loading}
+            />
+          </div>
+        }
       />
       <div className="mb-4 grid gap-4 sm:grid-cols-3">
         <div className="sa-stat">

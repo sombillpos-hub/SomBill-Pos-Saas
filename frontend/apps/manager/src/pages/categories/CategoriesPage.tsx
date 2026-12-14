@@ -5,7 +5,6 @@ import {
   Archive,
   ArchiveRestore,
   CheckCircle2,
-  Download,
   ImageOff,
   Layers,
   LayoutGrid,
@@ -20,7 +19,7 @@ import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import { supabase, unwrap, friendlyError } from '@sombill/api-client/supabase';
 import { categorySchema, nullIfEmpty, type CategoryForm } from '@sombill/shared-types/schemas';
 import { fetchCategories, fetchProducts } from '@sombill/api-client/queries';
-import { downloadCsv } from '@sombill/shared-utils/csv';
+import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import { cn } from '@sombill/shared-utils/cn';
 import type { Category } from '@sombill/shared-types/types';
 import { Badge, Card, EmptyState, ErrorState, PageHeader, Skeleton, StatCard } from '@sombill/shared-ui/ui/Feedback';
@@ -190,26 +189,26 @@ export default function CategoriesPage() {
         icon={<Layers className="h-6 w-6" />}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Button
-              variant="secondary"
-              icon={<Download className="h-4 w-4" />}
-              disabled={!rows.length}
-              onClick={() =>
-                downloadCsv(
-                  'categories',
-                  ['Order', 'Name', 'Description', 'Active', 'Products'],
-                  rows.map((c) => [
-                    String(c.display_order),
-                    c.name,
-                    c.description ?? '',
-                    c.is_active ? 'Yes' : 'No',
-                    String(q.data?.counts.get(c.id)?.total ?? 0),
-                  ]),
-                )
-              }
-            >
-              Export CSV
-            </Button>
+            <ExportMenu
+              filename="categories"
+              title="Menu Categories Structure"
+              subtitle={`${rows.length} categories`}
+              branchName={r.name}
+              roleBadge="MANAGER ANALYTICS"
+              headers={['Order', 'Name', 'Description', 'Status', 'Products']}
+              rows={rows.map((c) => [
+                String(c.display_order),
+                c.name,
+                c.description ?? '-',
+                c.is_active ? 'Active' : 'Inactive',
+                q.data?.counts.get(c.id)?.total ?? 0,
+              ])}
+              kpis={[
+                { label: 'Total Categories', value: String(allCats.filter((c) => !c.archived_at).length), tone: 'ember' },
+                { label: 'Active Sections', value: String(allCats.filter((c) => !c.archived_at && c.is_active).length), tone: 'emerald' },
+              ]}
+              disabled={q.loading && !q.data}
+            />
             <Button icon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>
               New category
             </Button>

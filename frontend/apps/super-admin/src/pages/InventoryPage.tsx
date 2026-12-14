@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { Badge, Card, ErrorState, PageHeader, TableSkeleton } from '@sombill/shared-ui/ui/Feedback';
+import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import { Button } from '@sombill/shared-ui/ui/Button';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
@@ -42,6 +43,31 @@ export default function InventoryPage() {
         eyebrow="Central Operations · Stock"
         title="Master Supply Chain"
         description="Stock position and open purchase orders across branches. Stock is managed inside each branch; open a branch to receive or adjust."
+        actions={
+          <ExportMenu
+            filename="hq_supply_chain"
+            title="Master Supply Chain & Stock Report"
+            subtitle={`${sum.length} branches in scope`}
+            branchName={org.name}
+            roleBadge="PLATFORM EXECUTIVE"
+            headers={['Branch', 'Items', 'Low Stock', 'Out of Stock', 'Stock Value', 'Open POs']}
+            rows={sum.map((r) => [
+              name(r.restaurant_id),
+              r.items,
+              r.low_stock,
+              r.out_of_stock,
+              formatMoney(r.stock_value, cur(r.restaurant_id)),
+              r.open_purchase_orders,
+            ])}
+            kpis={[
+              { label: 'Total Stock Value', value: formatConverted(value, fx), tone: 'ember' },
+              { label: 'Low Stock Items', value: formatNumber(sum.reduce((s, r) => s + r.low_stock, 0)), tone: 'gold' },
+              { label: 'Out of Stock', value: formatNumber(sum.reduce((s, r) => s + r.out_of_stock, 0)), tone: 'crimson' },
+              { label: 'Open POs', value: formatNumber(sum.reduce((s, r) => s + r.open_purchase_orders, 0)), sub: formatConverted(poValue, fx), tone: 'cyan' },
+            ]}
+            disabled={q.loading && !q.data}
+          />
+        }
       />
       <div className="mb-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div className="sa-stat">

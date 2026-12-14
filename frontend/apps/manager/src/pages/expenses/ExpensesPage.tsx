@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Archive, Check, Download, Hourglass, Paperclip, Pencil, Plus, Receipt, Wallet, X } from 'lucide-react';
+import { Archive, Check, Hourglass, Paperclip, Pencil, Plus, Receipt, Wallet, X } from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useStaffDirectory } from '@sombill/shared-hooks/useStaffDirectory';
@@ -10,7 +10,7 @@ import { expenseSchema, nullIfEmpty, type ExpenseForm } from '@sombill/shared-ty
 import { fetchExpensesInRange, fetchSuppliers } from '@sombill/api-client/queries';
 import { presetRange, todayInZone, type DateRange } from '@sombill/shared-utils/dates';
 import { expenseByCategory } from '@sombill/shared-utils/reports';
-import { downloadCsv } from '@sombill/shared-utils/csv';
+import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import { signedAttachmentUrl, uploadFile } from '@sombill/api-client/storage';
 import { formatDate, formatMoney, PAYMENT_METHOD_LABEL } from '@sombill/shared-utils/format';
 import type { Expense, ExpenseStatus, PaymentMethod, Supplier } from '@sombill/shared-types/types';
@@ -166,32 +166,28 @@ export default function ExpensesPage() {
     },
   ];
 
-  const exportCsv = () =>
-    downloadCsv(
-      `expenses_${range.from}_${range.to}`,
-      [
-        'Date',
-        'Category',
-        'Description',
-        'Amount',
-        'Payment method',
-        'Reference',
-        'Status',
-        'Recorded by',
-        'Approved by',
-      ],
-      rows.map((e) => [
-        e.expense_date,
-        e.category,
-        e.description,
-        e.amount,
-        PAYMENT_METHOD_LABEL[e.payment_method],
-        e.reference_number,
-        e.status,
-        staff.nameOf(e.created_by),
-        staff.nameOf(e.approved_by),
-      ]),
-    );
+  const exportHeaders = [
+    'Date',
+    'Category',
+    'Description',
+    'Amount',
+    'Payment method',
+    'Reference',
+    'Status',
+    'Recorded by',
+    'Approved by',
+  ];
+  const exportRows = rows.map((e) => [
+    e.expense_date,
+    e.category,
+    e.description,
+    money(e.amount),
+    PAYMENT_METHOD_LABEL[e.payment_method],
+    e.reference_number ?? '-',
+    e.status,
+    staff.nameOf(e.created_by),
+    staff.nameOf(e.approved_by),
+  ]);
 
   return (
     <div>
@@ -202,14 +198,31 @@ export default function ExpensesPage() {
         icon={<Receipt className="h-6 w-6" />}
         actions={
           <>
-            <Button
-              variant="secondary"
-              icon={<Download className="h-4 w-4" />}
-              onClick={exportCsv}
-              disabled={!rows.length}
-            >
-              Export CSV
-            </Button>
+            <ExportMenu
+              filename={`expenses_${range.from}_${range.to}`}
+              title="Operating Expenses Report"
+              subtitle={`${range.from} to ${range.to}`}
+              branchName={r.name}
+              roleBadge="MANAGER ANALYTICS"
+              headers={exportHeaders}
+              rows={exportRows}
+              kpis={[
+                {
+                  label: 'Approved Expenses',
+                  value: money(approvedTotal),
+                  sub: `${rows.filter((e) => e.status === 'approved').length} approved`,
+                  tone: 'crimson',
+                },
+                {
+                  label: 'Pending Approval',
+                  value: String(rows.filter((e) => e.status === 'pending').length),
+                  tone: 'gold',
+                },
+                { label: 'Total Records', value: String(rows.length), tone: 'ember' },
+              ]}
+              summaryRow={['TOTAL APPROVED', '', '', money(approvedTotal), '', '', '', '', '']}
+              disabled={q.loading && !q.data}
+            />
             <Button icon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>
               New expense
             </Button>

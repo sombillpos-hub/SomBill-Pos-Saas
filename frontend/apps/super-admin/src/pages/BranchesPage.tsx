@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Building2, Pencil, Plus, Zap } from 'lucide-react';
 import { Badge, Card, EmptyState, ErrorState, PageHeader, TableSkeleton } from '@sombill/shared-ui/ui/Feedback';
+import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import { Button } from '@sombill/shared-ui/ui/Button';
 import { Modal } from '@sombill/shared-ui/ui/Modal';
 import { Input } from '@sombill/shared-ui/ui/Field';
@@ -132,17 +133,34 @@ export default function BranchesPage() {
         title="Multi-Branch Fleet"
         description={`${branches.length} of ${org.max_branches} branches on the ${org.plan} plan.`}
         actions={
-          <Button
-            icon={<Plus className="h-4 w-4" />}
-            disabled={atLimit}
-            title={atLimit ? 'Your plan’s branch limit is reached' : undefined}
-            onClick={() => {
-              setError(null);
-              setAdding(true);
-            }}
-          >
-            Add branch
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <ExportMenu
+              filename="hq_branches_fleet"
+              title="Multi-Branch Fleet Directory"
+              subtitle={`${branches.length} of ${org.max_branches} branches (${org.plan} plan)`}
+              branchName={org.name}
+              roleBadge="PLATFORM EXECUTIVE"
+              headers={['Branch Name', 'Currency', 'Timezone', 'Phone', 'Address']}
+              rows={branches.map((b) => [b.name, b.currency, b.timezone, b.phone ?? '-', b.address ?? '-'])}
+              kpis={[
+                { label: 'Active Branches', value: String(branches.length), tone: 'ember' },
+                { label: 'Plan Limit', value: String(org.max_branches), tone: 'cyan' },
+                { label: 'Plan Tier', value: org.plan.toUpperCase(), tone: 'gold' },
+              ]}
+              disabled={branchesLoading}
+            />
+            <Button
+              icon={<Plus className="h-4 w-4" />}
+              disabled={atLimit}
+              title={atLimit ? 'Your plan’s branch limit is reached' : undefined}
+              onClick={() => {
+                setError(null);
+                setAdding(true);
+              }}
+            >
+              Add branch
+            </Button>
+          </div>
         }
       />
       {atLimit && (

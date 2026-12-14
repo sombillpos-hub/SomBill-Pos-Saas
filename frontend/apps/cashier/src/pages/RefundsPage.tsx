@@ -9,6 +9,7 @@ import { formatDateTime, formatMoney, PAYMENT_METHOD_LABEL } from '@sombill/shar
 import { cn } from '@sombill/shared-utils/cn';
 import type { Order, Payment, Refund } from '@sombill/shared-types/types';
 import { Badge, Card, EmptyState, PageHeader, StatCard } from '@sombill/shared-ui/ui/Feedback';
+import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import { Tabs } from '@sombill/shared-ui/ui/Filters';
 import { Button } from '@sombill/shared-ui/ui/Button';
 import { Checkbox, Input, Select, Textarea } from '@sombill/shared-ui/ui/Field';
@@ -70,6 +71,40 @@ export default function RefundsPage() {
         title="Refunds"
         description="Refunds never delete the original payment: each is a separate, audited record."
         icon={<RotateCcw className="h-6 w-6" />}
+        actions={
+          <ExportMenu
+            filename="cashier_refunds"
+            title="Audited Refunds Report"
+            subtitle={`${history.data?.refunds.length ?? 0} records`}
+            branchName={r.name}
+            roleBadge="CASHIER POS LEDGER"
+            headers={['Date', 'Order #', 'Method', 'Amount', 'Status', 'Reason', 'Requested By']}
+            rows={(history.data?.refunds ?? []).map((x) => [
+              formatDateTime(x.created_at, r.timezone),
+              history.data?.orders.get(x.order_id) ? `#${history.data.orders.get(x.order_id)}` : '-',
+              PAYMENT_METHOD_LABEL[x.method],
+              formatMoney(x.amount, r.currency),
+              x.status,
+              x.reason ?? '-',
+              staff.nameOf(x.requested_by),
+            ])}
+            kpis={[
+              { label: 'Total Refunded', value: formatMoney(completedTotal, r.currency), tone: 'crimson' },
+              { label: 'Awaiting Approval', value: String(pending.length), tone: 'gold' },
+              {
+                label: 'Pending Value',
+                value: formatMoney(
+                  pending.reduce((s, x) => s + Number(x.amount), 0),
+                  r.currency,
+                ),
+                tone: 'ember',
+              },
+              { label: 'Audited Records', value: String(history.data?.refunds.length ?? 0), tone: 'emerald' },
+            ]}
+            summaryRow={['TOTAL COMPLETED', '', '', formatMoney(completedTotal, r.currency), '', '', '']}
+            disabled={history.loading && !history.data}
+          />
+        }
       />
       <div className="mb-6 grid grid-cols-2 gap-4 xl:grid-cols-4">
         <StatCard
