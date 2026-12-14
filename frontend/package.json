@@ -28,6 +28,8 @@
     "typecheck:dashboards": "npm --prefix apps/dashboards run typecheck"
   },
   "dependencies": {
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
     "xlsx": "^0.18.5"
   }
 }

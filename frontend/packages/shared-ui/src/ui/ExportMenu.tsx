@@ -1,7 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Download, FileSpreadsheet, FileText, Table } from 'lucide-react';
 import { downloadCsv, type CsvValue } from '@sombill/shared-utils/csv';
-import { downloadExcel, downloadPdfReport, type ExportKpi } from '@sombill/shared-utils/export';
+import {
+  downloadExcel,
+  downloadPdfReport,
+  type ExportChartItem,
+  type ExportKpi,
+  type ExportRoleBadge,
+} from '@sombill/shared-utils/export';
+
+function inferRoleBadge(): ExportRoleBadge {
+  if (typeof window === 'undefined') return 'EXECUTIVE REPORT';
+  const p = window.location.pathname.toLowerCase();
+  if (p.startsWith('/manager')) return 'MANAGER ANALYTICS';
+  if (p.startsWith('/cashier')) return 'CASHIER POS LEDGER';
+  if (p.startsWith('/waiter')) return 'WAITER FLOOR REPORT';
+  if (p.startsWith('/kitchen')) return 'KITCHEN OPS REPORT';
+  if (p.startsWith('/super-admin')) return 'PLATFORM EXECUTIVE';
+  return 'EXECUTIVE REPORT';
+}
 
 export interface ExportMenuProps {
   /** Base filename without extension (e.g. "sales-report"). */
@@ -20,6 +37,13 @@ export interface ExportMenuProps {
   summaryRow?: CsvValue[];
   /** Optional KPI summary cards rendered at the top of PDF reports. */
   kpis?: ExportKpi[];
+  /** Optional chart data rendered as a visual bar distribution in PDF reports. */
+  chartTitle?: string;
+  chartData?: ExportChartItem[];
+  /** Optional methodology/audit note callout in PDF reports. */
+  note?: string;
+  /** Optional role badge pill in PDF header (auto-detected from route if omitted). */
+  roleBadge?: ExportRoleBadge | string;
   /** Optional PDF orientation override. */
   orientation?: 'portrait' | 'landscape';
   disabled?: boolean;
@@ -36,6 +60,10 @@ export function ExportMenu({
   rows,
   summaryRow,
   kpis,
+  chartTitle,
+  chartData,
+  note,
+  roleBadge,
   orientation,
   disabled = false,
   label = 'Export',
@@ -76,7 +104,7 @@ export function ExportMenu({
           summaryRow,
         });
       } else if (kind === 'pdf') {
-        downloadPdfReport({
+        await downloadPdfReport({
           filename,
           title,
           subtitle,
@@ -85,6 +113,10 @@ export function ExportMenu({
           rows: resolvedRows,
           summaryRow,
           kpis,
+          chartTitle,
+          chartData,
+          note,
+          roleBadge: roleBadge ?? inferRoleBadge(),
           orientation,
         });
       } else {
@@ -156,7 +188,7 @@ export function ExportMenu({
                 PDF Report (.pdf)
               </span>
               <span className="block text-[11px] text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
-                Branded A4 print-ready layout
+                Executive Obsidian-Ember .pdf download
               </span>
             </span>
           </button>
