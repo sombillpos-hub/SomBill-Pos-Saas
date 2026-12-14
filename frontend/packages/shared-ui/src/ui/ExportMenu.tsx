@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Download, FileSpreadsheet, FileText, Table } from 'lucide-react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ChevronDown, Download, FileSpreadsheet, FileText, Sparkles, Table } from 'lucide-react';
 import { downloadCsv, type CsvValue } from '@sombill/shared-utils/csv';
 import {
   downloadExcel,
@@ -51,6 +52,16 @@ export interface ExportMenuProps {
   size?: 'sm' | 'md';
 }
 
+interface PopoverPos {
+  top: number;
+  left: number;
+  width: number;
+  theme: 'light' | 'obsidian';
+}
+
+const MENU_WIDTH = 288;
+const MENU_EST_HEIGHT = 248;
+
 export function ExportMenu({
   filename,
   title,
@@ -71,23 +82,65 @@ export function ExportMenu({
 }: ExportMenuProps) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState<'excel' | 'pdf' | 'csv' | null>(null);
-  const ref = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<PopoverPos | null>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  const computePos = useCallback(() => {
+    const btn = triggerRef.current;
+    if (!btn) return;
+    const rect = btn.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const width = Math.min(MENU_WIDTH, vw - 24);
+
+    // Align menu right edge with trigger right edge, clamped inside viewport
+    let left = rect.right - width;
+    if (left < 12) left = 12;
+    if (left + width > vw - 12) left = vw - width - 12;
+
+    // Flip upwards if not enough room below
+    const spaceBelow = vh - rect.bottom - 12;
+    const actualH = menuRef.current?.offsetHeight || MENU_EST_HEIGHT;
+    const top =
+      spaceBelow >= actualH || rect.top < actualH + 12
+        ? Math.min(rect.bottom + 8, vh - actualH - 12)
+        : Math.max(12, rect.top - actualH - 8);
+
+    const detected = btn.closest('[data-sb-theme]')?.getAttribute('data-sb-theme');
+    const theme: 'light' | 'obsidian' = detected === 'obsidian' ? 'obsidian' : 'light';
+    setPos({ top, left, width, theme });
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    computePos();
+  }, [open, computePos]);
 
   useEffect(() => {
     if (!open) return;
-    const onDocClick = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    const onDocMouseDown = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (triggerRef.current?.contains(target)) return;
+      if (menuRef.current?.contains(target)) return;
+      setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false);
     };
-    document.addEventListener('mousedown', onDocClick);
+    const onReposition = () => computePos();
+
+    document.addEventListener('mousedown', onDocMouseDown);
     document.addEventListener('keydown', onKey);
+    window.addEventListener('resize', onReposition);
+    window.addEventListener('scroll', onReposition, true);
     return () => {
-      document.removeEventListener('mousedown', onDocClick);
+      document.removeEventListener('mousedown', onDocMouseDown);
       document.removeEventListener('keydown', onKey);
+      window.removeEventListener('resize', onReposition);
+      window.removeEventListener('scroll', onReposition, true);
     };
-  }, [open]);
+  }, [open, computePos]);
 
   const run = async (kind: 'excel' | 'pdf' | 'csv') => {
     setBusy(kind);
@@ -130,9 +183,162 @@ export function ExportMenu({
     }
   };
 
+  const isObsidian = pos?.theme === 'obsidian';
+
+  const portalMenu =
+    open && pos && typeof document !== 'undefined'
+      ? createPortal(
+          <div
+            ref={menuRef}
+            role="menu"
+            aria-label="Export options"
+            data-sb-theme={pos.theme}
+            style={{
+              position: 'fixed',
+              top: `${pos.top}px`,
+              left: `${pos.left}px`,
+              width: `${pos.width}px`,
+              zIndex: 9999,
+            }}
+            className={`no-print overflow-hidden rounded-2xl border shadow-[0_22px_55px_-12px_rgba(15,23,42,0.32)] backdrop-blur-xl transition-opacity duration-150 ${
+              isObsidian
+                ? 'border-orange-500/30 bg-[#15090d]/95 text-white ring-1 ring-white/10'
+                : 'border-orange-200/90 bg-white text-slate-900 ring-1 ring-slate-900/5'
+            }`}
+          >
+            {/* Signature SomBill 3-tone top accent stripe */}
+            <div className="h-[3px] w-full bg-gradient-to-r from-[#dc2626] via-[#f97316] to-[#fbbf24]" />
+
+            <div className="p-2">
+              <div
+                className={`mb-1.5 flex items-center justify-between gap-2 px-2.5 pt-1 text-[10px] font-extrabold uppercase tracking-[0.12em] ${
+                  isObsidian ? 'text-slate-400' : 'text-slate-500'
+                }`}
+              >
+                <span className="truncate">Export · {title}</span>
+                <Sparkles className="h-3 w-3 shrink-0 text-orange-500" aria-hidden />
+              </div>
+
+              <div className="space-y-1">
+                <button
+                  type="button"
+                  role="menuitem"
+                  disabled={busy !== null}
+                  onClick={() => void run('pdf')}
+                  className={`group flex w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-left transition-all disabled:opacity-50 ${
+                    isObsidian
+                      ? 'hover:bg-gradient-to-r hover:from-red-500/15 hover:to-orange-500/15'
+                      : 'hover:bg-gradient-to-r hover:from-red-50 hover:to-orange-50/90'
+                  }`}
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#dc2626] to-[#f97316] text-white shadow-sm shadow-orange-500/25 transition-transform group-hover:scale-105">
+                    <FileText className="h-4 w-4" aria-hidden />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span
+                      className={`block text-[13px] font-bold leading-tight ${
+                        isObsidian ? 'text-white' : 'text-slate-900'
+                      }`}
+                    >
+                      Save as PDF
+                    </span>
+                    <span className={`mt-0.5 block text-[11px] ${isObsidian ? 'text-slate-400' : 'text-slate-500'}`}>
+                      Executive Obsidian-Ember report
+                    </span>
+                  </span>
+                  <span
+                    className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-extrabold tracking-wide ${
+                      isObsidian
+                        ? 'bg-orange-500/20 text-orange-300'
+                        : 'bg-orange-100 text-orange-700'
+                    }`}
+                  >
+                    .PDF
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  disabled={busy !== null}
+                  onClick={() => void run('excel')}
+                  className={`group flex w-full items-center gap-3 rounded-xl px-2.5 py-2.5 text-left transition-all disabled:opacity-50 ${
+                    isObsidian ? 'hover:bg-emerald-500/15' : 'hover:bg-emerald-50/90'
+                  }`}
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-600 to-teal-500 text-white shadow-sm shadow-emerald-500/25 transition-transform group-hover:scale-105">
+                    <FileSpreadsheet className="h-4 w-4" aria-hidden />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span
+                      className={`block text-[13px] font-bold leading-tight ${
+                        isObsidian ? 'text-white' : 'text-slate-900'
+                      }`}
+                    >
+                      Save as Excel
+                    </span>
+                    <span className={`mt-0.5 block text-[11px] ${isObsidian ? 'text-slate-400' : 'text-slate-500'}`}>
+                      Auto-fit columns, KPIs &amp; filters
+                    </span>
+                  </span>
+                  <span
+                    className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-extrabold tracking-wide ${
+                      isObsidian
+                        ? 'bg-emerald-500/20 text-emerald-300'
+                        : 'bg-emerald-100 text-emerald-700'
+                    }`}
+                  >
+                    .XLSX
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  disabled={busy !== null}
+                  onClick={() => void run('csv')}
+                  className={`group flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-all disabled:opacity-50 ${
+                    isObsidian ? 'hover:bg-white/[0.07]' : 'hover:bg-slate-100/90'
+                  }`}
+                >
+                  <span
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform group-hover:scale-105 ${
+                      isObsidian ? 'bg-white/10 text-slate-200' : 'bg-slate-100 text-slate-700'
+                    }`}
+                  >
+                    <Table className="h-4 w-4" aria-hidden />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span
+                      className={`block text-[13px] font-bold leading-tight ${
+                        isObsidian ? 'text-slate-100' : 'text-slate-800'
+                      }`}
+                    >
+                      CSV Data
+                    </span>
+                    <span className={`mt-0.5 block text-[11px] ${isObsidian ? 'text-slate-400' : 'text-slate-500'}`}>
+                      UTF-8 universal spreadsheet
+                    </span>
+                  </span>
+                  <span
+                    className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-extrabold tracking-wide ${
+                      isObsidian ? 'bg-white/10 text-slate-300' : 'bg-slate-200/80 text-slate-600'
+                    }`}
+                  >
+                    .CSV
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )
+      : null;
+
   return (
-    <div ref={ref} className="no-print relative inline-flex">
+    <div className="no-print relative inline-flex">
       <button
+        ref={triggerRef}
         type="button"
         disabled={disabled || busy !== null}
         aria-haspopup="menu"
@@ -143,78 +349,11 @@ export function ExportMenu({
         }`}
       >
         <Download className="h-4 w-4 shrink-0 text-orange-600 [[data-sb-theme='obsidian']_&]:text-orange-400" aria-hidden />
-        <span>{busy ? 'Exporting…' : label}</span>
+        <span>{busy ? (busy === 'pdf' ? 'Building PDF…' : busy === 'excel' ? 'Building Excel…' : 'Exporting…') : label}</span>
         <ChevronDown className={`h-3.5 w-3.5 opacity-60 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
       </button>
 
-      {open && (
-        <div
-          role="menu"
-          aria-label="Export options"
-          className="absolute right-0 top-[calc(100%+8px)] z-50 w-64 overflow-hidden rounded-2xl border border-orange-200/70 bg-white/95 p-1.5 shadow-2xl backdrop-blur-xl [[data-sb-theme='obsidian']_&]:border-orange-500/25 [[data-sb-theme='obsidian']_&]:bg-[#16090b]/95"
-        >
-          <div className="px-2.5 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 [[data-sb-theme='obsidian']_&]:text-slate-400">
-            Choose Format · {title}
-          </div>
-
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => void run('pdf')}
-            className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition hover:bg-orange-50/80 [[data-sb-theme='obsidian']_&]:hover:bg-orange-500/15"
-          >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-500/15 text-orange-700 [[data-sb-theme='obsidian']_&]:text-orange-300">
-              <FileText className="h-4 w-4" aria-hidden />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[13px] font-bold text-slate-800 [[data-sb-theme='obsidian']_&]:text-white">
-                Save as PDF (.pdf)
-              </span>
-              <span className="block text-[11px] text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
-                Executive Obsidian-Ember report
-              </span>
-            </span>
-          </button>
-
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => void run('excel')}
-            className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition hover:bg-emerald-50/80 [[data-sb-theme='obsidian']_&]:hover:bg-emerald-500/15"
-          >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-700 [[data-sb-theme='obsidian']_&]:text-emerald-300">
-              <FileSpreadsheet className="h-4 w-4" aria-hidden />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[13px] font-bold text-slate-800 [[data-sb-theme='obsidian']_&]:text-white">
-                Save as Excel (.xlsx / XLS)
-              </span>
-              <span className="block text-[11px] text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
-                Auto-fit columns, KPIs &amp; filters
-              </span>
-            </span>
-          </button>
-
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => void run('csv')}
-            className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition hover:bg-slate-100 [[data-sb-theme='obsidian']_&]:hover:bg-white/10"
-          >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-200/70 text-slate-700 [[data-sb-theme='obsidian']_&]:bg-white/10 [[data-sb-theme='obsidian']_&]:text-slate-200">
-              <Table className="h-4 w-4" aria-hidden />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[13px] font-bold text-slate-800 [[data-sb-theme='obsidian']_&]:text-white">
-                CSV Data (.csv)
-              </span>
-              <span className="block text-[11px] text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
-                UTF-8 universal spreadsheet file
-              </span>
-            </span>
-          </button>
-        </div>
-      )}
+      {portalMenu}
     </div>
   );
 }
