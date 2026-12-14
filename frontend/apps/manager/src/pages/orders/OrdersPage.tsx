@@ -187,26 +187,102 @@ export default function OrdersPage() {
         key: 'order_number',
         header: 'Order',
         sortable: true,
-        cell: (o) => <span className="font-semibold">#{o.order_number}</span>,
+        cell: (o) => (
+          <span className="inline-flex items-center rounded-lg bg-gradient-to-r from-[#dc2626]/10 to-[#f97316]/15 px-2.5 py-1 font-mono text-xs font-extrabold text-orange-700 ring-1 ring-orange-500/20 [[data-sb-theme='obsidian']_&]:from-red-500/20 [[data-sb-theme='obsidian']_&]:to-orange-500/20 [[data-sb-theme='obsidian']_&]:text-orange-300">
+            #{o.order_number}
+          </span>
+        ),
       },
       {
         key: 'created_at',
         header: 'Time',
         sortable: true,
-        cell: (o) => <span className="whitespace-nowrap text-slate-600">{formatDateTime(o.created_at, tz)}</span>,
+        cell: (o) => (
+          <span className="whitespace-nowrap font-mono text-xs text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
+            {formatDateTime(o.created_at, tz)}
+          </span>
+        ),
       },
-      { key: 'type', header: 'Type', cell: (o) => ORDER_TYPE_LABEL[o.order_type] },
-      { key: 'table', header: 'Table', cell: (o) => tableNo(o.table_id) },
+      {
+        key: 'type',
+        header: 'Type',
+        cell: (o) => (
+          <span className="text-xs font-semibold text-slate-600 [[data-sb-theme='obsidian']_&]:text-slate-300">
+            {ORDER_TYPE_LABEL[o.order_type]}
+          </span>
+        ),
+      },
+      {
+        key: 'table',
+        header: 'Table',
+        cell: (o) =>
+          o.table_id ? (
+            <span className="inline-flex items-center rounded-lg border border-slate-200/90 bg-slate-50 px-2 py-0.5 text-xs font-bold text-slate-700 [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/[0.06] [[data-sb-theme='obsidian']_&]:text-slate-200">
+              Table {tableNo(o.table_id)}
+            </span>
+          ) : (
+            <span className="text-slate-400 [[data-sb-theme='obsidian']_&]:text-slate-500">—</span>
+          ),
+      },
       {
         key: 'customer',
         header: 'Customer',
-        cell: (o) => (o.customer_id ? (list.data?.customers.get(o.customer_id) ?? '—') : '—'),
+        cell: (o) =>
+          o.customer_id ? (
+            <span className="font-medium text-slate-800 [[data-sb-theme='obsidian']_&]:text-slate-200">
+              {list.data?.customers.get(o.customer_id) ?? '—'}
+            </span>
+          ) : (
+            <span className="text-slate-400 [[data-sb-theme='obsidian']_&]:text-slate-500">—</span>
+          ),
       },
-      { key: 'waiter', header: 'Waiter', cell: (o) => staff.nameOf(o.waiter_id) },
+      {
+        key: 'waiter',
+        header: 'Waiter',
+        cell: (o) =>
+          o.waiter_id ? (
+            <span className="inline-flex items-center gap-1.5 font-medium text-slate-800 [[data-sb-theme='obsidian']_&]:text-slate-200">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-sky-500/15 text-[10px] font-extrabold text-sky-700 [[data-sb-theme='obsidian']_&]:text-sky-300">
+                {staff.nameOf(o.waiter_id).slice(0, 1).toUpperCase()}
+              </span>
+              {staff.nameOf(o.waiter_id)}
+            </span>
+          ) : (
+            <span className="text-slate-400 [[data-sb-theme='obsidian']_&]:text-slate-500">—</span>
+          ),
+      },
       { key: 'status', header: 'Status', cell: (o) => <OrderStatusBadge s={o.status} /> },
       { key: 'payment', header: 'Payment', cell: (o) => <PaymentStatusBadge s={o.payment_status} /> },
-      { key: 'total', header: 'Total', sortable: true, align: 'right', cell: (o) => money(o.total) },
-      { key: 'balance', header: 'Balance', align: 'right', cell: (o) => money(orderBalance(o)) },
+      {
+        key: 'total',
+        header: 'Total',
+        sortable: true,
+        align: 'right',
+        cell: (o) => (
+          <span className="inline-flex items-center rounded-lg bg-slate-900/[0.04] px-2 py-0.5 font-mono text-[13px] font-extrabold text-slate-900 [[data-sb-theme='obsidian']_&]:bg-white/[0.08] [[data-sb-theme='obsidian']_&]:text-white">
+            {money(o.total)}
+          </span>
+        ),
+      },
+      {
+        key: 'balance',
+        header: 'Balance',
+        align: 'right',
+        cell: (o) => {
+          const bal = orderBalance(o);
+          return (
+            <span
+              className={`font-mono text-xs font-bold ${
+                bal > 0
+                  ? 'text-red-600 [[data-sb-theme="obsidian"]_&]:text-red-400'
+                  : 'text-emerald-600 [[data-sb-theme="obsidian"]_&]:text-emerald-400'
+              }`}
+            >
+              {money(bal)}
+            </span>
+          );
+        },
+      },
       {
         key: 'quick',
         header: 'Kitchen',

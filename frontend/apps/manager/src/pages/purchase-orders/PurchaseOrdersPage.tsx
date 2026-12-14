@@ -60,16 +60,53 @@ export default function PurchaseOrdersPage() {
     s === 'all' ? (q.data?.pos.length ?? 0) : (q.data?.pos.filter((p) => p.status === s).length ?? 0);
 
   const columns: Column<PurchaseOrder>[] = [
-    { key: 'no', header: 'PO', cell: (p) => <b>PO-{p.po_number}</b> },
-    { key: 'sup', header: 'Supplier', cell: (p) => supplierName(p.supplier_id) },
+    {
+      key: 'no',
+      header: 'PO',
+      cell: (p) => (
+        <span className="inline-flex items-center rounded-lg bg-gradient-to-r from-[#dc2626]/10 to-[#f97316]/15 px-2.5 py-1 font-mono text-xs font-extrabold text-orange-700 ring-1 ring-orange-500/20 [[data-sb-theme='obsidian']_&]:from-red-500/20 [[data-sb-theme='obsidian']_&]:to-orange-500/20 [[data-sb-theme='obsidian']_&]:text-orange-300">
+          PO-{p.po_number}
+        </span>
+      ),
+    },
+    {
+      key: 'sup',
+      header: 'Supplier',
+      cell: (p) => (
+        <span className="font-semibold text-slate-800 [[data-sb-theme='obsidian']_&]:text-slate-100">
+          {supplierName(p.supplier_id)}
+        </span>
+      ),
+    },
     {
       key: 'created',
       header: 'Created',
-      cell: (p) => <span className="whitespace-nowrap">{formatDateTime(p.created_at, r.timezone)}</span>,
+      cell: (p) => (
+        <span className="whitespace-nowrap font-mono text-xs text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
+          {formatDateTime(p.created_at, r.timezone)}
+        </span>
+      ),
     },
-    { key: 'exp', header: 'Expected', cell: (p) => formatDate(p.expected_date) },
+    {
+      key: 'exp',
+      header: 'Expected',
+      cell: (p) => (
+        <span className="whitespace-nowrap font-mono text-xs text-slate-600 [[data-sb-theme='obsidian']_&]:text-slate-300">
+          {formatDate(p.expected_date)}
+        </span>
+      ),
+    },
     { key: 'status', header: 'Status', cell: (p) => <POStatusBadge s={p.status} /> },
-    { key: 'total', header: 'Total', align: 'right', cell: (p) => money(p.total) },
+    {
+      key: 'total',
+      header: 'Total',
+      align: 'right',
+      cell: (p) => (
+        <span className="inline-flex items-center rounded-lg bg-slate-900/[0.04] px-2 py-0.5 font-mono text-[13px] font-extrabold text-slate-900 [[data-sb-theme='obsidian']_&]:bg-white/[0.08] [[data-sb-theme='obsidian']_&]:text-white">
+          {money(p.total)}
+        </span>
+      ),
+    },
   ];
 
   const closeCreate = () => {

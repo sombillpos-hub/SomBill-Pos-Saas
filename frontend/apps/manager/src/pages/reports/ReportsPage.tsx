@@ -711,26 +711,35 @@ export default function ReportsPage() {
                   <EmptyState title="No records for this period" />
                 ) : (
                   <div className="overflow-x-auto">
-                    <table className="min-w-full divide-y divide-slate-100 [[data-sb-theme='obsidian']_&]:divide-white/10">
-                      <thead className="bg-slate-50/80 [[data-sb-theme='obsidian']_&]:bg-white/[0.04]">
+                    <table className="min-w-full border-collapse">
+                      <thead className="border-b-2 border-orange-200/70 bg-gradient-to-r from-[#fff8f3] via-[#faf6f0] to-[#fff8f3] [[data-sb-theme='obsidian']_&]:border-orange-500/25 [[data-sb-theme='obsidian']_&]:bg-none [[data-sb-theme='obsidian']_&]:bg-white/[0.04]">
                         <tr>
                           {built.headers.map((h, i) => (
-                            <th key={h} className={`th ${built.align?.[i] === 'right' ? 'text-right' : ''}`}>
+                            <th
+                              key={h}
+                              className={`th py-3 text-[10.5px] font-extrabold uppercase tracking-[0.1em] text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400 ${built.align?.[i] === 'right' ? 'text-right' : ''}`}
+                            >
                               {h}
                             </th>
                           ))}
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-slate-100 [[data-sb-theme='obsidian']_&]:divide-white/10">
+                      <tbody className="divide-y divide-slate-100/90 [[data-sb-theme='obsidian']_&]:divide-white/[0.07]">
                         {built.rows.slice(0, 500).map((row, i) => (
                           <tr
                             key={i}
-                            className="transition-colors hover:bg-slate-50/70 [[data-sb-theme='obsidian']_&]:hover:bg-white/[0.03]"
+                            className={`border-l-[3px] border-l-transparent transition-all hover:border-l-orange-500 hover:bg-orange-50/40 [[data-sb-theme='obsidian']_&]:hover:bg-white/[0.04] ${
+                              i % 2 === 1 ? "bg-slate-50/35 [[data-sb-theme='obsidian']_&]:bg-white/[0.015]" : ''
+                            }`}
                           >
                             {row.map((c, j) => (
                               <td
                                 key={j}
-                                className={`td ${built.align?.[j] === 'right' ? 'text-right tabular-nums' : ''}`}
+                                className={`td ${
+                                  j === 0
+                                    ? "font-semibold text-slate-900 [[data-sb-theme='obsidian']_&]:text-white"
+                                    : "text-slate-700 [[data-sb-theme='obsidian']_&]:text-slate-200"
+                                } ${built.align?.[j] === 'right' ? 'text-right font-mono font-bold tabular-nums' : ''}`}
                               >
                                 {c === null || c === undefined || c === '' ? '—' : String(c)}
                               </td>

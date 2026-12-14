@@ -455,39 +455,67 @@ export default function DashboardPage() {
                 <EmptyState title="No orders in this period" />
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="min-w-full divide-y divide-slate-100">
-                    <thead className="bg-slate-50/70">
+                  <table className="min-w-full border-collapse">
+                    <thead className="border-b-2 border-orange-200/70 bg-gradient-to-r from-[#fff8f3] via-[#faf6f0] to-[#fff8f3] [[data-sb-theme='obsidian']_&]:border-orange-500/25 [[data-sb-theme='obsidian']_&]:bg-none [[data-sb-theme='obsidian']_&]:bg-white/[0.04]">
                       <tr>
-                        <th className="th">Order</th>
-                        <th className="th">Table</th>
-                        <th className="th">Status</th>
-                        <th className="th">Payment</th>
-                        <th className="th text-right">Total</th>
-                        <th className="th text-right">Balance</th>
+                        <th className="th py-3 text-[10.5px] font-extrabold uppercase tracking-[0.1em] text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">Order</th>
+                        <th className="th py-3 text-[10.5px] font-extrabold uppercase tracking-[0.1em] text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">Table</th>
+                        <th className="th py-3 text-[10.5px] font-extrabold uppercase tracking-[0.1em] text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">Status</th>
+                        <th className="th py-3 text-[10.5px] font-extrabold uppercase tracking-[0.1em] text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">Payment</th>
+                        <th className="th py-3 text-right text-[10.5px] font-extrabold uppercase tracking-[0.1em] text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">Total</th>
+                        <th className="th py-3 text-right text-[10.5px] font-extrabold uppercase tracking-[0.1em] text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">Balance</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {d.orders.slice(0, 8).map((o) => (
-                        <tr
-                          key={o.id}
-                          className="cursor-pointer hover:bg-orange-50/40"
-                          onClick={() => navigate(`/orders/${o.id}`)}
-                        >
-                          <td className="td font-semibold">
-                            #{o.order_number}
-                            <div className="text-xs font-normal text-slate-500">{formatDateTime(o.created_at, tz)}</div>
-                          </td>
-                          <td className="td">{d.tables.find((t) => t.id === o.table_id)?.table_number ?? '—'}</td>
-                          <td className="td">
-                            <OrderStatusBadge s={o.status} />
-                          </td>
-                          <td className="td">
-                            <PaymentStatusBadge s={o.payment_status} />
-                          </td>
-                          <td className="td text-right tabular-nums">{money(o.total)}</td>
-                          <td className="td text-right tabular-nums">{money(orderBalance(o))}</td>
-                        </tr>
-                      ))}
+                    <tbody className="divide-y divide-slate-100/90 [[data-sb-theme='obsidian']_&]:divide-white/[0.07]">
+                      {d.orders.slice(0, 8).map((o, idx) => {
+                        const tableNum = d.tables.find((t) => t.id === o.table_id)?.table_number;
+                        const bal = orderBalance(o);
+                        return (
+                          <tr
+                            key={o.id}
+                            className={`cursor-pointer border-l-[3px] border-l-transparent transition-all hover:border-l-orange-500 hover:bg-orange-50/50 [[data-sb-theme='obsidian']_&]:hover:bg-orange-500/10 ${
+                              idx % 2 === 1 ? "bg-slate-50/35 [[data-sb-theme='obsidian']_&]:bg-white/[0.015]" : ''
+                            }`}
+                            onClick={() => navigate(`/orders/${o.id}`)}
+                          >
+                            <td className="td">
+                              <span className="inline-flex items-center rounded-lg bg-gradient-to-r from-[#dc2626]/10 to-[#f97316]/15 px-2 py-0.5 font-mono text-xs font-extrabold text-orange-700 ring-1 ring-orange-500/20 [[data-sb-theme='obsidian']_&]:from-red-500/20 [[data-sb-theme='obsidian']_&]:to-orange-500/20 [[data-sb-theme='obsidian']_&]:text-orange-300">
+                                #{o.order_number}
+                              </span>
+                              <div className="mt-0.5 font-mono text-[11px] text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
+                                {formatDateTime(o.created_at, tz)}
+                              </div>
+                            </td>
+                            <td className="td">
+                              {tableNum ? (
+                                <span className="inline-flex items-center rounded-lg border border-slate-200/90 bg-slate-50 px-2 py-0.5 text-xs font-bold text-slate-700 [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/[0.06] [[data-sb-theme='obsidian']_&]:text-slate-200">
+                                  Table {tableNum}
+                                </span>
+                              ) : (
+                                <span className="text-slate-400 [[data-sb-theme='obsidian']_&]:text-slate-500">—</span>
+                              )}
+                            </td>
+                            <td className="td">
+                              <OrderStatusBadge s={o.status} />
+                            </td>
+                            <td className="td">
+                              <PaymentStatusBadge s={o.payment_status} />
+                            </td>
+                            <td className="td text-right font-mono font-extrabold tabular-nums text-slate-900 [[data-sb-theme='obsidian']_&]:text-white">
+                              {money(o.total)}
+                            </td>
+                            <td
+                              className={`td text-right font-mono text-xs font-bold tabular-nums ${
+                                bal > 0
+                                  ? 'text-red-600 [[data-sb-theme="obsidian"]_&]:text-red-400'
+                                  : 'text-emerald-600 [[data-sb-theme="obsidian"]_&]:text-emerald-400'
+                              }`}
+                            >
+                              {money(bal)}
+                            </td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
                   </table>
                 </div>
