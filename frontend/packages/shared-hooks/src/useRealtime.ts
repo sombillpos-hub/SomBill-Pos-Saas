@@ -13,6 +13,7 @@ export type RealtimeTable =
   | 'notifications'
   | 'refunds'
   | 'cashier_shifts'
+  | 'cash_movements'
   | 'staff_shifts'
   | 'audit_reviews'
   | 'receipts';

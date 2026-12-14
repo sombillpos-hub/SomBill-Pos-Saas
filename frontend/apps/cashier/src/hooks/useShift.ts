@@ -9,7 +9,7 @@ export function useOpenShift() {
   const { session, role } = useAuth();
   const uid = session?.user.id ?? '';
   const q = useQuery(() => fetchOpenCashierShift(r.id, uid), [r.id, uid]);
-  useRealtime(['payments'], r.id, () => void q.reload());
+  useRealtime(['payments', 'cashier_shifts', 'cash_movements'], r.id, () => void q.reload());
   const required = role === 'cashier' && r.settings.permissions.require_open_shift;
   return { ...q, shift: q.data ?? null, required, blocked: required && !q.loading && !q.data };
 }

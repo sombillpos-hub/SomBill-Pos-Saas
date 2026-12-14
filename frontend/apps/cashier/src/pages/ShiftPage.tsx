@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import {
+  AlertTriangle,
   ArrowDownToLine,
   ArrowUpFromLine,
   Banknote,
   Coins,
+  Eye,
+  EyeOff,
   Lock,
   RotateCcw,
   ShieldCheck,
@@ -55,7 +58,7 @@ export default function ShiftPage() {
       : [null, [] as CashMovement[]];
     return { shifts, open, summary, movements };
   }, [r.id, uid]);
-  useRealtime(['payments', 'cashier_shifts'], r.id, () => void q.reload());
+  useRealtime(['payments', 'cashier_shifts', 'cash_movements'], r.id, () => void q.reload());
 
   const [opening, setOpening] = useState('');
   const [openNotes, setOpenNotes] = useState('');
@@ -64,6 +67,7 @@ export default function ShiftPage() {
   const [mvReason, setMvReason] = useState('');
   const [counted, setCounted] = useState('');
   const [closeNotes, setCloseNotes] = useState('');
+  const [blindClose, setBlindClose] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -90,6 +94,7 @@ export default function ShiftPage() {
       </div>
     );
   const { open, summary: s, movements, shifts } = q.data!;
+  const lastClosed = shifts.find((x) => x.status === 'closed') ?? null;
   const countedN = parseMoney(counted || '');
   const diff = s && countedN !== null ? r2(countedN - s.expected_cash) : null;
 
@@ -112,6 +117,20 @@ export default function ShiftPage() {
                   value={opening}
                   onChange={(e) => setOpening(e.target.value)}
                 />
+                {lastClosed?.counted_cash != null && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-orange-200/80 bg-orange-50/70 px-3 py-2 text-xs [[data-sb-theme='obsidian']_&]:border-orange-500/25 [[data-sb-theme='obsidian']_&]:bg-orange-500/10">
+                    <span className="text-slate-600 [[data-sb-theme='obsidian']_&]:text-slate-300">
+                      Previous shift closed with <b>{money(lastClosed.counted_cash)}</b> counted
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setOpening(Number(lastClosed.counted_cash).toFixed(2))}
+                      className="rounded-lg bg-orange-500/15 px-2.5 py-1 font-bold text-orange-700 transition hover:bg-orange-500/25 [[data-sb-theme='obsidian']_&]:text-orange-300"
+                    >
+                      Use {money(lastClosed.counted_cash)}
+                    </button>
+                  </div>
+                )}
                 {r.currency === 'USD' && parseMoney(opening || '') !== null && (
                   <p className="font-mono text-xs text-slate-500">
                     ≈ {Math.round((parseMoney(opening || '') ?? 0) * 11800).toLocaleString('en-US')} SLSH opening float
@@ -148,7 +167,12 @@ export default function ShiftPage() {
                           p_notes: openNotes.trim() || null,
                         }),
                       'Shift opened.',
-                    );
+                    ).then((ok) => {
+                      if (ok) {
+                        setOpening('');
+                        setOpenNotes('');
+                      }
+                    });
                   }}
                 >
                   Open shift
@@ -359,12 +383,37 @@ export default function ShiftPage() {
                 </ul>
               </Card>
             </div>
-            <Card title="Close shift">
+            <Card
+              title="Close shift"
+              action={
+                <button
+                  type="button"
+                  onClick={() => setBlindClose((b) => !b)}
+                  aria-pressed={blindClose}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 transition hover:border-orange-400/60 hover:text-slate-900 [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:text-slate-300 [[data-sb-theme='obsidian']_&]:hover:text-white"
+                >
+                  {blindClose ? <EyeOff className="h-3.5 w-3.5 text-orange-500" /> : <Eye className="h-3.5 w-3.5" />}
+                  {blindClose ? 'Blind count: ON' : 'Blind count: OFF'}
+                </button>
+              }
+            >
+              {s.pending_verification > 0 && (
+                <div
+                  role="status"
+                  className="mb-4 flex items-start gap-2.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900 [[data-sb-theme='obsidian']_&]:border-amber-500/30 [[data-sb-theme='obsidian']_&]:bg-amber-500/10 [[data-sb-theme='obsidian']_&]:text-amber-200"
+                >
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                  <span>
+                    <b>{money(s.pending_verification)}</b> in mobile money payments is still awaiting verification.
+                    Verify or reject pending payments before closing if possible.
+                  </span>
+                </div>
+              )}
               <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                 <div>
                   <span className="label">Expected cash</span>
-                  <p className="input flex h-12 items-center bg-slate-50 font-semibold tabular-nums">
-                    {money(s.expected_cash)}
+                  <p className="input flex h-12 items-center bg-slate-50 font-semibold tabular-nums [[data-sb-theme='obsidian']_&]:bg-white/[0.04]">
+                    {blindClose && countedN === null ? '•••••• (enter counted cash)' : money(s.expected_cash)}
                   </p>
                 </div>
                 <Input
@@ -487,8 +536,8 @@ export default function ShiftPage() {
       <ConfirmDialog
         open={confirmClose}
         title="Close your shift?"
-        danger={!!diff}
-        message={`Expected ${money(s?.expected_cash ?? 0)}, counted ${money(countedN ?? 0)}${diff ? `, difference ${money(diff)}` : ' — balanced'}. A closed shift cannot be changed.`}
+        danger={!!diff || (s?.pending_verification ?? 0) > 0}
+        message={`Expected ${money(s?.expected_cash ?? 0)}, counted ${money(countedN ?? 0)}${diff ? `, difference ${money(diff)}` : ' — balanced'}.${s && s.pending_verification > 0 ? ` Warning: ${money(s.pending_verification)} mobile money is still awaiting verification.` : ''} A closed shift cannot be changed.`}
         confirmLabel="Close shift"
         onClose={() => setConfirmClose(false)}
         onConfirm={async () => {
