@@ -16,6 +16,7 @@ import {
 import { useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
+import { useStaffDirectory } from '@sombill/shared-hooks/useStaffDirectory';
 import { supabase, unwrap, friendlyError } from '@sombill/api-client/supabase';
 import { formatDateTime, formatDuration, formatMoney, PAYMENT_METHOD_LABEL } from '@sombill/shared-utils/format';
 import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
@@ -32,18 +33,28 @@ export default function ShiftPage() {
   const r = useRestaurant();
   const { session } = useAuth();
   const uid = session?.user.id ?? '';
+  const staff = useStaffDirectory(r.id);
   const toast = useToast();
   const money = (n: number) => formatMoney(n, r.currency);
   const q = useQuery(async () => {
-    const shifts = unwrap(
-      await supabase
+    const [shifts, branchClosed] = await Promise.all([
+      supabase
         .from('cashier_shifts')
         .select('*')
         .eq('restaurant_id', r.id)
         .eq('cashier_id', uid)
         .order('opened_at', { ascending: false })
-        .limit(20),
-    ) as CashierShift[];
+        .limit(20)
+        .then((x) => unwrap(x) as CashierShift[]),
+      supabase
+        .from('cashier_shifts')
+        .select('*')
+        .eq('restaurant_id', r.id)
+        .eq('status', 'closed')
+        .order('closed_at', { ascending: false })
+        .limit(1)
+        .then((x) => unwrap(x) as CashierShift[]),
+    ]);
     const open = shifts.find((s) => s.status === 'open') ?? null;
     const [summary, movements] = open
       ? await Promise.all([
@@ -56,12 +67,13 @@ export default function ShiftPage() {
             .then((x) => unwrap(x) as CashMovement[]),
         ])
       : [null, [] as CashMovement[]];
-    return { shifts, open, summary, movements };
+    return { shifts, open, summary, movements, lastBranchClosed: branchClosed[0] ?? null };
   }, [r.id, uid]);
   useRealtime(['payments', 'cashier_shifts', 'cash_movements'], r.id, () => void q.reload());
 
   const [opening, setOpening] = useState('');
   const [openNotes, setOpenNotes] = useState('');
+  const [shiftLabel, setShiftLabel] = useState<string>('');
   const [mvType, setMvType] = useState<'pay_in' | 'pay_out' | 'drop'>('pay_out');
   const [mvAmount, setMvAmount] = useState('');
   const [mvReason, setMvReason] = useState('');
@@ -93,8 +105,8 @@ export default function ShiftPage() {
         <ErrorState message={q.error} onRetry={q.reload} />
       </div>
     );
-  const { open, summary: s, movements, shifts } = q.data!;
-  const lastClosed = shifts.find((x) => x.status === 'closed') ?? null;
+  const { open, summary: s, movements, shifts, lastBranchClosed } = q.data!;
+  const lastClosed = lastBranchClosed ?? shifts.find((x) => x.status === 'closed') ?? null;
   const countedN = parseMoney(counted || '');
   const diff = s && countedN !== null ? r2(countedN - s.expected_cash) : null;
 
@@ -110,6 +122,29 @@ export default function ShiftPage() {
           <div className="xl:col-span-7">
             <Card title="Open shift">
               <div className="space-y-4">
+                <div>
+                  <span className="label">Shift session (optional)</span>
+                  <div className="mt-1.5 flex flex-wrap gap-2">
+                    {(['Morning Shift', 'Evening Shift', 'Night Shift'] as const).map((lbl) => {
+                      const active = shiftLabel === lbl;
+                      return (
+                        <button
+                          key={lbl}
+                          type="button"
+                          onClick={() => setShiftLabel(active ? '' : lbl)}
+                          className={cn(
+                            'rounded-xl border px-3 py-1.5 text-xs font-semibold transition',
+                            active
+                              ? 'border-orange-500 bg-orange-500 text-white shadow-sm'
+                              : "border-slate-200 bg-slate-50 text-slate-700 hover:border-orange-300 [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/[0.04] [[data-sb-theme='obsidian']_&]:text-slate-200",
+                          )}
+                        >
+                          {lbl}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
                 <Input
                   label={`Opening cash in drawer (${r.currency})`}
                   name="opening-cash"
@@ -120,7 +155,10 @@ export default function ShiftPage() {
                 {lastClosed?.counted_cash != null && (
                   <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-orange-200/80 bg-orange-50/70 px-3 py-2 text-xs [[data-sb-theme='obsidian']_&]:border-orange-500/25 [[data-sb-theme='obsidian']_&]:bg-orange-500/10">
                     <span className="text-slate-600 [[data-sb-theme='obsidian']_&]:text-slate-300">
-                      Previous shift closed with <b>{money(lastClosed.counted_cash)}</b> counted
+                      Handover from{' '}
+                      <b>{lastClosed.cashier_id === uid ? 'your previous shift' : staff.nameOf(lastClosed.cashier_id)}</b>
+                      {lastClosed.shift_label ? ` (${lastClosed.shift_label})` : ''}:{' '}
+                      <b>{money(lastClosed.counted_cash)}</b> counted
                     </span>
                     <button
                       type="button"
@@ -161,16 +199,27 @@ export default function ShiftPage() {
                     }
                     void run(
                       () =>
-                        supabase.rpc('open_cashier_shift', {
-                          p_restaurant: r.id,
-                          p_opening_cash: v,
-                          p_notes: openNotes.trim() || null,
-                        }),
+                        supabase.rpc(
+                          'open_cashier_shift',
+                          shiftLabel
+                            ? {
+                                p_restaurant: r.id,
+                                p_opening_cash: v,
+                                p_notes: openNotes.trim() || null,
+                                p_shift_label: shiftLabel,
+                              }
+                            : {
+                                p_restaurant: r.id,
+                                p_opening_cash: v,
+                                p_notes: openNotes.trim() || null,
+                              },
+                        ),
                       'Shift opened.',
                     ).then((ok) => {
                       if (ok) {
                         setOpening('');
                         setOpenNotes('');
+                        setShiftLabel('');
                       }
                     });
                   }}
@@ -218,7 +267,12 @@ export default function ShiftPage() {
         s && (
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-slate-600 [[data-sb-theme='obsidian']_&]:text-slate-300">
+                {open.shift_label && (
+                  <span className="mr-2 inline-flex items-center rounded-md bg-orange-500/15 px-2 py-0.5 text-xs font-bold text-orange-700 [[data-sb-theme='obsidian']_&]:text-orange-300">
+                    {open.shift_label}
+                  </span>
+                )}
                 Open since <b>{formatDateTime(open.opened_at, r.timezone)}</b> ({formatDuration(open.opened_at)})
                 {open.opening_notes ? ` · ${open.opening_notes}` : ''}
               </p>
@@ -484,8 +538,25 @@ export default function ShiftPage() {
               .filter((x) => x.status === 'closed')
               .map((x) => (
                 <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm">
-                  <span>
-                    {formatDateTime(x.opened_at, r.timezone)} → {formatDateTime(x.closed_at, r.timezone)}
+                  <span className="flex flex-wrap items-center gap-2">
+                    {x.shift_label && (
+                      <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700 [[data-sb-theme='obsidian']_&]:bg-white/10 [[data-sb-theme='obsidian']_&]:text-slate-200">
+                        {x.shift_label}
+                      </span>
+                    )}
+                    <span>
+                      {formatDateTime(x.opened_at, r.timezone)} → {formatDateTime(x.closed_at, r.timezone)}
+                    </span>
+                    <span
+                      className={cn(
+                        'rounded-full px-2 py-0.5 text-[11px] font-bold',
+                        x.manager_verified_at
+                          ? 'bg-emerald-500/15 text-emerald-700 [[data-sb-theme="obsidian"]_&]:text-emerald-300'
+                          : 'bg-amber-500/15 text-amber-700 [[data-sb-theme="obsidian"]_&]:text-amber-300',
+                      )}
+                    >
+                      {x.manager_verified_at ? 'Verified by Manager' : 'Pending Manager Review'}
+                    </span>
                   </span>
                   <span className="tabular-nums">
                     Expected {money(x.expected_cash ?? 0)} · Counted {money(x.counted_cash ?? 0)} ·{' '}

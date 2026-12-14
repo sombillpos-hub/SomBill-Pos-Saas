@@ -207,6 +207,10 @@ export type CashierShift = WithNarrowed<
   {
     status: 'open' | 'closed';
     summary: ShiftSummary | null;
+    shift_label?: string | null;
+    manager_verified_at?: string | null;
+    manager_verified_by?: string | null;
+    manager_note?: string | null;
   }
 >;
 

@@ -2018,6 +2018,7 @@ export type Database = {
           p_notes?: string | null;
           p_opening_cash: number;
           p_restaurant: string;
+          p_shift_label?: string | null;
         };
         Returns: string;
       };
@@ -2404,6 +2405,13 @@ export type Database = {
           p_to: string;
         };
         Returns: undefined;
+      };
+      verify_cashier_shift: {
+        Args: {
+          p_note?: string | null;
+          p_shift: string;
+        };
+        Returns: Json;
       };
       verify_payment: {
         Args: {

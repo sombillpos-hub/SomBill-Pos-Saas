@@ -6,6 +6,7 @@ import {
   Calendar,
   CalendarDays,
   CalendarRange,
+  CheckCircle2,
   Clock,
   CreditCard,
   FileBarChart2,
@@ -23,7 +24,7 @@ import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import { useStaffDirectory } from '@sombill/shared-hooks/useStaffDirectory';
-import { fetchAll, supabase } from '@sombill/api-client/supabase';
+import { fetchAll, friendlyError, supabase } from '@sombill/api-client/supabase';
 import { presetRange, rangeToIso, type DateRange } from '@sombill/shared-utils/dates';
 import {
   byPaymentMethod,
@@ -65,6 +66,8 @@ import { DateRangeFilter } from '@sombill/shared-ui/ui/Filters';
 import { BarChart, ShareBars } from '@sombill/manager/components/BarChart';
 import { Button } from '@sombill/shared-ui/ui/Button';
 import { Modal } from '@sombill/shared-ui/ui/Modal';
+import { Textarea } from '@sombill/shared-ui/ui/Field';
+import { useToast } from '@sombill/shared-ui/ui/Toast';
 
 const REPORTS = [
   ['daily', 'Daily sales', 'Sales & Revenue', Calendar],
@@ -90,6 +93,7 @@ const REPORT_GROUPS = ['Sales & Revenue', 'Menu & Team', 'Finance & Audit', 'Ope
 interface Built {
   cards: Array<{ label: string; value: ReactNode; sub?: string; tone?: 'navy' | 'red' | 'orange' | 'green' }>;
   chart?: ReactNode;
+  extra?: ReactNode;
   headers: string[];
   rows: CsvValue[][];
   align?: Array<'left' | 'right'>;
@@ -100,9 +104,13 @@ export default function ReportsPage() {
   const r = useRestaurant();
   const tz = r.timezone;
   const staff = useStaffDirectory(r.id);
+  const toast = useToast();
   const [report, setReport] = useState<ReportId>('daily');
   const [range, setRange] = useState<DateRange>(() => presetRange('last7', tz));
   const [zReportOpen, setZReportOpen] = useState(false);
+  const [inspectShift, setInspectShift] = useState<CashierShift | null>(null);
+  const [verifyNote, setVerifyNote] = useState('');
+  const [verifyBusy, setVerifyBusy] = useState(false);
   const money = (n: number) => formatMoney(n, r.currency);
 
   const pick = (id: ReportId) => {
@@ -402,13 +410,14 @@ export default function ReportsPage() {
       }
       case 'shifts': {
         const closed = d.shifts.filter((sh) => sh.status === 'closed');
+        const verifiedCount = closed.filter((sh) => Boolean(sh.manager_verified_at)).length;
         const openCount = d.shifts.length - closed.length;
         const totalVariance = closed.reduce((sum, sh) => sum + Number(sh.cash_difference ?? 0), 0);
         const totalCounted = closed.reduce((sum, sh) => sum + Number(sh.counted_cash ?? 0), 0);
         return {
           cards: [
             { label: 'Total shifts', value: d.shifts.length, sub: `${openCount} currently open` },
-            { label: 'Closed & audited', value: closed.length, tone: 'green' },
+            { label: 'Verified by Manager', value: `${verifiedCount}/${closed.length}`, tone: 'green', sub: `${closed.length - verifiedCount} awaiting review` },
             { label: 'Cash counted', value: money(totalCounted), tone: 'navy' },
             {
               label: 'Net cash variance',
@@ -417,9 +426,77 @@ export default function ReportsPage() {
               sub: totalVariance < -0.01 ? 'Shortage detected' : 'Balanced / overage',
             },
           ],
-          headers: ['Cashier', 'Status', 'Opened', 'Closed', 'Opening', 'Expected', 'Counted', 'Variance', 'Notes'],
+          extra: d.shifts.length > 0 && (
+            <Card title="Cashier Shifts & Handover Sign-Off" bodyClassName="p-0">
+              <ul className="divide-y divide-slate-100 [[data-sb-theme='obsidian']_&]:divide-white/10">
+                {d.shifts.map((sh) => {
+                  const diff = sh.cash_difference !== null ? Number(sh.cash_difference) : null;
+                  return (
+                    <li key={sh.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-bold text-slate-900 [[data-sb-theme='obsidian']_&]:text-white">
+                            {staff.nameOf(sh.cashier_id)}
+                          </span>
+                          {sh.shift_label && (
+                            <span className="rounded-md bg-orange-500/15 px-2 py-0.5 text-[11px] font-bold text-orange-700 [[data-sb-theme='obsidian']_&]:text-orange-300">
+                              {sh.shift_label}
+                            </span>
+                          )}
+                          <span
+                            className={cn(
+                              'rounded-full px-2 py-0.5 text-[11px] font-bold',
+                              sh.status === 'open'
+                                ? 'bg-sky-500/15 text-sky-700 [[data-sb-theme="obsidian"]_&]:text-sky-300'
+                                : sh.manager_verified_at
+                                  ? 'bg-emerald-500/15 text-emerald-700 [[data-sb-theme="obsidian"]_&]:text-emerald-300'
+                                  : 'bg-amber-500/15 text-amber-700 [[data-sb-theme="obsidian"]_&]:text-amber-300',
+                            )}
+                          >
+                            {sh.status === 'open'
+                              ? 'Open Shift'
+                              : sh.manager_verified_at
+                                ? 'Verified'
+                                : 'Pending Review'}
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
+                          {formatDateTime(sh.opened_at, tz)}
+                          {sh.closed_at ? ` → ${formatDateTime(sh.closed_at, tz)}` : ' → Active now'}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        {sh.status === 'closed' && (
+                          <div className="text-right text-xs tabular-nums">
+                            <p className="font-semibold text-slate-700 [[data-sb-theme='obsidian']_&]:text-slate-200">
+                              Counted {money(sh.counted_cash ?? 0)} / Exp {money(sh.expected_cash ?? 0)}
+                            </p>
+                            <p className={cn('font-bold', diff === 0 ? 'text-emerald-600' : 'text-red-600')}>
+                              {diff !== null ? `${diff > 0 ? '+' : ''}${money(diff)}` : '—'}
+                            </p>
+                          </div>
+                        )}
+                        <Button
+                          size="sm"
+                          variant={sh.status === 'closed' && !sh.manager_verified_at ? 'orange' : 'secondary'}
+                          onClick={() => {
+                            setInspectShift(sh);
+                            setVerifyNote(sh.manager_note ?? '');
+                          }}
+                        >
+                          {sh.status === 'closed' && !sh.manager_verified_at ? 'Review & Verify' : 'Inspect'}
+                        </Button>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </Card>
+          ),
+          headers: ['Cashier', 'Session', 'Status', 'Opened', 'Closed', 'Opening', 'Expected', 'Counted', 'Variance', 'Review', 'Notes'],
           rows: d.shifts.map((sh) => [
             staff.nameOf(sh.cashier_id),
+            sh.shift_label ?? 'Standard',
             sh.status === 'open' ? 'Open' : 'Closed',
             formatDateTime(sh.opened_at, tz),
             sh.closed_at ? formatDateTime(sh.closed_at, tz) : '—',
@@ -427,10 +504,11 @@ export default function ReportsPage() {
             sh.expected_cash !== null ? Number(sh.expected_cash).toFixed(2) : '—',
             sh.counted_cash !== null ? Number(sh.counted_cash).toFixed(2) : '—',
             sh.cash_difference !== null ? Number(sh.cash_difference).toFixed(2) : '—',
+            sh.status === 'open' ? 'Open' : sh.manager_verified_at ? 'Verified' : 'Pending',
             sh.closing_notes ?? sh.opening_notes ?? '',
           ]),
-          align: ['left', 'left', 'left', 'left', 'right', 'right', 'right', 'right', 'left'],
-          note: 'Tracks every Cashier register shift, expected drawer cash, physical count, and variance.',
+          align: ['left', 'left', 'left', 'left', 'left', 'right', 'right', 'right', 'right', 'left', 'left'],
+          note: 'Tracks every Cashier register shift (Morning, Evening, Night), expected drawer cash, physical count, variance, and Manager sign-off.',
         };
       }
       case 'profit': {
@@ -627,6 +705,7 @@ export default function ReportsPage() {
                 </p>
               )}
               {built.chart && <Card title="Chart">{built.chart}</Card>}
+              {built.extra}
               <Card title="Details" bodyClassName="p-0">
                 {!built.rows.length ? (
                   <EmptyState title="No records for this period" />
@@ -672,6 +751,122 @@ export default function ReportsPage() {
           )}
         </div>
       </div>
+      {inspectShift && (
+        <Modal
+          open
+          onClose={() => setInspectShift(null)}
+          title={`${staff.nameOf(inspectShift.cashier_id)} · ${inspectShift.shift_label ?? 'Cashier Shift'}`}
+          size="md"
+        >
+          {(() => {
+            const sh = inspectShift;
+            const sum = sh.summary;
+            const diff = sh.cash_difference !== null ? Number(sh.cash_difference) : null;
+            const verify = async () => {
+              setVerifyBusy(true);
+              const { error } = await supabase.rpc('verify_cashier_shift', {
+                p_shift: sh.id,
+                p_note: verifyNote.trim() || null,
+              });
+              setVerifyBusy(false);
+              if (error) {
+                toast.error(friendlyError(error));
+                return;
+              }
+              toast.success('Shift verified & signed off.');
+              setInspectShift(null);
+              void q.reload();
+            };
+            return (
+              <div className="space-y-4 text-sm">
+                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 font-mono text-xs [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.04]">
+                  <p className="font-bold">
+                    Opened: {formatDateTime(sh.opened_at, tz)}
+                    {sh.closed_at ? ` · Closed: ${formatDateTime(sh.closed_at, tz)}` : ' · Still Open'}
+                  </p>
+                  <div className="my-2.5 border-t border-dashed border-slate-300 [[data-sb-theme='obsidian']_&]:border-white/15" />
+                  <dl className="space-y-1">
+                    <div className="flex justify-between">
+                      <dt>Opening float</dt>
+                      <dd className="font-semibold">{money(sh.opening_cash)}</dd>
+                    </div>
+                    {sum && (
+                      <>
+                        <div className="flex justify-between">
+                          <dt>Cash sales</dt>
+                          <dd>{money(sum.cash_sales)}</dd>
+                        </div>
+                        <div className="flex justify-between text-red-600 [[data-sb-theme='obsidian']_&]:text-red-400">
+                          <dt>Cash refunds</dt>
+                          <dd>−{money(sum.cash_refunds)}</dd>
+                        </div>
+                        <div className="flex justify-between">
+                          <dt>Pay in / Pay out &amp; drops</dt>
+                          <dd>+{money(sum.pay_in)} / −{money(sum.pay_out)}</dd>
+                        </div>
+                      </>
+                    )}
+                    <div className="my-2 border-t border-dashed border-slate-300 [[data-sb-theme='obsidian']_&]:border-white/15" />
+                    <div className="flex justify-between font-bold">
+                      <dt>Expected cash</dt>
+                      <dd>{sh.expected_cash !== null ? money(sh.expected_cash) : '—'}</dd>
+                    </div>
+                    <div className="flex justify-between font-bold">
+                      <dt>Counted cash</dt>
+                      <dd>{sh.counted_cash !== null ? money(sh.counted_cash) : '—'}</dd>
+                    </div>
+                    {diff !== null && (
+                      <div className={cn('flex justify-between font-extrabold', diff === 0 ? 'text-emerald-600' : 'text-red-600')}>
+                        <dt>Variance</dt>
+                        <dd>{diff > 0 ? '+' : ''}{money(diff)}</dd>
+                      </div>
+                    )}
+                  </dl>
+                  {(sh.closing_notes || sh.opening_notes) && (
+                    <p className="mt-3 rounded-lg bg-white/80 p-2 text-[11px] text-slate-600 [[data-sb-theme='obsidian']_&]:bg-black/30 [[data-sb-theme='obsidian']_&]:text-slate-300">
+                      Note: {sh.closing_notes ?? sh.opening_notes}
+                    </p>
+                  )}
+                </div>
+
+                {sh.status === 'closed' && (
+                  sh.manager_verified_at ? (
+                    <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-800 [[data-sb-theme='obsidian']_&]:border-emerald-500/30 [[data-sb-theme='obsidian']_&]:bg-emerald-500/10 [[data-sb-theme='obsidian']_&]:text-emerald-300">
+                      <CheckCircle2 className="h-4 w-4 shrink-0" />
+                      <span>
+                        Verified on {formatDateTime(sh.manager_verified_at, tz)}
+                        {sh.manager_note ? ` — "${sh.manager_note}"` : ''}
+                      </span>
+                    </div>
+                  ) : (
+                    <>
+                      <Textarea
+                        label="Manager verification note (optional)"
+                        value={verifyNote}
+                        maxLength={300}
+                        onChange={(e) => setVerifyNote(e.target.value)}
+                      />
+                      <div className="flex justify-end gap-2">
+                        <Button variant="secondary" onClick={() => setInspectShift(null)}>
+                          Close
+                        </Button>
+                        <Button
+                          variant="orange"
+                          icon={<CheckCircle2 className="h-4 w-4" />}
+                          loading={verifyBusy}
+                          onClick={() => void verify()}
+                        >
+                          Verify &amp; Sign Off
+                        </Button>
+                      </div>
+                    </>
+                  )
+                )}
+              </div>
+            );
+          })()}
+        </Modal>
+      )}
       {zReportOpen && q.data && (
         <Modal open onClose={() => setZReportOpen(false)} title="End-of-Day Executive Z-Report" size="md">
           {(() => {
