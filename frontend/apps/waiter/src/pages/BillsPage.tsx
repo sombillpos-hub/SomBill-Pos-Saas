@@ -8,6 +8,7 @@ import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import { supabase, unwrap, friendlyError } from '@sombill/api-client/supabase';
 import { fetchTables } from '@sombill/api-client/queries';
 import { formatDateTime, formatMoney, PAYMENT_METHOD_LABEL } from '@sombill/shared-utils/format';
+import { downloadReceiptPdf } from '@sombill/shared-utils/receiptPdf';
 import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import { orderBalance } from '@sombill/shared-utils/reports';
 import { cn } from '@sombill/shared-utils/cn';
@@ -397,9 +398,20 @@ export default function BillsPage() {
                         className="h-12"
                         variant="secondary"
                         icon={<Printer className="h-5 w-5" />}
-                        onClick={() => window.print()}
+                        onClick={() =>
+                          void downloadReceiptPdf({
+                            kind: 'receipt',
+                            restaurant: r,
+                            order: o,
+                            items: detail.data!.items,
+                            payments: detail.data!.payments,
+                            receiptNumber: null,
+                            cashierName: 'Waiter POS',
+                            tableNumber: o.table_id ? (list.data?.tables.get(o.table_id) ?? null) : null,
+                          })
+                        }
                       >
-                        Print receipt
+                        Print / Save 80mm Receipt
                       </Button>
                     )}
                   </div>

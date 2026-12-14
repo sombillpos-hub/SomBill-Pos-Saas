@@ -12,55 +12,131 @@ const fmt = (n: number, cur: string) => {
   }
 };
 
-/** 80mm (72mm printable) or 58mm (52mm printable) thermal layout. Used for preview and printing. */
+/** Deterministic crisp SVG barcode for thermal receipt verification (prints sharp at 203/300 DPI). */
+function ReceiptBarcode({ code }: { code: string }) {
+  const bars: Array<{ x: number; w: number }> = [];
+  let x = 2;
+  for (let i = 0; i < code.length; i++) {
+    const ch = code.charCodeAt(i);
+    for (let b = 0; b < 5; b++) {
+      const bit = (ch >> b) & 1;
+      const w = bit ? 2.4 : 1.1;
+      if (bit || (i + b) % 2 === 0) {
+        bars.push({ x, w });
+      }
+      x += w + 1.3;
+    }
+  }
+  const totalW = Math.max(x + 2, 120);
+  return (
+    <svg
+      viewBox={`0 0 ${totalW} 32`}
+      className="mx-auto h-8 w-full max-w-[56mm]"
+      role="img"
+      aria-label={`Verification barcode ${code}`}
+    >
+      {bars.map((bar, idx) => (
+        <rect key={idx} x={bar.x} y={0} width={bar.w} height={32} fill="#000" />
+      ))}
+    </svg>
+  );
+}
+
+/**
+ * Industry-standard 80mm (72mm printable) or 58mm (52mm printable) thermal POS receipt.
+ * Used for both on-screen live preview and continuous thermal paper printing.
+ */
 export function ReceiptView({ d, paperWidth = 80 }: { d: ReceiptData; paperWidth?: 80 | 58 }) {
   const [logoOk, setLogoOk] = useState(true);
   const m = (n: number) => fmt(n, d.restaurant.currency);
   const t = totals(d);
+  const activeItems = d.items.filter((i) => !i.is_voided);
+  const totalQty = activeItems.reduce((s, i) => s + Number(i.quantity || 0), 0);
+  const netPaid = Math.max(t.paid - t.refunded, 0);
   const when = new Intl.DateTimeFormat('en-GB', {
     timeZone: d.restaurant.timezone,
     dateStyle: 'medium',
     timeStyle: 'short',
   }).format(d.printedAt);
-  const Row = ({ l, r, b }: { l: string; r: string; b?: boolean }) => (
-    <div className={`flex justify-between gap-2 ${b ? 'font-bold' : ''}`}>
+
+  const verifyCode = `SB-${d.order.order_number}-${d.receiptNumber ?? 'BILL'}`;
+  const slshApprox =
+    d.restaurant.currency === 'USD' && Number(d.order.total) > 0
+      ? Math.round(Number(d.order.total) * 11800).toLocaleString('en-US')
+      : null;
+
+  const statusLabel =
+    d.kind === 'bill'
+      ? 'PROFORMA · UNPAID'
+      : t.balance <= 0
+        ? 'PAID IN FULL'
+        : netPaid > 0
+          ? 'PARTIAL PAYMENT'
+          : 'UNPAID';
+
+  const Row = ({ l, r, b, muted }: { l: string; r: string; b?: boolean; muted?: boolean }) => (
+    <div className={`flex justify-between gap-2 ${b ? 'font-bold' : ''} ${muted ? 'text-neutral-700' : ''}`}>
       <span className="min-w-0 break-words">{l}</span>
       <span className="shrink-0 tabular-nums">{r}</span>
     </div>
   );
+
   return (
     <div
-      className={`receipt mx-auto bg-white px-[3mm] py-[4mm] font-mono leading-[1.35] text-black ${
+      className={`receipt relative mx-auto bg-white px-[3.5mm] py-[4mm] font-mono leading-[1.38] text-black ${
         paperWidth === 58 ? 'w-[52mm] text-[10px]' : 'w-[72mm] text-[11.5px]'
       }`}
       data-testid="receipt"
     >
+      {/* Top solid thermal register stripe */}
+      <div className="mb-2.5 h-[3px] w-full bg-black" />
+
+      {/* Brand & Branch Header */}
       <div className="text-center">
         {logoOk && (
           <img
             src="/branding/sombill-logo.png"
             alt="SomBill"
-            className="mx-auto mb-1.5 h-10 w-auto object-contain grayscale"
+            className="mx-auto mb-1.5 h-10 w-auto object-contain grayscale contrast-125"
             onError={() => setLogoOk(false)}
           />
         )}
-        <p className="text-[14.5px] font-extrabold tracking-tight uppercase">{d.restaurant.name}</p>
-        {d.restaurant.address && <p className="mt-0.5 text-[10.5px]">{d.restaurant.address}</p>}
-        {d.restaurant.phone && <p className="text-[10.5px]">Tel: {d.restaurant.phone}</p>}
+        <p className="text-[15px] font-black tracking-tight uppercase">{d.restaurant.name}</p>
+        {d.restaurant.address && <p className="mt-0.5 text-[10.5px] font-medium">{d.restaurant.address}</p>}
+        {d.restaurant.phone && <p className="text-[10.5px] font-medium">Tel: {d.restaurant.phone}</p>}
         {d.restaurant.receipt_header && (
-          <p className="mt-1 border-t border-dotted border-black pt-1 text-[10.5px]">{d.restaurant.receipt_header}</p>
+          <p className="mt-1.5 border-t border-dotted border-black pt-1 text-[10px] italic">
+            {d.restaurant.receipt_header}
+          </p>
         )}
       </div>
 
-      <div className="my-2 bg-black px-2 py-1 text-center text-[10.5px] font-extrabold tracking-[0.12em] text-white uppercase">
-        {d.kind === 'receipt' ? 'OFFICIAL RECEIPT' : d.kind === 'bill' ? 'BILL — NOT A RECEIPT' : 'TRANSACTION RECORD'}
-        {d.reprint && d.reprint > 1 ? ' (REPRINT)' : ''}
+      {/* High-contrast Document Classification Ribbon */}
+      <div className="my-2.5 rounded-[2px] bg-black px-2 py-1.5 text-center text-white">
+        <p className="text-[10.5px] font-black tracking-[0.14em] uppercase">
+          {d.kind === 'receipt'
+            ? 'OFFICIAL TAX RECEIPT'
+            : d.kind === 'bill'
+              ? 'PROFORMA CUSTOMER BILL'
+              : 'TRANSACTION VOUCHER'}
+        </p>
+        {d.kind === 'bill' && (
+          <p className="mt-0.5 text-[8.5px] font-semibold tracking-wider text-neutral-300 uppercase">
+            Not a tax receipt · Present to cashier
+          </p>
+        )}
+        {d.reprint && d.reprint > 1 && (
+          <p className="mt-0.5 text-[9px] font-extrabold tracking-widest text-neutral-200 uppercase">
+            *** REPRINT COPY #{d.reprint} ***
+          </p>
+        )}
       </div>
 
-      <div className="space-y-0.5 text-[11px]">
-        {d.receiptNumber !== null && <Row l="Receipt #" r={`#${d.receiptNumber}`} b />}
+      {/* Structured Receipt Metadata Box */}
+      <div className="space-y-0.5 rounded-[2px] border border-black/80 px-2 py-1.5 text-[10.5px]">
+        {d.receiptNumber !== null && <Row l="Receipt #" r={`#${String(d.receiptNumber).padStart(5, '0')}`} b />}
         <Row l="Order #" r={`#${d.order.order_number}`} b />
-        <Row l="Date" r={when} />
+        <Row l="Date & Time" r={when} />
         <Row l="Cashier" r={d.cashierName} />
         <Row
           l={
@@ -68,7 +144,7 @@ export function ReceiptView({ d, paperWidth = 80 }: { d: ReceiptData; paperWidth
               ? ((d.order as { merged_table_numbers?: number[] }).merged_table_numbers?.length ?? 0) > 0
                 ? 'Tables'
                 : 'Table'
-              : 'Type'
+              : 'Service'
           }
           r={
             d.tableNumber
@@ -80,30 +156,48 @@ export function ReceiptView({ d, paperWidth = 80 }: { d: ReceiptData; paperWidth
           }
           b
         />
+        <Row l="Items" r={`${activeItems.length} lines · ${totalQty} qty`} />
+        <div className="mt-1 flex items-center justify-between border-t border-dotted border-black/60 pt-1">
+          <span className="text-[10px] font-bold uppercase">Status</span>
+          <span className="rounded-[2px] border border-black px-1.5 py-0.5 text-[9.5px] font-black tracking-wider uppercase">
+            {statusLabel}
+          </span>
+        </div>
       </div>
 
-      <div className="my-2 flex justify-between border-y-[1.5px] border-black py-1 text-[10.5px] font-extrabold uppercase tracking-wider">
-        <span>Item / Qty</span>
-        <span>Amount</span>
+      {/* Itemized Table Header */}
+      <div className="my-2 flex justify-between border-y-[1.5px] border-black py-1 text-[10px] font-black uppercase tracking-wider">
+        <span>QTY · ITEM</span>
+        <span>AMOUNT</span>
       </div>
 
+      {/* Line Items */}
       <div className="space-y-1.5">
-        {d.items
-          .filter((i) => !i.is_voided)
-          .map((it, i) => {
-            const itemNote = (it as { notes?: string | null }).notes;
-            return (
-              <div key={i} className="border-b border-dotted border-black/40 pb-1 last:border-b-0 last:pb-0">
-                <p className="break-words font-bold">{it.product_name}</p>
-                {itemNote && <p className="pl-2 text-[10px]">↳ {itemNote}</p>}
-                <Row l={`  ${Number(it.quantity)} × ${m(Number(it.unit_price))}`} r={m(Number(it.line_total))} b />
+        {activeItems.map((it, i) => {
+          const itemNote = (it as { notes?: string | null }).notes;
+          return (
+            <div key={i} className="border-b border-dotted border-black/40 pb-1 last:border-b-0 last:pb-0">
+              <div className="flex items-start justify-between gap-2">
+                <p className="min-w-0 break-words font-bold">
+                  <span className="mr-1 inline-block rounded-[2px] bg-black px-1 text-[9.5px] font-black text-white">
+                    {Number(it.quantity)}×
+                  </span>
+                  {it.product_name}
+                </p>
+                <span className="shrink-0 font-bold tabular-nums">{m(Number(it.line_total))}</span>
               </div>
-            );
-          })}
+              <p className="pl-5 text-[9.5px] text-neutral-700 tabular-nums">
+                @ {m(Number(it.unit_price))} each
+              </p>
+              {itemNote && <p className="pl-5 text-[9.5px] italic">↳ {itemNote}</p>}
+            </div>
+          );
+        })}
       </div>
 
+      {/* Financial Summary */}
       <hr className="my-2 border-dashed border-black" />
-      <div className="space-y-0.5">
+      <div className="space-y-0.5 text-[11px]">
         <Row l="Subtotal" r={m(Number(d.order.subtotal))} />
         {Number(d.order.discount_amount) > 0 && <Row l="Discount" r={`−${m(Number(d.order.discount_amount))}`} />}
         <Row
@@ -112,12 +206,24 @@ export function ReceiptView({ d, paperWidth = 80 }: { d: ReceiptData; paperWidth
         />
       </div>
 
-      <div className="my-2 border-y-2 border-black py-1.5 text-[14.5px]">
-        <Row l="TOTAL" r={m(Number(d.order.total))} b />
+      {/* High-Contrast GRAND TOTAL Bar */}
+      <div className="my-2 rounded-[2px] bg-black px-2 py-2 text-[14.5px] text-white">
+        <Row l="GRAND TOTAL" r={m(Number(d.order.total))} b />
       </div>
 
+      {/* Dual-Currency SLSH Reference */}
+      {slshApprox && (
+        <p className="mb-2 text-center text-[10px] font-bold tracking-wide text-neutral-800">
+          ≈ {slshApprox} SLSH <span className="font-normal">(1 USD = 11,800)</span>
+        </p>
+      )}
+
+      {/* Settlement & Payment Details */}
       {d.kind !== 'bill' && (
-        <div className="space-y-1">
+        <div className="space-y-1 text-[10.5px]">
+          <p className="border-b border-dotted border-black pb-0.5 text-[9.5px] font-black uppercase tracking-wider">
+            Payment Settlement
+          </p>
           {d.payments
             .filter((p) => p.status !== 'failed')
             .map((p, i) => (
@@ -125,31 +231,48 @@ export function ReceiptView({ d, paperWidth = 80 }: { d: ReceiptData; paperWidth
                 <Row
                   l={`${p.kind === 'refund' ? 'Refund · ' : ''}${PAYMENT_METHOD_LABEL[p.method]}${p.status === 'pending' ? ' (unverified)' : ''}`}
                   r={`${p.kind === 'refund' ? '−' : ''}${m(Number(p.amount))}`}
+                  b
                 />
-                {p.reference && <p className="pl-2 text-[10px]">Ref: {p.reference}</p>}
-                {p.transaction_number != null && <p className="pl-2 text-[10px]">Txn #: {p.transaction_number}</p>}
+                {p.reference && <p className="pl-2 text-[9.5px]">Ref: {p.reference}</p>}
+                {p.transaction_number != null && <p className="pl-2 text-[9.5px]">Txn #: #{p.transaction_number}</p>}
                 {p.amount_received != null && (
-                  <>
-                    <Row l="  Cash received" r={m(Number(p.amount_received))} />
-                    <Row l="  Change" r={m(Number(p.change_given ?? 0))} />
-                  </>
+                  <div className="mt-0.5 pl-2">
+                    <Row l="Cash tendered" r={m(Number(p.amount_received))} muted />
+                    <Row l="CHANGE DUE" r={m(Number(p.change_given ?? 0))} b />
+                  </div>
                 )}
               </div>
             ))}
           <hr className="my-1.5 border-dotted border-black" />
-          <Row l="Amount paid" r={m(t.paid - t.refunded)} />
+          <Row l="Total paid" r={m(netPaid)} b />
           {t.pending > 0 && <Row l="Awaiting verification" r={m(t.pending)} />}
-          <Row l="Balance due" r={m(t.balance)} b />
+          <Row l="Balance due" r={t.balance <= 0 ? `${m(0)} (SETTLED)` : m(t.balance)} b />
         </div>
       )}
 
-      <hr className="my-2 border-dashed border-black" />
+      {/* Verification Barcode & Official Footer */}
+      <hr className="my-2.5 border-dashed border-black" />
       <div className="text-center">
-        <p className="font-bold">{d.restaurant.receipt_footer || 'Thank you for dining with us!'}</p>
-        <p className="mt-1 text-[9.5px] tracking-wide">
-          Ref: ORD-{d.order.order_number} · SomBill POS
+        <ReceiptBarcode code={verifyCode} />
+        <p className="mt-1 text-[9px] font-bold tracking-[0.14em] uppercase">REF: {verifyCode}</p>
+        <p className="mt-2 text-[11px] font-extrabold">
+          {d.restaurant.receipt_footer || 'Thank you for dining with us!'}
+        </p>
+        <p className="mt-1 text-[9px] tracking-wide text-neutral-700">
+          Powered by SomBill Hospitality OS · SomLink
         </p>
       </div>
+
+      {/* Decorative serrated tear-off edge for screen preview */}
+      <div
+        aria-hidden
+        className="no-print mt-3 h-2 w-full opacity-35"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle at 4px 8px, transparent 3.5px, #000 3.6px, #000 4px, transparent 4.1px)',
+          backgroundSize: '8px 8px',
+        }}
+      />
     </div>
   );
 }

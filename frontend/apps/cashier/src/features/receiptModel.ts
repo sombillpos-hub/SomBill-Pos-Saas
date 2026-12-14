@@ -75,8 +75,16 @@ export function receiptText(
     return (l.length > space - 1 ? l.slice(0, space - 2) + '.' : l).padEnd(space) + r;
   };
   const rule = '-'.repeat(width);
+  const dblRule = '='.repeat(width);
   const t = totals(d);
-  const title = d.kind === 'receipt' ? 'RECEIPT' : d.kind === 'bill' ? 'BILL (NOT A RECEIPT)' : 'TRANSACTION RECORD';
+  const activeItems = d.items.filter((i) => !i.is_voided);
+  const totalQty = activeItems.reduce((s, i) => s + Number(i.quantity || 0), 0);
+  const title =
+    d.kind === 'receipt'
+      ? 'OFFICIAL TAX RECEIPT'
+      : d.kind === 'bill'
+        ? 'PROFORMA BILL (NOT A RECEIPT)'
+        : 'TRANSACTION VOUCHER';
   const when = new Intl.DateTimeFormat('en-GB', {
     timeZone: d.restaurant.timezone,
     dateStyle: 'short',
@@ -87,21 +95,23 @@ export function receiptText(
     ...(d.restaurant.address ? [{ text: d.restaurant.address, align: 'center' as const }] : []),
     ...(d.restaurant.phone ? [{ text: d.restaurant.phone, align: 'center' as const }] : []),
     ...(d.restaurant.receipt_header ? [{ text: d.restaurant.receipt_header, align: 'center' as const }] : []),
+    { text: dblRule },
+    { text: title + (d.reprint && d.reprint > 1 ? ` (REPRINT #${d.reprint})` : ''), align: 'center', bold: true },
     { text: rule },
-    { text: title + (d.reprint && d.reprint > 1 ? ' (REPRINT)' : ''), align: 'center', bold: true },
-    ...(d.receiptNumber ? [{ text: lr('Receipt #', String(d.receiptNumber)) }] : []),
-    { text: lr('Order #', String(d.order.order_number)) },
+    ...(d.receiptNumber ? [{ text: lr('Receipt #', `#${String(d.receiptNumber).padStart(5, '0')}`) }] : []),
+    { text: lr('Order #', `#${d.order.order_number}`) },
     { text: lr('Date', when) },
     { text: lr('Cashier', d.cashierName) },
     {
       text: lr(
-        d.tableNumber ? 'Table' : 'Type',
+        d.tableNumber ? 'Table' : 'Service',
         d.tableNumber ? String(d.tableNumber) : ORDER_TYPE_LABEL[d.order.order_type],
       ),
     },
-    { text: rule },
+    { text: lr('Items', `${activeItems.length} lines (${totalQty} qty)`) },
+    { text: dblRule },
   ];
-  for (const it of d.items.filter((i) => !i.is_voided)) {
+  for (const it of activeItems) {
     out.push({ text: it.product_name.slice(0, width) });
     out.push({ text: lr(`  ${Number(it.quantity)} x ${m(Number(it.unit_price))}`, m(Number(it.line_total))) });
   }
@@ -113,7 +123,13 @@ export function receiptText(
       m(Number(d.order.tax_amount)),
     ),
   });
-  out.push({ text: lr('TOTAL', m(Number(d.order.total))), bold: true });
+  out.push({ text: dblRule }, { text: lr('GRAND TOTAL', m(Number(d.order.total))), bold: true, big: true }, { text: dblRule });
+  if (cur === 'USD' && Number(d.order.total) > 0) {
+    out.push({
+      text: `~${Math.round(Number(d.order.total) * 11800).toLocaleString('en-US')} SLSH`,
+      align: 'center',
+    });
+  }
   if (d.kind !== 'bill') {
     out.push({ text: rule });
     for (const p of d.payments.filter((x) => x.status !== 'failed')) {
@@ -122,16 +138,17 @@ export function receiptText(
       if (p.reference) out.push({ text: `  Ref ${p.reference}`.slice(0, width) });
       if (p.amount_received != null)
         out.push(
-          { text: lr('  Cash received', m(Number(p.amount_received))) },
-          { text: lr('  Change', m(Number(p.change_given ?? 0))) },
+          { text: lr('  Cash tendered', m(Number(p.amount_received))) },
+          { text: lr('  CHANGE DUE', m(Number(p.change_given ?? 0))), bold: true },
         );
     }
     out.push({ text: lr('Amount paid', m(t.paid - t.refunded)) });
     if (t.pending > 0) out.push({ text: lr('Awaiting verification', m(t.pending)) });
-    out.push({ text: lr('Balance due', m(t.balance)), bold: true });
+    out.push({ text: lr('Balance due', t.balance <= 0 ? `${m(0)} (SETTLED)` : m(t.balance)), bold: true });
   }
   out.push({ text: rule });
-  out.push({ text: d.restaurant.receipt_footer || 'Thank you!', align: 'center' });
-  out.push({ text: 'SomBill POS - Trusted Hospitality Partner', align: 'center' });
+  out.push({ text: `REF: SB-${d.order.order_number}-${d.receiptNumber ?? 'BILL'}`, align: 'center', bold: true });
+  out.push({ text: d.restaurant.receipt_footer || 'Thank you for dining with us!', align: 'center' });
+  out.push({ text: 'Powered by SomBill POS - SomLink', align: 'center' });
   return out;
 }

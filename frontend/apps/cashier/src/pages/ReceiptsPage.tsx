@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Copy, Download, Printer, Receipt, Settings2, Wallet } from 'lucide-react';
+import { Copy, Download, FileText, Printer, Receipt, Settings2, Wallet } from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
@@ -8,6 +8,7 @@ import { fetchAll, supabase, unwrap, friendlyError } from '@sombill/api-client/s
 import { presetRange, rangeToIso, type DateRange } from '@sombill/shared-utils/dates';
 import { fetchTables } from '@sombill/api-client/queries';
 import { formatDateTime, formatMoney } from '@sombill/shared-utils/format';
+import { downloadReceiptPdf } from '@sombill/shared-utils/receiptPdf';
 import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import { cn } from '@sombill/shared-utils/cn';
 import type { Order, Payment, ReceiptRecord } from '@sombill/shared-types/types';
@@ -327,22 +328,36 @@ function Preview({
             ? 'Reprint receipt'
             : 'Issue & print receipt'}
       </Button>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-3 gap-2">
         <Button
           variant="secondary"
-          className="h-11"
-          icon={<Settings2 className="h-4 w-4" />}
-          onClick={onOpenPrinterSetup}
+          className="h-11 px-2 text-xs"
+          icon={<FileText className="h-4 w-4" />}
+          onClick={() => {
+            if (!d.data) return;
+            void downloadReceiptPdf({
+              ...d.data,
+              paperWidth: printer.settings.paperWidth,
+            });
+          }}
         >
-          Printer setup
+          80mm PDF
         </Button>
         <Button
           variant="secondary"
-          className="h-11"
+          className="h-11 px-2 text-xs"
+          icon={<Settings2 className="h-4 w-4" />}
+          onClick={onOpenPrinterSetup}
+        >
+          Printer
+        </Button>
+        <Button
+          variant="secondary"
+          className="h-11 px-2 text-xs"
           icon={<Download className="h-4 w-4" />}
           onClick={() => void downloadRaw()}
         >
-          ESC/POS file
+          ESC/POS
         </Button>
       </div>
       <p className="text-xs text-slate-500">
