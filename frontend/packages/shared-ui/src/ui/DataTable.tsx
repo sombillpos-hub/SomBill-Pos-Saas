@@ -49,8 +49,8 @@ export function DataTable<T>({
   if (!rows.length) return <>{empty ?? <EmptyState title="Nothing here yet" />}</>;
   return (
     <div className="overflow-x-auto">
-      <table className="min-w-full divide-y divide-slate-100 [[data-sb-theme='obsidian']_&]:divide-white/10">
-        <thead className="bg-[#faf6f0]/90 [[data-sb-theme='obsidian']_&]:bg-white/[0.04]">
+      <table className="min-w-full border-collapse">
+        <thead className="border-b-2 border-orange-200/70 bg-gradient-to-r from-[#fff8f3] via-[#faf6f0] to-[#fff8f3] [[data-sb-theme='obsidian']_&]:border-orange-500/25 [[data-sb-theme='obsidian']_&]:bg-none [[data-sb-theme='obsidian']_&]:bg-white/[0.04]">
           <tr>
             {columns.map((c) => {
               const active = sort?.key === c.key;
@@ -59,7 +59,7 @@ export function DataTable<T>({
                   key={c.key}
                   scope="col"
                   className={cn(
-                    'th text-[11px] font-extrabold uppercase tracking-wider text-slate-500 [[data-sb-theme=\'obsidian\']_&]:text-slate-400',
+                    "th py-3.5 text-[10.5px] font-extrabold uppercase tracking-[0.1em] text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400",
                     c.align === 'right' && 'text-right',
                     c.align === 'center' && 'text-center',
                     c.className,
@@ -92,14 +92,17 @@ export function DataTable<T>({
             })}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100 bg-white [[data-sb-theme='obsidian']_&]:divide-white/10 [[data-sb-theme='obsidian']_&]:bg-transparent">
-          {rows.map((r) => (
+        <tbody className="divide-y divide-slate-100/90 bg-white [[data-sb-theme='obsidian']_&]:divide-white/[0.07] [[data-sb-theme='obsidian']_&]:bg-transparent">
+          {rows.map((r, idx) => (
             <tr
               key={rowKey(r)}
               onClick={onRowClick ? () => onRowClick(r) : undefined}
               className={cn(
-                'transition-all duration-150',
-                onRowClick ? 'cursor-pointer hover:bg-orange-50/50 [[data-sb-theme=\'obsidian\']_&]:hover:bg-orange-500/10' : 'hover:bg-slate-50/70 [[data-sb-theme=\'obsidian\']_&]:hover:bg-white/[0.03]',
+                'group border-l-[3px] border-l-transparent transition-all duration-150 hover:border-l-orange-500',
+                idx % 2 === 1 && "bg-slate-50/35 [[data-sb-theme='obsidian']_&]:bg-white/[0.015]",
+                onRowClick
+                  ? "cursor-pointer hover:bg-orange-50/60 [[data-sb-theme='obsidian']_&]:hover:bg-orange-500/10"
+                  : "hover:bg-orange-50/40 [[data-sb-theme='obsidian']_&]:hover:bg-white/[0.04]",
               )}
             >
               {columns.map((c) => (

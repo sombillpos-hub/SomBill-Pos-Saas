@@ -164,7 +164,7 @@ export default function RefundsPage() {
               <EmptyState title={tab === 'history' ? 'No refunds yet' : 'Nothing awaiting approval'} />
             ) : (
               <ul
-                className="divide-y divide-slate-100"
+                className="divide-y divide-slate-100 [[data-sb-theme='obsidian']_&]:divide-white/[0.07]"
                 aria-label={tab === 'history' ? 'Refund history' : 'Refund approvals'}
               >
                 {(tab === 'history' ? history.data!.refunds : pending).map((x) => (
@@ -203,18 +203,28 @@ function RefundRow({
   const toast = useToast();
   const [decide, setDecide] = useState<boolean | null>(null);
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
+    <li className="flex flex-wrap items-center justify-between gap-3 border-l-[3px] border-l-transparent px-5 py-3.5 transition-colors hover:border-l-orange-500 hover:bg-orange-50/40 [[data-sb-theme='obsidian']_&]:hover:bg-white/[0.03]">
       <div className="min-w-0 text-sm">
-        <p className="font-semibold">
-          Order #{orderNo ?? '—'} · {formatMoney(x.amount, r.currency)} · {PAYMENT_METHOD_LABEL[x.method]}
-          {x.reference ? ` · Ref ${x.reference}` : ''}
+        <p className="flex flex-wrap items-center gap-2 font-semibold text-slate-900 [[data-sb-theme='obsidian']_&]:text-white">
+          <span className="rounded-md bg-orange-500/15 px-2 py-0.5 font-mono text-xs font-extrabold text-orange-700 [[data-sb-theme='obsidian']_&]:text-orange-300">
+            Order #{orderNo ?? '—'}
+          </span>
+          <span className="rounded-md bg-red-50 px-2 py-0.5 font-mono text-xs font-extrabold text-red-700 [[data-sb-theme='obsidian']_&]:bg-red-500/15 [[data-sb-theme='obsidian']_&]:text-red-300">
+            {formatMoney(x.amount, r.currency)}
+          </span>
+          <Badge tone="gray">{PAYMENT_METHOD_LABEL[x.method]}</Badge>
+          {x.reference && (
+            <span className="rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-600 [[data-sb-theme='obsidian']_&]:bg-white/10 [[data-sb-theme='obsidian']_&]:text-slate-300">
+              Ref {x.reference}
+            </span>
+          )}
         </p>
-        <p className="text-slate-600">
+        <p className="mt-1 text-slate-700 [[data-sb-theme='obsidian']_&]:text-slate-300">
           {x.reason}
           {x.items.length ? ` · ${x.items.reduce((s, i) => s + Number(i.quantity), 0)} item(s)` : ''}
           {x.restock ? ' · restocked' : ''}
         </p>
-        <p className="text-xs text-slate-500">
+        <p className="mt-0.5 font-mono text-[11px] text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
           {formatDateTime(x.created_at, r.timezone)} · requested by {nameOf(x.requested_by)}
           {x.approved_by ? ` · ${x.status === 'rejected' ? 'rejected' : 'approved'} by ${nameOf(x.approved_by)}` : ''}
           {x.decision_note ? ` · “${x.decision_note}”` : ''}

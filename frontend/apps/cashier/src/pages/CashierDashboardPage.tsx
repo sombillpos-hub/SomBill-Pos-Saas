@@ -306,23 +306,44 @@ export default function CashierDashboardPage() {
               {!(q.data?.payments ?? []).length ? (
                 <EmptyState title="No transactions yet" />
               ) : (
-                <ul className="divide-y divide-slate-100 text-sm" aria-label="Recent transactions">
+                <ul
+                  className="divide-y divide-slate-100 text-sm [[data-sb-theme='obsidian']_&]:divide-white/[0.07]"
+                  aria-label="Recent transactions"
+                >
                   {q.data!.payments.slice(0, 8).map((p) => (
-                    <li key={p.id} className="flex items-center justify-between gap-2 px-5 py-2.5">
-                      <span>
-                        #{p.transaction_number ?? '—'} · Order #{orderNo.get(p.order_id) ?? '—'} ·{' '}
-                        {PAYMENT_METHOD_LABEL[p.method]}
-                        {p.status === 'pending'
-                          ? ' · awaiting verification'
-                          : p.status === 'failed'
-                            ? ' · rejected'
-                            : ''}
-                        <span className="block text-xs text-slate-500">{formatDateTime(p.created_at, r.timezone)}</span>
+                    <li
+                      key={p.id}
+                      className="flex items-center justify-between gap-3 border-l-[3px] border-l-transparent px-5 py-3 transition-colors hover:border-l-orange-500 hover:bg-orange-50/40 [[data-sb-theme='obsidian']_&]:hover:bg-white/[0.03]"
+                    >
+                      <span className="min-w-0">
+                        <span className="flex flex-wrap items-center gap-1.5">
+                          <span className="rounded-md bg-orange-500/15 px-1.5 py-0.5 font-mono text-xs font-extrabold text-orange-700 [[data-sb-theme='obsidian']_&]:text-orange-300">
+                            #{p.transaction_number ?? '—'}
+                          </span>
+                          <span className="font-semibold text-slate-800 [[data-sb-theme='obsidian']_&]:text-slate-100">
+                            Order #{orderNo.get(p.order_id) ?? '—'}
+                          </span>
+                          <span className="text-xs font-medium text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
+                            · {PAYMENT_METHOD_LABEL[p.method]}
+                            {p.status === 'pending'
+                              ? ' · awaiting verification'
+                              : p.status === 'failed'
+                                ? ' · rejected'
+                                : ''}
+                          </span>
+                        </span>
+                        <span className="mt-0.5 block font-mono text-[11px] text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
+                          {formatDateTime(p.created_at, r.timezone)}
+                        </span>
                       </span>
                       <b
-                        className={
-                          p.kind === 'refund' ? 'text-brand-red' : p.status !== 'succeeded' ? 'text-slate-400' : ''
-                        }
+                        className={`shrink-0 rounded-lg px-2 py-0.5 font-mono text-xs font-extrabold tabular-nums ${
+                          p.kind === 'refund'
+                            ? 'bg-red-50 text-red-700 [[data-sb-theme="obsidian"]_&]:bg-red-500/15 [[data-sb-theme="obsidian"]_&]:text-red-300'
+                            : p.status !== 'succeeded'
+                              ? 'bg-slate-100 text-slate-500 [[data-sb-theme="obsidian"]_&]:bg-white/10 [[data-sb-theme="obsidian"]_&]:text-slate-400'
+                              : 'bg-emerald-50 text-emerald-700 [[data-sb-theme="obsidian"]_&]:bg-emerald-500/15 [[data-sb-theme="obsidian"]_&]:text-emerald-300'
+                        }`}
                       >
                         {p.kind === 'refund' ? '−' : ''}
                         {money(p.amount)}
@@ -353,21 +374,33 @@ export default function CashierDashboardPage() {
               {!recentOrders.length ? (
                 <EmptyState title="No orders" />
               ) : (
-                <ul className="divide-y divide-slate-100 text-sm" aria-label="Recent orders">
+                <ul
+                  className="divide-y divide-slate-100 text-sm [[data-sb-theme='obsidian']_&]:divide-white/[0.07]"
+                  aria-label="Recent orders"
+                >
                   {recentOrders.map((o) => (
                     <li key={o.id}>
                       <Link
                         to={`/cashier/bills?order=${o.id}`}
-                        className="flex items-center justify-between gap-2 px-5 py-2.5 hover:bg-slate-50"
+                        className="flex items-center justify-between gap-3 border-l-[3px] border-l-transparent px-5 py-3 transition-colors hover:border-l-orange-500 hover:bg-orange-50/40 [[data-sb-theme='obsidian']_&]:hover:bg-white/[0.04]"
                       >
-                        <span>
-                          <b>#{o.order_number}</b> · {ORDER_TYPE_LABEL[o.order_type]}
-                          <span className="mt-0.5 flex gap-1">
+                        <span className="min-w-0">
+                          <span className="flex flex-wrap items-center gap-2">
+                            <span className="rounded-md bg-orange-500/15 px-1.5 py-0.5 font-mono text-xs font-extrabold text-orange-700 [[data-sb-theme='obsidian']_&]:text-orange-300">
+                              #{o.order_number}
+                            </span>
+                            <span className="font-semibold text-slate-700 [[data-sb-theme='obsidian']_&]:text-slate-200">
+                              {ORDER_TYPE_LABEL[o.order_type]}
+                            </span>
+                          </span>
+                          <span className="mt-1 flex flex-wrap gap-1.5">
                             <OrderStatusBadge s={o.status} />
                             <PaymentStatusBadge s={o.payment_status} />
                           </span>
                         </span>
-                        <b className="tabular-nums">{money(o.total)}</b>
+                        <b className="shrink-0 rounded-lg bg-slate-900/[0.04] px-2.5 py-1 font-mono text-xs font-extrabold tabular-nums text-slate-900 [[data-sb-theme='obsidian']_&]:bg-white/[0.08] [[data-sb-theme='obsidian']_&]:text-white">
+                          {money(o.total)}
+                        </b>
                       </Link>
                     </li>
                   ))}

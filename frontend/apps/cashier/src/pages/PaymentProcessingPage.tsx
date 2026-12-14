@@ -174,7 +174,7 @@ export default function PaymentProcessingPage() {
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)]">
           <Card bodyClassName="p-0" className="h-fit">
-            <div className="space-y-2 border-b border-slate-100 p-3">
+            <div className="space-y-2 border-b border-slate-100 p-3 [[data-sb-theme='obsidian']_&]:border-white/10">
               <SearchInput value={search} onChange={setSearch} placeholder="Order # or table" />
               <Tabs
                 value={tab}
@@ -197,34 +197,53 @@ export default function PaymentProcessingPage() {
             ) : !list.length ? (
               <EmptyState title={tab === 'bills' ? 'No bills requested' : 'Nothing to collect'} />
             ) : (
-              <ul className="max-h-[60vh] divide-y divide-slate-100 overflow-y-auto" aria-label="Orders to pay">
-                {list.map((x) => (
-                  <li key={x.id}>
-                    <button
-                      type="button"
-                      onClick={() => setParams({ order: x.id })}
-                      aria-current={x.id === orderId}
-                      className={cn(
-                        'flex min-h-[60px] w-full items-center justify-between gap-2 px-4 py-2 text-left',
-                        x.id === orderId ? 'bg-orange-50' : 'hover:bg-slate-50',
-                      )}
-                    >
-                      <span className="min-w-0">
-                        <b>#{x.order_number}</b>{' '}
-                        <span className="text-sm text-slate-500">
-                          {x.table_id ? `Table ${queue.data!.tables.get(x.table_id)}` : x.order_type.replace('_', '-')}
+              <ul
+                className="max-h-[60vh] divide-y divide-slate-100 overflow-y-auto [[data-sb-theme='obsidian']_&]:divide-white/[0.07]"
+                aria-label="Orders to pay"
+              >
+                {list.map((x) => {
+                  const active = x.id === orderId;
+                  return (
+                    <li key={x.id}>
+                      <button
+                        type="button"
+                        onClick={() => setParams({ order: x.id })}
+                        aria-current={active}
+                        className={cn(
+                          'flex min-h-[64px] w-full items-center justify-between gap-2 border-l-4 px-4 py-2.5 text-left transition-all',
+                          active
+                            ? "border-l-orange-500 bg-orange-50/90 [[data-sb-theme='obsidian']_&]:bg-orange-500/15"
+                            : "border-l-transparent hover:bg-slate-50/90 [[data-sb-theme='obsidian']_&]:hover:bg-white/[0.04]",
+                        )}
+                      >
+                        <span className="min-w-0">
+                          <span className="flex flex-wrap items-center gap-1.5">
+                            <b
+                              className={cn(
+                                'rounded-md px-1.5 py-0.5 font-mono text-xs font-extrabold',
+                                active
+                                  ? 'bg-orange-500 text-white'
+                                  : "bg-slate-100 text-slate-900 [[data-sb-theme='obsidian']_&]:bg-white/10 [[data-sb-theme='obsidian']_&]:text-white",
+                              )}
+                            >
+                              #{x.order_number}
+                            </b>
+                            <span className="text-xs font-semibold text-slate-600 [[data-sb-theme='obsidian']_&]:text-slate-300">
+                              {x.table_id ? `Table ${queue.data!.tables.get(x.table_id)}` : x.order_type.replace('_', '-')}
+                            </span>
+                          </span>
+                          <span className="mt-1 block text-xs text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
+                            {x.payment_status === 'partial' ? 'Partially paid' : 'Unpaid'}
+                            {x.bill_requested_at ? ' · bill requested' : ''}
+                          </span>
                         </span>
-                        <span className="block text-xs text-slate-500">
-                          {x.payment_status === 'partial' ? 'Partially paid' : 'Unpaid'}
-                          {x.bill_requested_at ? ' · bill requested' : ''}
+                        <span className="shrink-0 rounded-lg bg-slate-900/[0.04] px-2 py-0.5 font-mono text-sm font-extrabold tabular-nums text-slate-900 [[data-sb-theme='obsidian']_&]:bg-white/[0.08] [[data-sb-theme='obsidian']_&]:text-white">
+                          {formatMoney(orderBalance(x), r.currency)}
                         </span>
-                      </span>
-                      <span className="shrink-0 font-semibold tabular-nums">
-                        {formatMoney(orderBalance(x), r.currency)}
-                      </span>
-                    </button>
-                  </li>
-                ))}
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </Card>
@@ -293,15 +312,24 @@ export default function PaymentProcessingPage() {
               {!queue.data?.pending.length ? (
                 <EmptyState title="Nothing awaiting verification" />
               ) : (
-                <ul className="divide-y divide-slate-100" aria-label="Awaiting verification">
+                <ul
+                  className="divide-y divide-slate-100 [[data-sb-theme='obsidian']_&]:divide-white/[0.07]"
+                  aria-label="Awaiting verification"
+                >
                   {queue.data.pending.map((p) => (
-                    <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
+                    <li
+                      key={p.id}
+                      className="flex flex-wrap items-center justify-between gap-3 border-l-[3px] border-l-amber-400 px-5 py-3.5 transition-colors hover:bg-amber-50/40 [[data-sb-theme='obsidian']_&]:hover:bg-amber-500/10"
+                    >
                       <div className="min-w-0 text-sm">
-                        <p className="font-semibold">
-                          {PAYMENT_METHOD_LABEL[p.method]} · {formatMoney(p.amount, r.currency)} · Ref{' '}
-                          <span className="font-mono">{p.reference}</span>
+                        <p className="flex flex-wrap items-center gap-2 font-semibold text-slate-900 [[data-sb-theme='obsidian']_&]:text-white">
+                          <Badge tone="orange">{PAYMENT_METHOD_LABEL[p.method]}</Badge>
+                          <span className="font-mono font-extrabold">{formatMoney(p.amount, r.currency)}</span>
+                          <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-700 [[data-sb-theme='obsidian']_&]:bg-white/10 [[data-sb-theme='obsidian']_&]:text-slate-300">
+                            Ref {p.reference}
+                          </span>
                         </p>
-                        <p className="text-xs text-slate-500">
+                        <p className="mt-1 font-mono text-xs text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
                           Txn #{p.transaction_number} · {formatDateTime(p.created_at, r.timezone)} ·{' '}
                           {staff.nameOf(p.cashier_id)}
                         </p>

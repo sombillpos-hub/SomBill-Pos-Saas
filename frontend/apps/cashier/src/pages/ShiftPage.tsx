@@ -420,20 +420,46 @@ export default function ShiftPage() {
                 >
                   Record movement
                 </Button>
-                <ul className="mt-3 divide-y divide-slate-100 text-sm" aria-label="Cash movements">
+                <ul
+                  className="mt-3 divide-y divide-slate-100 text-sm [[data-sb-theme='obsidian']_&]:divide-white/[0.07]"
+                  aria-label="Cash movements"
+                >
                   {movements.map((m) => (
-                    <li key={m.id} className="flex justify-between py-2">
-                      <span>
-                        {m.movement_type === 'pay_in' ? 'Pay in' : m.movement_type === 'drop' ? 'Safe drop' : 'Pay out'}{' '}
-                        · {m.reason}
+                    <li
+                      key={m.id}
+                      className="flex items-center justify-between gap-2 py-2.5 text-slate-700 [[data-sb-theme='obsidian']_&]:text-slate-200"
+                    >
+                      <span className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={cn(
+                            'rounded-md px-2 py-0.5 text-[11px] font-bold',
+                            m.movement_type === 'pay_in'
+                              ? 'bg-emerald-500/15 text-emerald-700 [[data-sb-theme="obsidian"]_&]:text-emerald-300'
+                              : m.movement_type === 'drop'
+                                ? 'bg-amber-500/15 text-amber-700 [[data-sb-theme="obsidian"]_&]:text-amber-300'
+                                : 'bg-red-500/15 text-red-700 [[data-sb-theme="obsidian"]_&]:text-red-300',
+                          )}
+                        >
+                          {m.movement_type === 'pay_in' ? 'Pay in' : m.movement_type === 'drop' ? 'Safe drop' : 'Pay out'}
+                        </span>
+                        <span>{m.reason}</span>
                       </span>
-                      <span className="tabular-nums">
+                      <span
+                        className={cn(
+                          'font-mono font-bold tabular-nums',
+                          m.movement_type === 'pay_in' ? 'text-emerald-600' : 'text-red-600',
+                        )}
+                      >
                         {m.movement_type === 'pay_in' ? '+' : '−'}
                         {money(m.amount)}
                       </span>
                     </li>
                   ))}
-                  {!movements.length && <li className="py-2 text-slate-500">No cash movements yet.</li>}
+                  {!movements.length && (
+                    <li className="py-2 text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
+                      No cash movements yet.
+                    </li>
+                  )}
                 </ul>
               </Card>
             </div>
@@ -533,11 +559,17 @@ export default function ShiftPage() {
         {!shifts.filter((x) => x.status === 'closed').length ? (
           <EmptyState title="No closed shifts yet" />
         ) : (
-          <ul className="divide-y divide-slate-100" aria-label="Shift history">
+          <ul
+            className="divide-y divide-slate-100 [[data-sb-theme='obsidian']_&]:divide-white/[0.07]"
+            aria-label="Shift history"
+          >
             {shifts
               .filter((x) => x.status === 'closed')
               .map((x) => (
-                <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm">
+                <li
+                  key={x.id}
+                  className="flex flex-wrap items-center justify-between gap-3 border-l-[3px] border-l-transparent px-5 py-3.5 text-sm transition-colors hover:border-l-orange-500 hover:bg-orange-50/40 [[data-sb-theme='obsidian']_&]:hover:bg-white/[0.03]"
+                >
                   <span className="flex flex-wrap items-center gap-2">
                     {x.shift_label && (
                       <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700 [[data-sb-theme='obsidian']_&]:bg-white/10 [[data-sb-theme='obsidian']_&]:text-slate-200">

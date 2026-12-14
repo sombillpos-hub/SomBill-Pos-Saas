@@ -102,27 +102,91 @@ export default function TransactionsPage() {
   const sumRef = rows.filter((p) => p.kind === 'refund').reduce((s, p) => s + Number(p.amount), 0);
 
   const columns: Column<Payment>[] = [
-    { key: 'txn', header: 'Txn #', cell: (p) => <b>#{p.transaction_number ?? '—'}</b> },
-    { key: 'order', header: 'Order', cell: (p) => `#${q.data?.orders.get(p.order_id)?.no ?? '—'}` },
-    { key: 'ref', header: 'Reference', cell: (p) => <span className="font-mono text-xs">{p.reference ?? '—'}</span> },
-    { key: 'cust', header: 'Customer', cell: (p) => q.data?.orders.get(p.order_id)?.customer || '—' },
-    { key: 'method', header: 'Method', cell: (p) => PAYMENT_METHOD_LABEL[p.method] },
+    {
+      key: 'txn',
+      header: 'Txn #',
+      cell: (p) => (
+        <span className="inline-flex items-center rounded-lg bg-gradient-to-r from-[#dc2626]/10 to-[#f97316]/15 px-2.5 py-1 font-mono text-xs font-extrabold text-orange-700 ring-1 ring-orange-500/20 [[data-sb-theme='obsidian']_&]:from-red-500/20 [[data-sb-theme='obsidian']_&]:to-orange-500/20 [[data-sb-theme='obsidian']_&]:text-orange-300">
+          #{p.transaction_number ?? '—'}
+        </span>
+      ),
+    },
+    {
+      key: 'order',
+      header: 'Order',
+      cell: (p) => (
+        <span className="inline-flex items-center rounded-md border border-slate-200/80 bg-slate-50 px-2 py-0.5 font-mono text-xs font-bold text-slate-700 [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/[0.06] [[data-sb-theme='obsidian']_&]:text-slate-200">
+          #{q.data?.orders.get(p.order_id)?.no ?? '—'}
+        </span>
+      ),
+    },
+    {
+      key: 'ref',
+      header: 'Reference',
+      cell: (p) =>
+        p.reference ? (
+          <span className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs font-medium text-slate-700 [[data-sb-theme='obsidian']_&]:bg-white/[0.08] [[data-sb-theme='obsidian']_&]:text-slate-300">
+            {p.reference}
+          </span>
+        ) : (
+          <span className="text-slate-400 [[data-sb-theme='obsidian']_&]:text-slate-500">—</span>
+        ),
+    },
+    {
+      key: 'cust',
+      header: 'Customer',
+      cell: (p) =>
+        q.data?.orders.get(p.order_id)?.customer ? (
+          <span className="font-medium text-slate-800 [[data-sb-theme='obsidian']_&]:text-slate-200">
+            {q.data?.orders.get(p.order_id)?.customer}
+          </span>
+        ) : (
+          <span className="text-slate-400 [[data-sb-theme='obsidian']_&]:text-slate-500">—</span>
+        ),
+    },
+    {
+      key: 'method',
+      header: 'Method',
+      cell: (p) => (
+        <Badge tone={p.method === 'cash' ? 'green' : p.method === 'card' ? 'blue' : 'orange'}>
+          {PAYMENT_METHOD_LABEL[p.method]}
+        </Badge>
+      ),
+    },
     {
       key: 'amount',
       header: 'Amount',
       align: 'right',
       cell: (p) => (
-        <b className={p.kind === 'refund' ? 'text-brand-red' : ''}>
+        <span
+          className={`inline-flex items-center rounded-lg px-2 py-0.5 font-mono text-[13px] font-extrabold ${
+            p.kind === 'refund'
+              ? 'bg-red-50 text-red-700 [[data-sb-theme="obsidian"]_&]:bg-red-500/15 [[data-sb-theme="obsidian"]_&]:text-red-300'
+              : 'bg-emerald-50 text-emerald-700 [[data-sb-theme="obsidian"]_&]:bg-emerald-500/15 [[data-sb-theme="obsidian"]_&]:text-emerald-300'
+          }`}
+        >
           {p.kind === 'refund' ? '−' : ''}
           {formatMoney(p.amount, r.currency)}
-        </b>
+        </span>
       ),
     },
-    { key: 'cashier', header: 'Cashier', cell: (p) => staff.nameOf(p.cashier_id) },
+    {
+      key: 'cashier',
+      header: 'Cashier',
+      cell: (p) => (
+        <span className="font-medium text-slate-700 [[data-sb-theme='obsidian']_&]:text-slate-300">
+          {staff.nameOf(p.cashier_id)}
+        </span>
+      ),
+    },
     {
       key: 'date',
       header: 'Date',
-      cell: (p) => <span className="whitespace-nowrap">{formatDateTime(p.created_at, r.timezone)}</span>,
+      cell: (p) => (
+        <span className="whitespace-nowrap font-mono text-xs text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
+          {formatDateTime(p.created_at, r.timezone)}
+        </span>
+      ),
     },
     {
       key: 'ver',
@@ -279,7 +343,7 @@ export default function TransactionsPage() {
         />
       </div>
       <Card bodyClassName="p-0">
-        <div className="grid grid-cols-1 gap-3 border-b border-slate-100 p-4 lg:grid-cols-[1fr_180px_180px_auto]">
+        <div className="grid grid-cols-1 gap-3 border-b border-slate-100 p-4 lg:grid-cols-[1fr_180px_180px_auto] [[data-sb-theme='obsidian']_&]:border-white/10">
           <SearchInput
             value={search}
             onChange={(v) => {
@@ -328,7 +392,7 @@ export default function TransactionsPage() {
             timeZone={r.timezone}
           />
         </div>
-        <p className="border-b border-slate-100 px-4 py-2 text-sm text-slate-600">
+        <p className="border-b border-slate-100 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-600 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.02] [[data-sb-theme='obsidian']_&]:text-slate-300">
           Completed payments <b>{formatMoney(sumOk, r.currency)}</b> · Refunds <b>{formatMoney(sumRef, r.currency)}</b>{' '}
           · Net <b>{formatMoney(sumOk - sumRef, r.currency)}</b>
         </p>
