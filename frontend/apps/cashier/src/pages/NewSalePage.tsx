@@ -399,6 +399,9 @@ export default function NewSalePage() {
     const orderTotal = Number(d.total);
 
     if (mode === 'quickpay') {
+      const payableAmount = addMode
+        ? Math.max(r2(orderTotal - Number(ex?.amount_paid ?? 0) + Number(ex?.amount_refunded ?? 0)), 0)
+        : orderTotal;
       const methodLabel = SIMPLE_PAY_METHODS.find((m) => m.id === payMethod)?.label ?? payMethod;
       const autoRef =
         payMethod === 'cash'
@@ -409,9 +412,9 @@ export default function NewSalePage() {
         p_payments: [
           {
             method: payMethod,
-            amount: orderTotal,
+            amount: payableAmount,
             reference: autoRef,
-            amount_received: payMethod === 'cash' ? orderTotal : null,
+            amount_received: payMethod === 'cash' ? payableAmount : null,
           },
         ],
         p_idempotency_key: crypto.randomUUID(),
@@ -491,9 +494,11 @@ export default function NewSalePage() {
       const prod = menu.data?.products.find((p) => p.id === line.product_id);
       if (prod) {
         cart.addProduct(prod);
-        if (line.quantity > 1) {
-          // set exact quantity after adding
-          setTimeout(() => cart.setQty(line.key, line.quantity), 0);
+        if (line.quantity > 1 || line.notes) {
+          setTimeout(() => {
+            if (line.quantity > 1) cart.setQty(line.key, line.quantity);
+            if (line.notes) cart.setLineNotes(line.key, line.notes);
+          }, 0);
         }
       }
     }

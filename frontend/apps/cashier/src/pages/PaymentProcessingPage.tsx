@@ -113,7 +113,10 @@ export default function PaymentProcessingPage() {
   const o = bundle.data?.order;
   useEffect(() => {
     if (o && o.bill_requested_at && !o.bill_acknowledged_at)
-      void supabase.rpc('acknowledge_bill_request', { p_order: o.id }).then(() => bundle.reload());
+      void supabase.rpc('acknowledge_bill_request', { p_order: o.id }).then(() => {
+        void bundle.reload();
+        void queue.reload();
+      });
   }, [o?.id, o?.bill_requested_at, o?.bill_acknowledged_at]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const previewData: ReceiptData | null = useMemo(() => {
@@ -243,7 +246,7 @@ export default function PaymentProcessingPage() {
                       size="sm"
                       variant="secondary"
                       icon={<Printer className="h-4 w-4" />}
-                      onClick={() => void printReceiptFor(bundle.data!.order.id, toast)}
+                      onClick={() => void printReceiptFor(bundle.data!.order.id, toast, profile?.full_name || 'Cashier')}
                     >
                       Print Receipt
                     </Button>
@@ -281,7 +284,7 @@ export default function PaymentProcessingPage() {
                       void queue.reload();
                     }}
                     onPreviewReceipt={() => setPreviewOpen(true)}
-                    onPrintReceipt={() => void printReceiptFor(bundle.data!.order.id, toast)}
+                    onPrintReceipt={() => void printReceiptFor(bundle.data!.order.id, toast, profile?.full_name || 'Cashier')}
                   />
                 </>
               )}
@@ -352,7 +355,7 @@ export default function PaymentProcessingPage() {
                 icon={<Printer className="h-4 w-4" />}
                 onClick={() => {
                   setPreviewOpen(false);
-                  void printReceiptFor(bundle.data!.order.id, toast);
+                  void printReceiptFor(bundle.data!.order.id, toast, profile?.full_name || 'Cashier');
                 }}
               >
                 Print Receipt
