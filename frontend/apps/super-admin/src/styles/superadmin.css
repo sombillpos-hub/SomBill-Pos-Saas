@@ -521,41 +521,57 @@
     font-size: 0.85rem;
     color: var(--sa-text);
   }
+  .sa-table thead tr {
+    background: linear-gradient(90deg, rgba(249, 115, 22, 0.06) 0%, rgba(220, 38, 38, 0.03) 50%, rgba(249, 115, 22, 0.06) 100%);
+  }
   .sa-table th {
-    padding: 0.7rem 1rem;
+    padding: 0.85rem 1rem;
     text-align: left;
     white-space: nowrap;
-    font-size: 0.72rem;
+    font-size: 0.68rem;
     font-weight: 800;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.09em;
     text-transform: uppercase;
     color: var(--sa-muted);
-    border-bottom: 1px solid var(--sa-border);
+    border-bottom: 2px solid rgba(249, 115, 22, 0.35);
   }
   .sa-table th.text-right {
     text-align: right;
   }
   .sa-table td {
-    padding: 0.7rem 1rem;
+    padding: 0.8rem 1rem;
     vertical-align: middle;
     border-bottom: 1px solid var(--sa-border);
   }
+  .sa-table td.tabular-nums {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-weight: 600;
+  }
   .sa-table tbody tr {
-    transition: background 0.2s ease;
+    transition: background 0.16s ease, box-shadow 0.16s ease;
+  }
+  .sa-table tbody tr:nth-child(even) {
+    background: rgba(148, 163, 184, 0.04);
   }
   .sa-table tbody tr:hover {
     background: var(--sa-row);
+    box-shadow: inset 3px 0 0 var(--sa-orange);
   }
   .sa-table tr[tabindex]:focus-visible {
     outline: 2px solid var(--sa-orange);
     outline-offset: -2px;
   }
   .sa-stat {
-    padding: 1rem 1.2rem;
+    padding: 1.05rem 1.25rem;
     border-radius: 20px;
     border: 1px solid var(--sa-border);
     background: var(--sa-surface);
     box-shadow: var(--sa-shadow);
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .sa-stat:hover {
+    transform: translateY(-1px);
+    border-color: rgba(249, 115, 22, 0.35);
   }
   .sa-stat p {
     font-size: 0.78rem;
