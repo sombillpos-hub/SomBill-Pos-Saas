@@ -5,7 +5,6 @@ import {
   Banknote,
   Coins,
   Lock,
-  Printer,
   RotateCcw,
   ShieldCheck,
   Unlock,
@@ -16,7 +15,7 @@ import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import { supabase, unwrap, friendlyError } from '@sombill/api-client/supabase';
 import { formatDateTime, formatDuration, formatMoney, PAYMENT_METHOD_LABEL } from '@sombill/shared-utils/format';
-import { downloadPdfReport } from '@sombill/shared-utils/export';
+import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import { cn } from '@sombill/shared-utils/cn';
 import type { CashMovement, CashierShift, PaymentMethod, ShiftSummary } from '@sombill/shared-types/types';
 import { Card, EmptyState, ErrorState, PageHeader, Skeleton, StatCard } from '@sombill/shared-ui/ui/Feedback';
@@ -199,43 +198,36 @@ export default function ShiftPage() {
                 Open since <b>{formatDateTime(open.opened_at, r.timezone)}</b> ({formatDuration(open.opened_at)})
                 {open.opening_notes ? ` · ${open.opening_notes}` : ''}
               </p>
-              <Button
+              <ExportMenu
                 size="sm"
-                variant="secondary"
-                icon={<Printer className="h-4 w-4" />}
-                onClick={() =>
-                  void downloadPdfReport({
-                    filename: `cashier_x_report_${open.id.slice(0, 8)}`,
-                    title: 'Cashier Mid-Shift X-Report',
-                    subtitle: `Opened ${formatDateTime(open.opened_at, r.timezone)} (${formatDuration(open.opened_at)})`,
-                    branchName: r.name,
-                    roleBadge: 'CASHIER POS LEDGER',
-                    kpis: [
-                      { label: 'Opening Cash', value: money(s.opening_cash), tone: 'cyan' },
-                      { label: 'Cash Sales', value: money(s.cash_sales), tone: 'emerald' },
-                      { label: 'Cash Refunds', value: `-${money(s.cash_refunds)}`, tone: 'crimson' },
-                      {
-                        label: 'Expected Cash',
-                        value: money(s.expected_cash),
-                        sub: `+${money(s.pay_in)} in / -${money(s.pay_out)} out`,
-                        tone: 'ember',
-                      },
-                    ],
-                    headers: ['Drawer Line Item', 'Amount'],
-                    rows: [
-                      ['Opening Drawer Float', money(s.opening_cash)],
-                      ['Cash Sales Recorded', money(s.cash_sales)],
-                      ['Cash Refunds Issued', `-${money(s.cash_refunds)}`],
-                      ['Mid-Shift Cash In (Pay In)', `+${money(s.pay_in)}`],
-                      ['Mid-Shift Cash Out (Pay Out)', `-${money(s.pay_out)}`],
-                    ],
-                    summaryRow: ['Expected Cash in Drawer', money(s.expected_cash)],
-                    note: open.opening_notes ? `Opening Note: ${open.opening_notes}` : 'Mid-shift snapshot (shift still open).',
-                  })
-                }
-              >
-                X-Report PDF (Mid-shift)
-              </Button>
+                label="Export X-Report"
+                filename={`cashier_x_report_${open.id.slice(0, 8)}`}
+                title="Cashier Mid-Shift X-Report"
+                subtitle={`Opened ${formatDateTime(open.opened_at, r.timezone)} (${formatDuration(open.opened_at)})`}
+                branchName={r.name}
+                roleBadge="CASHIER POS LEDGER"
+                kpis={[
+                  { label: 'Opening Cash', value: money(s.opening_cash), tone: 'cyan' },
+                  { label: 'Cash Sales', value: money(s.cash_sales), tone: 'emerald' },
+                  { label: 'Cash Refunds', value: `-${money(s.cash_refunds)}`, tone: 'crimson' },
+                  {
+                    label: 'Expected Cash',
+                    value: money(s.expected_cash),
+                    sub: `+${money(s.pay_in)} in / -${money(s.pay_out)} out`,
+                    tone: 'ember',
+                  },
+                ]}
+                headers={['Drawer Line Item', 'Amount']}
+                rows={[
+                  ['Opening Drawer Float', money(s.opening_cash)],
+                  ['Cash Sales Recorded', money(s.cash_sales)],
+                  ['Cash Refunds Issued', `-${money(s.cash_refunds)}`],
+                  ['Mid-Shift Cash In (Pay In)', `+${money(s.pay_in)}`],
+                  ['Mid-Shift Cash Out (Pay Out)', `-${money(s.pay_out)}`],
+                ]}
+                summaryRow={['Expected Cash in Drawer', money(s.expected_cash)]}
+                note={open.opening_notes ? `Opening Note: ${open.opening_notes}` : 'Mid-shift snapshot (shift still open).'}
+              />
             </div>
             <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
               <StatCard label="Opening cash" value={money(s.opening_cash)} icon={<Wallet className="h-5 w-5" />} />
@@ -453,19 +445,18 @@ export default function ShiftPage() {
                       {money(x.cash_difference ?? 0)}
                     </b>
                   </span>
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    icon={<Printer className="h-4 w-4" />}
-                    onClick={() => {
-                      const variance = Number(x.cash_difference ?? 0);
-                      void downloadPdfReport({
-                        filename: `cashier_shift_${x.id.slice(0, 8)}`,
-                        title: 'Closed Shift Z-Report',
-                        subtitle: `${formatDateTime(x.opened_at, r.timezone)} -> ${formatDateTime(x.closed_at, r.timezone)}`,
-                        branchName: r.name,
-                        roleBadge: 'CASHIER POS LEDGER',
-                        kpis: [
+                  {(() => {
+                    const variance = Number(x.cash_difference ?? 0);
+                    return (
+                      <ExportMenu
+                        size="sm"
+                        label="Export"
+                        filename={`cashier_shift_${x.id.slice(0, 8)}`}
+                        title="Closed Shift Z-Report"
+                        subtitle={`${formatDateTime(x.opened_at, r.timezone)} -> ${formatDateTime(x.closed_at, r.timezone)}`}
+                        branchName={r.name}
+                        roleBadge="CASHIER POS LEDGER"
+                        kpis={[
                           { label: 'Opening Cash', value: money(x.opening_cash ?? 0), tone: 'cyan' },
                           { label: 'Expected Cash', value: money(x.expected_cash ?? 0), tone: 'ember' },
                           { label: 'Counted Cash', value: money(x.counted_cash ?? 0), tone: 'emerald' },
@@ -474,9 +465,9 @@ export default function ShiftPage() {
                             value: `${variance > 0 ? '+' : ''}${money(variance)}`,
                             tone: variance === 0 ? 'emerald' : 'crimson',
                           },
-                        ],
-                        headers: ['Reconciliation Field', 'Value'],
-                        rows: [
+                        ]}
+                        headers={['Reconciliation Field', 'Value']}
+                        rows={[
                           ['Shift Opened', formatDateTime(x.opened_at, r.timezone)],
                           ['Shift Closed', formatDateTime(x.closed_at, r.timezone)],
                           ['Opening Cash', money(x.opening_cash ?? 0)],
@@ -484,12 +475,10 @@ export default function ShiftPage() {
                           ['Counted Cash', money(x.counted_cash ?? 0)],
                           ['Cash Difference', `${variance > 0 ? '+' : ''}${money(variance)}`],
                           ['Status', variance === 0 ? 'Balanced' : 'Variance'],
-                        ],
-                      });
-                    }}
-                  >
-                    PDF
-                  </Button>
+                        ]}
+                      />
+                    );
+                  })()}
                 </li>
               ))}
           </ul>

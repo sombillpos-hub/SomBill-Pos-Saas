@@ -1,4 +1,3 @@
-import * as XLSX from 'xlsx';
 import type { jsPDF as JsPdfInstance } from 'jspdf';
 import type { CsvValue } from './csv';
 
@@ -72,12 +71,14 @@ function pdfText(v: CsvValue): string {
 }
 
 /**
- * Generates a structured, Excel-ready `.xlsx` workbook with a title banner,
- * metadata row, auto-filter, and auto-fitted column widths so columns never
- * truncate or display `###` when opened in Microsoft Excel.
+ * Generates a structured, Excel-ready `.xlsx` workbook (lazy-loaded `xlsx`)
+ * with an executive title banner, metadata row, optional KPI summary strip,
+ * auto-filter, and auto-fitted column widths so columns never truncate or
+ * display `###` when opened in Microsoft Excel / LibreOffice / Google Sheets.
  */
-export function downloadExcel(opts: ReportExportOptions): void {
-  const { filename, title, subtitle, branchName, sheetName = 'Report', headers, rows, summaryRow } = opts;
+export async function downloadExcel(opts: ReportExportOptions): Promise<void> {
+  const XLSX = await import('xlsx');
+  const { filename, title, subtitle, branchName, sheetName = 'Report', headers, rows, summaryRow, kpis, note } = opts;
   const colCount = Math.max(headers.length, 1);
   const generatedAt = formatGeneratedAt();
   const metaLine = [
@@ -91,12 +92,37 @@ export function downloadExcel(opts: ReportExportOptions): void {
 
   const safeRows = rows.map((row) => headers.map((_, idx) => safeExcelCell(row[idx])));
   const sheetData: Array<Array<string | number | boolean>> = [
-    [title],
+    [`SomBill POS — ${title}`],
     [metaLine],
-    [],
-    headers.map((h) => safeExcelCell(h)),
-    ...safeRows,
   ];
+
+  const merges: Array<{ s: { r: number; c: number }; e: { r: number; c: number } }> = [];
+  if (colCount > 1) {
+    merges.push(
+      { s: { r: 0, c: 0 }, e: { r: 0, c: colCount - 1 } },
+      { s: { r: 1, c: 0 }, e: { r: 1, c: colCount - 1 } },
+    );
+  }
+
+  if (kpis && kpis.length > 0) {
+    const kpiLine = kpis.map((k) => `${k.label}: ${k.value}`).join('   |   ');
+    sheetData.push([kpiLine]);
+    if (colCount > 1) {
+      merges.push({ s: { r: sheetData.length - 1, c: 0 }, e: { r: sheetData.length - 1, c: colCount - 1 } });
+    }
+  }
+
+  if (note) {
+    sheetData.push([`Note: ${note}`]);
+    if (colCount > 1) {
+      merges.push({ s: { r: sheetData.length - 1, c: 0 }, e: { r: sheetData.length - 1, c: colCount - 1 } });
+    }
+  }
+
+  sheetData.push([]);
+  const headerRowIdx = sheetData.length; // 0-based
+  sheetData.push(headers.map((h) => safeExcelCell(h)));
+  sheetData.push(...safeRows);
 
   if (summaryRow && summaryRow.length > 0) {
     sheetData.push([]);
@@ -105,16 +131,14 @@ export function downloadExcel(opts: ReportExportOptions): void {
 
   const ws = XLSX.utils.aoa_to_sheet(sheetData);
 
-  if (colCount > 1) {
-    ws['!merges'] = [
-      { s: { r: 0, c: 0 }, e: { r: 0, c: colCount - 1 } },
-      { s: { r: 1, c: 0 }, e: { r: 1, c: colCount - 1 } },
-    ];
+  if (merges.length > 0) {
+    ws['!merges'] = merges;
   }
 
-  const lastDataRow = 4 + safeRows.length;
+  const excelHeaderRow = headerRowIdx + 1; // 1-based Excel row
+  const lastDataRow = excelHeaderRow + safeRows.length;
   const lastColLetter = XLSX.utils.encode_col(colCount - 1);
-  ws['!autofilter'] = { ref: `A4:${lastColLetter}${lastDataRow}` };
+  ws['!autofilter'] = { ref: `A${excelHeaderRow}:${lastColLetter}${lastDataRow}` };
 
   ws['!cols'] = headers.map((header, colIdx) => {
     let maxLen = String(header).length;
@@ -126,10 +150,10 @@ export function downloadExcel(opts: ReportExportOptions): void {
       const sLen = String(summaryRow[colIdx] ?? '').length;
       if (sLen > maxLen) maxLen = sLen;
     }
-    return { wch: Math.min(Math.max(maxLen + 5, 13), 48) };
+    return { wch: Math.min(Math.max(maxLen + 5, 14), 48) };
   });
 
-  ws['!rows'] = [{ hpt: 26 }, { hpt: 20 }, { hpt: 10 }, { hpt: 24 }];
+  ws['!rows'] = [{ hpt: 28 }, { hpt: 20 }];
 
   const wb = XLSX.utils.book_new();
   const cleanSheetName = sheetName.replace(/[\\/?*[\]:]/g, '').slice(0, 31) || 'Report';

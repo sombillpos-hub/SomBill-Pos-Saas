@@ -49,7 +49,7 @@ import {
   fetchTables,
 } from '@sombill/api-client/queries';
 import { type CsvValue } from '@sombill/shared-utils/csv';
-import { downloadPdfReport, type ExportKpi } from '@sombill/shared-utils/export';
+import { type ExportKpi } from '@sombill/shared-utils/export';
 import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import {
   formatDateTime,
@@ -494,21 +494,6 @@ export default function ReportsPage() {
               : undefined,
     }));
 
-  const exportCurrentPdf = () => {
-    if (!built) return;
-    void downloadPdfReport({
-      filename: `${report}_report_${range.from}_${range.to}`,
-      title: activeReportMeta?.[1] ?? 'Business Report',
-      subtitle: `${range.from} to ${range.to} (${tz})`,
-      branchName: r.name,
-      headers: built.headers,
-      rows: built.rows,
-      kpis: pdfKpis,
-      note: built.note,
-      roleBadge: 'MANAGER ANALYTICS',
-    });
-  };
-
   return (
     <div className="space-y-6">
       <PageHeader
@@ -526,15 +511,8 @@ export default function ReportsPage() {
             >
               Executive Z-Report
             </Button>
-            <Button
-              variant="secondary"
-              icon={<Printer className="h-4 w-4" />}
-              onClick={exportCurrentPdf}
-              disabled={!built}
-            >
-              Print / PDF
-            </Button>
             <ExportMenu
+              label="Export (PDF / Excel)"
               filename={`${report}_report_${range.from}_${range.to}`}
               title={activeReportMeta?.[1] ?? 'Business Report'}
               subtitle={`${range.from} to ${range.to} (${tz})`}
@@ -759,53 +737,47 @@ export default function ReportsPage() {
                   <Button variant="secondary" onClick={() => setZReportOpen(false)}>
                     Close
                   </Button>
-                  <Button
-                    icon={<Printer className="h-4 w-4" />}
-                    onClick={() =>
-                      void downloadPdfReport({
-                        filename: `executive_z_report_${range.from}_${range.to}`,
-                        title: 'End-of-Day Executive Z-Report',
-                        subtitle: `${range.from} to ${range.to} (${tz})`,
-                        branchName: r.name,
-                        roleBadge: 'MANAGER ANALYTICS',
-                        kpis: [
-                          {
-                            label: 'Gross Sales',
-                            value: money(s.grossSales),
-                            sub: `${s.totalOrders - s.cancelledOrders} orders`,
-                            tone: 'ember',
-                          },
-                          {
-                            label: 'Collected Revenue',
-                            value: money(s.collected),
-                            sub: slsh(s.collected) ?? 'Net collected',
-                            tone: 'emerald',
-                          },
-                          {
-                            label: 'Refunds',
-                            value: `-${money(s.refunds)}`,
-                            tone: 'crimson',
-                          },
-                          {
-                            label: 'Est. Net Profit',
-                            value: p.netProfit !== null ? money(p.netProfit) : money(s.collected - p.expenses),
-                            sub: `Expenses: -${money(p.expenses)}`,
-                            tone: 'gold',
-                          },
-                        ],
-                        headers: ['Payment Method', 'Transactions', 'Net Collected'],
-                        rows: methods.map((m) => [PAYMENT_METHOD_LABEL[m.method], m.payments, money(m.net)]),
-                        summaryRow: [
-                          'Total Collected Revenue',
-                          methods.reduce((acc, m) => acc + m.payments, 0),
-                          money(s.collected),
-                        ],
-                        note: `Tax / VAT (${r.tax_label || 'VAT'}): ${money(s.taxCollected)} | Approved Expenses: ${money(p.expenses)} | Discounts: ${money(s.discounts)}`,
-                      })
-                    }
-                  >
-                    Download Z-Report PDF
-                  </Button>
+                  <ExportMenu
+                    label="Export Z-Report"
+                    filename={`executive_z_report_${range.from}_${range.to}`}
+                    title="End-of-Day Executive Z-Report"
+                    subtitle={`${range.from} to ${range.to} (${tz})`}
+                    branchName={r.name}
+                    roleBadge="MANAGER ANALYTICS"
+                    kpis={[
+                      {
+                        label: 'Gross Sales',
+                        value: money(s.grossSales),
+                        sub: `${s.totalOrders - s.cancelledOrders} orders`,
+                        tone: 'ember',
+                      },
+                      {
+                        label: 'Collected Revenue',
+                        value: money(s.collected),
+                        sub: slsh(s.collected) ?? 'Net collected',
+                        tone: 'emerald',
+                      },
+                      {
+                        label: 'Refunds',
+                        value: `-${money(s.refunds)}`,
+                        tone: 'crimson',
+                      },
+                      {
+                        label: 'Est. Net Profit',
+                        value: p.netProfit !== null ? money(p.netProfit) : money(s.collected - p.expenses),
+                        sub: `Expenses: -${money(p.expenses)}`,
+                        tone: 'gold',
+                      },
+                    ]}
+                    headers={['Payment Method', 'Transactions', 'Net Collected']}
+                    rows={methods.map((m) => [PAYMENT_METHOD_LABEL[m.method], m.payments, money(m.net)])}
+                    summaryRow={[
+                      'Total Collected Revenue',
+                      methods.reduce((acc, m) => acc + m.payments, 0),
+                      money(s.collected),
+                    ]}
+                    note={`Tax / VAT (${r.tax_label || 'VAT'}): ${money(s.taxCollected)} | Approved Expenses: ${money(p.expenses)} | Discounts: ${money(s.discounts)}`}
+                  />
                 </div>
               </div>
             );

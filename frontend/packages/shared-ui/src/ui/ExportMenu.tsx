@@ -94,7 +94,7 @@ export function ExportMenu({
     try {
       const resolvedRows = typeof rows === 'function' ? await rows() : rows;
       if (kind === 'excel') {
-        downloadExcel({
+        await downloadExcel({
           filename,
           title,
           subtitle,
@@ -102,6 +102,8 @@ export function ExportMenu({
           headers,
           rows: resolvedRows,
           summaryRow,
+          kpis,
+          note,
         });
       } else if (kind === 'pdf') {
         await downloadPdfReport({
@@ -152,27 +154,8 @@ export function ExportMenu({
           className="absolute right-0 top-[calc(100%+8px)] z-50 w-64 overflow-hidden rounded-2xl border border-orange-200/70 bg-white/95 p-1.5 shadow-2xl backdrop-blur-xl [[data-sb-theme='obsidian']_&]:border-orange-500/25 [[data-sb-theme='obsidian']_&]:bg-[#16090b]/95"
         >
           <div className="px-2.5 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 [[data-sb-theme='obsidian']_&]:text-slate-400">
-            Export {title}
+            Choose Format · {title}
           </div>
-
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => void run('excel')}
-            className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition hover:bg-emerald-50/80 [[data-sb-theme='obsidian']_&]:hover:bg-emerald-500/15"
-          >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-700 [[data-sb-theme='obsidian']_&]:text-emerald-300">
-              <FileSpreadsheet className="h-4 w-4" aria-hidden />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[13px] font-bold text-slate-800 [[data-sb-theme='obsidian']_&]:text-white">
-                Excel Workbook (.xlsx)
-              </span>
-              <span className="block text-[11px] text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
-                Auto-fit columns, filters &amp; header
-              </span>
-            </span>
-          </button>
 
           <button
             type="button"
@@ -185,10 +168,29 @@ export function ExportMenu({
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-[13px] font-bold text-slate-800 [[data-sb-theme='obsidian']_&]:text-white">
-                PDF Report (.pdf)
+                Save as PDF (.pdf)
               </span>
               <span className="block text-[11px] text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
-                Executive Obsidian-Ember .pdf download
+                Executive Obsidian-Ember report
+              </span>
+            </span>
+          </button>
+
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => void run('excel')}
+            className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition hover:bg-emerald-50/80 [[data-sb-theme='obsidian']_&]:hover:bg-emerald-500/15"
+          >
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-700 [[data-sb-theme='obsidian']_&]:text-emerald-300">
+              <FileSpreadsheet className="h-4 w-4" aria-hidden />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[13px] font-bold text-slate-800 [[data-sb-theme='obsidian']_&]:text-white">
+                Save as Excel (.xlsx / XLS)
+              </span>
+              <span className="block text-[11px] text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
+                Auto-fit columns, KPIs &amp; filters
               </span>
             </span>
           </button>
