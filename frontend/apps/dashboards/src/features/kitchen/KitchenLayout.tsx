@@ -1,4 +1,4 @@
-import { Bell, Flame, History, LayoutDashboard, UserCircle, UtensilsCrossed } from 'lucide-react';
+import { Bell, Flame, History, LayoutDashboard, Trash2, UserCircle, UtensilsCrossed } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
@@ -13,6 +13,7 @@ const KITCHEN_NAV: PosNavItem[] = [
   { to: '/kitchen/live', label: 'Live Orders', icon: Flame, group: 'Kitchen' },
   { to: '/kitchen/history', label: 'Order History', icon: History, group: 'Kitchen' },
   { to: '/kitchen/menu', label: 'Menu Availability', icon: UtensilsCrossed, group: 'Menu' },
+  { to: '/kitchen/recycle-bin', label: 'Recycle Bin', icon: Trash2, group: 'Account' },
   { to: '/kitchen/notifications', label: 'Notifications', icon: Bell, group: 'Account' },
   { to: '/kitchen/profile', label: 'My Profile', icon: UserCircle, group: 'Account' },
 ];

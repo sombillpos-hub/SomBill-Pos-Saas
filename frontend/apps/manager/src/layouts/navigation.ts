@@ -14,6 +14,7 @@ import {
   Settings,
   DatabaseZap,
   Bell,
+  Trash2,
   type LucideIcon,
 } from 'lucide-react';
 
@@ -40,6 +41,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/manager/expenses', label: 'Expenses', icon: Receipt, group: 'Finance & insights' },
   { to: '/manager/reports', label: 'Reports', icon: BarChart3, group: 'Finance & insights' },
   { to: '/manager/import', label: 'Data Import', icon: DatabaseZap, group: 'System' },
+  { to: '/manager/recycle-bin', label: 'Recycle Bin', icon: Trash2, group: 'System' },
   { to: '/manager/settings', label: 'Settings', icon: Settings, group: 'System' },
   { to: '/manager/notifications', label: 'Notifications', icon: Bell, group: 'System' },
 ];

@@ -10,6 +10,7 @@ import {
   Settings,
   ShieldCheck,
   Sparkles,
+  Trash2,
   TrendingUp,
   Users,
   UtensilsCrossed,
@@ -31,6 +32,7 @@ export const SUPER_ADMIN_NAV: ShellNavItem[] = [
   { to: `${HQ}/users`, label: 'Global Staff & RBAC', icon: Users, group: 'Central operations' },
   { to: `${HQ}/inventory`, label: 'Master Supply Chain', icon: Boxes, group: 'Central operations' },
   { to: `${HQ}/audit`, label: 'Audit & Anti-Fraud', icon: FileSearch, group: 'Security & infra' },
+  { to: `${HQ}/recycle-bin`, label: 'Recycle Bin', icon: Trash2, group: 'Security & infra' },
   { to: `${HQ}/system`, label: 'Cloud Telemetry', icon: ServerCog, group: 'Security & infra' },
   { to: `${HQ}/settings`, label: 'Platform Controls', icon: Settings, group: 'Security & infra' },
 ];

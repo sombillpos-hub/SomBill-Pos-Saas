@@ -56,6 +56,7 @@ const KitchenStatusPage = lazyWithRetry(() => import('@sombill/waiter/pages/Kitc
 const BillsPage = lazyWithRetry(() => import('@sombill/waiter/pages/BillsPage'), 'BillsPage');
 const NotificationsPage = lazyWithRetry(() => import('@sombill/waiter/pages/NotificationsPage'), 'NotificationsPage');
 const ProfilePage = lazyWithRetry(() => import('@sombill/shared-ui/pos/ProfilePage'), 'ProfilePage');
+const RecycleBinPage = lazyWithRetry(() => import('@sombill/shared-ui/pos/RecycleBinPage'), 'RecycleBinPage');
 
 // Cashier POS
 const CashierDashboardPage = lazyWithRetry(() => import('@sombill/cashier/pages/CashierDashboardPage'), 'CashierDashboardPage');
@@ -87,6 +88,7 @@ const HqMenuPushPage = lazyWithRetry(() => import('@sombill/super-admin/pages/Me
 const HqUsersPage = lazyWithRetry(() => import('@sombill/super-admin/pages/UsersPage'), 'HqUsersPage');
 const HqInventoryPage = lazyWithRetry(() => import('@sombill/super-admin/pages/InventoryPage'), 'HqInventoryPage');
 const HqAuditPage = lazyWithRetry(() => import('@sombill/super-admin/pages/AuditPage'), 'HqAuditPage');
+const HqRecycleBinPage = lazyWithRetry(() => import('@sombill/super-admin/pages/RecycleBinPage'), 'HqRecycleBinPage');
 const HqSystemPage = lazyWithRetry(() => import('@sombill/super-admin/pages/SystemPage'), 'HqSystemPage');
 const HqSettingsPage = lazyWithRetry(() => import('@sombill/super-admin/pages/SettingsPage'), 'HqSettingsPage');
 
@@ -99,6 +101,7 @@ registerRoutePrefetchMap({
   '/waiter/menu': WaiterMenuPage.preload,
   '/waiter/kitchen': KitchenStatusPage.preload,
   '/waiter/bills': BillsPage.preload,
+  '/waiter/recycle-bin': RecycleBinPage.preload,
   '/waiter/notifications': NotificationsPage.preload,
   '/waiter/profile': ProfilePage.preload,
   // Kitchen
@@ -106,6 +109,7 @@ registerRoutePrefetchMap({
   '/kitchen/live': KitchenLiveOrdersPage.preload,
   '/kitchen/history': KitchenOrderHistoryPage.preload,
   '/kitchen/menu': KitchenMenuAvailabilityPage.preload,
+  '/kitchen/recycle-bin': RecycleBinPage.preload,
   '/kitchen/notifications': NotificationsPage.preload,
   '/kitchen/profile': ProfilePage.preload,
   // Cashier
@@ -119,6 +123,7 @@ registerRoutePrefetchMap({
   '/cashier/receipts': ReceiptsPage.preload,
   '/cashier/refunds': RefundsPage.preload,
   '/cashier/shift': ShiftPage.preload,
+  '/cashier/recycle-bin': RecycleBinPage.preload,
   '/cashier/notifications': NotificationsPage.preload,
   '/cashier/profile': ProfilePage.preload,
   // Manager
@@ -136,6 +141,7 @@ registerRoutePrefetchMap({
   '/manager/expenses': ExpensesPage.preload,
   '/manager/reports': ReportsPage.preload,
   '/manager/import': DataImportPage.preload,
+  '/manager/recycle-bin': RecycleBinPage.preload,
   '/manager/settings': SettingsPage.preload,
   '/manager/notifications': NotificationsPage.preload,
   '/manager/profile': ProfilePage.preload,
@@ -151,6 +157,7 @@ registerRoutePrefetchMap({
   '/super-admin/users': HqUsersPage.preload,
   '/super-admin/inventory': HqInventoryPage.preload,
   '/super-admin/audit': HqAuditPage.preload,
+  '/super-admin/recycle-bin': HqRecycleBinPage.preload,
   '/super-admin/system': HqSystemPage.preload,
   '/super-admin/settings': HqSettingsPage.preload,
 });
@@ -191,6 +198,7 @@ export function AppRoutes() {
             <Route path="menu" element={<WaiterMenuPage />} />
             <Route path="kitchen" element={<KitchenStatusPage />} />
             <Route path="bills" element={<BillsPage />} />
+            <Route path="recycle-bin" element={<RecycleBinPage />} />
             <Route path="notifications" element={<NotificationsPage />} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="*" element={<NotFoundPage />} />
@@ -204,6 +212,7 @@ export function AppRoutes() {
             <Route path="live" element={<KitchenLiveOrdersPage />} />
             <Route path="history" element={<KitchenOrderHistoryPage />} />
             <Route path="menu" element={<KitchenMenuAvailabilityPage />} />
+            <Route path="recycle-bin" element={<RecycleBinPage />} />
             <Route path="notifications" element={<NotificationsPage />} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="*" element={<NotFoundPage />} />
@@ -224,6 +233,7 @@ export function AppRoutes() {
             <Route path="receipts" element={<ReceiptsPage />} />
             <Route path="refunds" element={<RefundsPage />} />
             <Route path="shift" element={<ShiftPage />} />
+            <Route path="recycle-bin" element={<RecycleBinPage />} />
             <Route path="notifications" element={<NotificationsPage />} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="*" element={<NotFoundPage />} />
@@ -244,6 +254,7 @@ export function AppRoutes() {
             <Route path="users" element={<HqUsersPage />} />
             <Route path="inventory" element={<HqInventoryPage />} />
             <Route path="audit" element={<HqAuditPage />} />
+            <Route path="recycle-bin" element={<HqRecycleBinPage />} />
             <Route path="system" element={<HqSystemPage />} />
             <Route path="settings" element={<HqSettingsPage />} />
             <Route path="*" element={<NotFoundPage />} />
@@ -260,6 +271,7 @@ export function AppRoutes() {
             <Route path="users" element={<HqUsersPage />} />
             <Route path="inventory" element={<HqInventoryPage />} />
             <Route path="audit" element={<HqAuditPage />} />
+            <Route path="recycle-bin" element={<HqRecycleBinPage />} />
             <Route path="system" element={<HqSystemPage />} />
             <Route path="settings" element={<HqSettingsPage />} />
             <Route path="*" element={<NotFoundPage />} />
@@ -288,6 +300,7 @@ export function AppRoutes() {
             <Route path="/manager/expenses" element={<ExpensesPage />} />
             <Route path="/manager/reports" element={<ReportsPage />} />
             <Route path="/manager/import" element={<DataImportPage />} />
+            <Route path="/manager/recycle-bin" element={<RecycleBinPage />} />
             <Route path="/manager/settings" element={<SettingsPage />} />
             <Route path="/manager/notifications" element={<NotificationsPage />} />
             <Route path="/manager/profile" element={<ProfilePage />} />
@@ -309,6 +322,7 @@ export function AppRoutes() {
             <Route path="/expenses" element={<ExpensesPage />} />
             <Route path="/reports" element={<ReportsPage />} />
             <Route path="/import" element={<DataImportPage />} />
+            <Route path="/recycle-bin" element={<RecycleBinPage />} />
             <Route path="/settings" element={<SettingsPage />} />
           </Route>
         </Route>

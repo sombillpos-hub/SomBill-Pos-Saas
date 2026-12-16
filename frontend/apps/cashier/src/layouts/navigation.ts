@@ -11,6 +11,7 @@ import {
   Receipt,
   RotateCcw,
   Timer,
+  Trash2,
   UserCircle,
 } from 'lucide-react';
 import type { PosNavItem } from '@sombill/shared-types/navItem';
@@ -26,6 +27,7 @@ export const CASHIER_NAV: PosNavItem[] = [
   { to: '/cashier/receipts', label: 'Receipts', icon: ReceiptText, group: 'Ledger & Cash' },
   { to: '/cashier/refunds', label: 'Refunds', icon: RotateCcw, group: 'Ledger & Cash' },
   { to: '/cashier/shift', label: 'Shift Management', icon: Timer, group: 'Ledger & Cash' },
+  { to: '/cashier/recycle-bin', label: 'Recycle Bin', icon: Trash2, group: 'Ledger & Cash' },
   { to: '/cashier/notifications', label: 'Notifications', icon: Bell, group: 'Account' },
   { to: '/cashier/profile', label: 'My Profile', icon: UserCircle, group: 'Account' },
 ];

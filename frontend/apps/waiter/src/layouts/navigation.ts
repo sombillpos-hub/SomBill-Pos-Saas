@@ -6,6 +6,7 @@ import {
   LayoutGrid,
   PlusCircle,
   Receipt,
+  Trash2,
   UserCircle,
   UtensilsCrossed,
 } from 'lucide-react';
@@ -21,6 +22,7 @@ export const WAITER_NAV: WaiterNavItem[] = [
   { to: '/waiter/menu', label: 'Menu', icon: UtensilsCrossed, group: 'Service' },
   { to: '/waiter/kitchen', label: 'Kitchen Status', icon: ChefHat, group: 'Service' },
   { to: '/waiter/bills', label: 'Bills', icon: Receipt, group: 'Service' },
+  { to: '/waiter/recycle-bin', label: 'Recycle Bin', icon: Trash2, group: 'Account' },
   { to: '/waiter/notifications', label: 'Notifications', icon: Bell, group: 'Account' },
   { to: '/waiter/profile', label: 'My Profile', icon: UserCircle, group: 'Account' },
 ];

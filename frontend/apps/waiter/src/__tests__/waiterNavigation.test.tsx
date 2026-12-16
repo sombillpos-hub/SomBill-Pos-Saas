@@ -25,6 +25,7 @@ const HEADINGS: Record<string, string | RegExp> = {
   '/waiter/menu': 'Menu',
   '/waiter/kitchen': 'Kitchen Status',
   '/waiter/bills': 'Bills',
+  '/waiter/recycle-bin': 'Recycle Bin',
   '/waiter/notifications': 'Notifications',
   '/waiter/profile': 'My Profile',
 };
