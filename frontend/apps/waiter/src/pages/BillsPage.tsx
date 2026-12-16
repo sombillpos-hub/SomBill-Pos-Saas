@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { revealIfStacked } from '@sombill/shared-hooks/useMediaQuery';
 import { useSearchParams } from 'react-router-dom';
-import { BellRing, CheckCircle2, Printer, Receipt, Undo2 } from 'lucide-react';
+import { BellRing, CheckCircle2, FileText, Printer, Receipt, Undo2 } from 'lucide-react';
 import { useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
@@ -9,6 +9,7 @@ import { supabase, unwrap, friendlyError } from '@sombill/api-client/supabase';
 import { fetchTables } from '@sombill/api-client/queries';
 import { formatDateTime, formatMoney, PAYMENT_METHOD_LABEL } from '@sombill/shared-utils/format';
 import { downloadReceiptPdf } from '@sombill/shared-utils/receiptPdf';
+import { printDocument } from '@sombill/shared-utils/print';
 import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import { orderBalance } from '@sombill/shared-utils/reports';
 import { cn } from '@sombill/shared-utils/cn';
@@ -394,30 +395,46 @@ export default function BillsPage() {
                       </Button>
                     )}
                     {(o.payment_status === 'paid' || o.status === 'completed') && (
-                      <Button
-                        className="h-12"
-                        variant="secondary"
-                        icon={<Printer className="h-5 w-5" />}
-                        onClick={async () => {
-                          try {
-                            await downloadReceiptPdf({
-                              kind: 'receipt',
-                              restaurant: r,
-                              order: o,
-                              items: detail.data!.items,
-                              payments: detail.data!.payments,
-                              receiptNumber: null,
-                              cashierName: 'Waiter POS',
-                              tableNumber: o.table_id ? (list.data?.tables.get(o.table_id) ?? null) : null,
-                            });
-                            toast.success('80mm Receipt PDF downloaded.');
-                          } catch (e) {
-                            toast.error(friendlyError(e));
-                          }
-                        }}
-                      >
-                        Print / Save 80mm Receipt
-                      </Button>
+                      <>
+                        <Button
+                          className="h-12"
+                          variant="orange"
+                          icon={<Printer className="h-5 w-5" />}
+                          onClick={async () => {
+                            try {
+                              await printDocument(`/waiter-print/receipt/${o.id}`);
+                            } catch (e) {
+                              toast.error(friendlyError(e));
+                            }
+                          }}
+                        >
+                          Print receipt
+                        </Button>
+                        <Button
+                          className="h-12"
+                          variant="secondary"
+                          icon={<FileText className="h-5 w-5" />}
+                          onClick={async () => {
+                            try {
+                              await downloadReceiptPdf({
+                                kind: 'receipt',
+                                restaurant: r,
+                                order: o,
+                                items: detail.data!.items,
+                                payments: detail.data!.payments,
+                                receiptNumber: null,
+                                cashierName: 'Waiter POS',
+                                tableNumber: o.table_id ? (list.data?.tables.get(o.table_id) ?? null) : null,
+                              });
+                              toast.success('80mm Receipt PDF downloaded.');
+                            } catch (e) {
+                              toast.error(friendlyError(e));
+                            }
+                          }}
+                        >
+                          Save 80mm PDF
+                        </Button>
+                      </>
                     )}
                   </div>
                   <p className="rounded-xl border border-slate-200/70 bg-slate-50/60 px-3.5 py-2.5 text-xs font-medium text-slate-500 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.02] [[data-sb-theme='obsidian']_&]:text-slate-400">

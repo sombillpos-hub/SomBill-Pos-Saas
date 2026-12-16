@@ -181,6 +181,7 @@ export function AppRoutes() {
 
         {/* Waiter POS */}
         <Route element={<WaiterRoute />}>
+          <Route path="/waiter-print/:kind/:id" element={<PrintPage />} />
           <Route path="/waiter" element={<WaiterLayout />}>
             <Route index element={<WaiterDashboardPage />} />
             <Route path="tables" element={<WaiterTablesPage />} />

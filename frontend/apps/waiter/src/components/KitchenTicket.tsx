@@ -112,12 +112,10 @@ export function printKitchenTicket(data: KitchenTicketData): void {
 </html>`;
 
   const iframe = document.createElement('iframe');
-  iframe.style.position = 'fixed';
-  iframe.style.right = '0';
-  iframe.style.bottom = '0';
-  iframe.style.width = '0';
-  iframe.style.height = '0';
-  iframe.style.border = '0';
+  iframe.setAttribute('aria-hidden', 'true');
+  // Keep non-zero width and avoid visibility:hidden so Chrome/Safari/Brave lay out and print the ticket
+  iframe.style.cssText =
+    'position:fixed;right:0;bottom:0;width:80mm;height:1px;border:0;opacity:0;pointer-events:none';
   document.body.appendChild(iframe);
 
   const doc = iframe.contentDocument ?? iframe.contentWindow?.document;
