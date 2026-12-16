@@ -144,6 +144,7 @@ export default function SettingsPage() {
   const saveHqPrefs = (msg = 'HQ governance policy saved.') => {
     try {
       localStorage.setItem(`sombill.hq_governance.${org.id}`, JSON.stringify(hqPrefs));
+      localStorage.setItem('sombill.idle_lock_minutes', String(hqPrefs.idleLockMinutes));
       toast.success(msg);
     } catch {
       toast.error('Could not save HQ policy in this browser.');

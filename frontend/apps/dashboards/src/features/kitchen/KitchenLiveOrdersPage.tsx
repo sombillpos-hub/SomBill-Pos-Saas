@@ -44,8 +44,31 @@ const LANES: Array<{
 
 type TypeFilter = 'all' | OrderType | 'qr';
 
+function readKdsSla(restaurantId: string): { warnMinutes: number; urgentMinutes: number } {
+  try {
+    const kRaw = localStorage.getItem(`sombill.kitchen_settings.${restaurantId}`);
+    if (kRaw) {
+      const k = JSON.parse(kRaw) as { warnMinutes?: number; urgentMinutes?: number };
+      if (typeof k.warnMinutes === 'number' && typeof k.urgentMinutes === 'number') {
+        return { warnMinutes: k.warnMinutes, urgentMinutes: k.urgentMinutes };
+      }
+    }
+    const bRaw = localStorage.getItem(`sombill.branch_prefs.${restaurantId}`);
+    if (bRaw) {
+      const b = JSON.parse(bRaw) as { kdsWarnMinutes?: number; kdsUrgentMinutes?: number };
+      if (typeof b.kdsWarnMinutes === 'number' && typeof b.kdsUrgentMinutes === 'number') {
+        return { warnMinutes: b.kdsWarnMinutes, urgentMinutes: b.kdsUrgentMinutes };
+      }
+    }
+  } catch {
+    /* ignore */
+  }
+  return { warnMinutes: 10, urgentMinutes: 20 };
+}
+
 export default function KitchenLiveOrdersPage() {
   const r = useRestaurant();
+  const sla = readKdsSla(r.id);
   const toast = useToast();
   const [filter, setFilter] = useState<TypeFilter>('all');
   const [muted, setMuted] = useState(() => isSoundMuted());
@@ -225,13 +248,14 @@ export default function KitchenLiveOrdersPage() {
                       const lines = (q.data?.items.get(o.id) ?? []).filter((i) => !i.is_voided);
                       const tableNum = o.table_id ? q.data?.tables.get(o.table_id) : null;
                       const mins = Math.floor((Date.now() - new Date(o.created_at).getTime()) / 60000);
-                      const isLate = mins >= 15 && o.status !== 'ready';
+                      const isLate = mins >= sla.urgentMinutes && o.status !== 'ready';
+                      const isWarn = !isLate && mins >= sla.warnMinutes && o.status !== 'ready';
                       const isQr = Boolean(o.notes?.toLowerCase().includes('qr'));
                       return (
                         <article
                           key={o.id}
                           className={`sb-3d-surface overflow-hidden rounded-2xl ${
-                            isLate ? 'ring-2 ring-red-500/50' : ''
+                            isLate ? 'ring-2 ring-red-500/60' : isWarn ? 'ring-2 ring-amber-400/60' : ''
                           }`}
                         >
                           <div className="flex items-center justify-between bg-[#160906] px-3.5 py-2.5 text-white">
@@ -243,7 +267,11 @@ export default function KitchenLiveOrdersPage() {
                             </span>
                             <span
                               className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[11px] font-bold ${
-                                isLate ? 'bg-red-500/30 text-red-200' : 'bg-white/10 text-orange-200'
+                                isLate
+                                  ? 'bg-red-500/30 text-red-200'
+                                  : isWarn
+                                    ? 'bg-amber-500/30 text-amber-200'
+                                    : 'bg-white/10 text-orange-200'
                               }`}
                             >
                               <Clock className="h-3 w-3" /> {formatDuration(o.created_at)}

@@ -195,6 +195,7 @@ export default function SettingsPage() {
   const saveLocalPrefs = (msg: string) => {
     try {
       localStorage.setItem(`sombill.branch_prefs.${r.id}`, JSON.stringify(localPrefs));
+      localStorage.setItem('sombill.idle_lock_minutes', String(localPrefs.idleLockMinutes));
       toast.success(msg);
     } catch {
       toast.error('Could not persist local terminal preferences.');

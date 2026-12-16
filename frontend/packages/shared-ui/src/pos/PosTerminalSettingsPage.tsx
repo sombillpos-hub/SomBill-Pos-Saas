@@ -192,6 +192,11 @@ export default function PosTerminalSettingsPage({ role }: { role: PosSettingsRol
     try {
       const payload = role === 'cashier' ? cashier : role === 'waiter' ? waiter : kitchen;
       localStorage.setItem(storageKey, JSON.stringify(payload));
+      if (role === 'cashier') {
+        localStorage.setItem('sombill.idle_lock_minutes', String(cashier.idleLockMinutes));
+      } else if (role === 'waiter') {
+        localStorage.setItem('sombill.idle_lock_minutes', String(waiter.idleLockMinutes));
+      }
       toast.success(msg);
     } catch {
       toast.error('Could not save settings in this browser.');
