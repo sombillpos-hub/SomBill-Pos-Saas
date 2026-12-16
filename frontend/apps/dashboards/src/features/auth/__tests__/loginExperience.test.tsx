@@ -17,7 +17,7 @@ vi.mock(
 
 const { LoginPage } = await import('@/features/auth/pages/LoginPage');
 const { ResetPasswordPage } = await import('@/features/auth/pages/ResetPasswordPage');
-const { applyRememberMe, enforceTemporarySession } = await import('@/features/auth/session');
+const { enforceTemporarySession } = await import('@/features/auth/session');
 
 const renderLogin = () =>
   renderWithProviders(
@@ -88,7 +88,7 @@ describe('login experience', () => {
     expect(await screen.findByText('Caps Lock is on')).toBeInTheDocument();
   });
 
-  it('signs in with the email and password and remembers the session by default', async () => {
+  it('signs in with the email and password and ends the session when the tab closes by default', async () => {
     const user = userEvent.setup();
     renderLogin();
     await user.type(screen.getByLabelText('Email address'), 'amina@grill.test');
@@ -96,10 +96,15 @@ describe('login experience', () => {
     await user.click(signInButton());
     await waitFor(() => expect(authState.signIn).toHaveBeenCalledWith('amina@grill.test', 'Correct-horse-1'));
     expect(await screen.findByText('HOME')).toBeInTheDocument();
-    expect(localStorage.getItem('sombill.session.temp')).toBeNull();
+    expect(localStorage.getItem('sombill.session.temp')).toBe('1');
+    // A new browser tab / session (sessionStorage gone) removes the stored login before the app reads it.
+    localStorage.setItem('sb-abc-auth-token', '{"x":1}');
+    sessionStorage.clear();
+    expect(enforceTemporarySession()).toBe(true);
+    expect(localStorage.getItem('sb-abc-auth-token')).toBeNull();
   });
 
-  it('un-ticking "Remember me" makes the session end with the browser tab', async () => {
+  it('ticking "Remember me" keeps the session across browser tabs', async () => {
     const user = userEvent.setup();
     renderLogin();
     await user.click(screen.getByRole('checkbox', { name: 'Remember me' }));
@@ -107,15 +112,10 @@ describe('login experience', () => {
     await user.type(screen.getByLabelText('Password'), 'Correct-horse-1');
     await user.click(signInButton());
     await screen.findByText('HOME');
-    expect(localStorage.getItem('sombill.session.temp')).toBe('1');
-    // A new browser session (sessionStorage gone) removes the stored login before the app reads it.
+    expect(localStorage.getItem('sombill.session.temp')).toBeNull();
+    // A remembered session is left alone even when sessionStorage is empty in a new tab.
     localStorage.setItem('sb-abc-auth-token', '{"x":1}');
     sessionStorage.clear();
-    expect(enforceTemporarySession()).toBe(true);
-    expect(localStorage.getItem('sb-abc-auth-token')).toBeNull();
-    // A remembered session is left alone.
-    applyRememberMe(true);
-    localStorage.setItem('sb-abc-auth-token', '{"x":1}');
     expect(enforceTemporarySession()).toBe(false);
     expect(localStorage.getItem('sb-abc-auth-token')).not.toBeNull();
   });

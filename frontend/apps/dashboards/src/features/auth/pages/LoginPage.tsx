@@ -110,7 +110,7 @@ export function LoginPage() {
   // ---- sign in
   const [showPw, setShowPw] = useState(false);
   const [caps, setCaps] = useState(false);
-  const [remember, setRemember] = useState(true);
+  const [remember, setRemember] = useState(false);
   const [emailFocus, setEmailFocus] = useState(false);
   const [failCount, setFailCount] = useState(() => readAuthNum(FAIL_KEY));
   const [lockUntil, setLockUntil] = useState(() => readAuthNum(LOCK_KEY));
