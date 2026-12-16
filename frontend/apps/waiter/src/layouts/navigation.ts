@@ -6,6 +6,7 @@ import {
   LayoutGrid,
   PlusCircle,
   Receipt,
+  Settings,
   Trash2,
   UserCircle,
   UtensilsCrossed,
@@ -24,5 +25,6 @@ export const WAITER_NAV: WaiterNavItem[] = [
   { to: '/waiter/bills', label: 'Bills', icon: Receipt, group: 'Service' },
   { to: '/waiter/recycle-bin', label: 'Recycle Bin', icon: Trash2, group: 'Account' },
   { to: '/waiter/notifications', label: 'Notifications', icon: Bell, group: 'Account' },
+  { to: '/waiter/settings', label: 'Settings', icon: Settings, group: 'Account' },
   { to: '/waiter/profile', label: 'My Profile', icon: UserCircle, group: 'Account' },
 ];

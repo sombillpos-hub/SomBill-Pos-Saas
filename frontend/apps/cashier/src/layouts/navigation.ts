@@ -10,6 +10,7 @@ import {
   ReceiptText,
   Receipt,
   RotateCcw,
+  Settings,
   Timer,
   Trash2,
   UserCircle,
@@ -29,6 +30,7 @@ export const CASHIER_NAV: PosNavItem[] = [
   { to: '/cashier/shift', label: 'Shift Management', icon: Timer, group: 'Ledger & Cash' },
   { to: '/cashier/recycle-bin', label: 'Recycle Bin', icon: Trash2, group: 'Ledger & Cash' },
   { to: '/cashier/notifications', label: 'Notifications', icon: Bell, group: 'Account' },
+  { to: '/cashier/settings', label: 'Settings', icon: Settings, group: 'Account' },
   { to: '/cashier/profile', label: 'My Profile', icon: UserCircle, group: 'Account' },
 ];
 export const CASHIER_NAV_ICON_MONEY = Banknote;

@@ -57,6 +57,7 @@ const BillsPage = lazyWithRetry(() => import('@sombill/waiter/pages/BillsPage'),
 const NotificationsPage = lazyWithRetry(() => import('@sombill/waiter/pages/NotificationsPage'), 'NotificationsPage');
 const ProfilePage = lazyWithRetry(() => import('@sombill/shared-ui/pos/ProfilePage'), 'ProfilePage');
 const RecycleBinPage = lazyWithRetry(() => import('@sombill/shared-ui/pos/RecycleBinPage'), 'RecycleBinPage');
+const PosTerminalSettingsPage = lazyWithRetry(() => import('@sombill/shared-ui/pos/PosTerminalSettingsPage'), 'PosTerminalSettingsPage');
 
 // Cashier POS
 const CashierDashboardPage = lazyWithRetry(() => import('@sombill/cashier/pages/CashierDashboardPage'), 'CashierDashboardPage');
@@ -103,6 +104,7 @@ registerRoutePrefetchMap({
   '/waiter/bills': BillsPage.preload,
   '/waiter/recycle-bin': RecycleBinPage.preload,
   '/waiter/notifications': NotificationsPage.preload,
+  '/waiter/settings': PosTerminalSettingsPage.preload,
   '/waiter/profile': ProfilePage.preload,
   // Kitchen
   '/kitchen': KitchenDashboardPage.preload,
@@ -111,6 +113,7 @@ registerRoutePrefetchMap({
   '/kitchen/menu': KitchenMenuAvailabilityPage.preload,
   '/kitchen/recycle-bin': RecycleBinPage.preload,
   '/kitchen/notifications': NotificationsPage.preload,
+  '/kitchen/settings': PosTerminalSettingsPage.preload,
   '/kitchen/profile': ProfilePage.preload,
   // Cashier
   '/cashier': CashierDashboardPage.preload,
@@ -125,6 +128,7 @@ registerRoutePrefetchMap({
   '/cashier/shift': ShiftPage.preload,
   '/cashier/recycle-bin': RecycleBinPage.preload,
   '/cashier/notifications': NotificationsPage.preload,
+  '/cashier/settings': PosTerminalSettingsPage.preload,
   '/cashier/profile': ProfilePage.preload,
   // Manager
   '/manager': DashboardPage.preload,
@@ -200,6 +204,7 @@ export function AppRoutes() {
             <Route path="bills" element={<BillsPage />} />
             <Route path="recycle-bin" element={<RecycleBinPage />} />
             <Route path="notifications" element={<NotificationsPage />} />
+            <Route path="settings" element={<PosTerminalSettingsPage role="waiter" />} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
@@ -214,6 +219,7 @@ export function AppRoutes() {
             <Route path="menu" element={<KitchenMenuAvailabilityPage />} />
             <Route path="recycle-bin" element={<RecycleBinPage />} />
             <Route path="notifications" element={<NotificationsPage />} />
+            <Route path="settings" element={<PosTerminalSettingsPage role="kitchen" />} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
@@ -235,6 +241,7 @@ export function AppRoutes() {
             <Route path="shift" element={<ShiftPage />} />
             <Route path="recycle-bin" element={<RecycleBinPage />} />
             <Route path="notifications" element={<NotificationsPage />} />
+            <Route path="settings" element={<PosTerminalSettingsPage role="cashier" />} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>

@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
+  BellRing,
   Building2,
   Check,
   CheckCircle2,
@@ -10,17 +11,22 @@ import {
   Copy,
   DatabaseZap,
   Download,
+  Lock,
   Network,
   Printer,
   Receipt,
   Settings,
   ShieldCheck,
   Sliders,
+  Volume2,
+  VolumeX,
+  Zap,
 } from 'lucide-react';
 import { HQ_HOME, useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { supabase, unwrap, friendlyError } from '@sombill/api-client/supabase';
 import { nullIfEmpty, restaurantSchema, type RestaurantForm } from '@sombill/shared-types/schemas';
 import { printHtml } from '@sombill/shared-utils/print';
+import { isSoundMuted, playNotificationChime, setSoundMuted, type NotificationSoundKind } from '@sombill/shared-utils/sound';
 import type { Json, RestaurantSettings } from '@sombill/shared-types/types';
 import { Badge, Card, PageHeader, StatCard } from '@sombill/shared-ui/ui/Feedback';
 import { Tabs } from '@sombill/shared-ui/ui/Filters';
@@ -30,7 +36,18 @@ import { ImageUpload } from '@sombill/manager/components/ImageUpload';
 import { useToast } from '@sombill/shared-ui/ui/Toast';
 import { createOrganization } from '@sombill/api-client/organization';
 
-type Tab = 'restaurant' | 'tax' | 'operations' | 'permissions' | 'payments' | 'printing' | 'backup' | 'group';
+type Tab =
+  | 'restaurant'
+  | 'tax'
+  | 'operations'
+  | 'automation'
+  | 'permissions'
+  | 'payments'
+  | 'printing'
+  | 'alerts'
+  | 'security'
+  | 'backup'
+  | 'group';
 
 const TIMEZONES = [
   'Africa/Mogadishu',
@@ -65,6 +82,23 @@ interface LocalTerminalPrefs {
   autoPrintKitchen: boolean;
   kdsWarnMinutes: number;
   kdsUrgentMinutes: number;
+  // Automation
+  autoAcceptQrOrders: boolean;
+  autoBumpServedOrders: boolean;
+  serviceChargePct: number;
+  defaultDeliveryFee: number;
+  tableTurnoverAlertMinutes: number;
+  orderPrefix: string;
+  // Alerts & Notifications
+  lowStockAlertThreshold: number;
+  dailyZReportTime: string;
+  whatsappSupportLine: string;
+  alertOnHighRefundUsd: number;
+  // Security & Idle Lock
+  idleLockMinutes: number;
+  requireManagerPinAboveUsd: number;
+  maskStaffPhoneNumbers: boolean;
+  auditRetentionDays: number;
 }
 
 function loadLocalPrefs(restaurantId: string): LocalTerminalPrefs {
@@ -79,6 +113,20 @@ function loadLocalPrefs(restaurantId: string): LocalTerminalPrefs {
     autoPrintKitchen: true,
     kdsWarnMinutes: 10,
     kdsUrgentMinutes: 20,
+    autoAcceptQrOrders: false,
+    autoBumpServedOrders: true,
+    serviceChargePct: 0,
+    defaultDeliveryFee: 2,
+    tableTurnoverAlertMinutes: 45,
+    orderPrefix: 'SB',
+    lowStockAlertThreshold: 10,
+    dailyZReportTime: '23:00',
+    whatsappSupportLine: '+252 63 8486667',
+    alertOnHighRefundUsd: 25,
+    idleLockMinutes: 15,
+    requireManagerPinAboveUsd: 20,
+    maskStaffPhoneNumbers: false,
+    auditRetentionDays: 365,
   };
   try {
     const raw = localStorage.getItem(`sombill.branch_prefs.${restaurantId}`);
@@ -104,6 +152,23 @@ export default function SettingsPage() {
   const [serverError, setServerError] = useState<string | null>(null);
   const [localPrefs, setLocalPrefs] = useState<LocalTerminalPrefs>(() => loadLocalPrefs(r.id));
   const [copiedId, setCopiedId] = useState(false);
+  const [muted, setMuted] = useState(() => isSoundMuted());
+
+  const toggleSoundMute = () => {
+    const next = !muted;
+    setSoundMuted(next);
+    setMuted(next);
+    toast.success(next ? 'Branch terminal sounds muted.' : 'Branch terminal sounds enabled.');
+  };
+
+  const testChime = (kind: NotificationSoundKind, label: string) => {
+    if (muted) {
+      toast.error('Unmute sounds first to preview chimes.');
+      return;
+    }
+    playNotificationChime(kind);
+    toast.success(`Played ${label} chime.`);
+  };
 
   const {
     register,
@@ -307,9 +372,12 @@ export default function SettingsPage() {
           { id: 'restaurant', label: 'Restaurant' },
           { id: 'tax', label: 'Tax & receipts' },
           { id: 'operations', label: 'Tables, orders & stock' },
+          { id: 'automation', label: 'POS Automation' },
           { id: 'permissions', label: 'Staff permissions' },
           { id: 'payments', label: 'Payments & FX' },
           { id: 'printing', label: 'Printing & KDS' },
+          { id: 'alerts', label: 'Sounds & Alerts' },
+          { id: 'security', label: 'Security & Lock' },
           { id: 'backup', label: 'System & backup' },
           { id: 'group', label: 'Group HQ' },
         ]}
@@ -914,6 +982,234 @@ export default function SettingsPage() {
                   </Button>
                 </div>
               </div>
+            </Card>
+          </div>
+        )}
+
+        {tab === 'automation' && (
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <Card title="Order & Floor Automation" action={<Zap className="h-4 w-4 text-orange-500" />}>
+              <div className="space-y-4">
+                <Checkbox
+                  label="Auto-accept customer QR self-orders"
+                  description="Send table QR menu orders straight to Kitchen Display without manual waiter approval"
+                  checked={localPrefs.autoAcceptQrOrders}
+                  onChange={(e) => setLocalPrefs((p) => ({ ...p, autoAcceptQrOrders: e.target.checked }))}
+                />
+                <Checkbox
+                  label="Auto-bump served orders from KDS"
+                  description="Automatically clear tickets from Live Kitchen once waiter marks them Served"
+                  checked={localPrefs.autoBumpServedOrders}
+                  onChange={(e) => setLocalPrefs((p) => ({ ...p, autoBumpServedOrders: e.target.checked }))}
+                />
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Input
+                    label="Order code prefix"
+                    maxLength={6}
+                    value={localPrefs.orderPrefix}
+                    onChange={(e) => setLocalPrefs((p) => ({ ...p, orderPrefix: e.target.value.toUpperCase() }))}
+                    hint="Prefix shown on tickets & exports"
+                  />
+                  <Input
+                    label="Table turnover alert (min)"
+                    type="number"
+                    min={10}
+                    max={240}
+                    value={localPrefs.tableTurnoverAlertMinutes}
+                    onChange={(e) =>
+                      setLocalPrefs((p) => ({ ...p, tableTurnoverAlertMinutes: Number(e.target.value) || 45 }))
+                    }
+                    hint="Flag occupied tables exceeding this duration"
+                  />
+                </div>
+              </div>
+            </Card>
+
+            <Card title="Service Charge & Delivery Pricing" action={<Sliders className="h-4 w-4 text-orange-500" />}>
+              <div className="space-y-4">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Input
+                    label="Dine-in service charge (%)"
+                    type="number"
+                    min={0}
+                    max={30}
+                    step="0.5"
+                    value={localPrefs.serviceChargePct}
+                    onChange={(e) => setLocalPrefs((p) => ({ ...p, serviceChargePct: Number(e.target.value) || 0 }))}
+                    hint="Optional hospitality service fee"
+                  />
+                  <Input
+                    label={`Default delivery fee (${r.currency})`}
+                    type="number"
+                    min={0}
+                    step="0.5"
+                    value={localPrefs.defaultDeliveryFee}
+                    onChange={(e) => setLocalPrefs((p) => ({ ...p, defaultDeliveryFee: Number(e.target.value) || 0 }))}
+                    hint="Pre-filled for delivery orders"
+                  />
+                </div>
+                <div className="flex justify-end pt-2">
+                  <Button onClick={() => saveLocalPrefs('POS automation settings saved.')}>
+                    Save automation settings
+                  </Button>
+                </div>
+              </div>
+            </Card>
+          </div>
+        )}
+
+        {tab === 'alerts' && (
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <Card title="Audio Chimes & Live Sound Tester" action={<BellRing className="h-4 w-4 text-orange-500" />}>
+              <div className="space-y-4">
+                <div className="flex items-center justify-between rounded-2xl border border-slate-200/80 bg-slate-50/70 px-4 py-3 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.03]">
+                  <div>
+                    <p className="text-sm font-bold text-brand-navy [[data-sb-theme='obsidian']_&]:text-white">
+                      Manager terminal audio
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      {muted ? 'All notification chimes are muted.' : 'Live chimes enabled for orders, alerts & payments.'}
+                    </p>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant={muted ? 'orange' : 'secondary'}
+                    icon={muted ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+                    onClick={toggleSoundMute}
+                  >
+                    {muted ? 'Unmute' : 'Mute'}
+                  </Button>
+                </div>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <Button variant="secondary" size="sm" onClick={() => testChime('order', 'New Order')}>
+                    Test Order Chime
+                  </Button>
+                  <Button variant="secondary" size="sm" onClick={() => testChime('ready', 'Order Ready')}>
+                    Test Ready Chime
+                  </Button>
+                  <Button variant="secondary" size="sm" onClick={() => testChime('payment', 'Payment')}>
+                    Test Payment Chime
+                  </Button>
+                  <Button variant="secondary" size="sm" onClick={() => testChime('alert', 'Urgent Alert')}>
+                    Test Alert Chime
+                  </Button>
+                </div>
+              </div>
+            </Card>
+
+            <Card title="Operational Alert Thresholds" action={<ShieldCheck className="h-4 w-4 text-orange-500" />}>
+              <div className="space-y-4">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Input
+                    label="Low-stock alert threshold (%)"
+                    type="number"
+                    min={1}
+                    max={100}
+                    value={localPrefs.lowStockAlertThreshold}
+                    onChange={(e) =>
+                      setLocalPrefs((p) => ({ ...p, lowStockAlertThreshold: Number(e.target.value) || 10 }))
+                    }
+                  />
+                  <Input
+                    label={`High-value refund alert (${r.currency})`}
+                    type="number"
+                    min={1}
+                    value={localPrefs.alertOnHighRefundUsd}
+                    onChange={(e) =>
+                      setLocalPrefs((p) => ({ ...p, alertOnHighRefundUsd: Number(e.target.value) || 25 }))
+                    }
+                  />
+                  <Input
+                    label="Daily Z-Report reminder time"
+                    type="time"
+                    value={localPrefs.dailyZReportTime}
+                    onChange={(e) => setLocalPrefs((p) => ({ ...p, dailyZReportTime: e.target.value }))}
+                  />
+                  <Input
+                    label="WhatsApp support / receipt line"
+                    value={localPrefs.whatsappSupportLine}
+                    onChange={(e) => setLocalPrefs((p) => ({ ...p, whatsappSupportLine: e.target.value }))}
+                  />
+                </div>
+                <div className="flex justify-end pt-2">
+                  <Button onClick={() => saveLocalPrefs('Alert & notification rules saved.')}>
+                    Save alert settings
+                  </Button>
+                </div>
+              </div>
+            </Card>
+          </div>
+        )}
+
+        {tab === 'security' && (
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <Card title="Terminal Lock & Fraud Prevention" action={<Lock className="h-4 w-4 text-orange-500" />}>
+              <div className="space-y-4">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Input
+                    label="Idle screen lock (minutes)"
+                    type="number"
+                    min={1}
+                    max={120}
+                    value={localPrefs.idleLockMinutes}
+                    onChange={(e) => setLocalPrefs((p) => ({ ...p, idleLockMinutes: Number(e.target.value) || 15 }))}
+                    hint="Auto-locks idle POS terminals"
+                  />
+                  <Input
+                    label={`Manager PIN threshold (${r.currency})`}
+                    type="number"
+                    min={0}
+                    value={localPrefs.requireManagerPinAboveUsd}
+                    onChange={(e) =>
+                      setLocalPrefs((p) => ({ ...p, requireManagerPinAboveUsd: Number(e.target.value) || 0 }))
+                    }
+                    hint="Require supervisor check above this void/refund amount"
+                  />
+                </div>
+                <Input
+                  label="Audit & Recycle Bin retention (days)"
+                  type="number"
+                  min={30}
+                  max={3650}
+                  value={localPrefs.auditRetentionDays}
+                  onChange={(e) => setLocalPrefs((p) => ({ ...p, auditRetentionDays: Number(e.target.value) || 365 }))}
+                />
+                <Checkbox
+                  label="Mask staff phone numbers on shared displays"
+                  description="Protects employee privacy on shared cashier and manager monitors"
+                  checked={localPrefs.maskStaffPhoneNumbers}
+                  onChange={(e) => setLocalPrefs((p) => ({ ...p, maskStaffPhoneNumbers: e.target.checked }))}
+                />
+                <div className="flex justify-end pt-2">
+                  <Button onClick={() => saveLocalPrefs('Security policy saved.')}>Save security policy</Button>
+                </div>
+              </div>
+            </Card>
+
+            <Card title="Active Platform Safeguards" action={<ShieldCheck className="h-4 w-4 text-emerald-500" />}>
+              <ul className="space-y-2.5 text-sm text-slate-600 [[data-sb-theme='obsidian']_&]:text-slate-300">
+                <li className="flex items-start gap-2.5">
+                  <Badge tone="green">Active</Badge>
+                  <span>
+                    <b>Per-Tab Login Enforcement:</b> Closing a browser tab clears the session immediately so new tabs
+                    always ask for email and password.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <Badge tone="green">Active</Badge>
+                  <span>
+                    <b>Zero Data Loss Recycle Bin:</b> Deleted records are soft-archived and restorable anytime from
+                    the Recycle Bin.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <Badge tone="green">Active</Badge>
+                  <span>
+                    <b>Row-Level Security (RLS):</b> Every branch query is strictly isolated in Postgres by restaurant
+                    membership &amp; role.
+                  </span>
+                </li>
+              </ul>
             </Card>
           </div>
         )}

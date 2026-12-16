@@ -30,6 +30,7 @@ const HEADINGS: Record<string, string | RegExp> = {
   '/cashier/shift': 'Shift Management',
   '/cashier/recycle-bin': 'Recycle Bin',
   '/cashier/notifications': 'Notifications',
+  '/cashier/settings': 'Cashier Settings',
   '/cashier/profile': 'My Profile',
 };
 
