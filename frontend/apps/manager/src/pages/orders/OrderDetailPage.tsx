@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowLeft, Ban, FileText, Printer, RotateCcw } from 'lucide-react';
+import { ArrowLeft, Ban, FileText, MessageCircle, Printer, RotateCcw } from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
@@ -12,6 +12,7 @@ import { fetchAudit } from '@sombill/api-client/queries';
 import { orderBalance } from '@sombill/shared-utils/reports';
 import { downloadReceiptPdf } from '@sombill/shared-utils/receiptPdf';
 import { printDocument } from '@sombill/shared-utils/print';
+import { formatWhatsAppReceipt, openWhatsApp } from '@sombill/shared-utils/whatsapp';
 import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import { refundSchema, type RefundForm } from '@sombill/shared-types/schemas';
 import {
@@ -210,6 +211,40 @@ export default function OrderDetailPage() {
               }}
             >
               Save 80mm PDF
+            </Button>
+            <Button
+              variant="secondary"
+              icon={<MessageCircle className="h-4 w-4 text-emerald-600" />}
+              onClick={() => {
+                const text = formatWhatsAppReceipt({
+                  restaurantName: r.name,
+                  currency: r.currency,
+                  timezone: r.timezone,
+                  orderNumber: o.order_number,
+                  createdAt: o.created_at,
+                  tableLabel: q.data!.table ? `Table ${q.data!.table.table_number}` : null,
+                  items: q.data!.items
+                    .filter((i) => !i.is_voided)
+                    .map((i) => ({
+                      name: i.product_name,
+                      quantity: Number(i.quantity),
+                      lineTotal: Number(i.line_total),
+                    })),
+                  subtotal: Number(o.subtotal),
+                  taxAmount: Number(o.tax_amount),
+                  discountAmount: Number(o.discount_amount ?? 0),
+                  total: Number(o.total),
+                  amountPaid: Number(o.amount_paid),
+                  balanceDue: orderBalance(o),
+                  paymentMethods: q.data!.payments
+                    .filter((p) => p.kind === 'payment' && p.status === 'succeeded')
+                    .map((p) => p.method),
+                  footer: r.receipt_footer,
+                });
+                openWhatsApp(q.data!.customer?.phone, text);
+              }}
+            >
+              WhatsApp
             </Button>
             <ExportMenu
               label="Export"

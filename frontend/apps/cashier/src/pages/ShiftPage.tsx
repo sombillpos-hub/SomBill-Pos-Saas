@@ -8,6 +8,7 @@ import {
   Eye,
   EyeOff,
   Lock,
+  MessageCircle,
   RotateCcw,
   ShieldCheck,
   Unlock,
@@ -19,6 +20,7 @@ import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import { useStaffDirectory } from '@sombill/shared-hooks/useStaffDirectory';
 import { supabase, unwrap, friendlyError } from '@sombill/api-client/supabase';
 import { formatDateTime, formatDuration, formatMoney, PAYMENT_METHOD_LABEL } from '@sombill/shared-utils/format';
+import { formatWhatsAppZReport, openWhatsApp, readBranchWhatsAppPhone } from '@sombill/shared-utils/whatsapp';
 import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import { cn } from '@sombill/shared-utils/cn';
 import type { CashMovement, CashierShift, PaymentMethod, ShiftSummary } from '@sombill/shared-types/types';
@@ -276,7 +278,36 @@ export default function ShiftPage() {
                 Open since <b>{formatDateTime(open.opened_at, r.timezone)}</b> ({formatDuration(open.opened_at)})
                 {open.opening_notes ? ` · ${open.opening_notes}` : ''}
               </p>
-              <ExportMenu
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  icon={<MessageCircle className="h-4 w-4 text-emerald-600" />}
+                  onClick={() => {
+                    const mobile = Object.entries(s.by_method ?? {})
+                      .filter(([k]) => ['zaad', 'edahab', 'evc_plus', 'sahal', 'mobile_money'].includes(k))
+                      .reduce((acc, [, v]) => acc + Number(v || 0), 0);
+                    const card = Number((s.by_method as Record<string, number> | undefined)?.card ?? 0);
+                    const msg = formatWhatsAppZReport({
+                      restaurantName: r.name,
+                      currency: r.currency,
+                      timezone: r.timezone,
+                      cashierName: staff.nameOf(open.cashier_id) || 'Cashier',
+                      shiftLabel: open.shift_label,
+                      openedAt: open.opened_at,
+                      openingCash: Number(s.opening_cash),
+                      cashSales: Number(s.cash_sales),
+                      mobileSales: mobile,
+                      cardSales: card,
+                      refunds: Number(s.refunds_total),
+                      expectedCash: Number(s.expected_cash),
+                    });
+                    openWhatsApp(readBranchWhatsAppPhone(r.id), msg);
+                  }}
+                >
+                  WhatsApp Z-Report
+                </Button>
+                <ExportMenu
                 size="sm"
                 label="Export X-Report"
                 filename={`cashier_x_report_${open.id.slice(0, 8)}`}
@@ -306,6 +337,7 @@ export default function ShiftPage() {
                 summaryRow={['Expected Cash in Drawer', money(s.expected_cash)]}
                 note={open.opening_notes ? `Opening Note: ${open.opening_notes}` : 'Mid-shift snapshot (shift still open).'}
               />
+              </div>
             </div>
             <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
               <StatCard label="Opening cash" value={money(s.opening_cash)} icon={<Wallet className="h-5 w-5" />} />

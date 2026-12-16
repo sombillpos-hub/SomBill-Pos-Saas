@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { revealIfStacked } from '@sombill/shared-hooks/useMediaQuery';
 import { useSearchParams } from 'react-router-dom';
-import { BellRing, CheckCircle2, FileText, Printer, Receipt, Undo2 } from 'lucide-react';
+import { BellRing, CheckCircle2, FileText, MessageCircle, Printer, Receipt, Undo2 } from 'lucide-react';
 import { useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
@@ -10,6 +10,7 @@ import { fetchTables } from '@sombill/api-client/queries';
 import { formatDateTime, formatMoney, PAYMENT_METHOD_LABEL } from '@sombill/shared-utils/format';
 import { downloadReceiptPdf } from '@sombill/shared-utils/receiptPdf';
 import { printDocument } from '@sombill/shared-utils/print';
+import { formatWhatsAppReceipt, openWhatsApp } from '@sombill/shared-utils/whatsapp';
 import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import { orderBalance } from '@sombill/shared-utils/reports';
 import { cn } from '@sombill/shared-utils/cn';
@@ -433,6 +434,42 @@ export default function BillsPage() {
                           }}
                         >
                           Save 80mm PDF
+                        </Button>
+                        <Button
+                          className="h-12"
+                          variant="secondary"
+                          icon={<MessageCircle className="h-5 w-5 text-emerald-600" />}
+                          onClick={() => {
+                            const tbl = o.table_id ? (list.data?.tables.get(o.table_id) ?? null) : null;
+                            const text = formatWhatsAppReceipt({
+                              restaurantName: r.name,
+                              currency: r.currency,
+                              timezone: r.timezone,
+                              orderNumber: o.order_number,
+                              createdAt: o.created_at,
+                              tableLabel: tbl ? `Table ${tbl}` : null,
+                              items: detail.data!.items
+                                .filter((i) => !i.is_voided)
+                                .map((i) => ({
+                                  name: i.product_name,
+                                  quantity: Number(i.quantity),
+                                  lineTotal: Number(i.line_total),
+                                })),
+                              subtotal: Number(o.subtotal),
+                              taxAmount: Number(o.tax_amount),
+                              discountAmount: Number(o.discount_amount ?? 0),
+                              total: Number(o.total),
+                              amountPaid: Number(o.amount_paid),
+                              balanceDue: orderBalance(o),
+                              paymentMethods: detail.data!.payments
+                                .filter((p) => p.kind === 'payment' && p.status === 'succeeded')
+                                .map((p) => p.method),
+                              footer: r.receipt_footer,
+                            });
+                            openWhatsApp(null, text);
+                          }}
+                        >
+                          WhatsApp
                         </Button>
                       </>
                     )}

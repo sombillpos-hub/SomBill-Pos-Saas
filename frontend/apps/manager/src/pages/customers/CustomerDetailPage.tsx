@@ -1,24 +1,35 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Mail, MapPin, Pencil, Phone } from 'lucide-react';
+import { ArrowLeft, Banknote, Mail, MapPin, MessageCircle, Pencil, Phone } from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
-import { fetchAll, supabase, unwrap } from '@sombill/api-client/supabase';
+import { fetchAll, friendlyError, supabase, unwrap } from '@sombill/api-client/supabase';
 import { orderBalance } from '@sombill/shared-utils/reports';
 import { formatDateTime, formatMoney, ORDER_TYPE_LABEL } from '@sombill/shared-utils/format';
-import type { Customer, Order } from '@sombill/shared-types/types';
+import { formatWhatsAppCreditStatement, openWhatsApp } from '@sombill/shared-utils/whatsapp';
+import type { Customer, Order, PaymentMethod } from '@sombill/shared-types/types';
 import { Card, EmptyState, ErrorState, PageHeader, Skeleton, StatCard, Badge } from '@sombill/shared-ui/ui/Feedback';
 import { DataTable, type Column } from '@sombill/shared-ui/ui/DataTable';
 import { OrderStatusBadge, PaymentStatusBadge } from '@sombill/shared-ui/ui/StatusBadges';
 import { Button } from '@sombill/shared-ui/ui/Button';
+import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
+import { Input, Select } from '@sombill/shared-ui/ui/Field';
+import { Modal } from '@sombill/shared-ui/ui/Modal';
+import { useToast } from '@sombill/shared-ui/ui/Toast';
 import { CustomerModal } from './CustomersPage';
 
 export default function CustomerDetailPage() {
   const { id = '' } = useParams();
   const r = useRestaurant();
   const navigate = useNavigate();
+  const toast = useToast();
   const money = (n: number) => formatMoney(n, r.currency);
   const [editing, setEditing] = useState(false);
+  const [settling, setSettling] = useState(false);
+  const [settleAmount, setSettleAmount] = useState('');
+  const [settleMethod, setSettleMethod] = useState<PaymentMethod>('cash');
+  const [settleRef, setSettleRef] = useState('');
+  const [settleBusy, setSettleBusy] = useState(false);
   const q = useQuery(async () => {
     const customer = unwrap(
       await supabase.from('customers').select('*').eq('id', id).eq('restaurant_id', r.id).maybeSingle(),
@@ -54,6 +65,64 @@ export default function CustomerDetailPage() {
   const live = orders.filter((o) => o.status !== 'cancelled');
   const spent = live.reduce((s, o) => s + o.amount_paid - o.amount_refunded, 0);
   const outstanding = live.reduce((s, o) => s + orderBalance(o), 0);
+  const unpaidOrders = [...live]
+    .filter((o) => orderBalance(o) > 0.005)
+    .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+
+  const openSettleModal = () => {
+    setSettleAmount(outstanding.toFixed(2));
+    setSettleMethod('cash');
+    setSettleRef('');
+    setSettling(true);
+  };
+
+  const handleSettleCredit = async () => {
+    const requested = Number(settleAmount);
+    if (!Number.isFinite(requested) || requested <= 0) {
+      toast.error('Enter a valid settlement amount above 0.');
+      return;
+    }
+    let remaining = Math.min(requested, outstanding);
+    setSettleBusy(true);
+    let settledCount = 0;
+    try {
+      for (const ord of unpaidOrders) {
+        if (remaining <= 0.005) break;
+        const due = orderBalance(ord);
+        const apply = Number(Math.min(remaining, due).toFixed(2));
+        if (apply <= 0) continue;
+        const key =
+          typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+            ? crypto.randomUUID()
+            : `credit-${Date.now()}-${ord.id.slice(0, 8)}`;
+        const { error } = await supabase.rpc('record_payments', {
+          p_order: ord.id,
+          p_idempotency_key: key,
+          p_close_order: true,
+          p_payments: [
+            {
+              method: settleMethod,
+              amount: apply,
+              reference: settleRef.trim() || null,
+              notes: `Credit tab settlement (${c.name})`,
+            },
+          ],
+        });
+        if (error) throw error;
+        remaining = Number((remaining - apply).toFixed(2));
+        settledCount++;
+      }
+      toast.success(
+        `Collected ${money(Math.min(requested, outstanding))} across ${settledCount} unpaid order${settledCount === 1 ? '' : 's'}.`,
+      );
+      setSettling(false);
+      await q.reload();
+    } catch (e) {
+      toast.error(friendlyError(e));
+    } finally {
+      setSettleBusy(false);
+    }
+  };
 
   const columns: Column<Order>[] = [
     { key: 'no', header: 'Order', cell: (o) => <b>#{o.order_number}</b> },
@@ -76,13 +145,67 @@ export default function CustomerDetailPage() {
         title={c.name}
         description={`Customer since ${formatDateTime(c.created_at, r.timezone)}`}
         actions={
-          !c.archived_at ? (
-            <Button variant="secondary" icon={<Pencil className="h-4 w-4" />} onClick={() => setEditing(true)}>
-              Edit
+          <div className="flex flex-wrap items-center gap-2">
+            {outstanding > 0.005 && (
+              <Button variant="orange" icon={<Banknote className="h-4 w-4" />} onClick={openSettleModal}>
+                Collect Credit ({money(outstanding)})
+              </Button>
+            )}
+            <Button
+              variant="secondary"
+              icon={<MessageCircle className="h-4 w-4 text-emerald-600" />}
+              onClick={() => {
+                const msg = formatWhatsAppCreditStatement({
+                  restaurantName: r.name,
+                  currency: r.currency,
+                  timezone: r.timezone,
+                  customerName: c.name,
+                  totalPurchases: spent,
+                  outstandingBalance: outstanding,
+                  unpaidOrders: unpaidOrders.map((o) => ({
+                    orderNumber: o.order_number,
+                    createdAt: o.created_at,
+                    total: Number(o.total),
+                    balance: orderBalance(o),
+                  })),
+                });
+                openWhatsApp(c.phone, msg);
+              }}
+            >
+              WhatsApp Statement
             </Button>
-          ) : (
-            <Badge tone="gray">Archived</Badge>
-          )
+            <ExportMenu
+              size="sm"
+              label="Statement"
+              filename={`customer_${c.name.replace(/\s+/g, '_').toLowerCase()}_statement`}
+              title={`Customer Credit Statement · ${c.name}`}
+              subtitle={c.phone || c.email || 'Account ledger'}
+              branchName={r.name}
+              roleBadge="CUSTOMER CREDIT LEDGER"
+              kpis={[
+                { label: 'Total Orders', value: String(live.length), tone: 'cyan' },
+                { label: 'Total Purchases', value: money(spent), tone: 'emerald' },
+                { label: 'Outstanding Deyn', value: money(outstanding), tone: outstanding > 0 ? 'crimson' : 'emerald' },
+              ]}
+              headers={['Order #', 'Date', 'Type', 'Status', 'Total', 'Balance Due']}
+              rows={live.map((o) => [
+                `#${o.order_number}`,
+                formatDateTime(o.created_at, r.timezone),
+                ORDER_TYPE_LABEL[o.order_type],
+                o.payment_status,
+                money(o.total),
+                money(orderBalance(o)),
+              ])}
+              summaryRow={['TOTAL', '', '', '', money(live.reduce((s, o) => s + o.total, 0)), money(outstanding)]}
+            />
+            {!c.archived_at ? (
+              <Button variant="secondary" icon={<Pencil className="h-4 w-4" />} onClick={() => setEditing(true)}>
+                Edit
+              </Button>
+            ) : (
+              <Badge tone="gray">Archived</Badge>
+            )}
+          </div>
         }
       />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -120,6 +243,55 @@ export default function CustomerDetailPage() {
           />
         </Card>
       </div>
+      {settling && (
+        <Modal
+          open
+          size="sm"
+          title={`Collect Credit · ${c.name}`}
+          description={`Total unpaid balance across ${unpaidOrders.length} order${unpaidOrders.length === 1 ? '' : 's'}: ${money(outstanding)}. Payments are applied to oldest unpaid orders first.`}
+          onClose={() => setSettling(false)}
+          footer={
+            <>
+              <Button variant="secondary" onClick={() => setSettling(false)}>
+                Cancel
+              </Button>
+              <Button variant="orange" loading={settleBusy} icon={<Banknote className="h-4 w-4" />} onClick={() => void handleSettleCredit()}>
+                Record Payment
+              </Button>
+            </>
+          }
+        >
+          <div className="space-y-4">
+            <Input
+              label={`Amount received (${r.currency})`}
+              type="number"
+              min={0.01}
+              max={outstanding}
+              step="0.01"
+              value={settleAmount}
+              onChange={(e) => setSettleAmount(e.target.value)}
+            />
+            <Select
+              label="Payment method"
+              value={settleMethod}
+              onChange={(e) => setSettleMethod(e.target.value as PaymentMethod)}
+            >
+              <option value="cash">Cash</option>
+              <option value="zaad">ZAAD Mobile Money</option>
+              <option value="edahab">eDahab Mobile Money</option>
+              <option value="evc_plus">EVC Plus</option>
+              <option value="card">Card</option>
+              <option value="bank_transfer">Bank Transfer</option>
+            </Select>
+            <Input
+              label="Reference / Transaction ID (optional)"
+              placeholder="e.g. ZAAD-98412"
+              value={settleRef}
+              onChange={(e) => setSettleRef(e.target.value)}
+            />
+          </div>
+        </Modal>
+      )}
       {editing && (
         <CustomerModal
           customer={c}

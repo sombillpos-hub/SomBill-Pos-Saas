@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Copy, Download, FileText, Printer, Receipt, Settings2, Wallet } from 'lucide-react';
+import { Copy, Download, FileText, MessageCircle, Printer, Receipt, Settings2, Wallet } from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
@@ -9,6 +9,7 @@ import { presetRange, rangeToIso, type DateRange } from '@sombill/shared-utils/d
 import { fetchTables } from '@sombill/api-client/queries';
 import { formatDateTime, formatMoney } from '@sombill/shared-utils/format';
 import { downloadReceiptPdf } from '@sombill/shared-utils/receiptPdf';
+import { formatWhatsAppReceipt, openWhatsApp } from '@sombill/shared-utils/whatsapp';
 import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import { cn } from '@sombill/shared-utils/cn';
 import type { Order, Payment, ReceiptRecord } from '@sombill/shared-types/types';
@@ -328,7 +329,7 @@ function Preview({
             ? 'Reprint receipt'
             : 'Issue & print receipt'}
       </Button>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Button
           variant="secondary"
           className="h-11 px-2 text-xs"
@@ -347,6 +348,38 @@ function Preview({
           }}
         >
           80mm PDF
+        </Button>
+        <Button
+          variant="secondary"
+          className="h-11 px-2 text-xs"
+          icon={<MessageCircle className="h-4 w-4 text-emerald-600" />}
+          onClick={() => {
+            if (!d.data) return;
+            const { restaurant: rest, order: ord, items: its, payments: pays, receiptNumber, tableNumber } = d.data;
+            const text = formatWhatsAppReceipt({
+              restaurantName: rest.name,
+              currency: rest.currency,
+              timezone: rest.timezone,
+              orderNumber: ord.order_number,
+              createdAt: ord.created_at,
+              tableLabel: tableNumber ? `Table ${tableNumber}` : null,
+              receiptNumber: receiptNumber != null ? String(receiptNumber) : null,
+              items: its
+                .filter((i) => !i.is_voided)
+                .map((i) => ({ name: i.product_name, quantity: Number(i.quantity), lineTotal: Number(i.line_total) })),
+              subtotal: Number(ord.subtotal),
+              taxAmount: Number(ord.tax_amount),
+              discountAmount: Number(ord.discount_amount ?? 0),
+              total: Number(ord.total),
+              amountPaid: Number(ord.amount_paid),
+              balanceDue: Math.max(0, Number(ord.total) - Number(ord.amount_paid)),
+              paymentMethods: pays.filter((p) => p.kind === 'payment' && p.status === 'succeeded').map((p) => p.method),
+              footer: rest.receipt_footer,
+            });
+            openWhatsApp(null, text);
+          }}
+        >
+          WhatsApp
         </Button>
         <Button
           variant="secondary"
