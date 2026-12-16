@@ -96,12 +96,12 @@ describe('manager shell (Obsidian Ruby design)', () => {
     expect(theme()).toBe('obsidian');
   });
 
-  it('groups the 16 modules under section headings without changing the links', async () => {
+  it('groups the 17 modules under section headings without changing the links', async () => {
     renderWithProviders(<AppRoutes />, '/dashboard');
     const nav = await screen.findByRole('navigation', { name: 'Main navigation' });
     for (const heading of ['Overview', 'Operations', 'People', 'Supply chain', 'Finance & insights', 'System'])
       expect(within(nav).getByText(heading)).toBeInTheDocument();
-    expect(within(nav).getAllByRole('link')).toHaveLength(16);
+    expect(within(nav).getAllByRole('link')).toHaveLength(17);
     expect(within(nav).getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page');
   });
 

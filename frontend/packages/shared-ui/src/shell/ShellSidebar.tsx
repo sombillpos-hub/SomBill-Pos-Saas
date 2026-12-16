@@ -4,6 +4,7 @@ import { NavLink } from 'react-router-dom';
 import { ArrowRight, ChevronDown, Link2, LogOut, Search, ShieldCheck, X, type LucideIcon } from 'lucide-react';
 import { cn } from '@sombill/shared-utils/cn';
 import { prefetchRoute } from '@sombill/shared-utils/routePrefetch';
+import { useDashboardLang } from '@sombill/shared-hooks/useDashboardLang';
 import { BrandMark } from './BrandMark';
 
 export interface ShellNavItem {
@@ -114,6 +115,7 @@ export function ShellSidebar({
   badge,
   crown,
 }: Props) {
+  const { t } = useDashboardLang();
   const [closedGroups, setClosedGroups] = useState<Record<string, boolean>>({});
   const [menuQuery, setMenuQuery] = useState('');
   const [hoverTip, setHoverTip] = useState<{ label: string; top: number; left: number; count?: number } | null>(null);
@@ -208,7 +210,7 @@ export function ShellSidebar({
                     aria-expanded={isOpen}
                     onClick={() => toggleGroup(sec.group!)}
                   >
-                    <span>{sec.group}</span>
+                    <span>{t(sec.group)}</span>
                     <span className="sb-nav-group-meta">
                       {!isOpen && <span className="sb-nav-group-count">{sec.items.length}</span>}
                       <ChevronDown className={cn('sb-nav-chevron h-3.5 w-3.5', !isOpen && '-rotate-90')} aria-hidden />
@@ -216,41 +218,49 @@ export function ShellSidebar({
                   </button>
                 ) : (
                   <p className="sb-nav-group" aria-hidden>
-                    {sec.group}
+                    {t(sec.group)}
                   </p>
                 ))}
               {(collapsed || isOpen) &&
-                sec.items.map(({ to, label, icon: Icon, end }) => (
-                  <NavLink
-                    key={to}
-                    to={to}
-                    end={end}
-                    onMouseEnter={(e) => {
-                      prefetchRoute(to);
-                      if (collapsed) {
-                        e.currentTarget.removeAttribute('title');
-                        const rect = e.currentTarget.getBoundingClientRect();
-                        setHoverTip({ label, top: rect.top + rect.height / 2, left: rect.right + 14, count: badge?.(to) });
+                sec.items.map(({ to, label, icon: Icon, end }) => {
+                  const displayLabel = t(label);
+                  return (
+                    <NavLink
+                      key={to}
+                      to={to}
+                      end={end}
+                      onMouseEnter={(e) => {
+                        prefetchRoute(to);
+                        if (collapsed) {
+                          e.currentTarget.removeAttribute('title');
+                          const rect = e.currentTarget.getBoundingClientRect();
+                          setHoverTip({
+                            label: displayLabel,
+                            top: rect.top + rect.height / 2,
+                            left: rect.right + 14,
+                            count: badge?.(to),
+                          });
+                        }
+                      }}
+                      onMouseLeave={(e) => {
+                        if (collapsed) e.currentTarget.setAttribute('title', displayLabel);
+                        setHoverTip(null);
+                      }}
+                      onFocus={() => prefetchRoute(to)}
+                      title={collapsed ? displayLabel : undefined}
+                      aria-label={collapsed ? displayLabel : undefined}
+                      className={({ isActive }) =>
+                        cn('sb-nav-link', isActive && 'active', collapsed && 'sb-nav-link--collapsed')
                       }
-                    }}
-                    onMouseLeave={(e) => {
-                      if (collapsed) e.currentTarget.setAttribute('title', label);
-                      setHoverTip(null);
-                    }}
-                    onFocus={() => prefetchRoute(to)}
-                    title={collapsed ? label : undefined}
-                    aria-label={collapsed ? label : undefined}
-                    className={({ isActive }) =>
-                      cn('sb-nav-link', isActive && 'active', collapsed && 'sb-nav-link--collapsed')
-                    }
-                  >
-                    <span className="sb-nav-ico" aria-hidden>
-                      <Icon className="h-[16px] w-[16px]" />
-                    </span>
-                    {!collapsed && <span className="truncate">{label}</span>}
-                    {!collapsed && (badge?.(to) ?? 0) > 0 && <span className="sb-nav-badge">{badge?.(to)}</span>}
-                  </NavLink>
-                ))}
+                    >
+                      <span className="sb-nav-ico" aria-hidden>
+                        <Icon className="h-[16px] w-[16px]" />
+                      </span>
+                      {!collapsed && <span className="truncate">{displayLabel}</span>}
+                      {!collapsed && (badge?.(to) ?? 0) > 0 && <span className="sb-nav-badge">{badge?.(to)}</span>}
+                    </NavLink>
+                  );
+                })}
             </div>
           );
         })}

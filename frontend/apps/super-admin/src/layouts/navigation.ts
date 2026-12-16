@@ -1,4 +1,5 @@
 import {
+  Activity,
   Boxes,
   Building2,
   CreditCard,
@@ -22,6 +23,7 @@ export const HQ = '/dashboard/super-admin';
 /** The four sections of the brief. `group` is the sidebar heading. */
 export const SUPER_ADMIN_NAV: ShellNavItem[] = [
   { to: HQ, label: 'HQ Fleet Overview', icon: LayoutDashboard, group: 'Global command', end: true },
+  { to: `${HQ}/live-pulse`, label: 'Owner Live Pulse', icon: Activity, group: 'Global command' },
   { to: `${HQ}/branches`, label: 'Multi-Branch Fleet', icon: Building2, group: 'Global command' },
   { to: `${HQ}/terminals`, label: 'Active POS Fleet', icon: Monitor, group: 'Global command' },
   { to: `${HQ}/revenue`, label: 'Global Revenues', icon: TrendingUp, group: 'Consolidated finance' },

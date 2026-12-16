@@ -272,18 +272,22 @@ function NewCustomerModal({ onClose, onCreated }: { onClose: () => void; onCreat
   );
 }
 
+const SIZE_VARIANTS = ['Size: Small', 'Size: Regular', 'Size: Large'] as const;
+
 const QUICK_MODIFIERS = [
   'No Onions',
+  'No Sugar',
   'Extra Spicy',
   'Less Spice',
   'Extra Cheese',
+  'Extra Sauce',
   'Well Done',
   'No Ice',
   'Takeaway Pack',
   'Allergy Alert',
 ] as const;
 
-/** 1-tap kitchen/bar modifier chips that toggle cleanly inside an item's preparation notes. */
+/** 1-tap size variants + kitchen/bar modifier chips that toggle cleanly inside an item's preparation notes. */
 export function QuickModifierChips({
   value,
   onChange,
@@ -296,6 +300,15 @@ export function QuickModifierChips({
     .map((p) => p.trim())
     .filter(Boolean);
 
+  const selectSize = (sizeTag: string) => {
+    const isSame = parts.some((p) => p.toLowerCase() === sizeTag.toLowerCase());
+    const withoutSizes = parts.filter(
+      (p) => !SIZE_VARIANTS.some((s) => s.toLowerCase() === p.toLowerCase()),
+    );
+    const next = isSame ? withoutSizes : [sizeTag, ...withoutSizes];
+    onChange(next.join(', '));
+  };
+
   const toggle = (tag: string) => {
     const exists = parts.some((p) => p.toLowerCase() === tag.toLowerCase());
     const next = exists ? parts.filter((p) => p.toLowerCase() !== tag.toLowerCase()) : [...parts, tag];
@@ -303,26 +316,51 @@ export function QuickModifierChips({
   };
 
   return (
-    <div className="mt-1.5 flex flex-wrap gap-1" role="group" aria-label="Quick modifiers">
-      {QUICK_MODIFIERS.map((tag) => {
-        const active = parts.some((p) => p.toLowerCase() === tag.toLowerCase());
-        return (
-          <button
-            key={tag}
-            type="button"
-            onClick={() => toggle(tag)}
-            aria-pressed={active}
-            className={cn(
-              'rounded-full border px-2 py-0.5 text-[11px] font-semibold transition',
-              active
-                ? 'border-brand-orange bg-brand-orange/15 text-brand-orange'
-                : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-brand-orange/50',
-            )}
-          >
-            {active ? `✓ ${tag}` : `+ ${tag}`}
-          </button>
-        );
-      })}
+    <div className="mt-2 space-y-1.5" role="group" aria-label="Quick modifiers">
+      <div className="flex flex-wrap items-center gap-1">
+        <span className="mr-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">Size:</span>
+        {SIZE_VARIANTS.map((sizeTag) => {
+          const active = parts.some((p) => p.toLowerCase() === sizeTag.toLowerCase());
+          const short = sizeTag.replace('Size: ', '');
+          return (
+            <button
+              key={sizeTag}
+              type="button"
+              onClick={() => selectSize(sizeTag)}
+              aria-pressed={active}
+              className={cn(
+                'rounded-lg border px-2 py-0.5 text-[11px] font-bold transition',
+                active
+                  ? 'border-brand-orange bg-brand-orange text-white shadow-xs'
+                  : 'border-slate-200 bg-white text-slate-600 hover:border-brand-orange/50 [[data-sb-theme="obsidian"]_&]:border-white/10 [[data-sb-theme="obsidian"]_&]:bg-white/[0.04] [[data-sb-theme="obsidian"]_&]:text-slate-300',
+              )}
+            >
+              {short}
+            </button>
+          );
+        })}
+      </div>
+      <div className="flex flex-wrap gap-1">
+        {QUICK_MODIFIERS.map((tag) => {
+          const active = parts.some((p) => p.toLowerCase() === tag.toLowerCase());
+          return (
+            <button
+              key={tag}
+              type="button"
+              onClick={() => toggle(tag)}
+              aria-pressed={active}
+              className={cn(
+                'rounded-full border px-2 py-0.5 text-[11px] font-semibold transition',
+                active
+                  ? 'border-brand-orange bg-brand-orange/15 text-brand-orange'
+                  : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-brand-orange/50 [[data-sb-theme="obsidian"]_&]:border-white/10 [[data-sb-theme="obsidian"]_&]:bg-white/[0.04] [[data-sb-theme="obsidian"]_&]:text-slate-300',
+              )}
+            >
+              {active ? `✓ ${tag}` : `+ ${tag}`}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

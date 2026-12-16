@@ -1,4 +1,5 @@
 import {
+  Activity,
   LayoutDashboard,
   ClipboardList,
   UtensilsCrossed,
@@ -29,6 +30,7 @@ export interface NavItem {
 
 export const NAV_ITEMS: NavItem[] = [
   { to: '/manager', label: 'Dashboard', icon: LayoutDashboard, group: 'Overview', end: true },
+  { to: '/manager/live-pulse', label: 'Owner Live Pulse', icon: Activity, group: 'Overview' },
   { to: '/manager/orders', label: 'Orders', icon: ClipboardList, group: 'Operations' },
   { to: '/manager/menu', label: 'Menu Management', icon: UtensilsCrossed, group: 'Operations' },
   { to: '/manager/categories', label: 'Categories', icon: Tags, group: 'Operations' },

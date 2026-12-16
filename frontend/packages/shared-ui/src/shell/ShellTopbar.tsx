@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown, ChevronRight, Layers, Lock, LogOut, MapPin, Menu, Moon, Search, ShieldCheck, Sun, type LucideIcon } from 'lucide-react';
 import { useRealtimeHealth } from '@sombill/shared-hooks/useRealtime';
+import { useDashboardLang, type DashboardLang } from '@sombill/shared-hooks/useDashboardLang';
 import { ConnectionBadge } from './ConnectionBadge';
 
 export interface Crumb {
@@ -58,6 +59,7 @@ export function ShellTopbar({
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const health = useRealtimeHealth();
+  const { lang, setLang, t } = useDashboardLang();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -144,7 +146,7 @@ export function ShellTopbar({
         <span className="sb-search-ico" aria-hidden>
           <Search className="h-3.5 w-3.5 shrink-0" />
         </span>
-        <span className="sb-search-text">Search…</span>
+        <span className="sb-search-text">{t('Search…')}</span>
         <kbd className="sb-kbd" aria-hidden>
           {searchShortcut}
         </kbd>
@@ -152,6 +154,26 @@ export function ShellTopbar({
 
       {/* Only surface the connection banner pill when degraded; when healthy, a live dot sits on the account menu. */}
       {health !== 'live' && <ConnectionBadge />}
+      <div
+        className="hidden items-center rounded-xl border border-slate-200/80 bg-white/75 p-0.5 text-[11px] font-bold shadow-xs sm:inline-flex [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.04]"
+        role="group"
+        aria-label="Dashboard language"
+      >
+        {(['en', 'so', 'ar'] as DashboardLang[]).map((code) => (
+          <button
+            key={code}
+            type="button"
+            onClick={() => setLang(code)}
+            className={
+              lang === code
+                ? 'rounded-lg bg-brand-orange px-2 py-1 text-white shadow-xs transition-all'
+                : 'rounded-lg px-2 py-1 text-slate-500 transition-colors hover:text-brand-navy [[data-sb-theme="obsidian"]_&]:text-slate-400 [[data-sb-theme="obsidian"]_&]:hover:text-white'
+            }
+          >
+            {code.toUpperCase()}
+          </button>
+        ))}
+      </div>
       {actions}
 
       <div ref={menuRef} className="relative">

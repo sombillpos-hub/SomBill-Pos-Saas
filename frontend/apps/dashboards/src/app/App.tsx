@@ -58,6 +58,7 @@ const NotificationsPage = lazyWithRetry(() => import('@sombill/waiter/pages/Noti
 const ProfilePage = lazyWithRetry(() => import('@sombill/shared-ui/pos/ProfilePage'), 'ProfilePage');
 const RecycleBinPage = lazyWithRetry(() => import('@sombill/shared-ui/pos/RecycleBinPage'), 'RecycleBinPage');
 const PosTerminalSettingsPage = lazyWithRetry(() => import('@sombill/shared-ui/pos/PosTerminalSettingsPage'), 'PosTerminalSettingsPage');
+const OwnerPulsePage = lazyWithRetry(() => import('@sombill/shared-ui/pos/OwnerPulsePage'), 'OwnerPulsePage');
 
 // Cashier POS
 const CashierDashboardPage = lazyWithRetry(() => import('@sombill/cashier/pages/CashierDashboardPage'), 'CashierDashboardPage');
@@ -90,6 +91,7 @@ const HqUsersPage = lazyWithRetry(() => import('@sombill/super-admin/pages/Users
 const HqInventoryPage = lazyWithRetry(() => import('@sombill/super-admin/pages/InventoryPage'), 'HqInventoryPage');
 const HqAuditPage = lazyWithRetry(() => import('@sombill/super-admin/pages/AuditPage'), 'HqAuditPage');
 const HqRecycleBinPage = lazyWithRetry(() => import('@sombill/super-admin/pages/RecycleBinPage'), 'HqRecycleBinPage');
+const HqOwnerPulsePage = lazyWithRetry(() => import('@sombill/super-admin/pages/OwnerPulsePage'), 'HqOwnerPulsePage');
 const HqSystemPage = lazyWithRetry(() => import('@sombill/super-admin/pages/SystemPage'), 'HqSystemPage');
 const HqSettingsPage = lazyWithRetry(() => import('@sombill/super-admin/pages/SettingsPage'), 'HqSettingsPage');
 
@@ -133,6 +135,7 @@ registerRoutePrefetchMap({
   // Manager
   '/manager': DashboardPage.preload,
   '/manager/dashboard': DashboardPage.preload,
+  '/manager/live-pulse': OwnerPulsePage.preload,
   '/manager/orders': OrdersPage.preload,
   '/manager/menu': ProductsPage.preload,
   '/manager/categories': CategoriesPage.preload,
@@ -151,6 +154,7 @@ registerRoutePrefetchMap({
   '/manager/profile': ProfilePage.preload,
   // Super Admin
   '/super-admin': HqOverviewPage.preload,
+  '/super-admin/live-pulse': HqOwnerPulsePage.preload,
   '/super-admin/branches': HqBranchesPage.preload,
   '/super-admin/terminals': HqTerminalsPage.preload,
   '/super-admin/revenue': HqRevenuePage.preload,
@@ -251,6 +255,7 @@ export function AppRoutes() {
         <Route element={<OwnerRoute />}>
           <Route path="/super-admin" element={<SuperAdminLayout />}>
             <Route index element={<HqOverviewPage />} />
+            <Route path="live-pulse" element={<HqOwnerPulsePage />} />
             <Route path="branches" element={<HqBranchesPage />} />
             <Route path="terminals" element={<HqTerminalsPage />} />
             <Route path="revenue" element={<HqRevenuePage />} />
@@ -268,6 +273,7 @@ export function AppRoutes() {
           </Route>
           <Route path="/dashboard/super-admin" element={<SuperAdminLayout />}>
             <Route index element={<HqOverviewPage />} />
+            <Route path="live-pulse" element={<HqOwnerPulsePage />} />
             <Route path="branches" element={<HqBranchesPage />} />
             <Route path="terminals" element={<HqTerminalsPage />} />
             <Route path="revenue" element={<HqRevenuePage />} />
@@ -291,6 +297,7 @@ export function AppRoutes() {
           <Route element={<AppLayout />}>
             <Route path="/manager" element={<DashboardPage />} />
             <Route path="/manager/dashboard" element={<DashboardPage />} />
+            <Route path="/manager/live-pulse" element={<OwnerPulsePage />} />
             <Route path="/manager/orders" element={<OrdersPage />} />
             <Route path="/manager/orders/:id" element={<OrderDetailPage />} />
             <Route path="/manager/menu" element={<ProductsPage />} />
@@ -313,6 +320,7 @@ export function AppRoutes() {
             <Route path="/manager/profile" element={<ProfilePage />} />
 
             <Route path="/dashboard" element={<Navigate to="/manager" replace />} />
+            <Route path="/live-pulse" element={<OwnerPulsePage />} />
             <Route path="/orders" element={<OrdersPage />} />
             <Route path="/orders/:id" element={<OrderDetailPage />} />
             <Route path="/menu" element={<ProductsPage />} />

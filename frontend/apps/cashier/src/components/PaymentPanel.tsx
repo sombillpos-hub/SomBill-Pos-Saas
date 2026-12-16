@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Banknote, CheckCircle2, CreditCard, Eye, Printer, Smartphone, Sparkles, Trash2 } from 'lucide-react';
+import { ArrowLeftRight, Banknote, CheckCircle2, CreditCard, Eye, Printer, Smartphone, Sparkles, Trash2 } from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { supabase, friendlyError } from '@sombill/api-client/supabase';
 import { formatMoney, ORDER_TYPE_LABEL } from '@sombill/shared-utils/format';
@@ -9,6 +9,7 @@ import { cn } from '@sombill/shared-utils/cn';
 import { Button } from '@sombill/shared-ui/ui/Button';
 import { useToast } from '@sombill/shared-ui/ui/Toast';
 import type { OrderBundle } from '../services/data';
+import { DualCurrencyCalculator } from './DualCurrencyCalculator';
 import {
   balances,
   cashierErrorMessage,
@@ -70,6 +71,7 @@ export function PaymentPanel({
   const [busy, setBusy] = useState(false);
   const [quickMethod, setQuickMethod] = useState<PosMethod>('zaad');
   const [quickRef, setQuickRef] = useState('');
+  const [showSlshCalc, setShowSlshCalc] = useState(false);
   const inFlight = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<PaymentResult | null>(null);
@@ -309,6 +311,17 @@ export function PaymentPanel({
             </dd>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            {b.payable > 0 && (
+              <Button
+                variant={showSlshCalc ? 'orange' : 'secondary'}
+                size="sm"
+                className="h-10"
+                icon={<ArrowLeftRight className="h-4 w-4" />}
+                onClick={() => setShowSlshCalc((s) => !s)}
+              >
+                USD ↔ SLSH
+              </Button>
+            )}
             {onPreviewReceipt && (
               <Button
                 variant="secondary"
@@ -332,6 +345,28 @@ export function PaymentPanel({
           </div>
         </div>
       </dl>
+
+      {showSlshCalc && b.payable > 0 && (
+        <DualCurrencyCalculator
+          restaurantId={r.id}
+          currency={r.currency}
+          dueUsd={b.payable}
+          onApplyUsd={(usd) => {
+            setLines([
+              {
+                key: '1',
+                method: 'cash',
+                amount: String(b.payable),
+                received: String(usd),
+                reference: '',
+                terminalConfirmed: false,
+              },
+            ]);
+            setShowSlshCalc(false);
+            toast.success(`Applied ${money(usd)} cash tender.`);
+          }}
+        />
+      )}
 
       {blocked && (
         <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
