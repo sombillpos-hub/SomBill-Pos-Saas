@@ -59,7 +59,12 @@ export const supabase: SupabaseClient<Database> = createClient<Database>(
   url ?? 'http://localhost:54321',
   anonKey ?? 'missing-anon-key',
   {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+      storage: typeof window !== 'undefined' ? window.sessionStorage : undefined,
+    },
     realtime: { params: { eventsPerSecond: 20 } },
     global: { fetch: timeoutFetch },
   },

@@ -88,36 +88,19 @@ describe('login experience', () => {
     expect(await screen.findByText('Caps Lock is on')).toBeInTheDocument();
   });
 
-  it('signs in with the email and password and ends the session when the tab closes by default', async () => {
+  it('signs in with the email and password and never persists sessions across browser tabs', async () => {
     const user = userEvent.setup();
     renderLogin();
+    expect(screen.queryByRole('checkbox', { name: 'Remember me' })).toBeNull();
     await user.type(screen.getByLabelText('Email address'), 'amina@grill.test');
     await user.type(screen.getByLabelText('Password'), 'Correct-horse-1');
     await user.click(signInButton());
     await waitFor(() => expect(authState.signIn).toHaveBeenCalledWith('amina@grill.test', 'Correct-horse-1'));
     expect(await screen.findByText('HOME')).toBeInTheDocument();
-    expect(localStorage.getItem('sombill.session.temp')).toBe('1');
-    // A new browser tab / session (sessionStorage gone) removes the stored login before the app reads it.
+    // Any legacy localStorage auth tokens are cleared on startup so new tabs always require login.
     localStorage.setItem('sb-abc-auth-token', '{"x":1}');
-    sessionStorage.clear();
     expect(enforceTemporarySession()).toBe(true);
     expect(localStorage.getItem('sb-abc-auth-token')).toBeNull();
-  });
-
-  it('ticking "Remember me" keeps the session across browser tabs', async () => {
-    const user = userEvent.setup();
-    renderLogin();
-    await user.click(screen.getByRole('checkbox', { name: 'Remember me' }));
-    await user.type(screen.getByLabelText('Email address'), 'amina@grill.test');
-    await user.type(screen.getByLabelText('Password'), 'Correct-horse-1');
-    await user.click(signInButton());
-    await screen.findByText('HOME');
-    expect(localStorage.getItem('sombill.session.temp')).toBeNull();
-    // A remembered session is left alone even when sessionStorage is empty in a new tab.
-    localStorage.setItem('sb-abc-auth-token', '{"x":1}');
-    sessionStorage.clear();
-    expect(enforceTemporarySession()).toBe(false);
-    expect(localStorage.getItem('sb-abc-auth-token')).not.toBeNull();
   });
 
   it('switches language to Somali and to Arabic (right to left) and remembers it', async () => {

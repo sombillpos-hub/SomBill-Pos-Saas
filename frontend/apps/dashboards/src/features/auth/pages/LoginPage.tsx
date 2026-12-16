@@ -18,7 +18,6 @@ import { Spinner } from '../components/Spinner';
 import { TurnstileWidget, turnstileEnabled } from '../components/TurnstileWidget';
 import { authConfig } from '../config';
 import { useAuthLang } from '../i18n';
-import { applyRememberMe } from '../session';
 
 type LoginForm = z.input<typeof loginSchema>;
 type View = 'signin' | 'email' | 'otp' | 'new' | 'mfa';
@@ -110,7 +109,6 @@ export function LoginPage() {
   // ---- sign in
   const [showPw, setShowPw] = useState(false);
   const [caps, setCaps] = useState(false);
-  const [remember, setRemember] = useState(false);
   const [emailFocus, setEmailFocus] = useState(false);
   const [failCount, setFailCount] = useState(() => readAuthNum(FAIL_KEY));
   const [lockUntil, setLockUntil] = useState(() => readAuthNum(LOCK_KEY));
@@ -181,7 +179,6 @@ export function LoginPage() {
       setFailCount(0);
       setLockUntil(0);
       writeAuthLock(0, 0);
-      applyRememberMe(remember);
       if (res?.mfaRequired) {
         recovering.current = true;
         setMfaCode('');
@@ -420,19 +417,6 @@ export function LoginPage() {
                       {fieldError(errors.password.message)}
                     </p>
                   )}
-                </div>
-
-                <div className="au-remember">
-                  <label className="au-check">
-                    <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-                    <span className="au-check-box" aria-hidden>
-                      <svg viewBox="0 0 16 16">
-                        <path d="M3.5 8.5 6.8 11.8 12.5 4.6" />
-                      </svg>
-                    </span>
-                    <span>{t('remember')}</span>
-                  </label>
-                  <small>{t('keepSigned')}</small>
                 </div>
 
                 {(error || authError) && (

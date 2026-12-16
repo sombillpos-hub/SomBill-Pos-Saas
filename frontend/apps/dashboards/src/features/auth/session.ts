@@ -1,34 +1,33 @@
 /**
- * "Remember me". Supabase keeps the session in localStorage. When the person unticks the box we mark the session as
- * temporary (flag in localStorage plus a sessionStorage twin that disappears when the browser tab closes). On the next
- * start, if the flag is present but its twin is gone, the stored session is removed before the app reads it.
+ * Per-tab session enforcement: SomBill stores auth sessions in sessionStorage (tab-scoped)
+ * and unconditionally clears any legacy Supabase auth tokens from localStorage on startup
+ * so closing a tab or opening a new tab always requires email and password.
  */
 const FLAG = 'sombill.session.temp';
 
-export function applyRememberMe(remember: boolean): void {
+export function applyRememberMe(_remember: boolean): void {
   try {
-    if (remember) {
-      localStorage.removeItem(FLAG);
-      sessionStorage.removeItem(FLAG);
-    } else {
-      localStorage.setItem(FLAG, '1');
-      sessionStorage.setItem(FLAG, '1');
-    }
+    localStorage.removeItem(FLAG);
+    sessionStorage.removeItem(FLAG);
   } catch {
     /* storage unavailable */
   }
 }
 
 export function enforceTemporarySession(): boolean {
+  let cleared = false;
   try {
-    if (localStorage.getItem(FLAG) === '1' && sessionStorage.getItem(FLAG) !== '1') {
-      for (const k of Object.keys(localStorage))
-        if (k.startsWith('sb-') && k.endsWith('-auth-token')) localStorage.removeItem(k);
+    for (const k of Object.keys(localStorage)) {
+      if (k.startsWith('sb-') && k.endsWith('-auth-token')) {
+        localStorage.removeItem(k);
+        cleared = true;
+      }
+    }
+    if (localStorage.getItem(FLAG) !== null) {
       localStorage.removeItem(FLAG);
-      return true;
     }
   } catch {
     /* storage unavailable */
   }
-  return false;
+  return cleared;
 }
