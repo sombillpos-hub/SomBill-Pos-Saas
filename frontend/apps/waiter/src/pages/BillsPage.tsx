@@ -398,18 +398,23 @@ export default function BillsPage() {
                         className="h-12"
                         variant="secondary"
                         icon={<Printer className="h-5 w-5" />}
-                        onClick={() =>
-                          void downloadReceiptPdf({
-                            kind: 'receipt',
-                            restaurant: r,
-                            order: o,
-                            items: detail.data!.items,
-                            payments: detail.data!.payments,
-                            receiptNumber: null,
-                            cashierName: 'Waiter POS',
-                            tableNumber: o.table_id ? (list.data?.tables.get(o.table_id) ?? null) : null,
-                          })
-                        }
+                        onClick={async () => {
+                          try {
+                            await downloadReceiptPdf({
+                              kind: 'receipt',
+                              restaurant: r,
+                              order: o,
+                              items: detail.data!.items,
+                              payments: detail.data!.payments,
+                              receiptNumber: null,
+                              cashierName: 'Waiter POS',
+                              tableNumber: o.table_id ? (list.data?.tables.get(o.table_id) ?? null) : null,
+                            });
+                            toast.success('80mm Receipt PDF downloaded.');
+                          } catch (e) {
+                            toast.error(friendlyError(e));
+                          }
+                        }}
                       >
                         Print / Save 80mm Receipt
                       </Button>

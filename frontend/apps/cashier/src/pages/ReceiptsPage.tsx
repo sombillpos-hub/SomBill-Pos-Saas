@@ -333,12 +333,17 @@ function Preview({
           variant="secondary"
           className="h-11 px-2 text-xs"
           icon={<FileText className="h-4 w-4" />}
-          onClick={() => {
+          onClick={async () => {
             if (!d.data) return;
-            void downloadReceiptPdf({
-              ...d.data,
-              paperWidth: printer.settings.paperWidth,
-            });
+            try {
+              await downloadReceiptPdf({
+                ...d.data,
+                paperWidth: printer.settings.paperWidth,
+              });
+              toast.success('Receipt PDF downloaded.');
+            } catch (e) {
+              toast.error(friendlyError(e));
+            }
           }}
         >
           80mm PDF

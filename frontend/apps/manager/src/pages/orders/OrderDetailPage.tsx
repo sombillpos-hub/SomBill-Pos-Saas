@@ -177,18 +177,23 @@ export default function OrderDetailPage() {
             <Button
               variant="secondary"
               icon={<Printer className="h-4 w-4" />}
-              onClick={() =>
-                void downloadReceiptPdf({
-                  kind: o.payment_status === 'paid' ? 'receipt' : 'bill',
-                  restaurant: r,
-                  order: o,
-                  items: q.data!.items,
-                  payments: q.data!.payments,
-                  receiptNumber: null,
-                  cashierName: staff.nameOf(o.created_by),
-                  tableNumber: q.data!.table?.table_number ?? null,
-                })
-              }
+              onClick={async () => {
+                try {
+                  await downloadReceiptPdf({
+                    kind: o.payment_status === 'paid' ? 'receipt' : 'bill',
+                    restaurant: r,
+                    order: o,
+                    items: q.data!.items,
+                    payments: q.data!.payments,
+                    receiptNumber: null,
+                    cashierName: staff.nameOf(o.created_by),
+                    tableNumber: q.data!.table?.table_number ?? null,
+                  });
+                  toast.success('80mm Receipt PDF downloaded.');
+                } catch (e) {
+                  toast.error(friendlyError(e));
+                }
+              }}
             >
               80mm Receipt
             </Button>

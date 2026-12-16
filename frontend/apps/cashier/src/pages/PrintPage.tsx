@@ -37,6 +37,7 @@ export default function PrintPage() {
     window.addEventListener('afterprint', after, { once: true });
     // let the logo load before printing
     setTimeout(() => {
+      window.focus();
       window.print();
     }, 300);
   }, [q.data, params]);
