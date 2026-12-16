@@ -5,6 +5,7 @@ import { Modal } from '@sombill/shared-ui/ui/Modal';
 import { Button } from '@sombill/shared-ui/ui/Button';
 import { useToast } from '@sombill/shared-ui/ui/Toast';
 import { cn } from '@sombill/shared-utils/cn';
+import { printHtml } from '@sombill/shared-utils/print';
 
 export interface QrTableTarget {
   id: string;
@@ -161,10 +162,9 @@ export function TableQrModal({
 
   const printCard = () => {
     if (!dataUrl) return;
-    const w = window.open('', '_blank', 'width=560,height=780');
-    if (!w) return;
     const dark = cardTheme === 'obsidian';
-    w.document.write(`<!doctype html>
+    printHtml(
+      `<!doctype html>
 <html>
   <head>
     <title>SomBill · Table #${table.table_number} QR</title>
@@ -196,10 +196,10 @@ export function TableQrModal({
       <p class="steps">1. Scan QR &nbsp;·&nbsp; 2. Order Dishes &nbsp;·&nbsp; 3. Enjoy</p>
       <p class="foot">Powered by SomBill Hospitality OS</p>
     </div>
-    <script>window.onload = () => { window.print(); };</script>
   </body>
-</html>`);
-    w.document.close();
+</html>`,
+      '210mm',
+    );
   };
 
   const isObsidian = cardTheme === 'obsidian';

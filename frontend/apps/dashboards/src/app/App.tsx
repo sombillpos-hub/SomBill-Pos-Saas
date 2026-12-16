@@ -268,6 +268,7 @@ export function AppRoutes() {
 
         {/* Manager Dashboard: accessible at both /manager and /dashboard */}
         <Route element={<ManagerRoute />}>
+          <Route path="/manager-print/:kind/:id" element={<PrintPage />} />
           <Route element={<AppLayout />}>
             <Route path="/manager" element={<DashboardPage />} />
             <Route path="/manager/dashboard" element={<DashboardPage />} />

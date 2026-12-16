@@ -1,6 +1,7 @@
 import { Printer } from 'lucide-react';
 import { Button } from '@sombill/shared-ui/ui/Button';
 import { Modal } from '@sombill/shared-ui/ui/Modal';
+import { printHtml } from '@sombill/shared-utils/print';
 
 export interface KitchenTicketItem {
   name: string;
@@ -111,32 +112,7 @@ export function printKitchenTicket(data: KitchenTicketData): void {
 </body>
 </html>`;
 
-  const iframe = document.createElement('iframe');
-  iframe.setAttribute('aria-hidden', 'true');
-  // Keep non-zero width and avoid visibility:hidden so Chrome/Safari/Brave lay out and print the ticket
-  iframe.style.cssText =
-    'position:fixed;right:0;bottom:0;width:80mm;height:1px;border:0;opacity:0;pointer-events:none';
-  document.body.appendChild(iframe);
-
-  const doc = iframe.contentDocument ?? iframe.contentWindow?.document;
-  if (!doc || !iframe.contentWindow) {
-    document.body.removeChild(iframe);
-    window.print();
-    return;
-  }
-  doc.open();
-  doc.write(html);
-  doc.close();
-  iframe.contentWindow.focus();
-  setTimeout(() => {
-    try {
-      iframe.contentWindow?.print();
-    } finally {
-      setTimeout(() => {
-        if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
-      }, 1000);
-    }
-  }, 150);
+  printHtml(html, '80mm');
 }
 
 /** Preview + Print modal for the waiter's food-items-only receipt (no prices). */

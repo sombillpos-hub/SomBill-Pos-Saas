@@ -20,3 +20,31 @@ export function printDocument(path: string): Promise<void> {
     document.body.appendChild(iframe);
   });
 }
+
+/** Prints raw HTML in a same-origin hidden iframe (never blocked by popup blockers). */
+export function printHtml(html: string, width = '80mm'): void {
+  const iframe = document.createElement('iframe');
+  iframe.setAttribute('aria-hidden', 'true');
+  iframe.style.cssText = `position:fixed;right:0;bottom:0;width:${width};height:1px;border:0;opacity:0;pointer-events:none`;
+  document.body.appendChild(iframe);
+
+  const doc = iframe.contentDocument ?? iframe.contentWindow?.document;
+  if (!doc || !iframe.contentWindow) {
+    iframe.remove();
+    window.print();
+    return;
+  }
+  doc.open();
+  doc.write(html);
+  doc.close();
+  iframe.contentWindow.focus();
+  setTimeout(() => {
+    try {
+      iframe.contentWindow?.print();
+    } finally {
+      setTimeout(() => {
+        if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+      }, 1000);
+    }
+  }, 150);
+}

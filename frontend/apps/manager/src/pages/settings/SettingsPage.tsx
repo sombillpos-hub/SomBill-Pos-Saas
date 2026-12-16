@@ -20,6 +20,7 @@ import {
 import { HQ_HOME, useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { supabase, unwrap, friendlyError } from '@sombill/api-client/supabase';
 import { nullIfEmpty, restaurantSchema, type RestaurantForm } from '@sombill/shared-types/schemas';
+import { printHtml } from '@sombill/shared-utils/print';
 import type { Json, RestaurantSettings } from '@sombill/shared-types/types';
 import { Badge, Card, PageHeader, StatCard } from '@sombill/shared-ui/ui/Feedback';
 import { Tabs } from '@sombill/shared-ui/ui/Filters';
@@ -136,9 +137,8 @@ export default function SettingsPage() {
   };
 
   const printTestSlip = () => {
-    const w = window.open('', '_blank', 'width=420,height=560');
-    if (!w) return;
-    w.document.write(`<!doctype html>
+    printHtml(
+      `<!doctype html>
 <html>
   <head>
     <title>SomBill · Printer Test (${localPrefs.paperWidth})</title>
@@ -161,10 +161,10 @@ export default function SettingsPage() {
       <hr />
       <div>Print alignment OK · SomBill POS</div>
     </div>
-    <script>window.onload = () => { window.print(); };</script>
   </body>
-</html>`);
-    w.document.close();
+</html>`,
+      localPrefs.paperWidth,
+    );
   };
 
   const exportBackupJson = () => {

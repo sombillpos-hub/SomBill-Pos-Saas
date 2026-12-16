@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowLeft, Ban, Printer, RotateCcw } from 'lucide-react';
+import { ArrowLeft, Ban, FileText, Printer, RotateCcw } from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
@@ -11,6 +11,7 @@ import { supabase, unwrap, friendlyError } from '@sombill/api-client/supabase';
 import { fetchAudit } from '@sombill/api-client/queries';
 import { orderBalance } from '@sombill/shared-utils/reports';
 import { downloadReceiptPdf } from '@sombill/shared-utils/receiptPdf';
+import { printDocument } from '@sombill/shared-utils/print';
 import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import { refundSchema, type RefundForm } from '@sombill/shared-types/schemas';
 import {
@@ -175,8 +176,21 @@ export default function OrderDetailPage() {
               </select>
             )}
             <Button
-              variant="secondary"
+              variant="orange"
               icon={<Printer className="h-4 w-4" />}
+              onClick={async () => {
+                try {
+                  await printDocument(`/manager-print/${o.payment_status === 'paid' ? 'receipt' : 'bill'}/${o.id}`);
+                } catch (e) {
+                  toast.error(friendlyError(e));
+                }
+              }}
+            >
+              {o.payment_status === 'paid' ? 'Print receipt' : 'Print bill'}
+            </Button>
+            <Button
+              variant="secondary"
+              icon={<FileText className="h-4 w-4" />}
               onClick={async () => {
                 try {
                   await downloadReceiptPdf({
@@ -195,7 +209,7 @@ export default function OrderDetailPage() {
                 }
               }}
             >
-              80mm Receipt
+              Save 80mm PDF
             </Button>
             <ExportMenu
               label="Export"
