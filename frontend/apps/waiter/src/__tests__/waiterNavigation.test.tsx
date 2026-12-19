@@ -20,6 +20,7 @@ const { WAITER_NAV } = await import('@sombill/waiter/layouts/navigation');
 const HEADINGS: Record<string, string | RegExp> = {
   '/waiter': /^Hello, Warsame/,
   '/waiter/tables': 'Tables',
+  '/waiter/reservations': 'Table Reservations & Waitlist',
   '/waiter/new-order': 'New Order',
   '/waiter/orders': 'My Orders',
   '/waiter/menu': 'Menu',

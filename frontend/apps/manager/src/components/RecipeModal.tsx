@@ -3,6 +3,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { supabase, unwrap, friendlyError } from '@sombill/api-client/supabase';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { formatMoney } from '@sombill/shared-utils/format';
+import { calculateRecipeMargin } from '@sombill/shared-utils/loyaltyAndPromos';
 import type { InventoryItem, Product, RecipeItem } from '@sombill/shared-types/types';
 import { Modal } from '@sombill/shared-ui/ui/Modal';
 import { Button } from '@sombill/shared-ui/ui/Button';
@@ -48,6 +49,7 @@ export function RecipeModal({
   const active = inventory.filter((i) => !i.archived_at);
   const itemOf = (id: string) => inventory.find((i) => i.id === id);
   const cost = lines.reduce((s, l) => s + (Number(l.quantity) || 0) * (itemOf(l.inventory_item_id)?.unit_cost ?? 0), 0);
+  const margin = calculateRecipeMargin(product.price, cost);
 
   const save = async () => {
     setError(null);
@@ -188,32 +190,52 @@ export function RecipeModal({
           >
             Add ingredient
           </Button>
-          <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200/70 bg-slate-50/70 p-3.5 text-xs sm:grid-cols-3">
-            <div>
-              <p className="font-semibold uppercase tracking-wider text-slate-500">Ingredient Cost</p>
-              <p className="mt-0.5 text-base font-extrabold text-brand-navy">{formatMoney(cost, currency)}</p>
-              {product.price > 0 && (
-                <p className="text-[11px] text-slate-500">{((cost / product.price) * 100).toFixed(1)}% food cost</p>
-              )}
-            </div>
-            <div>
-              <p className="font-semibold uppercase tracking-wider text-slate-500">Menu Price</p>
-              <p className="mt-0.5 text-base font-extrabold text-brand-navy">{formatMoney(product.price, currency)}</p>
-              <p className="text-[11px] text-slate-500">Auto-syncs cost price on save</p>
-            </div>
-            <div>
-              <p className="font-semibold uppercase tracking-wider text-slate-500">Gross Profit / Unit</p>
-              <p
-                className={`mt-0.5 text-base font-extrabold ${product.price - cost >= 0 ? 'text-emerald-600' : 'text-brand-red'}`}
-              >
-                {formatMoney(product.price - cost, currency)}
-              </p>
-              {product.price > 0 && (
-                <p className="text-[11px] text-slate-500">
-                  {(((product.price - cost) / product.price) * 100).toFixed(1)}% margin
+          <div className="space-y-3 rounded-2xl border border-slate-200/70 bg-slate-50/70 p-4 text-xs [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.03]">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div>
+                <p className="font-semibold uppercase tracking-wider text-slate-500">Ingredient Cost</p>
+                <p className="mt-0.5 text-base font-extrabold text-brand-navy [[data-sb-theme='obsidian']_&]:text-white">
+                  {formatMoney(margin.cost, currency)}
                 </p>
-              )}
+                <p className="text-[11px] text-slate-500">{margin.foodCostPct}% food cost</p>
+              </div>
+              <div>
+                <p className="font-semibold uppercase tracking-wider text-slate-500">Menu Price</p>
+                <p className="mt-0.5 text-base font-extrabold text-brand-navy [[data-sb-theme='obsidian']_&]:text-white">
+                  {formatMoney(product.price, currency)}
+                </p>
+                <p className="text-[11px] text-slate-500">
+                  Target (30% FC): <b>{formatMoney(margin.suggestedPrice, currency)}</b>
+                </p>
+              </div>
+              <div>
+                <p className="font-semibold uppercase tracking-wider text-slate-500">Gross Profit / Unit</p>
+                <p
+                  className={`mt-0.5 text-base font-extrabold ${margin.profit >= 0 ? 'text-emerald-600' : 'text-brand-red'}`}
+                >
+                  {formatMoney(margin.profit, currency)}
+                </p>
+                <p className="text-[11px] text-slate-500">{margin.marginPct}% profit margin</p>
+              </div>
             </div>
+            {cost > 0 && (
+              <div
+                className={`rounded-xl px-3 py-2 font-semibold ${
+                  margin.health === 'healthy'
+                    ? 'bg-emerald-500/10 text-emerald-700 [[data-sb-theme="obsidian"]_&]:text-emerald-300'
+                    : margin.health === 'tight'
+                      ? 'bg-amber-500/15 text-amber-800 [[data-sb-theme="obsidian"]_&]:text-amber-300'
+                      : 'bg-red-500/15 text-red-700 [[data-sb-theme="obsidian"]_&]:text-red-300'
+                }`}
+              >
+                {margin.health === 'healthy' &&
+                  `Healthy Margin (${margin.marginPct}%): Food cost is within the ideal ≤35% restaurant target.`}
+                {margin.health === 'tight' &&
+                  `Tight Margin (${margin.foodCostPct}% food cost): Consider raising price toward ${formatMoney(margin.suggestedPrice, currency)}.`}
+                {margin.health === 'loss' &&
+                  `Margin Alert (${margin.foodCostPct}% food cost): Dish is unprofitable or high-cost. Suggested menu price: ${formatMoney(margin.suggestedPrice, currency)}.`}
+              </div>
+            )}
           </div>
           {error && (
             <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">

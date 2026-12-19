@@ -59,6 +59,8 @@ const ProfilePage = lazyWithRetry(() => import('@sombill/shared-ui/pos/ProfilePa
 const RecycleBinPage = lazyWithRetry(() => import('@sombill/shared-ui/pos/RecycleBinPage'), 'RecycleBinPage');
 const PosTerminalSettingsPage = lazyWithRetry(() => import('@sombill/shared-ui/pos/PosTerminalSettingsPage'), 'PosTerminalSettingsPage');
 const OwnerPulsePage = lazyWithRetry(() => import('@sombill/shared-ui/pos/OwnerPulsePage'), 'OwnerPulsePage');
+const PromotionsPage = lazyWithRetry(() => import('@sombill/shared-ui/pos/PromotionsPage'), 'PromotionsPage');
+const ReservationsPage = lazyWithRetry(() => import('@sombill/shared-ui/pos/ReservationsPage'), 'ReservationsPage');
 
 // Cashier POS
 const CashierDashboardPage = lazyWithRetry(() => import('@sombill/cashier/pages/CashierDashboardPage'), 'CashierDashboardPage');
@@ -99,6 +101,7 @@ registerRoutePrefetchMap({
   // Waiter
   '/waiter': WaiterDashboardPage.preload,
   '/waiter/tables': WaiterTablesPage.preload,
+  '/waiter/reservations': ReservationsPage.preload,
   '/waiter/new-order': NewOrderPage.preload,
   '/waiter/orders': MyOrdersPage.preload,
   '/waiter/menu': WaiterMenuPage.preload,
@@ -140,6 +143,8 @@ registerRoutePrefetchMap({
   '/manager/menu': ProductsPage.preload,
   '/manager/categories': CategoriesPage.preload,
   '/manager/tables': TablesPage.preload,
+  '/manager/reservations': ReservationsPage.preload,
+  '/manager/promotions': PromotionsPage.preload,
   '/manager/staff': StaffPage.preload,
   '/manager/customers': CustomersPage.preload,
   '/manager/inventory': InventoryPage.preload,
@@ -200,6 +205,7 @@ export function AppRoutes() {
           <Route path="/waiter" element={<WaiterLayout />}>
             <Route index element={<WaiterDashboardPage />} />
             <Route path="tables" element={<WaiterTablesPage />} />
+            <Route path="reservations" element={<ReservationsPage />} />
             <Route path="new-order" element={<NewOrderPage />} />
             <Route path="orders" element={<MyOrdersPage />} />
             <Route path="orders/:id" element={<WaiterOrderDetailPage />} />
@@ -303,6 +309,8 @@ export function AppRoutes() {
             <Route path="/manager/menu" element={<ProductsPage />} />
             <Route path="/manager/categories" element={<CategoriesPage />} />
             <Route path="/manager/tables" element={<TablesPage />} />
+            <Route path="/manager/reservations" element={<ReservationsPage />} />
+            <Route path="/manager/promotions" element={<PromotionsPage />} />
             <Route path="/manager/staff" element={<StaffPage />} />
             <Route path="/manager/customers" element={<CustomersPage />} />
             <Route path="/manager/customers/:id" element={<CustomerDetailPage />} />
@@ -326,6 +334,8 @@ export function AppRoutes() {
             <Route path="/menu" element={<ProductsPage />} />
             <Route path="/categories" element={<CategoriesPage />} />
             <Route path="/tables" element={<TablesPage />} />
+            <Route path="/reservations" element={<ReservationsPage />} />
+            <Route path="/promotions" element={<PromotionsPage />} />
             <Route path="/staff" element={<StaffPage />} />
             <Route path="/customers" element={<CustomersPage />} />
             <Route path="/customers/:id" element={<CustomerDetailPage />} />

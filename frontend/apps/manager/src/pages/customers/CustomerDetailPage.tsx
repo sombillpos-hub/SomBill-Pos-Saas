@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, Banknote, Mail, MapPin, MessageCircle, Pencil, Phone } from 'lucide-react';
+import { ArrowLeft, Award, Banknote, Mail, MapPin, MessageCircle, Pencil, Phone } from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { fetchAll, friendlyError, supabase, unwrap } from '@sombill/api-client/supabase';
 import { orderBalance } from '@sombill/shared-utils/reports';
 import { formatDateTime, formatMoney, ORDER_TYPE_LABEL } from '@sombill/shared-utils/format';
 import { formatWhatsAppCreditStatement, openWhatsApp } from '@sombill/shared-utils/whatsapp';
+import { addRedeemedPoints, calculateLoyalty, getRedeemedPoints } from '@sombill/shared-utils/loyaltyAndPromos';
 import type { Customer, Order, PaymentMethod } from '@sombill/shared-types/types';
 import { Card, EmptyState, ErrorState, PageHeader, Skeleton, StatCard, Badge } from '@sombill/shared-ui/ui/Feedback';
 import { DataTable, type Column } from '@sombill/shared-ui/ui/DataTable';
@@ -30,6 +31,7 @@ export default function CustomerDetailPage() {
   const [settleMethod, setSettleMethod] = useState<PaymentMethod>('cash');
   const [settleRef, setSettleRef] = useState('');
   const [settleBusy, setSettleBusy] = useState(false);
+  const [redeemTick, setRedeemTick] = useState(0);
   const q = useQuery(async () => {
     const customer = unwrap(
       await supabase.from('customers').select('*').eq('id', id).eq('restaurant_id', r.id).maybeSingle(),
@@ -68,6 +70,8 @@ export default function CustomerDetailPage() {
   const unpaidOrders = [...live]
     .filter((o) => orderBalance(o) > 0.005)
     .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+  const redeemedPts = redeemTick >= 0 ? getRedeemedPoints(r.id, c.id) : 0;
+  const loyalty = calculateLoyalty(spent, redeemedPts);
 
   const openSettleModal = () => {
     setSettleAmount(outstanding.toFixed(2));
@@ -208,11 +212,47 @@ export default function CustomerDetailPage() {
           </div>
         }
       />
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Orders" value={live.length} />
         <StatCard label="Total purchases" value={money(spent)} tone="green" sub="Payments net of refunds" />
         <StatCard label="Outstanding balance" value={money(outstanding)} tone="red" />
+        <StatCard
+          label={`Loyalty · ${loyalty.tier}`}
+          value={`${loyalty.availablePoints} pts`}
+          tone="orange"
+          icon={<Award className="h-5 w-5" />}
+          sub={
+            loyalty.redeemableUsd > 0
+              ? `Worth ${money(loyalty.redeemableUsd)} reward`
+              : loyalty.nextTier
+                ? `${loyalty.pointsToNextTier} pts to ${loyalty.nextTier}`
+                : 'Top VIP Tier'
+          }
+        />
       </div>
+      {loyalty.availablePoints >= 20 && (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-500/25 bg-amber-500/[0.07] px-4 py-3 text-xs font-semibold text-amber-900 [[data-sb-theme='obsidian']_&]:text-amber-200">
+          <span className="flex items-center gap-2">
+            <Award className="h-4 w-4 text-brand-orange" />
+            <b>{c.name}</b> ({loyalty.tier}) has <b>{loyalty.availablePoints} points</b> redeemable for{' '}
+            <b>{money(loyalty.redeemableUsd)}</b> reward credit!
+          </span>
+          <Button
+            size="sm"
+            variant="orange"
+            onClick={() => {
+              const ptsToUse = Math.min(100, Math.floor(loyalty.availablePoints / 20) * 20);
+              const val = ptsToUse / 20;
+              addRedeemedPoints(r.id, c.id, ptsToUse);
+              setRedeemTick((n) => n + 1);
+              toast.success(`Redeemed ${ptsToUse} pts (${money(val)} reward) for ${c.name}.`);
+            }}
+          >
+            Redeem {Math.min(100, Math.floor(loyalty.availablePoints / 20) * 20)} pts (
+            {money(Math.min(100, Math.floor(loyalty.availablePoints / 20) * 20) / 20)})
+          </Button>
+        </div>
+      )}
       <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
         <Card title="Contact">
           <ul className="space-y-2 text-sm">

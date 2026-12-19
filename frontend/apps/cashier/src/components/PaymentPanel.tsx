@@ -1,15 +1,17 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeftRight, Banknote, CheckCircle2, CreditCard, Eye, Printer, Smartphone, Sparkles, Trash2 } from 'lucide-react';
+import { ArrowLeftRight, Banknote, CheckCircle2, CreditCard, Eye, Printer, Smartphone, Sparkles, Tag, Trash2, Users } from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { supabase, friendlyError } from '@sombill/api-client/supabase';
 import { formatMoney, ORDER_TYPE_LABEL } from '@sombill/shared-utils/format';
 import { enqueueOfflineOrder, isNetworkFailure } from '@sombill/shared-utils/offlineQueue';
+import { evaluatePromo, incrementPromoUsage, loadPromos, type PromoRule } from '@sombill/shared-utils/loyaltyAndPromos';
 import { cn } from '@sombill/shared-utils/cn';
 import { Button } from '@sombill/shared-ui/ui/Button';
 import { useToast } from '@sombill/shared-ui/ui/Toast';
 import type { OrderBundle } from '../services/data';
 import { DualCurrencyCalculator } from './DualCurrencyCalculator';
+import { SplitBySeatModal } from './SplitBySeatModal';
 import {
   balances,
   cashierErrorMessage,
@@ -72,6 +74,48 @@ export function PaymentPanel({
   const [quickMethod, setQuickMethod] = useState<PosMethod>('zaad');
   const [quickRef, setQuickRef] = useState('');
   const [showSlshCalc, setShowSlshCalc] = useState(false);
+  const [showSplitModal, setShowSplitModal] = useState(false);
+  const [showPromoBox, setShowPromoBox] = useState(false);
+  const [promoCodeInput, setPromoCodeInput] = useState('');
+  const [promoBusy, setPromoBusy] = useState(false);
+  const activePromos = useMemo(() => loadPromos(r.id).filter((p) => p.active), [r.id]);
+
+  const applyPromoRule = async (promo: PromoRule) => {
+    const res = evaluatePromo(promo, b.payable);
+    if (!res.ok) {
+      toast.error(res.error);
+      return;
+    }
+    setPromoBusy(true);
+    try {
+      const { error: rpcErr } = await supabase.rpc('apply_discount', {
+        p_order: o.id,
+        p_amount: res.discountAmount,
+        p_reason: res.reason,
+      });
+      if (rpcErr) throw rpcErr;
+      incrementPromoUsage(r.id, promo.id);
+      toast.success(`Applied ${promo.code} (-${money(res.discountAmount)}).`);
+      setPromoCodeInput('');
+      setShowPromoBox(false);
+      onRecorded({
+        payment_status: o.payment_status,
+        order_status: o.status,
+        balance: Math.max(0, b.payable - res.discountAmount),
+        change: 0,
+        paid: b.paid,
+        pending_verification: b.pending,
+        awaiting_verification: false,
+        duplicate: false,
+        close: '',
+        transaction_numbers: [],
+      });
+    } catch (e) {
+      toast.error(cashierErrorMessage(friendlyError(e)));
+    } finally {
+      setPromoBusy(false);
+    }
+  };
   const inFlight = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<PaymentResult | null>(null);
@@ -312,15 +356,37 @@ export function PaymentPanel({
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {b.payable > 0 && (
-              <Button
-                variant={showSlshCalc ? 'orange' : 'secondary'}
-                size="sm"
-                className="h-10"
-                icon={<ArrowLeftRight className="h-4 w-4" />}
-                onClick={() => setShowSlshCalc((s) => !s)}
-              >
-                USD ↔ SLSH
-              </Button>
+              <>
+                <Button
+                  variant={showSlshCalc ? 'orange' : 'secondary'}
+                  size="sm"
+                  className="h-10"
+                  icon={<ArrowLeftRight className="h-4 w-4" />}
+                  onClick={() => setShowSlshCalc((s) => !s)}
+                >
+                  USD ↔ SLSH
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="h-10"
+                  icon={<Users className="h-4 w-4" />}
+                  onClick={() => setShowSplitModal(true)}
+                >
+                  Split by Seat
+                </Button>
+                {b.paid === 0 && (
+                  <Button
+                    variant={showPromoBox ? 'orange' : 'secondary'}
+                    size="sm"
+                    className="h-10"
+                    icon={<Tag className="h-4 w-4" />}
+                    onClick={() => setShowPromoBox((s) => !s)}
+                  >
+                    Promo
+                  </Button>
+                )}
+              </>
             )}
             {onPreviewReceipt && (
               <Button
@@ -345,6 +411,74 @@ export function PaymentPanel({
           </div>
         </div>
       </dl>
+
+      {showPromoBox && b.payable > 0 && b.paid === 0 && (
+        <div className="rounded-2xl border border-orange-500/25 bg-orange-50/50 p-3.5 text-xs [[data-sb-theme='obsidian']_&]:bg-orange-500/[0.06]">
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              type="text"
+              value={promoCodeInput}
+              onChange={(e) => setPromoCodeInput(e.target.value.toUpperCase())}
+              placeholder="Enter promo code (e.g. WELCOME10)…"
+              className="input h-9 flex-1 font-mono text-xs font-bold uppercase"
+              aria-label="Promo code"
+            />
+            <Button
+              size="sm"
+              variant="orange"
+              loading={promoBusy}
+              disabled={!promoCodeInput.trim()}
+              onClick={() => {
+                const found = activePromos.find((p) => p.code.toUpperCase() === promoCodeInput.trim().toUpperCase());
+                if (!found) {
+                  toast.error(`Promo code "${promoCodeInput.trim()}" not found or inactive.`);
+                  return;
+                }
+                void applyPromoRule(found);
+              }}
+            >
+              Apply Code
+            </Button>
+          </div>
+          {activePromos.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {activePromos.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  disabled={promoBusy}
+                  onClick={() => void applyPromoRule(p)}
+                  className="rounded-lg border border-orange-300/70 bg-white px-2.5 py-1 text-[11px] font-bold text-brand-navy hover:bg-orange-100 [[data-sb-theme='obsidian']_&]:border-orange-500/30 [[data-sb-theme='obsidian']_&]:bg-white/[0.05] [[data-sb-theme='obsidian']_&]:text-orange-200"
+                >
+                  {p.code} · {p.discountType === 'percent' ? `${p.value}%` : money(p.value)}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      <SplitBySeatModal
+        open={showSplitModal}
+        orderNumber={o.order_number}
+        items={bundle.items}
+        payable={b.payable}
+        currency={r.currency}
+        onClose={() => setShowSplitModal(false)}
+        onSelectAmount={(amt, label) => {
+          setLines([
+            {
+              key: '1',
+              method: 'cash',
+              amount: String(amt),
+              received: String(amt),
+              reference: '',
+              terminalConfirmed: false,
+            },
+          ]);
+          toast.success(`Loaded ${label} (${money(amt)}) into payment form.`);
+        }}
+      />
 
       {showSlshCalc && b.payable > 0 && (
         <DualCurrencyCalculator

@@ -1,5 +1,6 @@
 import {
   Bell,
+  CalendarClock,
   ChefHat,
   ClipboardList,
   LayoutDashboard,
@@ -18,6 +19,7 @@ export type WaiterNavItem = PosNavItem;
 export const WAITER_NAV: WaiterNavItem[] = [
   { to: '/waiter', label: 'Dashboard', icon: LayoutDashboard, group: 'Overview', end: true },
   { to: '/waiter/tables', label: 'Tables', icon: LayoutGrid, group: 'Floor & Orders' },
+  { to: '/waiter/reservations', label: 'Reservations', icon: CalendarClock, group: 'Floor & Orders' },
   { to: '/waiter/new-order', label: 'New Order', icon: PlusCircle, group: 'Floor & Orders' },
   { to: '/waiter/orders', label: 'My Orders', icon: ClipboardList, group: 'Floor & Orders' },
   { to: '/waiter/menu', label: 'Menu', icon: UtensilsCrossed, group: 'Service' },

@@ -1,5 +1,6 @@
 import {
   Activity,
+  CalendarClock,
   LayoutDashboard,
   ClipboardList,
   UtensilsCrossed,
@@ -13,6 +14,7 @@ import {
   Receipt,
   BarChart3,
   Settings,
+  Sparkles,
   DatabaseZap,
   Bell,
   Trash2,
@@ -35,6 +37,8 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/manager/menu', label: 'Menu Management', icon: UtensilsCrossed, group: 'Operations' },
   { to: '/manager/categories', label: 'Categories', icon: Tags, group: 'Operations' },
   { to: '/manager/tables', label: 'Tables & Floor Plans', icon: LayoutGrid, group: 'Operations' },
+  { to: '/manager/reservations', label: 'Reservations', icon: CalendarClock, group: 'Operations' },
+  { to: '/manager/promotions', label: 'Promotions', icon: Sparkles, group: 'Operations' },
   { to: '/manager/staff', label: 'Staff Management', icon: Users, group: 'People' },
   { to: '/manager/customers', label: 'Customers', icon: Contact, group: 'People' },
   { to: '/manager/inventory', label: 'Inventory', icon: Boxes, group: 'Supply chain' },

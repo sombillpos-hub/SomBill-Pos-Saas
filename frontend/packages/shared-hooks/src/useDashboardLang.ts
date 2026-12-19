@@ -80,6 +80,8 @@ const DICT: Record<string, { so: string; ar: string }> = {
   'Menu Management': { so: 'Liiska Cuntada', ar: 'إدارة القائمة' },
   Categories: { so: 'Qaybaha', ar: 'التصنيفات' },
   'Tables & Floor Plans': { so: 'Miisaska', ar: 'الطاولات' },
+  Reservations: { so: 'Ballansashada Miisaska', ar: 'الحجوزات' },
+  Promotions: { so: 'Qiimo-dhimista & Promos', ar: 'العروض والخصومات' },
   'Staff Management': { so: 'Shaqaalaha', ar: 'الموظفون' },
   Customers: { so: 'Macaamiisha', ar: 'العملاء' },
   Inventory: { so: 'Bakhaarka', ar: 'المخزون' },
