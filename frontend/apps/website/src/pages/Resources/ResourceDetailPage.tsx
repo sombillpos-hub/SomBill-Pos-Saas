@@ -1,16 +1,11 @@
 import React, { useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2, ChevronDown, ChevronUp, PlayCircle, Search } from 'lucide-react';
+import { CheckCircle2, PlayCircle, Search } from 'lucide-react';
 import { Language } from '../../utils/currency';
-import { BLOG_POSTS, CompanySlug, ResourceSlug, WebsitePageRoute } from '../../services/websiteData';
+import { BLOG_POSTS, ResourceSlug, WebsitePageRoute } from '../../services/websiteData';
 import { PageFlagshipHero } from '../../sections/PageFlagshipHero';
 import {
   CourseShowcaseCard,
-  FeatureCardPremium,
   PremiumFaqSection,
-  PricingTierCard,
-  ProfilePartnerCard,
-  SectionHeader,
   getAccentByIndex,
 } from '../../components/ui/PremiumPrimitives';
 

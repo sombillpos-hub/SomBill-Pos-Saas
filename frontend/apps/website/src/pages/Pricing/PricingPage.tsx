@@ -1,16 +1,11 @@
 import React, { useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2, ChevronDown, ChevronUp, PlayCircle, Search } from 'lucide-react';
 import { Language } from '../../utils/currency';
-import { BLOG_POSTS, CompanySlug, ResourceSlug, WebsitePageRoute } from '../../services/websiteData';
+import { WebsitePageRoute } from '../../services/websiteData';
 import { PageFlagshipHero } from '../../sections/PageFlagshipHero';
 import {
-  CourseShowcaseCard,
   FeatureCardPremium,
   PricingTierCard,
-  ProfilePartnerCard,
   SectionHeader,
-  getAccentByIndex,
 } from '../../components/ui/PremiumPrimitives';
 
 interface Part2Props {
@@ -35,8 +30,6 @@ export const WebsitePricingPage: React.FC<Part2Props> = ({ exchangeRate, onNavig
 
   // Tailored Hospitality Solutions Matrix tab
   const [activeMatrixTab, setActiveMatrixTab] = useState<'dining' | 'hotels' | 'cafes' | 'qsr' | 'chains'>('dining');
-
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   const formatPrice = (usdAmount: number) => {
     if (displayCurrency === 'USD') {

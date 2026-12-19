@@ -149,25 +149,6 @@ export const WebsiteHomePage: React.FC<SharedPageProps> = ({
     },
   ];
 
-  const homeFaqs = [
-    {
-      q: 'What happens if our restaurant internet goes down during rush hour?',
-      a: 'SomBill OS is built on a resilient Offline-First Local LAN Mesh. Your POS terminals, waiter tablets, thermal receipt printers, and Kitchen Display Screens communicate directly over your local Wi-Fi router with zero dependency on external internet. Once connectivity returns, transactions sync to your cloud HQ automatically.',
-    },
-    {
-      q: 'How does SomBill integrate with Telesom ZAAD and Dahabshiil e-Dahab?',
-      a: 'SomBill connects directly with your merchant tills to trigger automated USSD push prompts to customer handsets and verify payment authorization codes in real time—eliminating manual number typing and fake SMS screenshot fraud.',
-    },
-    {
-      q: 'Do we need to buy expensive proprietary touchscreen hardware?',
-      a: 'No. SomBill runs smoothly on existing Windows/Android touch terminals, iPads, Android waiter tablets, and standard ESC/POS thermal printers. We also offer industrial IP54 touch terminals and custom laser-engraved NFC table pucks if you want a turnkey hardware kit.',
-    },
-    {
-      q: 'How does the Dual-Currency (USD & Somaliland Shilling) engine work?',
-      a: 'You set your daily branch exchange rate (for example, 1 USD = 11,801 SLSH) in one click. Every menu item, KDS screen, customer NFC menu, and printed receipt automatically displays accurate prices in both currencies, and the cashier drawer calculates mixed-currency change effortlessly.',
-    },
-  ];
-
   const handleConsultSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!venueName.trim() || venuePhone.trim().length < 7) {

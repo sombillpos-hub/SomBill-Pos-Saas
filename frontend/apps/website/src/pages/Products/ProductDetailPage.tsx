@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, CheckCircle2, ChevronDown, ChevronUp } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronUp } from 'lucide-react';
 import { Language } from '../../utils/currency';
 import { HARDWARE_PERIPHERALS, PRODUCT_PAGES, ProductSlug, WebsitePageRoute } from '../../services/websiteData';
 import { InteractiveNfcPhoneSimulator, LivePosKdsDualSimulator } from '../../sections/WebsiteInteractiveSimulators';
@@ -11,8 +11,6 @@ import {
   FeatureCardPremium,
   HeroStatCard,
   SectionHeader,
-  TintedIcon,
-  getAccentByIndex,
 } from '../../components/ui/PremiumPrimitives';
 
 interface SharedPageProps {

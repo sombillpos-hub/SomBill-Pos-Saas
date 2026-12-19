@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Language } from '../../utils/currency';
 import { PRODUCT_PAGES, SOLUTION_PAGES, SolutionSlug, WebsitePageRoute } from '../../services/websiteData';
 import { LivePosKdsDualSimulator } from '../../sections/WebsiteInteractiveSimulators';
