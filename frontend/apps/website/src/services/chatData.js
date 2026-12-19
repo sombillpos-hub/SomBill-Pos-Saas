@@ -241,7 +241,7 @@ export const KNOWLEDGE_BASE = [
       'hargeisa',
       'mogadishu',
     ],
-    response: `**24/7 SomBill Hospitality Support & Offices** 📞\n\nOur regional hospitality engineers respond in **<2 hours** (and immediately during peak dining rushes):\n• **WhatsApp & Direct Hotline:** **+252 63 440 8910** (24/7 Technical & Sales Desk)\n• **Email:** **support@sombill.com** / **sales@sombill.com**\n• **Regional Hubs:** Headquartered in **Hargeisa** (26 June District, Presidential Rd) with deployment teams in **Berbera**, **Burao**, **Borama**, **Mogadishu**, and **Garowe**.\n\nVisit our [Contact Page](/contact) to send a direct message or schedule an on-site visit!`,
+    response: `**24/7 SomBill Hospitality Support & Offices** 📞\n\nOur regional hospitality engineers respond in **<2 hours** (and immediately during peak dining rushes):\n• **WhatsApp & Direct Hotline:** **+252 63 8486667** (24/7 Technical & Sales Desk)\n• **Email:** **support@sombill.com** / **sales@sombill.com**\n• **Regional Hubs:** Headquartered in **Hargeisa** (26 June District, Presidential Rd) with deployment teams in **Berbera**, **Burao**, **Borama**, **Mogadishu**, and **Garowe**.\n\nVisit our [Contact Page](/contact) to send a direct message or schedule an on-site visit!`,
   },
 ];
 

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { z } from 'zod';
 import { AlertTriangle, ArrowLeft, ArrowRight, Check, Eye, EyeOff, Lock, Mail } from 'lucide-react';
@@ -434,10 +434,15 @@ export function LoginPage() {
                 </button>
               </form>
               <p className="mt-4 text-center text-xs text-slate-400">
-                New to SomBill?{' '}
-                <Link to="/signup" className="font-bold text-orange-400 hover:underline">
-                  Start 14-day free trial →
-                </Link>
+                Need a SomBill account?{' '}
+                <a
+                  href="https://wa.me/252638486667?text=Salam%20SomBill%20Team%2C%20I%20would%20like%20to%20request%20a%20SomBill%20POS%20account."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-bold text-orange-400 hover:underline"
+                >
+                  Request onboarding (+252 63 8486667) →
+                </a>
               </p>
 
               {authConfig.googleEnabled && (

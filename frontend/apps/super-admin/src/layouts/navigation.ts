@@ -5,6 +5,7 @@ import {
   CreditCard,
   DollarSign,
   FileSearch,
+  Inbox,
   LayoutDashboard,
   Monitor,
   ServerCog,
@@ -24,6 +25,7 @@ export const HQ = '/dashboard/super-admin';
 export const SUPER_ADMIN_NAV: ShellNavItem[] = [
   { to: HQ, label: 'HQ Fleet Overview', icon: LayoutDashboard, group: 'Global command', end: true },
   { to: `${HQ}/live-pulse`, label: 'Owner Live Pulse', icon: Activity, group: 'Global command' },
+  { to: `${HQ}/demo-requests`, label: 'Demo Requests', icon: Inbox, group: 'Global command' },
   { to: `${HQ}/branches`, label: 'Multi-Branch Fleet', icon: Building2, group: 'Global command' },
   { to: `${HQ}/terminals`, label: 'Active POS Fleet', icon: Monitor, group: 'Global command' },
   { to: `${HQ}/revenue`, label: 'Global Revenues', icon: TrendingUp, group: 'Consolidated finance' },

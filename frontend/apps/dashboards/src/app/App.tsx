@@ -21,7 +21,6 @@ import { CashierLayout } from '@sombill/cashier/layouts/CashierLayout';
 import { KitchenLayout } from '@/features/kitchen/KitchenLayout';
 import { LoginPage } from '@/features/auth/pages/LoginPage';
 import { IdleLockGuard } from '@/features/auth/components/IdleLockGuard';
-import { SignupPage } from '@/features/auth/pages/SignupPage';
 import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 
@@ -94,6 +93,7 @@ const HqInventoryPage = lazyWithRetry(() => import('@sombill/super-admin/pages/I
 const HqAuditPage = lazyWithRetry(() => import('@sombill/super-admin/pages/AuditPage'), 'HqAuditPage');
 const HqRecycleBinPage = lazyWithRetry(() => import('@sombill/super-admin/pages/RecycleBinPage'), 'HqRecycleBinPage');
 const HqOwnerPulsePage = lazyWithRetry(() => import('@sombill/super-admin/pages/OwnerPulsePage'), 'HqOwnerPulsePage');
+const HqDemoRequestsPage = lazyWithRetry(() => import('@sombill/super-admin/pages/DemoRequestsPage'), 'HqDemoRequestsPage');
 const HqSystemPage = lazyWithRetry(() => import('@sombill/super-admin/pages/SystemPage'), 'HqSystemPage');
 const HqSettingsPage = lazyWithRetry(() => import('@sombill/super-admin/pages/SettingsPage'), 'HqSettingsPage');
 
@@ -160,6 +160,7 @@ registerRoutePrefetchMap({
   // Super Admin
   '/super-admin': HqOverviewPage.preload,
   '/super-admin/live-pulse': HqOwnerPulsePage.preload,
+  '/super-admin/demo-requests': HqDemoRequestsPage.preload,
   '/super-admin/branches': HqBranchesPage.preload,
   '/super-admin/terminals': HqTerminalsPage.preload,
   '/super-admin/revenue': HqRevenuePage.preload,
@@ -192,7 +193,7 @@ export function AppRoutes() {
         <Routes>
         {/* Auth & public customer QR menu routes */}
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/signup" element={<SignupPage />} />
+        <Route path="/signup" element={<Navigate to="/login" replace />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/forgot-password" element={<ResetPasswordPage />} />
         <Route path="/table-menu" element={<CustomerMenuPage />} />
@@ -262,6 +263,7 @@ export function AppRoutes() {
           <Route path="/super-admin" element={<SuperAdminLayout />}>
             <Route index element={<HqOverviewPage />} />
             <Route path="live-pulse" element={<HqOwnerPulsePage />} />
+            <Route path="demo-requests" element={<HqDemoRequestsPage />} />
             <Route path="branches" element={<HqBranchesPage />} />
             <Route path="terminals" element={<HqTerminalsPage />} />
             <Route path="revenue" element={<HqRevenuePage />} />
@@ -280,6 +282,7 @@ export function AppRoutes() {
           <Route path="/dashboard/super-admin" element={<SuperAdminLayout />}>
             <Route index element={<HqOverviewPage />} />
             <Route path="live-pulse" element={<HqOwnerPulsePage />} />
+            <Route path="demo-requests" element={<HqDemoRequestsPage />} />
             <Route path="branches" element={<HqBranchesPage />} />
             <Route path="terminals" element={<HqTerminalsPage />} />
             <Route path="revenue" element={<HqRevenuePage />} />

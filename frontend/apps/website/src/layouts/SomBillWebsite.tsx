@@ -83,6 +83,9 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
   const [demoCity, setDemoCity] = useState('Hargeisa');
   const [demoNotes, setDemoNotes] = useState('');
   const [demoSubmitted, setDemoSubmitted] = useState(false);
+  const [demoSubmitting, setDemoSubmitting] = useState(false);
+  const [demoError, setDemoError] = useState<string | null>(null);
+  const [demoRefCode, setDemoRefCode] = useState('');
 
   useEffect(() => {
     const onScroll = () => {
@@ -173,30 +176,27 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleDemoSubmit = (e: React.FormEvent) => {
+  const handleDemoSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!demoName.trim() || !demoBusiness.trim()) return;
-    const payload = {
-      name: demoName.trim(),
+    if (!demoName.trim() || !demoBusiness.trim() || demoSubmitting) return;
+    setDemoError(null);
+    setDemoSubmitting(true);
+    const refCode = `SB-${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+    const dbPayload = {
+      reference_code: refCode,
+      full_name: demoName.trim(),
       email: demoEmail.trim() || null,
       business_name: demoBusiness.trim(),
       business_type: demoBusinessType,
-      plan: demoPlan,
-      branches: demoBranches,
       city: demoCity,
       phone: demoPhone.trim(),
+      preferred_plan: demoPlan,
+      branches_scale: demoBranches,
       notes: demoNotes.trim() || null,
-      source: 'website_demo_modal',
-      created_at: new Date().toISOString(),
+      status: 'new',
     };
     try {
-      const prev = JSON.parse(localStorage.getItem('sombill_demo_leads') ?? '[]') as unknown[];
-      localStorage.setItem('sombill_demo_leads', JSON.stringify([payload, ...prev].slice(0, 20)));
-    } catch {
-      /* storage unavailable */
-    }
-    if (SITE_CONFIG.supabaseUrl && SITE_CONFIG.supabaseAnonKey) {
-      void fetch(`${SITE_CONFIG.supabaseUrl}/rest/v1/demo_requests`, {
+      const res = await fetch(`${SITE_CONFIG.supabaseUrl}/rest/v1/demo_requests`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -204,11 +204,20 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
           Authorization: `Bearer ${SITE_CONFIG.supabaseAnonKey}`,
           Prefer: 'return=minimal',
         },
-        body: JSON.stringify(payload),
-      }).catch(() => undefined);
+        body: JSON.stringify(dbPayload),
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(errText || `Submission failed (${res.status})`);
+      }
+      setDemoRefCode(refCode);
+      setDemoSubmitted(true);
+      onToast(`Request #${refCode} received! SomBill will contact you shortly.`);
+    } catch (err) {
+      setDemoError(err instanceof Error ? err.message : 'Could not send request. Please try again or WhatsApp +252 63 8486667.');
+    } finally {
+      setDemoSubmitting(false);
     }
-    setDemoSubmitted(true);
-    onToast(`Demo & 14-Day Free Trial registered for ${demoBusiness.trim()}!`);
   };
 
   const renderMegaIconBox = (iconName: string, idx: number) => {
@@ -1167,39 +1176,85 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
 
               <div className="p-6 max-h-[78vh] overflow-y-auto">
                 {demoSubmitted ? (
-                  <div className="py-5 text-center space-y-4">
-                    <div className="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 mx-auto flex items-center justify-center shadow-lg shadow-emerald-500/15">
-                      <CheckCircle2 className="w-7 h-7" />
+                  <div className="py-4 text-center space-y-5">
+                    <div className="relative mx-auto w-16 h-16">
+                      <span className="absolute inset-0 rounded-2xl bg-emerald-500/25 blur-xl animate-pulse" aria-hidden="true" />
+                      <div className="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500/25 to-emerald-600/10 border border-emerald-400/40 text-emerald-400 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                        <CheckCircle2 className="w-8 h-8" />
+                      </div>
                     </div>
-                    <div>
-                      <div className="font-black text-lg">Demo &amp; Trial Request Confirmed!</div>
-                      <p className="text-xs text-slate-400 [.light-theme_&]:text-slate-600 mt-1.5 leading-relaxed">
-                        Our Hargeisa &amp; regional hospitality team will reach out to{' '}
-                        <strong className="text-white [.light-theme_&]:text-slate-900">{demoName}</strong> ({demoPhone})
-                        for <strong className="text-orange-400 [.light-theme_&]:text-orange-600">{demoPlan}</strong>.
+
+                    <div className="space-y-2">
+                      {demoRefCode && (
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-500/15 border border-orange-400/30 text-[11px] font-mono font-extrabold tracking-wider text-orange-400 [.light-theme_&]:text-orange-600">
+                          REF · {demoRefCode}
+                        </span>
+                      )}
+                      <h4 className="font-black text-xl tracking-tight">
+                        Codsigaaga Waa La Helay!
+                      </h4>
+                      <p className="text-xs text-slate-300 [.light-theme_&]:text-slate-600 leading-relaxed max-w-sm mx-auto">
+                        Mahadsanid <strong className="text-white [.light-theme_&]:text-slate-900">{demoName}</strong>.
+                        Kooxda <strong className="text-orange-400 [.light-theme_&]:text-orange-600">SomBill</strong> ayaa
+                        dhawaan kugula soo xidhiidhi doonta WhatsApp &amp; Email si ay u xaqiijiyaan ganacsigaaga una
+                        diyaariyaan koontadaada rasmiga ah.
+                      </p>
+                      <p className="text-[11px] text-slate-400 [.light-theme_&]:text-slate-500">
+                        Our SomBill team will review your request and contact you shortly to activate your account.
                       </p>
                     </div>
-                    <div className="space-y-2.5 pt-2">
-                      <a
-                        href={SITE_CONFIG.signUpUrl}
-                        className="btn-sombill-grad block w-full py-3 rounded-xl text-white font-extrabold text-xs cursor-pointer"
-                      >
-                        Start 14-Day Free Trial Account Now →
-                      </a>
+
+                    <div className="rounded-2xl border border-white/10 [.light-theme_&]:border-orange-200/70 bg-white/[0.04] [.light-theme_&]:bg-orange-50/60 p-3.5 text-left text-xs space-y-1.5">
+                      <div className="flex justify-between gap-2">
+                        <span className="text-slate-400 [.light-theme_&]:text-slate-500">Business</span>
+                        <span className="font-bold">{demoBusiness}</span>
+                      </div>
+                      <div className="flex justify-between gap-2">
+                        <span className="text-slate-400 [.light-theme_&]:text-slate-500">Plan &amp; City</span>
+                        <span className="font-semibold">{demoPlan} · {demoCity}</span>
+                      </div>
+                      <div className="flex justify-between gap-2">
+                        <span className="text-slate-400 [.light-theme_&]:text-slate-500">Contact</span>
+                        <span className="font-mono font-semibold">{demoPhone}</span>
+                      </div>
+                      {demoEmail && (
+                        <div className="flex justify-between gap-2">
+                          <span className="text-slate-400 [.light-theme_&]:text-slate-500">Email</span>
+                          <span className="font-semibold truncate">{demoEmail}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="space-y-2.5 pt-1">
                       <a
                         href={`https://wa.me/252638486667?text=${encodeURIComponent(
-                          `Salam SomBill Team, I requested a Demo & Trial:\nName: ${demoName}\nEmail: ${demoEmail || 'N/A'}\nBusiness: ${demoBusiness} (${demoBusinessType})\nPlan: ${demoPlan}\nScale: ${demoBranches}\nCity: ${demoCity}\nPhone: ${demoPhone}${demoNotes ? `\nNotes: ${demoNotes}` : ''}`,
+                          `Salam SomBill Team (${demoRefCode}), I submitted a business request:\nName: ${demoName}\nEmail: ${demoEmail || 'N/A'}\nBusiness: ${demoBusiness} (${demoBusinessType})\nPlan: ${demoPlan}\nScale: ${demoBranches}\nCity: ${demoCity}\nPhone: ${demoPhone}${demoNotes ? `\nNotes: ${demoNotes}` : ''}`,
                         )}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="block w-full py-2.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 text-emerald-400 [.light-theme_&]:text-emerald-700 font-bold text-xs hover:bg-emerald-500/20 transition-colors"
+                        className="btn-sombill-grad block w-full py-3 rounded-xl text-white font-extrabold text-xs cursor-pointer"
                       >
-                        Send Instant WhatsApp Confirmation
+                        Chat with SomBill on WhatsApp (+252 63 8486667) →
                       </a>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDemoModalOpen(false);
+                          setDemoSubmitted(false);
+                        }}
+                        className="block w-full py-2.5 rounded-xl border border-white/15 [.light-theme_&]:border-slate-200 bg-white/5 [.light-theme_&]:bg-white text-slate-300 [.light-theme_&]:text-slate-700 font-bold text-xs hover:border-orange-400/50 transition-colors cursor-pointer"
+                      >
+                        Close Window
+                      </button>
                     </div>
                   </div>
                 ) : (
-                  <form onSubmit={handleDemoSubmit} className="space-y-4">
+                  <form onSubmit={(e) => void handleDemoSubmit(e)} className="space-y-4">
+                    {demoError && (
+                      <div role="alert" className="rounded-xl border border-red-500/40 bg-red-500/15 px-3.5 py-2.5 text-xs font-semibold text-red-200 [.light-theme_&]:text-red-700">
+                        {demoError}
+                      </div>
+                    )}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                       <div>
                         <label className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400 [.light-theme_&]:text-slate-600 mb-1.5">
@@ -1345,9 +1400,10 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
 
                     <button
                       type="submit"
-                      className="btn-sombill-grad w-full py-3.5 rounded-xl text-white font-extrabold text-xs tracking-wide cursor-pointer shadow-lg shadow-orange-600/25"
+                      disabled={demoSubmitting}
+                      className="btn-sombill-grad w-full py-3.5 rounded-xl text-white font-extrabold text-xs tracking-wide cursor-pointer shadow-lg shadow-orange-600/25 disabled:opacity-60"
                     >
-                      Confirm Demo &amp; Start 14-Day Free Trial →
+                      {demoSubmitting ? 'Sending Request…' : 'Submit Demo & Onboarding Request →'}
                     </button>
 
                     <div className="flex items-center justify-center gap-2 text-[11px] text-slate-400 [.light-theme_&]:text-slate-500 pt-0.5">

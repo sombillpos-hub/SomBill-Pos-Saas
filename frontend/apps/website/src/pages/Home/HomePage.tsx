@@ -1076,7 +1076,7 @@ export const WebsiteHomePage: React.FC<SharedPageProps> = ({
                           required
                           value={venuePhone}
                           onChange={(e) => setVenuePhone(e.target.value)}
-                          placeholder="+252 63 442 8919"
+                          placeholder="+252 63 8486667"
                           className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 [.light-theme_&]:bg-slate-100 border border-white/10 [.light-theme_&]:border-slate-300 text-xs font-mono"
                         />
                       </div>

@@ -168,7 +168,7 @@ describe('Super Admin HQ', () => {
       expect(within(nav).getByText(g)).toBeInTheDocument();
     }
     const links = within(nav).getAllByRole('link');
-    expect(links).toHaveLength(15);
+    expect(links).toHaveLength(16);
     for (const l of links) expect(l.getAttribute('href')?.startsWith(HQ)).toBe(true);
   });
 

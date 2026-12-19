@@ -20,8 +20,9 @@ export const SITE_CONFIG = {
   apiBaseUrl: API_BASE_URL,
   signInUrl: DASHBOARD_ROUTES.login,
   signUpUrl: DASHBOARD_ROUTES.signup,
-  supabaseUrl: (import.meta.env.VITE_SUPABASE_URL ?? '').replace(/\/+$/, ''),
-  supabaseAnonKey: import.meta.env.VITE_SUPABASE_ANON_KEY ?? '',
+  supabaseUrl: (import.meta.env.VITE_SUPABASE_URL || 'https://dznrsdhnfgtsotfxmpyo.supabase.co').replace(/\/+$/, ''),
+  supabaseAnonKey:
+    import.meta.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_W92rlJ2lsI4mH3ZEMjFXWQ_owHCsKXQ',
   brandName: 'SomBill',
   tagline: 'Hospitality OS',
   subtitle: 'Trusted Hospitality Partner',

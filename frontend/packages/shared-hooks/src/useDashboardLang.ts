@@ -76,6 +76,7 @@ const DICT: Record<string, { so: string; ar: string }> = {
   // Navigation items
   Dashboard: { so: 'Bogga Hore', ar: 'لوحة التحكم' },
   'Owner Live Pulse': { so: 'Xogta Tooska ah', ar: 'نبض المالك المباشر' },
+  'Demo Requests': { so: 'Codsiyada Macaamiisha', ar: 'طلبات التجربة والعملاء' },
   Orders: { so: 'Dalabaadka', ar: 'الطلبات' },
   'Menu Management': { so: 'Liiska Cuntada', ar: 'إدارة القائمة' },
   Categories: { so: 'Qaybaha', ar: 'التصنيفات' },
