@@ -113,12 +113,11 @@ export function useChatBot({ currentPathname = '/', onBotReply } = {}) {
       setInputValue('');
       setIsThinking(true);
 
-      // Realistic thinking delay between 600ms and 1100ms
-      const delay = Math.floor(600 + Math.random() * 500);
-
+      // Call live SomBill AI (Gemini) with conversation history; fall back to local engine if offline
       if (timerRef.current) clearTimeout(timerRef.current);
       timerRef.current = setTimeout(async () => {
-        const externalText = await queryExternalAiIfConfigured(text, { currentPathname });
+        const recentHistory = messages.slice(-6).map((m) => ({ sender: m.sender, text: m.text }));
+        const externalText = await queryExternalAiIfConfigured(text, { currentPathname }, recentHistory);
         const agentic = resolveAiCommand(text);
         const kbMatch = matchKnowledgeBase(text);
         const replyText = externalText || (kbMatch !== FALLBACK_RESPONSE ? kbMatch : agentic.text);
@@ -145,9 +144,9 @@ export function useChatBot({ currentPathname = '/', onBotReply } = {}) {
         if (typeof onBotReply === 'function') {
           onBotReply(replyText);
         }
-      }, delay);
+      }, 120);
     },
-    [inputValue, isThinking, onBotReply],
+    [inputValue, isThinking, onBotReply, messages, currentPathname],
   );
 
   const clearChat = useCallback(() => {

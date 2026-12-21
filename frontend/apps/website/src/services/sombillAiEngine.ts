@@ -1,5 +1,7 @@
 import { WebsitePageRoute } from './websiteData';
 
+import { SITE_CONFIG } from './siteConfig';
+
 export interface VenueBlueprint {
   venueLabel: string;
   city: string;
@@ -68,16 +70,24 @@ export interface AiCopilotReply {
  * Optional live LLM endpoint hook (Gemini / OpenAI proxy) via VITE_AI_API_URL.
  * Falls back instantaneously to the local Somali/English Hospitality Intelligence Engine.
  */
-export async function queryExternalAiIfConfigured(prompt: string, context?: Record<string, unknown>): Promise<string | null> {
-  const apiUrl = (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_AI_API_URL;
-  if (!apiUrl) return null;
+export async function queryExternalAiIfConfigured(
+  prompt: string,
+  context?: Record<string, unknown>,
+  history?: Array<{ sender: string; text: string }>,
+): Promise<string | null> {
+  const customUrl = (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_AI_API_URL;
+  const apiUrl = customUrl || `${SITE_CONFIG.supabaseUrl}/functions/v1/sombill-public-ai`;
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 5000);
+    const timeout = setTimeout(() => controller.abort(), 18000);
     const res = await fetch(apiUrl, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ prompt, context }),
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: SITE_CONFIG.supabaseAnonKey,
+        Authorization: `Bearer ${SITE_CONFIG.supabaseAnonKey}`,
+      },
+      body: JSON.stringify({ prompt, context, history }),
       signal: controller.signal,
     });
     clearTimeout(timeout);
