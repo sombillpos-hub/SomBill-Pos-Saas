@@ -21,6 +21,11 @@ export function ResetPasswordPage() {
         </p>
       ) : (
         <>
+          {session.user?.email && (
+            <p className="mb-3 inline-flex items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/10 px-3 py-1 font-mono text-xs font-semibold text-orange-300">
+              {session.user.email}
+            </p>
+          )}
           <p className="au-sub">{auth.t('newSub')}</p>
           <NewPasswordForm
             auth={auth}
