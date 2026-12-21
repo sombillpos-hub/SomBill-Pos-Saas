@@ -198,7 +198,6 @@ export default function SuppliersPage() {
               title="Suppliers Directory"
               subtitle={`${rows.length} vendors`}
               branchName={r.name}
-              disabled={!rows.length}
               headers={['Name', 'Contact', 'Phone', 'Email', 'Balance']}
               rows={() =>
                 rows.map((s) => [

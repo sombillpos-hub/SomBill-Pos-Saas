@@ -71,7 +71,6 @@ export default function AuditPage() {
               filename={`audit-${days}d`}
               title="Audit & Anti-Fraud Report"
               subtitle={`Last ${days} days · Risk: ${risk} · Status: ${state}`}
-              disabled={!items.length}
               headers={['Time', 'Branch', 'Employee', 'Event', 'Detail', 'Risk', 'Review', 'Note']}
               rows={() =>
                 items.map((i) => [

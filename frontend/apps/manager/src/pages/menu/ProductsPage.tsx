@@ -313,7 +313,6 @@ export default function ProductsPage() {
               title="Menu Catalog"
               subtitle={`${filtered.length} products`}
               branchName={r.name}
-              disabled={!filtered.length}
               headers={['Name', 'SKU', 'Category', 'Price', 'Cost', 'Available', 'Station']}
               rows={() =>
                 filtered.map((p) => [

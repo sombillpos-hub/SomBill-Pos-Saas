@@ -298,6 +298,7 @@ export default function PaymentProcessingPage() {
                   <PaymentPanel
                     bundle={bundle.data}
                     blocked={shift.blocked}
+                    onShiftOpened={() => void shift.reload()}
                     onRecorded={() => {
                       void bundle.reload();
                       void queue.reload();

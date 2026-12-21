@@ -128,7 +128,6 @@ export default function PurchaseOrdersPage() {
               title="Purchase Orders"
               subtitle={`${rows.length} purchase orders`}
               branchName={r.name}
-              disabled={!rows.length}
               headers={['PO #', 'Supplier', 'Created', 'Expected', 'Status', 'Total']}
               rows={() =>
                 rows.map((p) => [

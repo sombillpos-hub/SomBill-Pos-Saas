@@ -86,7 +86,6 @@ export default function KitchenOrderHistoryPage() {
               { label: 'Ready', value: String(ready.length) },
               { label: 'Cancelled', value: String(cancelled.length) },
             ]}
-            disabled={!visible.length}
           />
         }
       />

@@ -204,7 +204,7 @@ export default function MyOrdersPage() {
               title="Waiter Orders"
               subtitle={`${range.from} to ${range.to}`}
               branchName={r.name}
-              disabled={!rows.length}
+              disabled={q.loading && !q.data}
               headers={['Order #', 'Table', 'Items', 'Total', 'Status', 'Payment']}
               rows={() =>
                 rows.map((o) => [

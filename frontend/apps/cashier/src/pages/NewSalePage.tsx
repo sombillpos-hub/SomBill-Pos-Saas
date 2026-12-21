@@ -624,21 +624,24 @@ export default function NewSalePage() {
           </div>
         </section>
 
-        <aside id="sale-panel" aria-label="Current sale" className="scroll-mt-20 lg:sticky lg:top-4">
-          <Card className="pos-ticket flex flex-col" bodyClassName="flex flex-col p-0">
-            <div className="space-y-2.5 border-b border-slate-100 p-3.5">
+        <aside id="sale-panel" aria-label="Current sale" className="scroll-mt-20 lg:sticky lg:top-[72px]">
+          <Card
+            className="pos-ticket flex flex-col lg:max-h-[calc(100vh-116px)] lg:overflow-hidden"
+            bodyClassName="flex min-h-0 flex-1 flex-col p-0"
+          >
+            <div className="shrink-0 space-y-2 border-b border-slate-100 p-2.5 [[data-sb-theme='obsidian']_&]:border-white/10">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <h2 className="text-base font-bold text-brand-navy">
+                  <h2 className="text-sm font-bold text-brand-navy">
                     {addMode ? `Order #${ex?.order_number ?? '…'}` : 'Current order'}
                   </h2>
                   {cart.itemCount > 0 && (
-                    <span className="inline-flex h-6 min-w-[24px] items-center justify-center rounded-full bg-brand-orange/15 px-2 text-xs font-bold text-brand-orange">
+                    <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-brand-orange/15 px-1.5 text-[11px] font-bold text-brand-orange">
                       {cart.itemCount}
                     </span>
                   )}
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   {!addMode && cart.orderType === 'dine_in' && selectedTable && (
                     <span data-sb="table-pill">Table {selectedTable.table_number}</span>
                   )}
@@ -646,7 +649,7 @@ export default function NewSalePage() {
                     <button
                       type="button"
                       onClick={() => cart.clear(true)}
-                      className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-red-600 hover:bg-red-50"
+                      className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-xs font-semibold text-red-600 hover:bg-red-50"
                     >
                       <Trash2 className="h-3.5 w-3.5" /> Clear
                     </button>
@@ -656,7 +659,7 @@ export default function NewSalePage() {
               {!addMode && (
                 <>
                   <div
-                    className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1"
+                    className="grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-0.5"
                     data-sb="dining-tabs"
                     role="radiogroup"
                     aria-label="Order type"
@@ -670,7 +673,7 @@ export default function NewSalePage() {
                         aria-checked={cart.orderType === ty}
                         onClick={() => cart.setOrderType(ty)}
                         className={cn(
-                          'h-10 rounded-lg text-sm font-semibold',
+                          'h-8 rounded-lg text-xs font-semibold',
                           cart.orderType === ty ? 'bg-white text-brand-navy shadow' : 'text-slate-600',
                         )}
                       >
@@ -679,10 +682,10 @@ export default function NewSalePage() {
                     ))}
                   </div>
                   {cart.orderType === 'dine_in' && (
-                    <div className="space-y-2">
-                      <div className="grid grid-cols-[1fr_76px] gap-2">
+                    <div className="space-y-1.5">
+                      <div className="grid grid-cols-[1fr_72px] gap-1.5">
                         <select
-                          className="input h-11 font-semibold"
+                          className="input h-9 text-xs font-semibold"
                           aria-label="Table"
                           value={cart.tableId ?? ''}
                           onChange={(e) => {
@@ -705,7 +708,7 @@ export default function NewSalePage() {
                           ))}
                         </select>
                         <input
-                          className="input h-11"
+                          className="input h-9 text-xs"
                           inputMode="numeric"
                           aria-label="Guests"
                           placeholder="Guests"
@@ -714,7 +717,11 @@ export default function NewSalePage() {
                         />
                       </div>
                       {allTables.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quick select table">
+                        <div
+                          className="flex flex-nowrap gap-1 overflow-x-auto pb-0.5"
+                          role="group"
+                          aria-label="Quick select table"
+                        >
                           {allTables.map((tb) => {
                             const active = cart.tableId === tb.id;
                             const isFree = tb.status === 'available';
@@ -728,9 +735,9 @@ export default function NewSalePage() {
                                 }}
                                 title={`Table ${tb.table_number} (${isFree ? 'Free' : `Active #${tb.order_number ?? ''}`})`}
                                 className={cn(
-                                  'inline-flex h-8 min-w-[38px] items-center justify-center rounded-lg border px-2 font-mono text-xs font-extrabold transition',
+                                  'inline-flex h-6 min-w-[32px] shrink-0 items-center justify-center rounded-md border px-1.5 font-mono text-[11px] font-extrabold transition',
                                   active
-                                    ? 'border-brand-orange bg-brand-orange text-white shadow-sm ring-2 ring-brand-orange/30'
+                                    ? 'border-brand-orange bg-brand-orange text-white shadow-sm ring-1 ring-brand-orange/30'
                                     : isFree
                                       ? 'border-emerald-300 bg-emerald-50/70 text-emerald-900 hover:border-emerald-500'
                                       : 'border-amber-300 bg-amber-50/70 text-amber-900 hover:border-amber-500',
@@ -753,42 +760,42 @@ export default function NewSalePage() {
                 </>
               )}
             </div>
-            <div className="max-h-[260px] overflow-y-auto p-3.5">
+            <div className="min-h-0 flex-1 overflow-y-auto px-2.5 py-2">
               {!cart.lines.length ? (
-                <p className="py-5 text-center text-sm text-slate-400">Tap products to add them.</p>
+                <p className="py-3 text-center text-xs text-slate-400">Tap products to add them.</p>
               ) : (
-                <ul className="space-y-2" aria-label="Sale items">
+                <ul className="space-y-1.5" aria-label="Sale items">
                   {cart.lines.map((l) => (
                     <li
                       key={l.key}
                       data-sb="ticket-row"
                       className={cn(
-                        'rounded-xl border p-2.5',
+                        'rounded-xl border p-2',
                         unavailable.includes(l) ? 'border-red-200 bg-red-50' : 'border-slate-200',
                       )}
                     >
                       <div className="flex justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold">{l.name}</p>
-                          <p className="text-xs text-slate-500">{money(l.unit_price)} each</p>
+                          <p className="truncate text-xs font-semibold">{l.name}</p>
+                          <p className="text-[11px] text-slate-500">{money(l.unit_price)} each</p>
                         </div>
-                        <p className="shrink-0 text-sm font-semibold tabular-nums">
+                        <p className="shrink-0 text-xs font-semibold tabular-nums">
                           {money(lineTotal(l.quantity, l.unit_price))}
                         </p>
                       </div>
-                      <div className="mt-1.5 flex items-center gap-1.5">
+                      <div className="mt-1 flex items-center gap-1">
                         <button
                           type="button"
-                          className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 disabled:opacity-40"
+                          className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-300 disabled:opacity-40"
                           data-sb="stepper"
                           aria-label={`Decrease ${l.name}`}
                           disabled={l.quantity <= 1}
                           onClick={() => cart.inc(l.key, -1)}
                         >
-                          <Minus className="h-4 w-4" />
+                          <Minus className="h-3.5 w-3.5" />
                         </button>
                         <input
-                          className="input h-9 w-14 text-center tabular-nums"
+                          className="input h-7 w-12 text-center text-xs tabular-nums"
                           inputMode="numeric"
                           aria-label={`Quantity of ${l.name}`}
                           value={l.quantity}
@@ -799,39 +806,39 @@ export default function NewSalePage() {
                         />
                         <button
                           type="button"
-                          className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-300 disabled:opacity-40"
+                          className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-300 disabled:opacity-40"
                           data-sb="stepper"
                           aria-label={`Increase ${l.name}`}
                           disabled={l.quantity >= MAX_QTY}
                           onClick={() => cart.inc(l.key, 1)}
                         >
-                          <Plus className="h-4 w-4" />
+                          <Plus className="h-3.5 w-3.5" />
                         </button>
                         <button
                           type="button"
                           className={cn(
-                            'ml-auto flex h-9 w-9 items-center justify-center rounded-lg hover:bg-slate-100',
+                            'ml-auto flex h-7 w-7 items-center justify-center rounded-lg hover:bg-slate-100',
                             l.notes ? 'text-brand-orange' : 'text-slate-500',
                           )}
                           aria-label={`Note for ${l.name}`}
                           onClick={() => setOpenNote(openNote === l.key ? null : l.key)}
                         >
-                          <MessageSquarePlus className="h-4 w-4" />
+                          <MessageSquarePlus className="h-3.5 w-3.5" />
                         </button>
                         <button
                           type="button"
-                          className="flex h-9 w-9 items-center justify-center rounded-lg border border-red-200 bg-red-50/70 text-red-600 hover:bg-red-100"
+                          className="flex h-7 w-7 items-center justify-center rounded-lg border border-red-200 bg-red-50/70 text-red-600 hover:bg-red-100"
                           data-sb="row-remove"
                           aria-label={`Remove ${l.name}`}
                           onClick={() => cart.remove(l.key)}
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 className="h-3.5 w-3.5" />
                         </button>
                       </div>
                       {(openNote === l.key || l.notes) && (
-                        <div className="mt-2">
+                        <div className="mt-1.5">
                           <input
-                            className="input h-9 text-xs"
+                            className="input h-8 text-xs"
                             aria-label={`Item note for ${l.name}`}
                             placeholder="Item note or tap modifiers below"
                             value={l.notes}
@@ -846,11 +853,11 @@ export default function NewSalePage() {
                 </ul>
               )}
               {!addMode && (
-                <div className="mt-3 space-y-2">
+                <div className="mt-2 space-y-1.5">
                   <label className="block">
-                    <span className="label">Order notes</span>
+                    <span className="label text-[11px]">Order notes</span>
                     <textarea
-                      className="input text-xs"
+                      className="input min-h-[32px] py-1 text-xs"
                       rows={1}
                       maxLength={500}
                       placeholder="Optional kitchen or table notes…"
@@ -860,7 +867,7 @@ export default function NewSalePage() {
                     />
                   </label>
                   <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Quick promo presets">
-                    <span className="text-[11px] font-semibold text-slate-500">Promo:</span>
+                    <span className="text-[10px] font-semibold text-slate-500">Promo:</span>
                     {(
                       [
                         { pct: 5, label: 'Loyalty 5%' },
@@ -877,7 +884,7 @@ export default function NewSalePage() {
                             const amt = r2((t.subtotal * p.pct) / 100);
                             cart.setDiscount(amt > 0 ? amt.toFixed(2) : '', p.label);
                           }}
-                          className="rounded-full border border-orange-300 bg-orange-50/70 px-2 py-0.5 text-[11px] font-bold text-brand-orange transition hover:bg-orange-100"
+                          className="rounded-full border border-orange-300 bg-orange-50/70 px-2 py-0.5 text-[10px] font-bold text-brand-orange transition hover:bg-orange-100"
                         >
                           {p.label}
                         </button>
@@ -886,17 +893,17 @@ export default function NewSalePage() {
                       <button
                         type="button"
                         onClick={() => cart.setDiscount('', '')}
-                        className="rounded-full border border-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-500 hover:bg-slate-100"
+                        className="rounded-full border border-slate-200 px-2 py-0.5 text-[10px] font-semibold text-slate-500 hover:bg-slate-100"
                       >
                         Clear
                       </button>
                     )}
                   </div>
-                  <div className="grid grid-cols-[100px_1fr] gap-2">
+                  <div className="grid grid-cols-[88px_1fr] gap-1.5">
                     <label>
-                      <span className="label">Discount</span>
+                      <span className="label text-[11px]">Discount</span>
                       <input
-                        className="input h-9 text-xs tabular-nums"
+                        className="input h-8 text-xs tabular-nums"
                         inputMode="decimal"
                         aria-label="Discount amount"
                         placeholder="0.00"
@@ -905,9 +912,9 @@ export default function NewSalePage() {
                       />
                     </label>
                     <label>
-                      <span className="label">Reason</span>
+                      <span className="label text-[11px]">Reason</span>
                       <input
-                        className="input h-9 text-xs"
+                        className="input h-8 text-xs"
                         aria-label="Discount reason"
                         maxLength={200}
                         value={cart.discountReason}
@@ -924,8 +931,8 @@ export default function NewSalePage() {
                 </div>
               )}
             </div>
-            <div className="space-y-2.5 border-t border-slate-100 bg-slate-50/60 p-3.5" data-sb="totals">
-              <dl className="space-y-1 text-sm">
+            <div className="shrink-0 space-y-2 border-t border-slate-100 bg-slate-50/60 p-2.5 [[data-sb-theme='obsidian']_&]:border-white/10" data-sb="totals">
+              <dl className="space-y-0.5 text-xs">
                 <div className="flex justify-between">
                   <dt className="text-slate-500">Subtotal</dt>
                   <dd className="tabular-nums" data-testid="sale-subtotal">
@@ -948,7 +955,7 @@ export default function NewSalePage() {
                     {money(t.tax)}
                   </dd>
                 </div>
-                <div className="flex justify-between text-base font-bold text-brand-navy" data-sb="grand-total">
+                <div className="flex justify-between pt-0.5 text-sm font-bold text-brand-navy" data-sb="grand-total">
                   <dt>{addMode ? 'New items total' : 'Grand total'}</dt>
                   <dd className="tabular-nums" data-testid="sale-total">
                     {money(t.total)}
@@ -958,19 +965,19 @@ export default function NewSalePage() {
 
               {/* Step 2: Preview & Print Receipt directly on New Sale */}
               {cart.lines.length > 0 && (
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-1.5">
                   <Button
                     variant="secondary"
-                    className="h-11 text-xs font-bold"
-                    icon={<Eye className="h-4 w-4" />}
+                    className="h-8 text-xs font-bold"
+                    icon={<Eye className="h-3.5 w-3.5" />}
                     onClick={() => setReceiptPreviewOpen(true)}
                   >
                     Preview Receipt
                   </Button>
                   <Button
                     variant="secondary"
-                    className="h-11 text-xs font-bold"
-                    icon={<Printer className="h-4 w-4" />}
+                    className="h-8 text-xs font-bold"
+                    icon={<Printer className="h-3.5 w-3.5" />}
                     onClick={() =>
                       printDraftReceiptPreview({
                         restaurantName: r.name,
@@ -1001,11 +1008,11 @@ export default function NewSalePage() {
 
               {/* Step 3: Simple Payment (Zaad, e-Dahab, Cash) + Confirm */}
               {!addMode && cart.lines.length > 0 && (
-                <div className="rounded-xl border border-orange-200 bg-orange-50/50 p-3">
-                  <p className="mb-2 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-brand-navy">
-                    <Sparkles className="h-4 w-4 text-brand-orange" /> Payment Method (Zaad · e-Dahab · Cash)
+                <div className="rounded-xl border border-orange-200 bg-orange-50/50 p-2">
+                  <p className="mb-1.5 flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-brand-navy">
+                    <Sparkles className="h-3.5 w-3.5 text-brand-orange" /> Payment Method (Zaad · e-Dahab · Cash)
                   </p>
-                  <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+                  <div className="grid grid-cols-2 gap-1 sm:grid-cols-4">
                     {SIMPLE_PAY_METHODS.map((m) => {
                       const active = payMethod === m.id;
                       return (
@@ -1014,21 +1021,21 @@ export default function NewSalePage() {
                           type="button"
                           onClick={() => setPayMethod(m.id)}
                           className={cn(
-                            'flex flex-col items-start rounded-lg border px-2.5 py-2 text-left transition',
+                            'flex flex-col items-start rounded-lg border px-2 py-1 text-left transition',
                             active
                               ? 'border-brand-orange bg-white ring-2 ring-brand-orange/30'
                               : m.tone,
                           )}
                         >
-                          <span className="text-xs font-extrabold">{m.label}</span>
-                          <span className="text-[10px] opacity-75">{m.sub}</span>
+                          <span className="text-[11px] font-extrabold">{m.label}</span>
+                          <span className="text-[9px] opacity-75">{m.sub}</span>
                         </button>
                       );
                     })}
                   </div>
                   {payMethod !== 'cash' && (
                     <input
-                      className="input mt-2 h-10 bg-white text-xs"
+                      className="input mt-1.5 h-8 bg-white text-xs"
                       placeholder="Optional reference (auto-filled if blank)"
                       value={payRef}
                       onChange={(e) => setPayRef(e.target.value)}
@@ -1036,8 +1043,8 @@ export default function NewSalePage() {
                   )}
                   <Button
                     variant="orange"
-                    className="mt-2 h-12 w-full text-sm font-bold"
-                    icon={<CheckCircle2 className="h-4 w-4" />}
+                    className="mt-1.5 h-9 w-full text-xs font-bold"
+                    icon={<CheckCircle2 className="h-3.5 w-3.5" />}
                     loading={busy === 'quickpay'}
                     disabled={!!busy || !cart.lines.length}
                     onClick={() => void submit('quickpay')}
@@ -1048,15 +1055,15 @@ export default function NewSalePage() {
               )}
 
               {error && (
-                <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+                <p role="alert" className="rounded-lg bg-red-50 p-2 text-xs text-red-700">
                   {error}
                 </p>
               )}
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-1.5">
                 <Button
                   variant="secondary"
-                  className="h-14"
-                  icon={<Save className="h-5 w-5" />}
+                  className="h-10 text-xs"
+                  icon={<Save className="h-4 w-4" />}
                   loading={busy === 'save'}
                   disabled={!!busy || !cart.lines.length}
                   onClick={() => void submit('save')}
@@ -1066,8 +1073,8 @@ export default function NewSalePage() {
                 <Button
                   variant="orange"
                   data-sb="charge"
-                  className="h-14 text-base"
-                  icon={<CreditCard className="h-5 w-5" />}
+                  className="h-10 text-sm"
+                  icon={<CreditCard className="h-4 w-4" />}
                   loading={busy === 'charge'}
                   disabled={!!busy || !cart.lines.length}
                   onClick={() => void submit('charge')}
@@ -1076,12 +1083,12 @@ export default function NewSalePage() {
                 </Button>
               </div>
               {cart.lines.length > 0 && (
-                <div className="grid grid-cols-2 gap-2 pt-1">
+                <div className="grid grid-cols-2 gap-1.5">
                   {!addMode && (
                     <Button
                       variant="secondary"
-                      className="h-10 text-xs"
-                      icon={<PauseCircle className="h-4 w-4" />}
+                      className="h-8 text-xs"
+                      icon={<PauseCircle className="h-3.5 w-3.5" />}
                       onClick={holdCurrentOrder}
                     >
                       Hold / Park (F8)
@@ -1089,8 +1096,8 @@ export default function NewSalePage() {
                   )}
                   <Button
                     variant="secondary"
-                    className={cn('h-10 text-xs', addMode && 'col-span-2')}
-                    icon={<Printer className="h-4 w-4" />}
+                    className={cn('h-8 text-xs', addMode && 'col-span-2')}
+                    icon={<Printer className="h-3.5 w-3.5" />}
                     onClick={() =>
                       printCashierKitchenTicket({
                         restaurantName: r.name,

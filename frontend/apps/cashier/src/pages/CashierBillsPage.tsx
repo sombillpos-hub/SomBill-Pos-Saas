@@ -123,7 +123,7 @@ export default function CashierBillsPage() {
             title="Cashier Bills"
             subtitle={`${range.from} to ${range.to}`}
             branchName={r.name}
-            disabled={!list.length}
+            disabled={q.loading && !q.data}
             headers={['Order #', 'Table', 'Total', 'Paid', 'Balance Due', 'Payment Status']}
             rows={() =>
               list.map((o) => {

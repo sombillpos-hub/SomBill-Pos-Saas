@@ -83,12 +83,14 @@ export function PaymentPanel({
   onRecorded,
   onPrintReceipt,
   onPreviewReceipt,
+  onShiftOpened,
 }: {
   bundle: OrderBundle;
   blocked: boolean;
   onRecorded: (r: PaymentResult) => void;
   onPrintReceipt: () => void;
   onPreviewReceipt?: () => void;
+  onShiftOpened?: () => void;
 }) {
   const r = useRestaurant();
   const toast = useToast();
@@ -98,6 +100,8 @@ export function PaymentPanel({
   const [lines, setLines] = useState<PayLine[]>([]);
   const [key, setKey] = useState(() => crypto.randomUUID()); // one key per payment attempt; retries reuse it
   const [busy, setBusy] = useState(false);
+  const [openingShift, setOpeningShift] = useState(false);
+  const [quickFloat, setQuickFloat] = useState('0');
   const [quickMethod, setQuickMethod] = useState<PosMethod>('zaad');
   const [quickRef, setQuickRef] = useState('');
   const [showSlshCalc, setShowSlshCalc] = useState(false);
@@ -531,12 +535,56 @@ export function PaymentPanel({
       )}
 
       {blocked && (
-        <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
-          Open your cash shift before taking payments.{' '}
-          <Link to="/cashier/shift" className="font-semibold underline">
-            Shift Management
-          </Link>
-        </p>
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300/80 bg-amber-50 p-3.5 text-sm text-amber-950 [[data-sb-theme='obsidian']_&]:border-amber-500/30 [[data-sb-theme='obsidian']_&]:bg-amber-500/10 [[data-sb-theme='obsidian']_&]:text-amber-100"
+        >
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold">
+              Open your cash shift before taking payments.{' '}
+              <Link to="/cashier/shift" className="underline hover:text-brand-orange">
+                Shift Management
+              </Link>
+            </p>
+            <p className="mt-0.5 text-xs opacity-80">
+              Tap Open Shift Now to unlock Zaad, e-Dahab, Cash, EVC Plus, and Card immediately.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <input
+              type="text"
+              inputMode="decimal"
+              aria-label="Opening float"
+              value={quickFloat}
+              onChange={(e) => setQuickFloat(e.target.value)}
+              placeholder="Float 0"
+              className="input h-9 w-24 bg-white text-xs font-mono font-bold tabular-nums [[data-sb-theme='obsidian']_&]:bg-white/10"
+            />
+            <Button
+              size="sm"
+              variant="orange"
+              loading={openingShift}
+              onClick={async () => {
+                const floatVal = Number(quickFloat.replace(/[^0-9.]/g, '')) || 0;
+                setOpeningShift(true);
+                const { error: shiftErr } = await supabase.rpc('open_cashier_shift', {
+                  p_restaurant: r.id,
+                  p_opening_cash: floatVal,
+                  p_notes: 'Opened from Payment Processing',
+                });
+                setOpeningShift(false);
+                if (shiftErr) {
+                  toast.error(friendlyError(shiftErr));
+                  return;
+                }
+                toast.success(`Cash shift opened (${money(floatVal)} float). Payments unlocked!`);
+                onShiftOpened?.();
+              }}
+            >
+              Open Shift Now
+            </Button>
+          </div>
+        </div>
       )}
 
       {offlineReceipt && (

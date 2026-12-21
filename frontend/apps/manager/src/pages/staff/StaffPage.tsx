@@ -302,7 +302,6 @@ export default function StaffPage() {
               title="Staff Directory"
               subtitle={`${rows.length} team members`}
               branchName={r.name}
-              disabled={!rows.length}
               headers={['Name', 'Email', 'Phone', 'Role', 'Status']}
               rows={() =>
                 rows.map((m) => [

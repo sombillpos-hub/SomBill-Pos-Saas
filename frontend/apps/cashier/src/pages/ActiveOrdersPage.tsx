@@ -309,7 +309,7 @@ export default function ActiveOrdersPage() {
               title="Active Orders"
               subtitle="Live cashier order queue"
               branchName={r.name}
-              disabled={!rows.length}
+              disabled={q.loading && !q.data}
               headers={['Order #', 'Table', 'Type', 'Subtotal', 'Tax', 'Total', 'Status', 'Payment']}
               rows={() =>
                 rows.map((o) => [

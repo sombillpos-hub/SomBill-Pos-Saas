@@ -121,7 +121,6 @@ export default function RevenuePage() {
                 { label: 'Net of Tax', value: formatConverted(net, fx) },
                 { label: 'Tax Collected', value: formatConverted(tax, fx) },
               ]}
-              disabled={!cur.length}
             />
           </>
         }

@@ -301,7 +301,6 @@ export default function TransactionsPage() {
               { label: 'Mobile Money', value: formatMoney(txStats.mobile, r.currency) },
               { label: 'Refunds', value: formatMoney(txStats.refunds, r.currency) },
             ]}
-            disabled={!rows.length}
           />
         }
       />

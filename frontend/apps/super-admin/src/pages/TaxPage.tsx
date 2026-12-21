@@ -100,7 +100,6 @@ export default function TaxPage() {
               filename={`tax-${period}`}
               title="Tax Filings Report"
               subtitle={`Period: ${p.label}`}
-              disabled={!rows.length}
               headers={['Branch', 'Currency', 'Rate', 'Taxable sales', 'Tax collected', 'Orders', 'Filed', 'Reference']}
               rows={() =>
                 rows.map((r) => [

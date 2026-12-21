@@ -98,7 +98,6 @@ export default function ReceiptsPage() {
               title="Receipts Register"
               subtitle={`${range.from} to ${range.to}`}
               branchName={r.name}
-              disabled={!list.length}
               headers={['Order #', 'Receipt #', 'Table / Type', 'Total', 'Date']}
               rows={() =>
                 list.map((o) => {

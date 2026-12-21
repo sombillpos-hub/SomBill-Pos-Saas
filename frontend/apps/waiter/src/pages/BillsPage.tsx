@@ -126,7 +126,6 @@ export default function BillsPage() {
             title="Waiter Open Bills"
             subtitle="Active table checkouts"
             branchName={r.name}
-            disabled={!openOrders.length}
             headers={['Order #', 'Table', 'Total', 'Balance', 'Bill State']}
             rows={() =>
               openOrders.map((x) => [

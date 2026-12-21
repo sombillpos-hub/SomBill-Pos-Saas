@@ -493,7 +493,6 @@ function MovementsTab({ items }: { items: InventoryItem[] }) {
             branchName={r.name}
             headers={exportHeaders}
             rows={exportRows}
-            disabled={!rows.length}
           />
         </div>
       </div>
