@@ -7,8 +7,8 @@ import '@/features/auth/enforceSession';
 import App from './App';
 import { AppProviders } from './providers/AppProviders';
 import '@/styles/index.css';
-import '@sombill/shared-ui/styles/design-system/index.css';
 import '@sombill/super-admin/styles/superadmin.css';
+import '@sombill/shared-ui/styles/design-system/index.css';
 import '@/styles/auth.css';
 import '@/styles/auth-ember.css';
 

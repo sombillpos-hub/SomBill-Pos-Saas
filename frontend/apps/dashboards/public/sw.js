@@ -5,7 +5,7 @@
  *   and prevents stale SW cache from ever serving HTML or deleted chunks).
  * - Never intercepts API mutations (/api/), Supabase realtime websockets, or Vite HMR sockets.
  */
-const CACHE_NAME = 'sombill-shell-v15';
+const CACHE_NAME = 'sombill-shell-v16';
 const SAFE_MEDIA_DESTINATIONS = new Set(['font', 'image']);
 const READ_CATALOG_PATHS = ['/rest/v1/categories', '/rest/v1/products', '/rest/v1/restaurant_tables'];
 

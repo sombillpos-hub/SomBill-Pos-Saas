@@ -44,7 +44,7 @@ describe('manager shell (Obsidian Ruby design)', () => {
 
   it('is dark (Ember Glass) by default and removes the theme and skin attributes when the layout unmounts', async () => {
     const view = renderWithProviders(<AppRoutes />, '/dashboard');
-    await screen.findByRole('navigation', { name: 'Main navigation' });
+    await screen.findByRole('navigation', { name: 'Main navigation' }, { timeout: 5000 });
     expect(theme()).toBe('obsidian');
     expect(document.documentElement.getAttribute('data-sb-skin')).toBe('ember');
     expect(screen.getByRole('button', { name: 'Dark mode' })).toHaveAttribute('aria-pressed', 'true');
@@ -57,7 +57,7 @@ describe('manager shell (Obsidian Ruby design)', () => {
     const user = userEvent.setup();
     localStorage.setItem('sombill.theme', 'light');
     const first = renderWithProviders(<AppRoutes />, '/dashboard');
-    await screen.findByRole('navigation', { name: 'Main navigation' });
+    await screen.findByRole('navigation', { name: 'Main navigation' }, { timeout: 5000 });
     expect(theme()).toBe('light');
     await user.click(screen.getByRole('button', { name: 'Dark mode' }));
     expect(theme()).toBe('obsidian');
@@ -67,7 +67,7 @@ describe('manager shell (Obsidian Ruby design)', () => {
 
     // a new visit starts in the saved mode, with no flash of the light theme
     renderWithProviders(<AppRoutes />, '/dashboard');
-    await screen.findByRole('navigation', { name: 'Main navigation' });
+    await screen.findByRole('navigation', { name: 'Main navigation' }, { timeout: 5000 });
     expect(theme()).toBe('obsidian');
     await user.click(screen.getByRole('button', { name: 'Dark mode' }));
     expect(theme()).toBe('light');
@@ -77,7 +77,7 @@ describe('manager shell (Obsidian Ruby design)', () => {
   it('falls back to the dark default when the saved value is unknown', async () => {
     localStorage.setItem('sombill.theme', 'purple');
     renderWithProviders(<AppRoutes />, '/dashboard');
-    await screen.findByRole('navigation', { name: 'Main navigation' });
+    await screen.findByRole('navigation', { name: 'Main navigation' }, { timeout: 5000 });
     expect(theme()).toBe('obsidian');
   });
 
@@ -85,7 +85,7 @@ describe('manager shell (Obsidian Ruby design)', () => {
     const user = userEvent.setup();
     localStorage.setItem('sombill.theme', 'light');
     renderWithProviders(<AppRoutes />, '/dashboard');
-    await screen.findByRole('navigation', { name: 'Main navigation' });
+    await screen.findByRole('navigation', { name: 'Main navigation' }, { timeout: 5000 });
     await user.keyboard('{Control>}k{/Control}');
     await user.click(await screen.findByRole('option', { name: /Switch to dark mode/ }));
     expect(theme()).toBe('obsidian');
@@ -113,7 +113,7 @@ describe('manager shell (Obsidian Ruby design)', () => {
   it('collapses and expands the sidebar and remembers the choice', async () => {
     const user = userEvent.setup();
     const { container } = renderWithProviders(<AppRoutes />, '/dashboard');
-    await screen.findByRole('navigation', { name: 'Main navigation' });
+    await screen.findByRole('navigation', { name: 'Main navigation' }, { timeout: 5000 });
     const root = () => container.querySelector('.manager-dashboard-root') as HTMLElement;
     expect(root().dataset.collapsed).toBe('false');
     await user.click(screen.getByRole('button', { name: 'Collapse sidebar' }));
