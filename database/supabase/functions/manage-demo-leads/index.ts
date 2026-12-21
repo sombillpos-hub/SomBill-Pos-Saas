@@ -116,6 +116,191 @@ Deno.serve(async (req) => {
   }
 
   const action = String(body.action ?? '');
+
+  if (action === 'create_multi_branch_group') {
+    const groupName = String(body.groupName ?? '').trim();
+    const planRaw = String(body.plan ?? 'growth').toLowerCase();
+    const plan = planRaw === 'starter' || planRaw === 'enterprise' ? planRaw : 'growth';
+    const maxBranches = Math.max(1, Math.min(200, Number(body.maxBranches) || 10));
+    const maxStaff = Math.max(10, Math.min(2000, Number(body.maxStaff) || 150));
+    const currency = String(body.currency ?? 'USD').trim().toUpperCase().slice(0, 3) || 'USD';
+    const timezone = String(body.timezone ?? 'Africa/Mogadishu').trim() || 'Africa/Mogadishu';
+
+    const owner = (body.owner ?? {}) as Record<string, unknown>;
+    const ownerName = String(owner.fullName ?? '').trim();
+    const ownerEmail = String(owner.email ?? '').trim().toLowerCase();
+    const ownerPassword = String(owner.password ?? '');
+    const ownerPhone = String(owner.phone ?? '').trim() || null;
+
+    const rawBranches = Array.isArray(body.branches) ? (body.branches as Array<Record<string, unknown>>) : [];
+
+    if (groupName.length < 2) return json({ error: 'Business group name must be at least 2 characters.' }, 400);
+    if (ownerName.length < 2) return json({ error: 'Group owner full name is required.' }, 400);
+    if (!ownerEmail || !ownerEmail.includes('@')) return json({ error: 'Valid group owner email is required.' }, 400);
+    if (ownerPassword.length < 8) return json({ error: 'Group owner password must be at least 8 characters.' }, 400);
+    if (rawBranches.length < 1) return json({ error: 'Add at least 1 branch.' }, 400);
+
+    for (let i = 0; i < rawBranches.length; i++) {
+      const br = rawBranches[i]!;
+      const bName = String(br.name ?? '').trim();
+      const mName = String(br.managerName ?? '').trim();
+      const mEmail = String(br.managerEmail ?? '').trim().toLowerCase();
+      const mPass = String(br.managerPassword ?? '');
+      if (bName.length < 2) return json({ error: `Branch #${i + 1}: name must be at least 2 characters.` }, 400);
+      if (mEmail || mName) {
+        if (mName.length < 2) return json({ error: `Branch "${bName}": manager name is required.` }, 400);
+        if (!mEmail || !mEmail.includes('@')) return json({ error: `Branch "${bName}": valid manager email is required.` }, 400);
+        if (mPass.length < 8) return json({ error: `Branch "${bName}": manager password must be at least 8 characters.` }, 400);
+      }
+    }
+
+    // 1. Create Group Owner auth user + profile
+    const { data: createdOwner, error: ownerErr } = await admin.auth.admin.createUser({
+      email: ownerEmail,
+      password: ownerPassword,
+      email_confirm: true,
+      user_metadata: { full_name: ownerName, phone: ownerPhone },
+    });
+    if (ownerErr || !createdOwner.user) {
+      return json({ error: `Owner account error: ${ownerErr?.message || 'Failed to create owner.'}` }, 400);
+    }
+    const newOwnerId = createdOwner.user.id;
+    await admin.from('profiles').upsert(
+      { id: newOwnerId, full_name: ownerName, email: ownerEmail, phone: ownerPhone },
+      { onConflict: 'id' },
+    );
+
+    // 2. Create isolated Organization
+    const { data: newOrg, error: orgErr } = await admin
+      .from('organizations')
+      .insert({
+        name: groupName,
+        plan,
+        max_branches: Math.max(maxBranches, rawBranches.length),
+        max_staff: maxStaff,
+        license_status: 'active',
+        settings: { reporting_currency: currency, fx_rates: { SLS: 11800, SOS: 26000 } },
+      })
+      .select('id, name, plan, max_branches')
+      .single();
+    if (orgErr || !newOrg) {
+      return json({ error: `Organization error: ${orgErr?.message || 'Failed to create business group.'}` }, 500);
+    }
+
+    const { error: orgMemErr } = await admin.from('organization_members').insert({
+      organization_id: newOrg.id,
+      user_id: newOwnerId,
+      role: 'owner',
+      status: 'active',
+    });
+    if (orgMemErr) {
+      return json({ error: `Owner membership error: ${orgMemErr.message}` }, 500);
+    }
+
+    // 3. Create each branch + optional dedicated Branch Manager
+    const createdBranches: Array<{
+      id: string;
+      name: string;
+      address: string | null;
+      managerName: string | null;
+      managerEmail: string | null;
+      managerPassword: string | null;
+      warning?: string;
+    }> = [];
+
+    for (const br of rawBranches) {
+      const bName = String(br.name ?? '').trim();
+      const bAddress = String(br.address ?? '').trim() || null;
+      const bPhone = String(br.phone ?? '').trim() || null;
+      const mName = String(br.managerName ?? '').trim();
+      const mEmail = String(br.managerEmail ?? '').trim().toLowerCase();
+      const mPass = String(br.managerPassword ?? '');
+
+      const { data: rest, error: restErr } = await admin
+        .from('restaurants')
+        .insert({
+          name: bName,
+          address: bAddress,
+          phone: bPhone,
+          email: mEmail || ownerEmail,
+          currency,
+          timezone,
+          tax_rate: 0,
+          organization_id: newOrg.id,
+        })
+        .select('id, name')
+        .single();
+
+      if (restErr || !rest) {
+        createdBranches.push({
+          id: '',
+          name: bName,
+          address: bAddress,
+          managerName: null,
+          managerEmail: null,
+          managerPassword: null,
+          warning: restErr?.message || 'Failed to create branch',
+        });
+        continue;
+      }
+
+      if (mEmail) {
+        const { data: mgrUser, error: mgrErr } = await admin.auth.admin.createUser({
+          email: mEmail,
+          password: mPass,
+          email_confirm: true,
+          user_metadata: { full_name: mName, phone: bPhone },
+        });
+        if (mgrErr || !mgrUser.user) {
+          createdBranches.push({
+            id: rest.id,
+            name: rest.name,
+            address: bAddress,
+            managerName: mName,
+            managerEmail: mEmail,
+            managerPassword: null,
+            warning: `Branch created, but manager failed: ${mgrErr?.message || 'unknown error'}`,
+          });
+          continue;
+        }
+        await admin.from('profiles').upsert(
+          { id: mgrUser.user.id, full_name: mName, email: mEmail, phone: bPhone },
+          { onConflict: 'id' },
+        );
+        await admin.from('restaurant_members').insert({
+          restaurant_id: rest.id,
+          user_id: mgrUser.user.id,
+          role: 'manager',
+          status: 'active',
+        });
+        createdBranches.push({
+          id: rest.id,
+          name: rest.name,
+          address: bAddress,
+          managerName: mName,
+          managerEmail: mEmail,
+          managerPassword: mPass,
+        });
+      } else {
+        createdBranches.push({
+          id: rest.id,
+          name: rest.name,
+          address: bAddress,
+          managerName: null,
+          managerEmail: null,
+          managerPassword: null,
+        });
+      }
+    }
+
+    return json({
+      ok: true,
+      organization: newOrg,
+      owner: { fullName: ownerName, email: ownerEmail, password: ownerPassword },
+      branches: createdBranches,
+    });
+  }
+
   const leadId = String(body.leadId ?? '');
   if (!leadId) return json({ error: 'leadId is required' }, 400);
 
