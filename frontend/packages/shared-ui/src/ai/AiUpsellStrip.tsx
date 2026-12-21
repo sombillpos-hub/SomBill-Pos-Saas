@@ -85,7 +85,7 @@ export function AiUpsellStrip({
     <div className="rounded-xl border border-orange-500/25 bg-orange-500/[0.06] px-2 py-1.5">
       <div className="mb-1 flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-brand-orange">
-          <Sparkles className={`h-3 w-3 ${busy ? 'animate-spin' : ''}`} /> AI Smart Upsell
+          <Sparkles className={`h-3 w-3 ${busy ? 'animate-spin' : ''}`} /> SomBill AI · Smart Upsell
         </span>
         <button
           type="button"

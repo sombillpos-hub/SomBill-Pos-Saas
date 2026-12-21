@@ -131,7 +131,7 @@ export function AiMenuScannerModal({
       open={open}
       onClose={onClose}
       size="lg"
-      title={`AI Menu Photo Scanner (${SOMBILL_AI_PLAN.badge})`}
+      title={`SomBill AI · Menu Scanner (${SOMBILL_AI_PLAN.badge})`}
       description="Upload or snap a photo of your paper menu — SomBill AI extracts every category, dish name, and price in seconds."
       footer={
         <>

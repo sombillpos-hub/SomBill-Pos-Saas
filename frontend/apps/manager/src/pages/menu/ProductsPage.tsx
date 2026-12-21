@@ -333,7 +333,7 @@ export default function ProductsPage() {
               icon={<Sparkles className="h-4 w-4" />}
               onClick={() => setAiScanOpen(true)}
             >
-              AI Scan Menu
+              SomBill AI · Scan Menu
             </Button>
             <Button icon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>
               New product

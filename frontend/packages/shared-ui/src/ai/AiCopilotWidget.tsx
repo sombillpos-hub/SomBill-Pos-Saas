@@ -26,7 +26,7 @@ export function AiCopilotWidget({
   const [messages, setMessages] = useState<AiChatMessage[]>([
     {
       role: 'assistant',
-      text: `Asc! Waxaan ahay **SomBill AI Copilot** (${workspaceLabel ?? 'Workspace'}). I waydii wax kasta oo ku saabsan iibka maanta, Zaad/Cash, shaqaalaha, ama faa'iidada — Af-Soomaali, English, ama Carabi!`,
+      text: `Asc! Waxaan ahay **SomBill AI** (${workspaceLabel ?? 'Workspace'}). I waydii wax kasta oo ku saabsan iibka maanta, Zaad/Cash, shaqaalaha, ama faa'iidada — Af-Soomaali, English, ama Carabi!`,
     },
   ]);
   const endRef = useRef<HTMLDivElement>(null);
@@ -68,7 +68,7 @@ export function AiCopilotWidget({
       {open ? (
         <div
           role="dialog"
-          aria-label="SomBill AI Copilot"
+          aria-label="SomBill AI"
           className="flex h-[540px] w-[min(410px,calc(100vw-24px))] flex-col overflow-hidden rounded-2xl border border-orange-500/35 bg-white shadow-2xl [[data-sb-theme='obsidian']_&]:border-orange-500/30 [[data-sb-theme='obsidian']_&]:bg-[#140a0b] [[data-sb-theme='obsidian']_&]:text-slate-100"
         >
           {/* Header */}
@@ -79,7 +79,7 @@ export function AiCopilotWidget({
               </span>
               <div>
                 <div className="flex items-center gap-1.5">
-                  <p className="text-sm font-extrabold leading-tight">SomBill AI Copilot</p>
+                  <p className="text-sm font-extrabold leading-tight">SomBill AI</p>
                   <span className="rounded-full bg-black/25 px-2 py-0.5 text-[9px] font-extrabold tracking-wider">
                     {SOMBILL_AI_PLAN.badge}
                   </span>
@@ -89,7 +89,7 @@ export function AiCopilotWidget({
             </div>
             <button
               type="button"
-              aria-label="Close AI Copilot"
+              aria-label="Close SomBill AI"
               onClick={() => setOpen(false)}
               className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 hover:bg-white/25"
             >
@@ -182,7 +182,7 @@ export function AiCopilotWidget({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          aria-label="Open SomBill AI Copilot"
+          aria-label="Open SomBill AI"
           className="group flex items-center gap-2 rounded-full border border-orange-400/50 bg-gradient-to-r from-[#bc0007] via-[#e94312] to-[#f97316] px-4 py-2.5 text-sm font-extrabold text-white shadow-[0_10px_30px_rgba(233,67,18,0.45)] transition hover:scale-[1.03]"
         >
           <Bot className="h-5 w-5" />

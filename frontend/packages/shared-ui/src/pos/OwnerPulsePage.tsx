@@ -412,7 +412,7 @@ export default function OwnerPulsePage({
 
           {/* SomBill AI Anti-Fraud Guardian & Executive Daily Brief */}
           <Card
-            title="SomBill AI Anti-Fraud Guardian & Daily Brief"
+            title="SomBill AI · Anti-Fraud & Daily Brief"
             action={
               <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-full border border-orange-500/35 bg-orange-500/10 px-2.5 py-0.5 text-[10px] font-extrabold text-orange-500">
@@ -456,7 +456,7 @@ export default function OwnerPulsePage({
                     }
                   }}
                 >
-                  {aiBrief ? 'Re-run AI Audit' : 'Run AI Audit & Brief'}
+                  {aiBrief ? 'Re-run SomBill AI' : 'Run SomBill AI'}
                 </Button>
               </div>
             }
