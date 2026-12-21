@@ -30,8 +30,7 @@ async function callGemini(
   parts: GeminiPart[],
   opts?: { systemInstruction?: string; jsonMode?: boolean; temperature?: number },
 ): Promise<string> {
-  const isVertexExpress = apiKey.startsWith('AQ.');
-  const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+  const models = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3-flash-preview'];
 
   const bodyPayload: Record<string, unknown> = {
     contents: [{ role: 'user', parts }],
@@ -45,21 +44,13 @@ async function callGemini(
   }
 
   let lastErr = 'Gemini API request failed.';
-  for (const model of models) {
-    const endpoints = isVertexExpress
-      ? [
-          `https://aiplatform.googleapis.com/v1/publishers/google/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-        ]
-      : [
-          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-        ];
-
-    for (const url of endpoints) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    for (const model of models) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
       try {
         const resp = await fetch(url, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
           body: JSON.stringify(bodyPayload),
         });
         if (!resp.ok) {
@@ -77,6 +68,7 @@ async function callGemini(
         lastErr = e instanceof Error ? e.message : String(e);
       }
     }
+    if (attempt === 0) await new Promise((r) => setTimeout(r, 900));
   }
   throw new Error(lastErr);
 }

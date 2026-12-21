@@ -12,8 +12,7 @@ function json(body: unknown, status = 200) {
 }
 
 async function callGemini(apiKey: string, systemInstruction: string, prompt: string): Promise<string> {
-  const isVertexExpress = apiKey.startsWith('AQ.');
-  const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+  const models = ['gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-3-flash-preview'];
   const payload = {
     systemInstruction: { parts: [{ text: systemInstruction }] },
     contents: [{ role: 'user', parts: [{ text: prompt }] }],
@@ -21,25 +20,18 @@ async function callGemini(apiKey: string, systemInstruction: string, prompt: str
   };
 
   let lastErr = 'Gemini API error';
-  for (const model of models) {
-    const endpoints = isVertexExpress
-      ? [
-          `https://aiplatform.googleapis.com/v1/publishers/google/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-        ]
-      : [
-          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,
-        ];
-
-    for (const url of endpoints) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    for (const model of models) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`;
       try {
         const resp = await fetch(url, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
           body: JSON.stringify(payload),
         });
         if (!resp.ok) {
-          lastErr = `${model} (${resp.status})`;
+          const txt = await resp.text();
+          lastErr = `${model} (${resp.status}): ${txt.slice(0, 220)}`;
           continue;
         }
         const data = (await resp.json()) as {
@@ -51,6 +43,7 @@ async function callGemini(apiKey: string, systemInstruction: string, prompt: str
         lastErr = e instanceof Error ? e.message : String(e);
       }
     }
+    if (attempt === 0) await new Promise((r) => setTimeout(r, 900));
   }
   throw new Error(lastErr);
 }
