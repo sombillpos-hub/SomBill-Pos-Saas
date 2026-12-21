@@ -383,7 +383,7 @@ export default function NewOrderPage() {
                 </CatChip>
               ))}
           </div>
-          <div className="space-y-3 lg:-mx-1 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:px-1 lg:py-1">
+          <div className="space-y-3">
             {menu.error ? (
               <div className="card">
                 <ErrorState message={menu.error} onRetry={menu.reload} />
@@ -423,21 +423,24 @@ export default function NewOrderPage() {
         </section>
 
         {/* RIGHT: order summary */}
-        <aside id="order-panel" aria-label="Current order" className="scroll-mt-20 lg:sticky lg:top-4">
-          <Card className="pos-ticket flex flex-col" bodyClassName="flex flex-col p-0">
-            <div className="space-y-3 border-b border-slate-100 p-4">
+        <aside id="order-panel" aria-label="Current order" className="scroll-mt-20 lg:sticky lg:top-[72px]">
+          <Card
+            className="pos-ticket flex flex-col lg:max-h-[calc(100vh-116px)] lg:overflow-hidden"
+            bodyClassName="flex min-h-0 flex-1 flex-col p-0"
+          >
+            <div className="shrink-0 space-y-2 border-b border-slate-100 p-2.5 [[data-sb-theme='obsidian']_&]:border-white/10">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <h2 className="text-lg font-bold text-brand-navy">
+                  <h2 className="text-sm font-bold text-brand-navy">
                     {addMode ? `Order #${order?.order_number ?? '…'}` : 'New order'}
                   </h2>
                   {cart.itemCount > 0 && (
-                    <span className="inline-flex h-6 min-w-[24px] items-center justify-center rounded-full bg-brand-orange/15 px-2 text-xs font-bold text-brand-orange">
+                    <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-brand-orange/15 px-1.5 text-[11px] font-bold text-brand-orange">
                       {cart.itemCount} item{cart.itemCount === 1 ? '' : 's'}
                     </span>
                   )}
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   {addMode && order && (
                     <span className="text-xs text-slate-500">Current total {money(order.total)}</span>
                   )}
@@ -445,7 +448,7 @@ export default function NewOrderPage() {
                     <button
                       type="button"
                       onClick={() => cart.clear(true)}
-                      className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-red-600 hover:bg-red-50"
+                      className="inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-xs font-semibold text-red-600 hover:bg-red-50"
                     >
                       <Trash2 className="h-3.5 w-3.5" /> Clear
                     </button>
@@ -453,16 +456,16 @@ export default function NewOrderPage() {
                 </div>
               </div>
               {addMode ? (
-                <p className="text-sm text-slate-600">
+                <p className="text-xs text-slate-600">
                   Table {(tables.data ?? []).find((t) => t.id === order?.table_id)?.table_number ?? '—'}
                 </p>
               ) : (
-                <div className="space-y-2">
-                  <div className="grid grid-cols-[1fr_80px] gap-2">
+                <div className="space-y-1.5">
+                  <div className="grid grid-cols-[1fr_72px] gap-1.5">
                     <label className="min-w-0">
-                      <span className="label">Table</span>
+                      <span className="label text-[11px]">Table</span>
                       <select
-                        className="input h-11 text-base font-semibold"
+                        className="input h-9 text-xs font-semibold"
                         aria-label="Table"
                         value={cart.tableId ?? ''}
                         onChange={(e) => {
@@ -486,9 +489,9 @@ export default function NewOrderPage() {
                       </select>
                     </label>
                     <label>
-                      <span className="label">Guests</span>
+                      <span className="label text-[11px]">Guests</span>
                       <input
-                        className="input h-11 text-base"
+                        className="input h-9 text-xs"
                         inputMode="numeric"
                         aria-label="Guests"
                         value={cart.guestCount}
@@ -498,7 +501,11 @@ export default function NewOrderPage() {
                     </label>
                   </div>
                   {availableTables.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5" role="group" aria-label="Quick select table">
+                    <div
+                      className="flex flex-nowrap gap-1 overflow-x-auto pb-0.5"
+                      role="group"
+                      aria-label="Quick select table"
+                    >
                       {availableTables.map((tb) => {
                         const active = cart.tableId === tb.id;
                         return (
@@ -510,9 +517,9 @@ export default function NewOrderPage() {
                               setError(null);
                             }}
                             className={cn(
-                              'inline-flex h-8 min-w-[38px] items-center justify-center rounded-lg border px-2 font-mono text-xs font-extrabold transition',
+                              'inline-flex h-6 min-w-[32px] shrink-0 items-center justify-center rounded-md border px-1.5 font-mono text-[11px] font-extrabold transition',
                               active
-                                ? 'border-brand-orange bg-brand-orange text-white shadow-sm ring-2 ring-brand-orange/30'
+                                ? 'border-brand-orange bg-brand-orange text-white shadow-sm ring-1 ring-brand-orange/30'
                                 : 'border-emerald-300 bg-emerald-50/70 text-emerald-900 hover:border-emerald-500',
                             )}
                           >
@@ -525,10 +532,10 @@ export default function NewOrderPage() {
                 </div>
               )}
               {!addMode && (
-                <div className="space-y-2 rounded-xl border border-slate-200/80 bg-slate-50/70 p-2.5">
+                <div className="space-y-1.5 rounded-xl border border-slate-200/80 bg-slate-50/70 p-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="label mb-0 flex items-center gap-1.5">
-                      <UserCheck className="h-3.5 w-3.5 text-brand-orange" /> Assign Waiter (8)
+                    <span className="label mb-0 flex items-center gap-1 text-[11px]">
+                      <UserCheck className="h-3 w-3 text-brand-orange" /> Assign Waiter (8)
                     </span>
                     <button
                       type="button"
@@ -536,13 +543,13 @@ export default function NewOrderPage() {
                         setDraftWaiterNames([...waiterNames]);
                         setEditWaitersOpen(true);
                       }}
-                      className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-brand-orange hover:bg-orange-50"
+                      className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-semibold text-brand-orange hover:bg-orange-50"
                     >
                       <Pencil className="h-3 w-3" /> Edit names
                     </button>
                   </div>
                   <select
-                    className="input h-10 text-sm font-semibold"
+                    className="input h-8 text-xs font-semibold"
                     aria-label="Assign waiter"
                     value={assignedWaiter}
                     onChange={(e) => setAssignedWaiter(e.target.value)}
@@ -554,7 +561,11 @@ export default function NewOrderPage() {
                       </option>
                     ))}
                   </select>
-                  <div className="grid grid-cols-4 gap-1" role="group" aria-label="Quick select waiter">
+                  <div
+                    className="flex flex-nowrap gap-1 overflow-x-auto pb-0.5"
+                    role="group"
+                    aria-label="Quick select waiter"
+                  >
                     {waiterNames.map((name, idx) => {
                       const active = assignedWaiter === name;
                       return (
@@ -564,7 +575,7 @@ export default function NewOrderPage() {
                           onClick={() => setAssignedWaiter(active ? '' : name)}
                           title={name}
                           className={cn(
-                            'truncate rounded-lg border px-1.5 py-1.5 text-[11px] font-bold transition',
+                            'shrink-0 rounded-md border px-2 py-1 text-[11px] font-bold transition',
                             active
                               ? 'border-brand-orange bg-brand-orange text-white shadow-sm'
                               : 'border-slate-200 bg-white text-slate-700 hover:border-brand-orange',
@@ -586,9 +597,9 @@ export default function NewOrderPage() {
               )}
             </div>
 
-            <div className="max-h-[260px] overflow-y-auto p-3.5">
+            <div className="min-h-0 flex-1 overflow-y-auto px-2.5 py-2">
               {addMode && !addAllowed && order && (
-                <p className="mb-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+                <p className="mb-2 rounded-lg bg-amber-50 p-2.5 text-xs text-amber-900">
                   Items can’t be added:{' '}
                   {order.bill_requested_at
                     ? 'the bill has been requested (cancel the request in Bills first).'
@@ -600,9 +611,9 @@ export default function NewOrderPage() {
                 </p>
               )}
               {addMode && (existing.data?.items.length ?? 0) > 0 && (
-                <div className="mb-3">
-                  <p className="label">Already sent</p>
-                  <ul className="space-y-1 text-sm text-slate-500">
+                <div className="mb-2">
+                  <p className="label text-[11px]">Already sent</p>
+                  <ul className="space-y-0.5 text-xs text-slate-500">
                     {existing.data!.items.map((i) => (
                       <li key={i.id} className={cn('flex justify-between gap-2', i.is_voided && 'line-through')}>
                         <span className="truncate">
@@ -615,42 +626,42 @@ export default function NewOrderPage() {
                 </div>
               )}
               {!cart.lines.length ? (
-                <p className="py-10 text-center text-sm text-slate-400">Tap products to add them to the order.</p>
+                <p className="py-3 text-center text-xs text-slate-400">Tap products to add them to the order.</p>
               ) : (
-                <ul className="space-y-3" aria-label="Order items">
+                <ul className="space-y-1.5" aria-label="Order items">
                   {cart.lines.map((l) => {
                     const gone = unavailableInCart.includes(l);
                     return (
                       <li
                         key={l.key}
                         data-sb="ticket-row"
-                        className={cn('rounded-xl border p-3', gone ? 'border-red-200 bg-red-50' : 'border-slate-200')}
+                        className={cn('rounded-xl border p-2', gone ? 'border-red-200 bg-red-50' : 'border-slate-200')}
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="truncate font-semibold">{l.name}</p>
-                            <p className="text-xs text-slate-500">
+                            <p className="truncate text-xs font-semibold">{l.name}</p>
+                            <p className="text-[11px] text-slate-500">
                               {money(l.unit_price)} each
                               {gone && <span className="ml-1 font-semibold text-red-700">· no longer available</span>}
                             </p>
                           </div>
-                          <p className="shrink-0 font-semibold tabular-nums">
+                          <p className="shrink-0 text-xs font-semibold tabular-nums">
                             {money(lineTotal(l.quantity, l.unit_price))}
                           </p>
                         </div>
-                        <div className="mt-2 flex items-center gap-2">
+                        <div className="mt-1 flex items-center gap-1">
                           <button
                             type="button"
-                            className="flex h-11 w-11 items-center justify-center rounded-lg border border-slate-300 hover:bg-slate-50 disabled:opacity-40"
+                            className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-300 hover:bg-slate-50 disabled:opacity-40"
                             data-sb="stepper"
                             aria-label={`Decrease ${l.name}`}
                             onClick={() => cart.inc(l.key, -1)}
                             disabled={l.quantity <= 1}
                           >
-                            <Minus className="h-4 w-4" />
+                            <Minus className="h-3.5 w-3.5" />
                           </button>
                           <input
-                            className="input h-11 w-16 text-center text-base tabular-nums"
+                            className="input h-7 w-12 text-center text-xs tabular-nums"
                             inputMode="numeric"
                             aria-label={`Quantity of ${l.name}`}
                             value={l.quantity}
@@ -661,39 +672,39 @@ export default function NewOrderPage() {
                           />
                           <button
                             type="button"
-                            className="flex h-11 w-11 items-center justify-center rounded-lg border border-slate-300 hover:bg-slate-50 disabled:opacity-40"
+                            className="flex h-7 w-7 items-center justify-center rounded-lg border border-slate-300 hover:bg-slate-50 disabled:opacity-40"
                             data-sb="stepper"
                             aria-label={`Increase ${l.name}`}
                             onClick={() => cart.inc(l.key, 1)}
                             disabled={l.quantity >= MAX_QTY}
                           >
-                            <Plus className="h-4 w-4" />
+                            <Plus className="h-3.5 w-3.5" />
                           </button>
                           <button
                             type="button"
                             className={cn(
-                              'ml-auto flex h-11 w-11 items-center justify-center rounded-lg hover:bg-slate-100',
+                              'ml-auto flex h-7 w-7 items-center justify-center rounded-lg hover:bg-slate-100',
                               l.notes ? 'text-brand-orange' : 'text-slate-500',
                             )}
                             aria-label={`Note for ${l.name}`}
                             onClick={() => setOpenNote(openNote === l.key ? null : l.key)}
                           >
-                            <MessageSquarePlus className="h-5 w-5" />
+                            <MessageSquarePlus className="h-3.5 w-3.5" />
                           </button>
                           <button
                             type="button"
-                            className="flex h-11 w-11 items-center justify-center rounded-lg border border-red-200 bg-red-50/70 text-red-600 hover:bg-red-100"
+                            className="flex h-7 w-7 items-center justify-center rounded-lg border border-red-200 bg-red-50/70 text-red-600 hover:bg-red-100"
                             data-sb="row-remove"
                             aria-label={`Remove ${l.name}`}
                             onClick={() => cart.remove(l.key)}
                           >
-                            <Trash2 className="h-5 w-5" />
+                            <Trash2 className="h-3.5 w-3.5" />
                           </button>
                         </div>
                         {(openNote === l.key || l.notes) && (
-                          <div className="mt-2">
+                          <div className="mt-1.5">
                             <input
-                              className="input h-11"
+                              className="input h-8 text-xs"
                               placeholder="Item note, e.g. no onions"
                               aria-label={`Item note for ${l.name}`}
                               value={l.notes}
@@ -709,10 +720,10 @@ export default function NewOrderPage() {
                 </ul>
               )}
               {!addMode && (
-                <label className="mt-3 block">
-                  <span className="label">Special instructions</span>
+                <label className="mt-2 block">
+                  <span className="label text-[11px]">Special instructions</span>
                   <textarea
-                    className="input text-xs"
+                    className="input min-h-[32px] py-1 text-xs"
                     rows={1}
                     maxLength={500}
                     placeholder="Allergies, timing, seating…"
@@ -724,8 +735,11 @@ export default function NewOrderPage() {
               )}
             </div>
 
-            <div className="space-y-2 border-t border-slate-100 bg-slate-50/60 p-3.5" data-sb="totals">
-              <dl className="space-y-1 text-sm">
+            <div
+              className="shrink-0 space-y-1.5 border-t border-slate-100 bg-slate-50/60 p-2.5 [[data-sb-theme='obsidian']_&]:border-white/10"
+              data-sb="totals"
+            >
+              <dl className="space-y-0.5 text-xs">
                 <div className="flex justify-between">
                   <dt className="text-slate-500">{addMode ? 'New items subtotal' : 'Subtotal'}</dt>
                   <dd className="tabular-nums" data-testid="subtotal">
@@ -741,7 +755,7 @@ export default function NewOrderPage() {
                     {money(newTotals.tax)}
                   </dd>
                 </div>
-                <div className="flex justify-between text-base font-bold text-brand-navy" data-sb="grand-total">
+                <div className="flex justify-between pt-0.5 text-sm font-bold text-brand-navy" data-sb="grand-total">
                   <dt>{addMode ? 'Order total after adding' : 'Total'}</dt>
                   <dd className="tabular-nums" data-testid="total">
                     {money(addMode ? combined.total : newTotals.total)}
@@ -749,20 +763,20 @@ export default function NewOrderPage() {
                 </div>
               </dl>
               {error && (
-                <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-700">
+                <p role="alert" className="rounded-lg bg-red-50 p-2 text-xs text-red-700">
                   {error}
                 </p>
               )}
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-1.5">
                 <Button
                   variant="orange"
                   data-sb="charge"
-                  className="h-14 w-full text-base"
+                  className="h-10 w-full text-sm"
                   loading={busy}
                   disabled={
                     busy || !cart.lines.length || (!addMode && !cart.tableId) || !addAllowed || Boolean(tableTaken)
                   }
-                  icon={<Send className="h-5 w-5" />}
+                  icon={<Send className="h-4 w-4" />}
                   onClick={() => void send()}
                 >
                   {addMode ? 'Add to order' : 'Send order'}
@@ -770,8 +784,8 @@ export default function NewOrderPage() {
                 {cart.lines.length > 0 && (
                   <Button
                     variant="secondary"
-                    className="h-11 w-full"
-                    icon={<Printer className="h-4 w-4" />}
+                    className="h-8 w-full text-xs"
+                    icon={<Printer className="h-3.5 w-3.5" />}
                     onClick={openDraftTicket}
                   >
                     Print food items receipt

@@ -591,8 +591,12 @@ export default function CashierTablesPage() {
             <Button
               size="sm"
               variant="secondary"
+              loading={q.loading}
               icon={<RefreshCw className="h-4 w-4" />}
-              onClick={() => void q.reload()}
+              onClick={async () => {
+                await q.reload();
+                toast.success('Floor refreshed.');
+              }}
             >
               Refresh floor
             </Button>

@@ -289,7 +289,16 @@ export default function DemoRequestsPage() {
         icon={<Inbox className="h-6 w-6" />}
         actions={
           <>
-            <Button variant="secondary" size="sm" icon={<RefreshCw className="h-4 w-4" />} loading={q.loading} onClick={reload}>
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={<RefreshCw className="h-4 w-4" />}
+              loading={q.loading}
+              onClick={async () => {
+                await reload();
+                toast.success('Demo requests refreshed.');
+              }}
+            >
               Refresh
             </Button>
             <ExportMenu

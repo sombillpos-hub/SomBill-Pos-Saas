@@ -164,8 +164,12 @@ export default function KitchenDisplayPage() {
               <Button
                 variant="secondary"
                 size="sm"
+                loading={q.loading}
                 icon={<RefreshCw className="h-4 w-4" />}
-                onClick={() => void q.reload()}
+                onClick={async () => {
+                  await q.reload();
+                  toast.success('Kitchen orders refreshed.');
+                }}
               >
                 Refresh
               </Button>

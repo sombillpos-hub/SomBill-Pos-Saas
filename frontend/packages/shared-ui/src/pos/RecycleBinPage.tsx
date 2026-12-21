@@ -647,7 +647,10 @@ export default function RecycleBinPage({ branches: propBranches, hqMode = false 
               variant="secondary"
               size="sm"
               icon={<RefreshCw className="h-4 w-4" />}
-              onClick={reload}
+              onClick={async () => {
+                await reload();
+                toast.success('Recycle Bin refreshed.');
+              }}
               loading={q.loading}
             >
               Refresh

@@ -213,7 +213,15 @@ export default function WaiterTablesPage() {
         title="Tables"
         description="Live floor plan. Status comes from open orders and payments."
         actions={
-          <Button variant="secondary" icon={<RefreshCw className="h-4 w-4" />} onClick={() => void q.reload()}>
+          <Button
+            variant="secondary"
+            loading={q.loading}
+            icon={<RefreshCw className="h-4 w-4" />}
+            onClick={async () => {
+              await q.reload();
+              toast.success('Tables refreshed.');
+            }}
+          >
             Refresh
           </Button>
         }

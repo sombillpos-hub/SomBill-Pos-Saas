@@ -19,6 +19,7 @@ import { formatDateTime, formatMoney } from '@sombill/shared-utils/format';
 import { openWhatsApp, readBranchWhatsAppPhone } from '@sombill/shared-utils/whatsapp';
 import { Badge, Card, EmptyState, ErrorState, PageHeader, StatCard, TableSkeleton } from '../ui/Feedback';
 import { Button } from '../ui/Button';
+import { useToast } from '../ui/Toast';
 
 export interface PulseBranchInfo {
   id: string;
@@ -84,6 +85,7 @@ export default function OwnerPulsePage({
   }, [propBranches, restaurant]);
 
   const branchIds = useMemo(() => activeBranches.map((b) => b.id), [activeBranches]);
+  const toast = useToast();
   const branchKey = branchIds.join(',');
   const primary = activeBranches[0] ?? { id: '', name: 'SomBill POS', currency: 'USD', timezone: 'Africa/Mogadishu' };
   const slshRate = readSlshRate(primary.id);
@@ -267,7 +269,10 @@ export default function OwnerPulsePage({
               variant="secondary"
               icon={<RefreshCw className="h-4 w-4" />}
               loading={q.loading}
-              onClick={reload}
+              onClick={async () => {
+                await reload();
+                toast.success('Live pulse refreshed.');
+              }}
             >
               Refresh
             </Button>
