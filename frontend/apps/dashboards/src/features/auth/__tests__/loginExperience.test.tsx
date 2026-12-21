@@ -132,15 +132,15 @@ describe('login experience', () => {
           expect.objectContaining({ redirectTo: expect.stringContaining('/reset-password') }),
         ),
       );
-      expect(await screen.findByText('Enter the 6-digit code')).toBeInTheDocument();
+      expect(await screen.findByText('Enter the 8-digit code')).toBeInTheDocument();
       expect(screen.getByText('Resend in 1:00')).toBeInTheDocument();
 
       await user.click(await screen.findByLabelText('Digit 1'));
-      await user.paste('123456');
+      await user.paste('12345678');
       await waitFor(() =>
         expect(supabaseMock.auth.verifyOtp).toHaveBeenCalledWith({
           email: 'amina@grill.test',
-          token: '123456',
+          token: '12345678',
           type: 'recovery',
         }),
       );
@@ -167,15 +167,15 @@ describe('login experience', () => {
       await user.clear(screen.getByLabelText('Email address'));
       await user.type(screen.getByLabelText('Email address'), 'amina@grill.test');
       await user.click(await screen.findByRole('button', { name: /^Send Reset Code/ }));
-      await screen.findByText('Enter the 6-digit code');
+      await screen.findByText('Enter the 8-digit code');
       supabaseMock.auth.verifyOtp.mockResolvedValueOnce({
         data: {},
         error: { message: 'Token has expired or is invalid' },
       });
       await user.click(screen.getByLabelText('Digit 1'));
-      await user.paste('000000');
+      await user.paste('00000000');
       expect(await screen.findByText(/not valid or has expired/)).toHaveAttribute('role', 'alert');
-      expect(screen.getByRole('heading', { level: 1, name: 'Enter the 6-digit code' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { level: 1, name: 'Enter the 8-digit code' })).toBeInTheDocument();
     });
 
     it('goes back to sign in, and signs out if a code was already accepted', async () => {
@@ -185,9 +185,9 @@ describe('login experience', () => {
       await screen.findByRole('heading', { level: 1, name: 'Reset Your Password' });
       await user.type(screen.getByLabelText('Email address'), 'amina@grill.test');
       await user.click(await screen.findByRole('button', { name: /^Send Reset Code/ }));
-      await screen.findByText('Enter the 6-digit code');
+      await screen.findByText('Enter the 8-digit code');
       await user.click(screen.getByLabelText('Digit 1'));
-      await user.paste('123456');
+      await user.paste('12345678');
       await screen.findByText('Choose a new password');
       await user.click(screen.getByRole('button', { name: 'Back to Sign In' }));
       await waitFor(() => expect(authState.signOut).toHaveBeenCalled());

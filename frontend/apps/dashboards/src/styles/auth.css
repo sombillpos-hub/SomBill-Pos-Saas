@@ -657,15 +657,15 @@
   .au-otp {
     display: flex;
     justify-content: center;
-    gap: 10px;
+    gap: 7px;
   }
   .au-otp-box {
-    width: 52px;
-    height: 60px;
+    width: clamp(34px, 9.5vw, 44px);
+    height: 52px;
     text-align: center;
-    border-radius: 14px;
+    border-radius: 12px;
     font-family: var(--sb-font-mono);
-    font-size: 1.6rem;
+    font-size: 1.35rem;
     font-weight: 700;
     color: #fff;
     background: rgba(255, 255, 255, 0.04);
@@ -874,12 +874,12 @@
       font-size: 1.6rem;
     }
     .au-otp {
-      gap: 6px;
+      gap: 5px;
     }
     .au-otp-box {
-      width: 44px;
-      height: 54px;
-      font-size: 1.3rem;
+      width: clamp(32px, 10vw, 40px);
+      height: 46px;
+      font-size: 1.15rem;
     }
     .au-help {
       grid-template-columns: auto 1fr;

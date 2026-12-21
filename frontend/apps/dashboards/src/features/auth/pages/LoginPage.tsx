@@ -538,6 +538,7 @@ export function LoginPage() {
               <div className="au-form">
                 <OtpInput
                   value={code}
+                  length={8}
                   onChange={(v) => {
                     setCode(v);
                     setCodeBad(false);
