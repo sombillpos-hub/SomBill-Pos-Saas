@@ -16,6 +16,7 @@ import { ShellFooter } from '@sombill/shared-ui/shell/ShellFooter';
 import { CommandPalette } from '@sombill/shared-ui/shell/CommandPalette';
 import { ThemeToggle } from '@sombill/shared-ui/shell/ThemeToggle';
 import { TeamNotificationBell } from '@sombill/shared-ui/shell/TeamNotificationBell';
+import { AiCopilotWidget } from '@sombill/shared-ui/ai/AiCopilotWidget';
 import { HqProvider, useHq } from '../features/HqContext';
 import { HQ, SUPER_ADMIN_NAV, crumbsFor } from './navigation';
 import { BranchSwitcher } from '../components/BranchSwitcher';
@@ -252,6 +253,7 @@ function Shell() {
         onConfirm={doLogout}
         onClose={() => setConfirmLogout(false)}
       />
+      <AiCopilotWidget organizationId={org.id} workspaceLabel={org.name} />
     </div>
   );
 }

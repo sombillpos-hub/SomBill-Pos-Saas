@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
@@ -8,6 +8,7 @@ import {
   RefreshCw,
   ShieldAlert,
   Smartphone,
+  Sparkles,
   Timer,
   TrendingUp,
 } from 'lucide-react';
@@ -20,6 +21,7 @@ import { openWhatsApp, readBranchWhatsAppPhone } from '@sombill/shared-utils/wha
 import { Badge, Card, EmptyState, ErrorState, PageHeader, StatCard, TableSkeleton } from '../ui/Feedback';
 import { Button } from '../ui/Button';
 import { useToast } from '../ui/Toast';
+import { runAiFraudBrief, SOMBILL_AI_PLAN, type FraudBriefResult } from '../ai/aiService';
 
 export interface PulseBranchInfo {
   id: string;
@@ -68,7 +70,10 @@ export default function OwnerPulsePage({
   branches?: PulseBranchInfo[];
   hqMode?: boolean;
 }) {
-  const { restaurant } = useAuth();
+  const { restaurant, organization } = useAuth();
+  const [aiBrief, setAiBrief] = useState<FraudBriefResult | null>(null);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiLang, setAiLang] = useState<'so' | 'en'>('so');
   const activeBranches = useMemo<PulseBranchInfo[]>(() => {
     if (propBranches && propBranches.length > 0) return propBranches;
     if (restaurant) {
@@ -404,6 +409,149 @@ export default function OwnerPulsePage({
               </div>
             </Card>
           </div>
+
+          {/* SomBill AI Anti-Fraud Guardian & Executive Daily Brief */}
+          <Card
+            title="SomBill AI Anti-Fraud Guardian & Daily Brief"
+            action={
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full border border-orange-500/35 bg-orange-500/10 px-2.5 py-0.5 text-[10px] font-extrabold text-orange-500">
+                  {SOMBILL_AI_PLAN.badge}
+                </span>
+                <div className="inline-flex rounded-lg border border-slate-200 p-0.5 text-[11px] font-bold [[data-sb-theme='obsidian']_&]:border-white/10">
+                  <button
+                    type="button"
+                    onClick={() => setAiLang('so')}
+                    className={`rounded-md px-2 py-0.5 ${aiLang === 'so' ? 'bg-brand-orange text-white' : 'text-slate-500'}`}
+                  >
+                    SO
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAiLang('en')}
+                    className={`rounded-md px-2 py-0.5 ${aiLang === 'en' ? 'bg-brand-orange text-white' : 'text-slate-500'}`}
+                  >
+                    EN
+                  </button>
+                </div>
+                <Button
+                  size="sm"
+                  variant="orange"
+                  loading={aiBusy}
+                  icon={<Sparkles className="h-3.5 w-3.5" />}
+                  onClick={async () => {
+                    setAiBusy(true);
+                    try {
+                      const res = await runAiFraudBrief({
+                        organizationId: hqMode ? organization?.id : undefined,
+                        restaurantId: hqMode ? undefined : primary.id,
+                        lang: aiLang,
+                      });
+                      setAiBrief(res);
+                      toast.success('SomBill AI Audit & Executive Brief generated!');
+                    } catch (e) {
+                      toast.error(e instanceof Error ? e.message : String(e));
+                    } finally {
+                      setAiBusy(false);
+                    }
+                  }}
+                >
+                  {aiBrief ? 'Re-run AI Audit' : 'Run AI Audit & Brief'}
+                </Button>
+              </div>
+            }
+          >
+            {!aiBrief ? (
+              <div className="flex flex-col items-start justify-between gap-3 rounded-xl border border-dashed border-orange-500/30 bg-orange-500/[0.04] p-4 sm:flex-row sm:items-center">
+                <div>
+                  <p className="text-sm font-bold text-brand-navy [[data-sb-theme='obsidian']_&]:text-white">
+                    AI Fraud Detection + Somali/English Owner Brief
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Scans the last 7 days of voids, refunds, discounts, cash variances &amp; sales to compute a live Risk Score and write a WhatsApp-ready brief.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+                <div className="space-y-3 lg:col-span-5">
+                  <div className="flex items-center gap-4 rounded-xl border border-slate-200 p-3.5 [[data-sb-theme='obsidian']_&]:border-white/10">
+                    <div
+                      className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl font-mono font-extrabold text-white"
+                      style={{
+                        background:
+                          aiBrief.riskLevel === 'high'
+                            ? 'linear-gradient(135deg,#dc2626,#991b1b)'
+                            : aiBrief.riskLevel === 'medium'
+                              ? 'linear-gradient(135deg,#f59e0b,#d97706)'
+                              : 'linear-gradient(135deg,#10b981,#047857)',
+                      }}
+                    >
+                      <span className="text-xl leading-none">{aiBrief.riskScore}</span>
+                      <span className="text-[9px] uppercase tracking-wider opacity-90">Risk</span>
+                    </div>
+                    <div className="min-w-0">
+                      <Badge
+                        tone={
+                          aiBrief.riskLevel === 'high'
+                            ? 'red'
+                            : aiBrief.riskLevel === 'medium'
+                              ? 'orange'
+                              : 'green'
+                        }
+                      >
+                        {aiBrief.riskLevel.toUpperCase()} RISK
+                      </Badge>
+                      <p className="mt-1 text-xs font-semibold">{aiBrief.headline}</p>
+                    </div>
+                  </div>
+                  {aiBrief.anomalies.length > 0 ? (
+                    <ul className="space-y-2">
+                      {aiBrief.anomalies.map((an, i) => (
+                        <li
+                          key={i}
+                          className="rounded-xl border border-amber-500/25 bg-amber-500/[0.06] p-2.5 text-xs"
+                        >
+                          <p className="font-bold text-amber-700 [[data-sb-theme='obsidian']_&]:text-amber-300">
+                            {an.title}
+                          </p>
+                          <p className="mt-0.5 text-slate-600 [[data-sb-theme='obsidian']_&]:text-slate-300">
+                            {an.detail}
+                          </p>
+                          <p className="mt-1 font-semibold text-brand-orange">→ {an.action}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-3 text-xs font-semibold text-emerald-700 [[data-sb-theme='obsidian']_&]:text-emerald-300">
+                      Zero suspicious voids, refunds, or cash drawer anomalies detected in the last 7 days.
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex flex-col justify-between rounded-xl border border-orange-500/25 bg-orange-500/[0.05] p-4 lg:col-span-7">
+                  <div>
+                    <p className="text-[11px] font-extrabold uppercase tracking-wider text-brand-orange">
+                      Executive Daily Brief ({aiLang === 'so' ? 'Af-Soomaali' : 'English'})
+                    </p>
+                    <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed">
+                      {aiBrief.executiveBrief}
+                    </p>
+                  </div>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <Button
+                      size="sm"
+                      variant="orange"
+                      icon={<MessageCircle className="h-4 w-4" />}
+                      onClick={() => openWhatsApp(readBranchWhatsAppPhone(primary.id), aiBrief.executiveBrief)}
+                    >
+                      Send AI Brief on WhatsApp
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </Card>
         </>
       )}
     </div>

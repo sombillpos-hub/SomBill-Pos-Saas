@@ -36,6 +36,7 @@ import { ConfirmDialog } from '@sombill/shared-ui/ui/ConfirmDialog';
 import { useToast } from '@sombill/shared-ui/ui/Toast';
 import { ProductFormModal } from '../../components/ProductFormModal';
 import { RecipeModal } from '../../components/RecipeModal';
+import { AiMenuScannerModal } from '@sombill/shared-ui/ai/AiMenuScannerModal';
 
 const PAGE_GRID = 24;
 const PAGE_TABLE = 20;
@@ -53,6 +54,7 @@ export default function ProductsPage() {
   const toast = useToast();
   const money = (n: number | null) => (n === null ? '—' : formatMoney(n, r.currency));
   const [search, setSearch] = useState('');
+  const [aiScanOpen, setAiScanOpen] = useState(false);
   const [categoryId, setCategoryId] = useState('');
   const [view, setView] = useState<'active' | 'unavailable' | 'archived'>('active');
   const [displayMode, setDisplayMode] = useState<'grid' | 'table'>('grid');
@@ -326,6 +328,13 @@ export default function ProductsPage() {
                 ])
               }
             />
+            <Button
+              variant="orange"
+              icon={<Sparkles className="h-4 w-4" />}
+              onClick={() => setAiScanOpen(true)}
+            >
+              AI Scan Menu
+            </Button>
             <Button icon={<Plus className="h-4 w-4" />} onClick={() => setEditing('new')}>
               New product
             </Button>
@@ -759,6 +768,13 @@ export default function ProductsPage() {
         <Pagination page={page} pageSize={pageSize} total={filtered.length} onPage={setPage} />
       </Card>
 
+      <AiMenuScannerModal
+        open={aiScanOpen}
+        onClose={() => setAiScanOpen(false)}
+        restaurantId={r.id}
+        existingCategories={(q.data?.categories ?? []).map((c) => ({ id: c.id, name: c.name }))}
+        onImported={q.reload}
+      />
       {editing && q.data && (
         <ProductFormModal
           product={editing === 'new' ? null : editing}

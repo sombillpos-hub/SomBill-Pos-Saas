@@ -19,6 +19,7 @@ import { Modal } from '@sombill/shared-ui/ui/Modal';
 import { useToast } from '@sombill/shared-ui/ui/Toast';
 import { useCart } from '@sombill/shared-hooks/cart';
 import { canAddItems, computeTotals, lineTotal, MAX_QTY, posErrorMessage } from '@sombill/shared-utils/posRules';
+import { AiUpsellStrip } from '@sombill/shared-ui/ai/AiUpsellStrip';
 
 interface Confirmation {
   orderId: string;
@@ -718,6 +719,28 @@ export default function NewOrderPage() {
                     );
                   })}
                 </ul>
+              )}
+              {cart.lines.length > 0 && addAllowed && (
+                <div className="mt-2">
+                  <AiUpsellStrip
+                    restaurantId={r.id}
+                    cartProductIds={cart.lines.map((l) => l.product_id)}
+                    cartNames={cart.lines.map((l) => l.name)}
+                    allProducts={(menu.data?.products ?? [])
+                      .filter((p) => p.is_available && !p.archived_at)
+                      .map((p) => ({
+                        id: p.id,
+                        name: p.name,
+                        price: Number(p.price),
+                        category: visibleCats.find((c) => c.id === p.category_id)?.name,
+                      }))}
+                    formatPrice={money}
+                    onAdd={(pid) => {
+                      const prod = (menu.data?.products ?? []).find((x) => x.id === pid);
+                      if (prod && prod.is_available) cart.addProduct(prod);
+                    }}
+                  />
+                </div>
               )}
               {!addMode && (
                 <label className="mt-2 block">

@@ -37,6 +37,7 @@ import { cashierErrorMessage, parseMoney, r2, type PosMethod } from '../features
 import type { ReceiptData } from '../features/receiptModel';
 import { ReceiptView } from '../components/ReceiptView';
 import { useOpenShift } from '../hooks/useShift';
+import { AiUpsellStrip } from '@sombill/shared-ui/ai/AiUpsellStrip';
 import { printReceiptFor } from './PaymentProcessingPage';
 
 const TYPES: OrderType[] = ['dine_in', 'takeaway', 'delivery'];
@@ -851,6 +852,28 @@ export default function NewSalePage() {
                     </li>
                   ))}
                 </ul>
+              )}
+              {cart.lines.length > 0 && (
+                <div className="mt-2">
+                  <AiUpsellStrip
+                    restaurantId={r.id}
+                    cartProductIds={cart.lines.map((l) => l.product_id)}
+                    cartNames={cart.lines.map((l) => l.name)}
+                    allProducts={(menu.data?.products ?? [])
+                      .filter((p) => p.is_available && !p.archived_at)
+                      .map((p) => ({
+                        id: p.id,
+                        name: p.name,
+                        price: Number(p.price),
+                        category: cats.find((c) => c.id === p.category_id)?.name,
+                      }))}
+                    formatPrice={money}
+                    onAdd={(pid) => {
+                      const prod = (menu.data?.products ?? []).find((x) => x.id === pid);
+                      if (prod && prod.is_available) cart.addProduct(prod);
+                    }}
+                  />
+                </div>
               )}
               {!addMode && (
                 <div className="mt-2 space-y-1.5">

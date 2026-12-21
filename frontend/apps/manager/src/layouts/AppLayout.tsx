@@ -20,6 +20,7 @@ import { CommandPalette } from '@sombill/shared-ui/shell/CommandPalette';
 import { ThemeToggle } from '@sombill/shared-ui/shell/ThemeToggle';
 import { AttentionBell } from '../components/AttentionBell';
 import { SbSkinProvider } from '@sombill/shared-ui/skin/SbSkin';
+import { AiCopilotWidget } from '@sombill/shared-ui/ai/AiCopilotWidget';
 import '@fontsource-variable/inter';
 
 const COLLAPSE_KEY = 'sombill.sidebar.collapsed';
@@ -236,6 +237,7 @@ export function AppLayout() {
           onConfirm={doLogout}
           onClose={() => setConfirmLogout(false)}
         />
+        <AiCopilotWidget restaurantId={restaurant?.id} workspaceLabel={restaurant?.name} />
       </div>
     </SbSkinProvider>
   );
