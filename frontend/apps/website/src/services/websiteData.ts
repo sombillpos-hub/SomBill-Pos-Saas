@@ -96,7 +96,7 @@ export const PRODUCT_PAGES: Record<ProductSlug, ProductPageSpec> = {
       'Midowga adeegga miisaska iyo jikada. Waxay u shaqeysaa xitaa marka internetku go’o, iyadoo leh xisaabta USD & SLSH iyo lacag-bixinta ZAAD & e-Dahab.',
     shortDesc: 'Sub-second touch checkout, offline LAN sync, and dual-currency billing.',
     iconName: 'point_of_sale',
-    accentColor: '#E11D48',
+    accentColor: '#BC0007',
     heroMetrics: [
       { label: 'Table Turnaround', value: '42% Faster', sub: 'Eliminates handwritten slip delays' },
       { label: 'Offline Uptime', value: '99.98%', sub: 'Zero downtime through internet outages' },
@@ -208,7 +208,7 @@ export const PRODUCT_PAGES: Record<ProductSlug, ProductPageSpec> = {
       'Macaamiishu waxay mobilkooda ku taabanayaan miiska iyagoon wax App ah soo dejisan. Qiimaha USD & SLSH iyo lacag-bixinta ZAAD ama e-Dahab.',
     shortDesc: 'Smart NTAG215 table pucks that launch instant bilingual digital menus on tap.',
     iconName: 'contactless',
-    accentColor: '#E11D48',
+    accentColor: '#BC0007',
     heroMetrics: [
       { label: 'Average Check Size', value: '+28%', sub: 'Driven by visual dish modifiers & combos' },
       { label: 'PWA Tap Load Time', value: '< 0.8s', sub: 'Zero app store download required' },
@@ -395,7 +395,7 @@ export const PRODUCT_PAGES: Record<ProductSlug, ProductPageSpec> = {
       'Kala saar dalabaadka dubista, bariiska, shaaha iyo macmacaanka. Saacadaha midabaysan waxay muujiyaan dalab kasta wakhtiga uu ku jiro.',
     shortDesc: 'Station-routed kitchen screens with prep timers, allergy flags, and bump bars.',
     iconName: 'Soup_Kitchen',
-    accentColor: '#EA580C',
+    accentColor: '#E94312',
     heroMetrics: [
       { label: 'Ticket Routing Latency', value: '14 ms', sub: 'Instant LAN delivery from POS & NFC' },
       { label: 'Prep Time Reduction', value: '-29%', sub: 'Parallel station preparation' },
@@ -672,7 +672,7 @@ export const PRODUCT_PAGES: Record<ProductSlug, ProductPageSpec> = {
     subtitleSo: 'La soco dalab kasta laga bilaabo marka la diro ilaa marka miiska la saaro oo lacagtiisa la bixiyo.',
     shortDesc: 'End-to-end ticket lifecycle from table fire to kitchen prep, hold/resume, and settlement.',
     iconName: 'receipt_long',
-    accentColor: '#E11D48',
+    accentColor: '#BC0007',
     heroMetrics: [
       { label: 'Ticket Visibility', value: '100%', sub: 'Live status from Draft to Settled' },
       { label: 'Hold & Resume Speed', value: '1.2 Sec', sub: 'Suspend & recall customer checks' },
@@ -937,7 +937,7 @@ export const PRODUCT_PAGES: Record<ProductSlug, ProductPageSpec> = {
     subtitleSo: 'Si fudud u xidh xisaabta shift kasta adigoo helaya warbixinta ZAAD, e-Dahab, Kaashka iyo cashuurta.',
     shortDesc: '1-click MOF VAT toggle, shift cash drawer closeout, and audit-ready financial statements.',
     iconName: 'account_balance',
-    accentColor: '#0F172A',
+    accentColor: '#1A1213',
     heroMetrics: [
       { label: 'Shift Closeout Time', value: '2 Mins', sub: 'Automated tender & note reconciliation' },
       { label: 'Tax Calculation', value: '4.8% MOF', sub: 'Configurable VAT & tax-exempt toggle' },

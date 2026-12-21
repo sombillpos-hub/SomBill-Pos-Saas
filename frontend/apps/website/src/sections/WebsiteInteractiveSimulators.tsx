@@ -249,7 +249,7 @@ export const LivePosKdsDualSimulator: React.FC<SimulatorProps> = ({ exchangeRate
             <button
               type="button"
               onClick={() => onLaunchLiveApp('cashier')}
-              className="px-3 py-1.5 rounded-lg bg-[#E11D48] text-white hover:bg-rose-700 text-xs font-bold transition-colors whitespace-nowrap"
+              className="px-3 py-1.5 rounded-lg bg-[#BC0007] text-white hover:bg-rose-700 text-xs font-bold transition-colors whitespace-nowrap"
             >
               Open Full POS App →
             </button>
@@ -265,7 +265,7 @@ export const LivePosKdsDualSimulator: React.FC<SimulatorProps> = ({ exchangeRate
             {/* POS Subheader */}
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-[#E11D48] text-xl">point_of_sale</span>
+                <span className="material-symbols-outlined text-[#BC0007] text-xl">point_of_sale</span>
                 <span className="font-bold text-sm text-slate-900 dark:text-white">
                   Floor Terminal #01 (Server: Nimco M.)
                 </span>
@@ -284,7 +284,7 @@ export const LivePosKdsDualSimulator: React.FC<SimulatorProps> = ({ exchangeRate
                   onClick={() => setActiveCategory(cat)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap shrink-0 ${
                     activeCategory === cat
-                      ? 'bg-[#E11D48] text-white shadow-xs'
+                      ? 'bg-[#BC0007] text-white shadow-xs'
                       : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
                   }`}
                 >
@@ -302,12 +302,12 @@ export const LivePosKdsDualSimulator: React.FC<SimulatorProps> = ({ exchangeRate
                     key={item.id}
                     type="button"
                     onClick={() => handleAddItem(item)}
-                    className="text-left p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-[#E11D48] dark:hover:border-rose-500 bg-white dark:bg-slate-900 transition-all group flex flex-col justify-between gap-2 active:scale-[0.98]"
+                    className="text-left p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-[#BC0007] dark:hover:border-rose-500 bg-white dark:bg-slate-900 transition-all group flex flex-col justify-between gap-2 active:scale-[0.98]"
                   >
                     <div>
                       <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 mb-1">
                         <span>{item.code}</span>
-                        <span className="text-[#E11D48] font-bold group-hover:translate-x-0.5 transition-transform">
+                        <span className="text-[#BC0007] font-bold group-hover:translate-x-0.5 transition-transform">
                           + ADD
                         </span>
                       </div>
@@ -317,7 +317,7 @@ export const LivePosKdsDualSimulator: React.FC<SimulatorProps> = ({ exchangeRate
                       </div>
                     </div>
                     <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-baseline justify-between gap-1 font-mono tabular-nums">
-                      <span className="text-xs font-extrabold text-[#E11D48]">${item.priceUsd.toFixed(2)}</span>
+                      <span className="text-xs font-extrabold text-[#BC0007]">${item.priceUsd.toFixed(2)}</span>
                       <span className="text-[10px] text-slate-500 dark:text-slate-400">
                         / {itemSlsh.toLocaleString('en-US')} SLSH
                       </span>
@@ -358,7 +358,7 @@ export const LivePosKdsDualSimulator: React.FC<SimulatorProps> = ({ exchangeRate
               <div className="pt-2.5 border-t border-slate-200 dark:border-slate-700 flex items-end justify-between">
                 <div>
                   <div className="text-[10px] font-mono uppercase text-slate-400">Total Payable (USD)</div>
-                  <div className="text-xl sm:text-2xl font-extrabold font-mono tabular-nums text-[#E11D48]">
+                  <div className="text-xl sm:text-2xl font-extrabold font-mono tabular-nums text-[#BC0007]">
                     ${totalUsd.toFixed(2)} USD
                   </div>
                 </div>
@@ -411,7 +411,7 @@ export const LivePosKdsDualSimulator: React.FC<SimulatorProps> = ({ exchangeRate
             <button
               type="button"
               onClick={handleFireToKds}
-              className="py-2.5 px-3 rounded-xl bg-[#E11D48] hover:bg-rose-700 text-white font-bold text-xs flex flex-col items-center justify-center transition-colors shadow-sm"
+              className="py-2.5 px-3 rounded-xl bg-[#BC0007] hover:bg-rose-700 text-white font-bold text-xs flex flex-col items-center justify-center transition-colors shadow-sm"
             >
               <span>SEND TO</span>
               <span className="text-[10px] opacity-90">KITCHEN KDS</span>
@@ -420,7 +420,7 @@ export const LivePosKdsDualSimulator: React.FC<SimulatorProps> = ({ exchangeRate
         </div>
 
         {/* Right 5 Cols: Dark Industrial Kitchen Display System (KDS) */}
-        <div className="lg:col-span-5 rounded-2xl bg-[#0B1120] text-white border border-slate-800 p-4 sm:p-5 flex flex-col justify-between gap-4">
+        <div className="lg:col-span-5 rounded-2xl bg-[#120809] text-white border border-slate-800 p-4 sm:p-5 flex flex-col justify-between gap-4">
           <div className="space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-800">
               <div className="flex items-center gap-2.5">
@@ -563,20 +563,20 @@ export const InteractiveNfcPhoneSimulator: React.FC<SimulatorProps> = ({ exchang
         onClick={triggerTapSimulation}
         className={`group p-4 rounded-2xl bg-white dark:bg-slate-900 border-2 transition-all shadow-xl text-left max-w-[210px] ${
           tappedAnimation
-            ? 'border-[#E11D48] scale-105'
-            : 'border-slate-200 dark:border-slate-800 hover:border-[#E11D48]'
+            ? 'border-[#BC0007] scale-105'
+            : 'border-slate-200 dark:border-slate-800 hover:border-[#BC0007]'
         }`}
       >
         <div className="flex items-center justify-between mb-2">
           <span className="text-xs font-extrabold text-slate-900 dark:text-white">Table 14 Puck</span>
-          <span className="material-symbols-outlined text-[#E11D48] text-lg">contactless</span>
+          <span className="material-symbols-outlined text-[#BC0007] text-lg">contactless</span>
         </div>
         <div className="w-16 h-16 mx-auto my-2 rounded-full bg-gradient-to-br from-rose-50 to-amber-50 dark:from-slate-800 dark:to-slate-900 border border-rose-200 dark:border-slate-700 flex flex-col items-center justify-center">
-          <span className="material-symbols-outlined text-[#E11D48] text-2xl">sensors</span>
+          <span className="material-symbols-outlined text-[#BC0007] text-2xl">sensors</span>
           <span className="text-[9px] font-mono font-bold text-slate-700 dark:text-slate-300">NTAG215</span>
         </div>
         <div className="text-center">
-          <div className="text-[11px] font-bold text-[#E11D48] group-hover:underline">Tap Puck to Test NFC →</div>
+          <div className="text-[11px] font-bold text-[#BC0007] group-hover:underline">Tap Puck to Test NFC →</div>
           <div className="text-[10px] text-slate-500 mt-0.5">0.6s Instant Browser Launch</div>
         </div>
       </button>
@@ -585,7 +585,7 @@ export const InteractiveNfcPhoneSimulator: React.FC<SimulatorProps> = ({ exchang
       <div className="w-full max-w-[340px] rounded-[36px] bg-slate-950 p-3 shadow-2xl border-4 border-slate-800">
         <div className="rounded-[28px] bg-white dark:bg-slate-900 overflow-hidden border border-slate-200 dark:border-slate-800">
           {/* Phone Header */}
-          <div className="bg-gradient-to-r from-[#9F1239] via-[#BE123C] to-[#0F172A] text-white p-4">
+          <div className="bg-gradient-to-r from-[#9F1239] via-[#BE123C] to-[#1A1213] text-white p-4">
             <div className="flex items-center justify-between text-[11px] opacity-90 mb-1">
               <span className="font-mono">Table 14 • Terrace</span>
               <div className="inline-flex rounded-md bg-black/30 p-0.5 text-[10px] font-bold">
@@ -625,7 +625,7 @@ export const InteractiveNfcPhoneSimulator: React.FC<SimulatorProps> = ({ exchang
                   <div className="min-w-0">
                     <div className="font-bold text-xs text-slate-900 dark:text-white truncate">{dish.name}</div>
                     <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">{dish.sub}</div>
-                    <div className="text-xs font-extrabold font-mono text-[#E11D48] mt-1">
+                    <div className="text-xs font-extrabold font-mono text-[#BC0007] mt-1">
                       {currencyMode === 'USD'
                         ? `$${dish.priceUsd.toFixed(2)}`
                         : `${dishSlsh.toLocaleString('en-US')} SLSH`}
@@ -645,7 +645,7 @@ export const InteractiveNfcPhoneSimulator: React.FC<SimulatorProps> = ({ exchang
                     <button
                       type="button"
                       onClick={() => updateQty(dish.id, 1)}
-                      className="w-7 h-7 rounded-lg bg-[#E11D48] text-white font-bold text-sm flex items-center justify-center hover:bg-rose-700"
+                      className="w-7 h-7 rounded-lg bg-[#BC0007] text-white font-bold text-sm flex items-center justify-center hover:bg-rose-700"
                     >
                       +
                     </button>
@@ -719,7 +719,7 @@ export const InteractiveRoiCalculator: React.FC<{
         {/* Left 6 Cols: Sliders */}
         <div className="lg:col-span-6 space-y-6">
           <div>
-            <div className="text-xs font-bold text-[#E11D48] mb-2">Financial Impact Estimator</div>
+            <div className="text-xs font-bold text-[#BC0007] mb-2">Financial Impact Estimator</div>
             <h3 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
               Calculate Your Annual Revenue Uplift
             </h3>
@@ -733,7 +733,7 @@ export const InteractiveRoiCalculator: React.FC<{
             <div>
               <div className="flex items-center justify-between text-xs font-bold mb-2">
                 <span className="text-slate-700 dark:text-slate-300">Daily Table Covers / Guests</span>
-                <span className="font-mono text-sm text-[#E11D48] font-extrabold">{dailyCovers} Guests / day</span>
+                <span className="font-mono text-sm text-[#BC0007] font-extrabold">{dailyCovers} Guests / day</span>
               </div>
               <input
                 type="range"
@@ -743,7 +743,7 @@ export const InteractiveRoiCalculator: React.FC<{
                 value={dailyCovers}
                 onChange={(e) => setDailyCovers(Number(e.target.value))}
                 aria-label="Daily Table Covers"
-                className="w-full accent-[#E11D48] cursor-pointer"
+                className="w-full accent-[#BC0007] cursor-pointer"
               />
               <div className="flex justify-between text-[11px] font-mono text-slate-400 mt-1">
                 <span>30 Guests (Café)</span>
@@ -755,7 +755,7 @@ export const InteractiveRoiCalculator: React.FC<{
             <div>
               <div className="flex items-center justify-between text-xs font-bold mb-2">
                 <span className="text-slate-700 dark:text-slate-300">Average Spend Per Guest / Table (USD)</span>
-                <span className="font-mono text-sm text-[#E11D48] font-extrabold">${avgSpendUsd.toFixed(2)} USD</span>
+                <span className="font-mono text-sm text-[#BC0007] font-extrabold">${avgSpendUsd.toFixed(2)} USD</span>
               </div>
               <input
                 type="range"
@@ -765,7 +765,7 @@ export const InteractiveRoiCalculator: React.FC<{
                 value={avgSpendUsd}
                 onChange={(e) => setAvgSpendUsd(Number(e.target.value))}
                 aria-label="Average Spend Per Guest"
-                className="w-full accent-[#E11D48] cursor-pointer"
+                className="w-full accent-[#BC0007] cursor-pointer"
               />
               <div className="flex justify-between text-[11px] font-mono text-slate-400 mt-1">
                 <span>$5.00</span>
@@ -787,7 +787,7 @@ export const InteractiveRoiCalculator: React.FC<{
             <div className="text-xs font-mono uppercase text-slate-500 dark:text-slate-400">
               Projected Added Annual Value
             </div>
-            <div className="text-3xl sm:text-5xl font-extrabold font-mono tabular-nums text-[#E11D48] mt-1">
+            <div className="text-3xl sm:text-5xl font-extrabold font-mono tabular-nums text-[#BC0007] mt-1">
               +${totalAnnualUpliftUsd.toLocaleString('en-US')} USD
             </div>
             <div className="text-xs sm:text-sm font-mono font-semibold text-slate-600 dark:text-slate-400 mt-1">
@@ -813,7 +813,7 @@ export const InteractiveRoiCalculator: React.FC<{
           <button
             type="button"
             onClick={onRequestDemo}
-            className="w-full py-3.5 px-6 rounded-xl bg-[#E11D48] hover:bg-rose-700 text-white font-bold text-sm shadow-md transition-all cursor-pointer"
+            className="w-full py-3.5 px-6 rounded-xl bg-[#BC0007] hover:bg-rose-700 text-white font-bold text-sm shadow-md transition-all cursor-pointer"
           >
             Lock In These Gains with a Custom Branch Pilot →
           </button>

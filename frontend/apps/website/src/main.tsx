@@ -1,6 +1,7 @@
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import './styles/globals.css';
+import './styles/ember.css';
 import { SITE_CONFIG } from './services/siteConfig';
 
 // Adaptive 1G/2G/3G/4G/5G+ & Offline network class on <html>

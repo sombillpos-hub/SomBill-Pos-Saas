@@ -29,18 +29,18 @@ import './CompanyModal.css';
 
 // 12 deterministic rising glowing backdrop particles
 const BACKDROP_PARTICLES = [
-  { left: '8%', delay: '0s', duration: '5.8s', color: '#dc2626' },
-  { left: '16%', delay: '1.1s', duration: '6.4s', color: '#f97316' },
+  { left: '8%', delay: '0s', duration: '5.8s', color: '#D8170B' },
+  { left: '16%', delay: '1.1s', duration: '6.4s', color: '#F36A19' },
   { left: '24%', delay: '0.5s', duration: '7.0s', color: '#fbbf24' },
-  { left: '33%', delay: '2.0s', duration: '6.1s', color: '#dc2626' },
-  { left: '41%', delay: '0.8s', duration: '5.5s', color: '#f97316' },
-  { left: '49%', delay: '1.6s', duration: '6.8s', color: '#dc2626' },
-  { left: '58%', delay: '0.3s', duration: '6.2s', color: '#f97316' },
+  { left: '33%', delay: '2.0s', duration: '6.1s', color: '#D8170B' },
+  { left: '41%', delay: '0.8s', duration: '5.5s', color: '#F36A19' },
+  { left: '49%', delay: '1.6s', duration: '6.8s', color: '#D8170B' },
+  { left: '58%', delay: '0.3s', duration: '6.2s', color: '#F36A19' },
   { left: '66%', delay: '2.4s', duration: '5.9s', color: '#fbbf24' },
-  { left: '74%', delay: '1.3s', duration: '6.6s', color: '#dc2626' },
-  { left: '82%', delay: '0.7s', duration: '5.7s', color: '#f97316' },
-  { left: '89%', delay: '1.9s', duration: '6.3s', color: '#dc2626' },
-  { left: '95%', delay: '0.2s', duration: '6.9s', color: '#f97316' },
+  { left: '74%', delay: '1.3s', duration: '6.6s', color: '#D8170B' },
+  { left: '82%', delay: '0.7s', duration: '5.7s', color: '#F36A19' },
+  { left: '89%', delay: '1.9s', duration: '6.3s', color: '#D8170B' },
+  { left: '95%', delay: '0.2s', duration: '6.9s', color: '#F36A19' },
 ];
 
 export const FAQItem = ({ question, answer, defaultOpen = false }) => {
@@ -50,13 +50,13 @@ export const FAQItem = ({ question, answer, defaultOpen = false }) => {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 text-xs sm:text-sm font-bold text-white hover:text-[#fb923c] transition-colors cursor-pointer"
+        className="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 text-xs sm:text-sm font-bold text-white hover:text-[#FC8321] transition-colors cursor-pointer"
       >
         <span>{question}</span>
         <motion.span
           animate={{ rotate: open ? 180 : 0 }}
           transition={{ duration: 0.2 }}
-          className="text-[#f97316] shrink-0"
+          className="text-[#F36A19] shrink-0"
         >
           <ChevronDown size={16} />
         </motion.span>
@@ -204,7 +204,7 @@ export const CompanyModal = ({ activeModal, onClose, onNavigateContact, onOpenDe
                 <div className="cm-icon-ring">{meta.icon}</div>
                 <div className="min-w-0">
                   <h2 className="text-lg sm:text-xl font-extrabold text-white truncate">{meta.title}</h2>
-                  <p className="text-xs font-mono text-[#fb923c] truncate mt-0.5">{meta.tagline}</p>
+                  <p className="text-xs font-mono text-[#FC8321] truncate mt-0.5">{meta.tagline}</p>
                 </div>
               </div>
 
@@ -260,7 +260,7 @@ export const CompanyModal = ({ activeModal, onClose, onNavigateContact, onOpenDe
                       },
                     ].map((item, idx) => (
                       <div key={idx} className="cm-card-slide">
-                        <div className="text-xs font-extrabold text-[#fb923c] uppercase tracking-wider">
+                        <div className="text-xs font-extrabold text-[#FC8321] uppercase tracking-wider">
                           {item.title}
                         </div>
                         <p className="text-xs text-slate-300 mt-1 leading-relaxed">{item.desc}</p>
@@ -293,7 +293,7 @@ export const CompanyModal = ({ activeModal, onClose, onNavigateContact, onOpenDe
                       ].map((leader, i) => (
                         <div key={i} className="cm-grid-card">
                           <div className="text-xs font-extrabold text-white">{leader.name}</div>
-                          <div className="text-[11px] font-mono text-[#f97316] mt-0.5">{leader.role}</div>
+                          <div className="text-[11px] font-mono text-[#F36A19] mt-0.5">{leader.role}</div>
                           <div className="text-[10.5px] text-slate-400 mt-1.5">{leader.tag}</div>
                         </div>
                       ))}
@@ -301,9 +301,9 @@ export const CompanyModal = ({ activeModal, onClose, onNavigateContact, onOpenDe
                   </div>
 
                   {/* Headquarters Location Bar */}
-                  <div className="p-3.5 rounded-xl bg-[#f97316]/10 border border-[#f97316]/30 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="p-3.5 rounded-xl bg-[#F36A19]/10 border border-[#F36A19]/30 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div className="flex items-center gap-2 text-white font-semibold">
-                      <MapPin size={15} className="text-[#f97316] shrink-0" />
+                      <MapPin size={15} className="text-[#F36A19] shrink-0" />
                       <span>
                         HQ: 26 June District, Presidential Road, Hargeisa · Offices in Berbera, Burao & Mogadishu
                       </span>
@@ -332,7 +332,7 @@ export const CompanyModal = ({ activeModal, onClose, onNavigateContact, onOpenDe
                       },
                     ].map((c, i) => (
                       <div key={i} className="cm-grid-card">
-                        <div className="text-xs font-extrabold text-[#fb923c]">{c.title}</div>
+                        <div className="text-xs font-extrabold text-[#FC8321]">{c.title}</div>
                         <p className="text-xs text-slate-300 mt-1 leading-relaxed">{c.desc}</p>
                       </div>
                     ))}
@@ -364,7 +364,7 @@ export const CompanyModal = ({ activeModal, onClose, onNavigateContact, onOpenDe
                           <div className="text-xs sm:text-sm font-bold text-white">{job.role}</div>
                           <div className="text-[11px] text-slate-400 mt-0.5">{job.loc}</div>
                         </div>
-                        <span className="px-2.5 py-1 rounded-full bg-[#f97316]/15 border border-[#f97316]/35 text-[10.5px] font-mono font-bold text-[#fdba74]">
+                        <span className="px-2.5 py-1 rounded-full bg-[#F36A19]/15 border border-[#F36A19]/35 text-[10.5px] font-mono font-bold text-[#fdba74]">
                           {job.badge}
                         </span>
                       </div>
@@ -397,7 +397,7 @@ export const CompanyModal = ({ activeModal, onClose, onNavigateContact, onOpenDe
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     {[
                       {
-                        icon: <Mail size={16} className="text-[#f97316]" />,
+                        icon: <Mail size={16} className="text-[#F36A19]" />,
                         title: 'Email Support',
                         sub: 'support@sombill.com',
                         action: 'Send Email →',
@@ -442,7 +442,7 @@ export const CompanyModal = ({ activeModal, onClose, onNavigateContact, onOpenDe
                         <button
                           type="button"
                           onClick={ch.onClick}
-                          className="text-left text-[11px] font-bold text-[#fb923c] hover:text-white cursor-pointer"
+                          className="text-left text-[11px] font-bold text-[#FC8321] hover:text-white cursor-pointer"
                         >
                           {ch.action}
                         </button>
@@ -500,7 +500,7 @@ export const CompanyModal = ({ activeModal, onClose, onNavigateContact, onOpenDe
                       <div key={i} className="cm-grid-card space-y-2">
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-extrabold text-white">{p.title}</span>
-                          <span className="px-2 py-0.5 rounded-full bg-[#f97316]/15 border border-[#f97316]/35 text-[10px] font-mono font-bold text-[#fdba74]">
+                          <span className="px-2 py-0.5 rounded-full bg-[#F36A19]/15 border border-[#F36A19]/35 text-[10px] font-mono font-bold text-[#fdba74]">
                             {p.badge}
                           </span>
                         </div>
@@ -528,7 +528,7 @@ export const CompanyModal = ({ activeModal, onClose, onNavigateContact, onOpenDe
               {/* 5. PRIVACY POLICY & TERMS OF USE CONTENT */}
               {(activeModal === 'Privacy Policy' || activeModal === 'Terms of Use') && (
                 <div className="space-y-4">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#f97316]/12 border border-[#f97316]/30 text-[11px] font-mono text-[#fdba74]">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F36A19]/12 border border-[#F36A19]/30 text-[11px] font-mono text-[#fdba74]">
                     <Calendar size={12} />
                     <span>Last Updated: November 2026 · Version 2.4 Compliance</span>
                   </div>
@@ -573,7 +573,7 @@ export const CompanyModal = ({ activeModal, onClose, onNavigateContact, onOpenDe
                         ]
                     ).map((item, idx) => (
                       <div key={idx} className="cm-card-slide flex items-start gap-3">
-                        <CheckCircle2 size={16} className="text-[#f97316] shrink-0 mt-0.5" />
+                        <CheckCircle2 size={16} className="text-[#F36A19] shrink-0 mt-0.5" />
                         <div>
                           <div className="text-xs sm:text-sm font-bold text-white">{item.title}</div>
                           <p className="text-xs text-slate-300 mt-1 leading-relaxed">{item.desc}</p>
@@ -613,7 +613,7 @@ export const CompanyModal = ({ activeModal, onClose, onNavigateContact, onOpenDe
                       <div key={idx} className="cm-grid-card space-y-2">
                         <div className="text-xs font-extrabold text-white">{ck.title}</div>
                         <div>
-                          <code className="px-2 py-0.5 rounded bg-black/50 border border-white/10 text-[10.5px] font-mono text-[#fb923c]">
+                          <code className="px-2 py-0.5 rounded bg-black/50 border border-white/10 text-[10.5px] font-mono text-[#FC8321]">
                             {ck.code}
                           </code>
                         </div>

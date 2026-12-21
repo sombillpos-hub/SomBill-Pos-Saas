@@ -4,6 +4,7 @@ import { useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime, useRealtimeHealth } from '@sombill/shared-hooks/useRealtime';
 import { fetchActiveOrders } from '@sombill/api-client/orderData';
+import '@fontsource-variable/inter';
 import { PosShell } from '@sombill/shared-ui/pos/PosShell';
 import { PosStatusBar } from '@sombill/shared-ui/shell/PosStatusBar';
 import type { PosNavItem } from '@sombill/shared-types/navItem';
@@ -36,6 +37,7 @@ export function KitchenLayout() {
   return (
     <PosShell
       themed
+      skin="ember"
       appTone="kitchen"
       nav={KITCHEN_NAV}
       navLabel="Kitchen navigation"

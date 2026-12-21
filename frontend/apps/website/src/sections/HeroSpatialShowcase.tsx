@@ -42,7 +42,7 @@ interface DishTile {
 
 const DISH_TILES: DishTile[] = [
   { id: 'camel-steak', name: 'Camel Steak', priceUsd: 12.0, icon: Utensils, accent: '#ef4444', tag: 'Grill KDS' },
-  { id: 'spiced-mandi', name: 'Spiced Mandi', priceUsd: 9.5, icon: Flame, accent: '#f97316', tag: 'Oven KDS' },
+  { id: 'spiced-mandi', name: 'Spiced Mandi', priceUsd: 9.5, icon: Flame, accent: '#F36A19', tag: 'Oven KDS' },
   { id: 'fresh-mango', name: 'Fresh Mango', priceUsd: 3.0, icon: Wine, accent: '#f59e0b', tag: 'Barista' },
   { id: 'somali-tea', name: 'Somali Tea', priceUsd: 1.5, icon: Coffee, accent: '#10b981', tag: 'Shaah Bar' },
 ];
@@ -199,7 +199,7 @@ export const HeroSpatialShowcase: React.FC<HeroSpatialShowcaseProps> = ({
           <defs>
             <linearGradient id="spatialBeamGrad" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stopColor="#ef4444" stopOpacity="0.85" />
-              <stop offset="50%" stopColor="#f97316" stopOpacity="0.9" />
+              <stop offset="50%" stopColor="#F36A19" stopOpacity="0.9" />
               <stop offset="100%" stopColor="#10b981" stopOpacity="0.85" />
             </linearGradient>
           </defs>
@@ -232,10 +232,10 @@ export const HeroSpatialShowcase: React.FC<HeroSpatialShowcaseProps> = ({
             whileTap={{ scale: 0.98 }}
             onClick={handleNfcTap}
             className={`sm:col-span-6 spatial-capsule group flex items-center gap-3 px-3.5 py-2.5 text-left cursor-pointer transition-all ${
-              nfcPulsing ? 'ring-1 ring-[#f97316] shadow-[0_0_28px_rgba(249,115,22,0.35)]' : ''
+              nfcPulsing ? 'ring-1 ring-[#F36A19] shadow-[0_0_28px_rgba(243,106,25,0.35)]' : ''
             }`}
           >
-            <div className="relative w-9 h-9 rounded-full bg-gradient-to-br from-[#dc2626] to-[#f97316] flex items-center justify-center shrink-0 shadow-[0_6px_18px_rgba(220,38,38,0.45)]">
+            <div className="relative w-9 h-9 rounded-full bg-gradient-to-br from-[#D8170B] to-[#F36A19] flex items-center justify-center shrink-0 shadow-[0_6px_18px_rgba(216,23,11,0.45)]">
               <Nfc className="w-4 h-4 text-white" />
               {nfcPulsing && (
                 <span className="absolute inset-0 rounded-full border-2 border-[#fbbf24] animate-ping opacity-75" />
@@ -324,7 +324,7 @@ export const HeroSpatialShowcase: React.FC<HeroSpatialShowcaseProps> = ({
            ================================================================= */}
         <div
           className={`spatial-terminal relative z-10 overflow-hidden transition-all duration-300 ${
-            bellAlert ? 'ring-1 ring-[#f97316]/70' : ''
+            bellAlert ? 'ring-1 ring-[#F36A19]/70' : ''
           }`}
         >
           {/* Specular Top Edge Highlight */}
@@ -387,7 +387,7 @@ export const HeroSpatialShowcase: React.FC<HeroSpatialShowcaseProps> = ({
                     }}
                     className={`flex flex-col items-center justify-center py-2 px-1 rounded-lg transition-all cursor-pointer ${
                       isActive
-                        ? 'bg-gradient-to-br from-[#dc2626] to-[#f97316] text-white shadow-[0_6px_16px_rgba(220,38,38,0.45)]'
+                        ? 'bg-gradient-to-br from-[#D8170B] to-[#F36A19] text-white shadow-[0_6px_16px_rgba(216,23,11,0.45)]'
                         : 'text-slate-400 hover:text-white hover:bg-white/[0.06]'
                     }`}
                   >
@@ -436,7 +436,7 @@ export const HeroSpatialShowcase: React.FC<HeroSpatialShowcaseProps> = ({
                             onClick={() => handleAddDish(dish, idx)}
                             className={`group relative rounded-xl p-2.5 text-left border transition-all cursor-pointer ${
                               isHighlighted
-                                ? 'bg-white/[0.07] border-[#f97316]/60 shadow-[0_0_20px_rgba(249,115,22,0.18)]'
+                                ? 'bg-white/[0.07] border-[#F36A19]/60 shadow-[0_0_20px_rgba(243,106,25,0.18)]'
                                 : 'bg-white/[0.025] border-white/[0.07] hover:bg-white/[0.06] hover:border-white/20'
                             }`}
                           >
@@ -447,14 +447,14 @@ export const HeroSpatialShowcase: React.FC<HeroSpatialShowcaseProps> = ({
                               >
                                 <DishIcon className="w-3.5 h-3.5" />
                               </span>
-                              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-white/[0.07] text-[9px] font-mono font-bold text-slate-200 group-hover:bg-[#f97316] group-hover:text-white transition-colors">
+                              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-white/[0.07] text-[9px] font-mono font-bold text-slate-200 group-hover:bg-[#F36A19] group-hover:text-white transition-colors">
                                 <Plus className="w-2.5 h-2.5" />
                                 {qty}
                               </span>
                             </div>
                             <div className="text-[11px] font-bold text-white mt-2 truncate">{dish.name}</div>
                             <div className="flex items-baseline justify-between gap-1 mt-0.5">
-                              <span className="text-[10.5px] font-mono font-extrabold text-[#fb923c]">
+                              <span className="text-[10.5px] font-mono font-extrabold text-[#FC8321]">
                                 ${dish.priceUsd.toFixed(2)}
                               </span>
                               <span className="text-[8.5px] font-mono text-slate-400">
@@ -578,7 +578,7 @@ export const HeroSpatialShowcase: React.FC<HeroSpatialShowcaseProps> = ({
                           </div>
                           <div className="h-1.5 rounded-full bg-white/[0.07] overflow-hidden">
                             <div
-                              className="h-full rounded-full bg-gradient-to-r from-[#dc2626] to-[#f97316]"
+                              className="h-full rounded-full bg-gradient-to-r from-[#D8170B] to-[#F36A19]"
                               style={{ width: `${row.pct}%` }}
                             />
                           </div>
@@ -602,7 +602,7 @@ export const HeroSpatialShowcase: React.FC<HeroSpatialShowcaseProps> = ({
               <div>
                 <div className="flex items-center justify-between border-b border-white/[0.07] pb-1.5 mb-2">
                   <span className="text-[10px] font-mono font-extrabold text-white tracking-wide flex items-center gap-1">
-                    <Receipt className="w-3 h-3 text-[#f97316]" />
+                    <Receipt className="w-3 h-3 text-[#F36A19]" />
                     FOLIO #T04
                   </span>
                   <button
@@ -622,7 +622,7 @@ export const HeroSpatialShowcase: React.FC<HeroSpatialShowcaseProps> = ({
                     return (
                       <div key={dish.id} className="flex items-center justify-between gap-1 text-slate-200">
                         <span className="truncate">
-                          <span className="font-mono text-[#fb923c] font-bold">{qty}x</span> {dish.name}
+                          <span className="font-mono text-[#FC8321] font-bold">{qty}x</span> {dish.name}
                         </span>
                         <span className="font-mono font-semibold text-white shrink-0">
                           ${(qty * dish.priceUsd).toFixed(2)}
@@ -665,7 +665,7 @@ export const HeroSpatialShowcase: React.FC<HeroSpatialShowcaseProps> = ({
                       ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/45 shadow-[0_0_20px_rgba(16,185,129,0.25)]'
                       : payState === 'pushing'
                         ? 'bg-amber-500/25 text-amber-200 border border-amber-400/50 animate-pulse'
-                        : 'bg-gradient-to-r from-[#dc2626] to-[#f97316] text-white shadow-[0_6px_20px_rgba(220,38,38,0.45)] hover:brightness-110'
+                        : 'bg-gradient-to-r from-[#D8170B] to-[#F36A19] text-white shadow-[0_6px_20px_rgba(216,23,11,0.45)] hover:brightness-110'
                   }`}
                 >
                   {payState === 'paid' ? (
@@ -698,7 +698,7 @@ export const HeroSpatialShowcase: React.FC<HeroSpatialShowcaseProps> = ({
             className="sm:col-span-6 spatial-capsule px-3.5 py-2.5 flex items-center justify-between gap-2.5 text-left cursor-pointer hover:border-white/25 transition-all"
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0 text-[#fb923c]">
+              <div className="w-9 h-9 rounded-xl bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0 text-[#FC8321]">
                 <Smartphone className="w-4 h-4" />
               </div>
               <div className="min-w-0">
@@ -708,7 +708,7 @@ export const HeroSpatialShowcase: React.FC<HeroSpatialShowcaseProps> = ({
                 </div>
               </div>
             </div>
-            <span className="px-2.5 py-1 rounded-lg bg-gradient-to-r from-[#dc2626] to-[#f97316] text-[10px] font-mono font-bold text-white shrink-0">
+            <span className="px-2.5 py-1 rounded-lg bg-gradient-to-r from-[#D8170B] to-[#F36A19] text-[10px] font-mono font-bold text-white shrink-0">
               ${totalUsd.toFixed(2)}
             </span>
           </button>
@@ -720,13 +720,13 @@ export const HeroSpatialShowcase: React.FC<HeroSpatialShowcaseProps> = ({
             whileTap={{ scale: 0.98 }}
             onClick={handleTriggerBell}
             className={`sm:col-span-6 spatial-capsule px-3.5 py-2.5 flex items-center justify-between gap-2.5 text-left cursor-pointer transition-all ${
-              bellAlert ? 'ring-1 ring-[#ef4444] shadow-[0_0_28px_rgba(239,68,68,0.4)]' : 'hover:border-[#f97316]/50'
+              bellAlert ? 'ring-1 ring-[#ef4444] shadow-[0_0_28px_rgba(239,68,68,0.4)]' : 'hover:border-[#F36A19]/50'
             }`}
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="relative w-9 h-9 rounded-full bg-gradient-to-br from-[#dc2626] to-[#f97316] flex items-center justify-center shrink-0 shadow-[0_6px_18px_rgba(239,68,68,0.45)]">
+              <div className="relative w-9 h-9 rounded-full bg-gradient-to-br from-[#D8170B] to-[#F36A19] flex items-center justify-center shrink-0 shadow-[0_6px_18px_rgba(239,68,68,0.45)]">
                 <BellRing className={`w-4 h-4 text-white ${bellAlert ? 'animate-bounce' : ''}`} />
-                <span className="absolute -inset-0.5 rounded-full border border-[#f97316]/50 animate-ping opacity-40" />
+                <span className="absolute -inset-0.5 rounded-full border border-[#F36A19]/50 animate-ping opacity-40" />
               </div>
               <div className="min-w-0">
                 <div className="text-[11px] font-bold text-white truncate">

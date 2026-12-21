@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { ChefHat, ClipboardList, Receipt, UserCircle } from 'lucide-react';
 import { PosShell } from '@sombill/shared-ui/pos/PosShell';
 import { WAITER_NAV } from './navigation';
+import '@fontsource-variable/inter';
 import '@fontsource-variable/outfit';
 import '@fontsource-variable/jetbrains-mono';
 import { CartProvider, useCart } from '@sombill/shared-hooks/cart';
@@ -61,6 +62,7 @@ function WaiterShell() {
         },
       ]}
       themed
+      skin="ember"
       showPing
       dock={DOCK}
     />

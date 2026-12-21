@@ -295,7 +295,7 @@ export const ChatBotWidget = ({ currentPathname, onNavigatePath, onOpenDemoModal
                   <line x1="230" y1="310" x2="285" y2="450" />
                   <line x1="55" y1="420" x2="285" y2="450" />
                 </g>
-                <g fill="#f97316" fillOpacity="0.45">
+                <g fill="#F36A19" fillOpacity="0.45">
                   <circle cx="35" cy="70" r="3" />
                   <circle cx="140" cy="130" r="3.5" />
                   <circle cx="290" cy="95" r="3" />
@@ -307,8 +307,8 @@ export const ChatBotWidget = ({ currentPathname, onNavigatePath, onOpenDemoModal
                 </g>
                 <defs>
                   <linearGradient id="sombillNeuralGrad" x1="0" y1="0" x2="370" y2="560" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stopColor="#dc2626" />
-                    <stop offset="50%" stopColor="#f97316" />
+                    <stop offset="0%" stopColor="#D8170B" />
+                    <stop offset="50%" stopColor="#F36A19" />
                     <stop offset="100%" stopColor="#fbbf24" />
                   </linearGradient>
                 </defs>
@@ -394,7 +394,7 @@ export const ChatBotWidget = ({ currentPathname, onNavigatePath, onOpenDemoModal
                 className="lcb-cap-pill cursor-pointer"
                 style={
                   showFaqDrawer
-                    ? { background: 'rgba(249, 115, 22, 0.28)', borderColor: '#f97316', color: '#ffffff' }
+                    ? { background: 'rgba(243, 106, 25, 0.28)', borderColor: '#F36A19', color: '#ffffff' }
                     : undefined
                 }
               >
@@ -416,7 +416,7 @@ export const ChatBotWidget = ({ currentPathname, onNavigatePath, onOpenDemoModal
                   className="overflow-hidden border-b border-white/10 bg-[#12070b]/95"
                 >
                   <div className="p-3 max-h-48 overflow-y-auto space-y-1.5">
-                    <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[#fb923c] px-1 mb-1">
+                    <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-[#FC8321] px-1 mb-1">
                       <span>Tap any FAQ to get instant AI answer</span>
                       <button
                         type="button"
@@ -434,9 +434,9 @@ export const ChatBotWidget = ({ currentPathname, onNavigatePath, onOpenDemoModal
                           setShowFaqDrawer(false);
                           sendMessage(faq.q);
                         }}
-                        className="w-full text-left px-2.5 py-2 rounded-xl bg-white/[0.04] hover:bg-[#f97316]/20 border border-white/[0.08] hover:border-[#f97316]/50 text-[11px] text-slate-200 hover:text-white transition-all flex items-start gap-2 cursor-pointer"
+                        className="w-full text-left px-2.5 py-2 rounded-xl bg-white/[0.04] hover:bg-[#F36A19]/20 border border-white/[0.08] hover:border-[#F36A19]/50 text-[11px] text-slate-200 hover:text-white transition-all flex items-start gap-2 cursor-pointer"
                       >
-                        <span className="text-[10px] font-mono font-bold text-[#fb923c] shrink-0 mt-0.5">
+                        <span className="text-[10px] font-mono font-bold text-[#FC8321] shrink-0 mt-0.5">
                           {String(idx + 1).padStart(2, '0')}
                         </span>
                         <span className="leading-snug">{faq.q}</span>
@@ -493,7 +493,7 @@ export const ChatBotWidget = ({ currentPathname, onNavigatePath, onOpenDemoModal
                               handleLinkNavigate('/login');
                             }
                           }}
-                          className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-[#f97316] border border-white/15 text-[10.5px] font-bold text-white transition-colors cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-[#F36A19] border border-white/15 text-[10.5px] font-bold text-white transition-colors cursor-pointer"
                         >
                           {act.label} →
                         </button>

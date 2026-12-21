@@ -19,12 +19,14 @@ import { AmbientBackdrop } from '@sombill/shared-ui/shell/AmbientBackdrop';
 import { CommandPalette } from '@sombill/shared-ui/shell/CommandPalette';
 import { ThemeToggle } from '@sombill/shared-ui/shell/ThemeToggle';
 import { AttentionBell } from '../components/AttentionBell';
+import { SbSkinProvider } from '@sombill/shared-ui/skin/SbSkin';
+import '@fontsource-variable/inter';
 
 const COLLAPSE_KEY = 'sombill.sidebar.collapsed';
 const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent);
 
 export function AppLayout() {
-  const { mode: themeMode, toggle: toggleTheme } = useSbTheme();
+  const { mode: themeMode, toggle: toggleTheme } = useSbTheme(true, 'dark');
   const { restaurant, profile, session, signOut, isOwner, leaveBranch } = useAuth();
   const uid = session?.user.id;
   const location = useLocation();
@@ -88,151 +90,153 @@ export function AppLayout() {
   };
 
   return (
-    <div
-      className="sb-app-root manager-dashboard-root dashboard-container flex min-h-screen"
-      data-collapsed={collapsed}
-    >
-      <AmbientBackdrop />
-      <ShellSidebar
-        items={NAV_ITEMS}
-        homeTo="/manager"
-        badge={(to) => (to === '/manager/notifications' ? unreadCount : 0)}
-        collapsed={collapsed}
-        onToggleCollapse={() => setCollapsed((c) => !c)}
-        onLogout={() => setConfirmLogout(true)}
-        subtitle="Manager Console"
-        note="SomLink Technology · Trusted Hospitality Partner"
-        branchName={restaurant?.name}
-        branchMeta={`${restaurant?.currency ?? 'USD'} · ${restaurant?.timezone ?? 'Africa/Mogadishu'}`}
-      />
+    <SbSkinProvider skin="ember">
+      <div
+        className="sb-app-root manager-dashboard-root dashboard-container flex min-h-screen"
+        data-collapsed={collapsed}
+      >
+        <AmbientBackdrop />
+        <ShellSidebar
+          items={NAV_ITEMS}
+          homeTo="/manager"
+          badge={(to) => (to === '/manager/notifications' ? unreadCount : 0)}
+          collapsed={collapsed}
+          onToggleCollapse={() => setCollapsed((c) => !c)}
+          onLogout={() => setConfirmLogout(true)}
+          subtitle="Manager Console"
+          note="SomLink Technology · Trusted Hospitality Partner"
+          branchName={restaurant?.name}
+          branchMeta={`${restaurant?.currency ?? 'USD'} · ${restaurant?.timezone ?? 'Africa/Mogadishu'}`}
+        />
 
-      {/* Mobile / tablet drawer */}
-      {mobileOpen && (
-        <div className="no-print fixed inset-0 z-[100] lg:hidden">
-          <div
-            className="absolute inset-0"
-            style={{ background: 'rgba(4,1,2,.7)', backdropFilter: 'blur(6px)' }}
-            onClick={() => setMobileOpen(false)}
+        {/* Mobile / tablet drawer */}
+        {mobileOpen && (
+          <div className="no-print fixed inset-0 z-[100] lg:hidden">
+            <div
+              className="absolute inset-0"
+              style={{ background: 'rgba(4,1,2,.7)', backdropFilter: 'blur(6px)' }}
+              onClick={() => setMobileOpen(false)}
+            />
+            <ShellSidebar
+              variant="drawer"
+              items={NAV_ITEMS}
+              homeTo="/manager"
+              badge={(to) => (to === '/manager/notifications' ? unreadCount : 0)}
+              onClose={() => setMobileOpen(false)}
+              onLogout={() => {
+                setMobileOpen(false);
+                setConfirmLogout(true);
+              }}
+              subtitle="Manager Console"
+              note="SomLink Technology · Trusted Hospitality Partner"
+              branchName={restaurant?.name}
+              branchMeta={`${restaurant?.currency ?? 'USD'} · ${restaurant?.timezone ?? 'Africa/Mogadishu'}`}
+            />
+          </div>
+        )}
+
+        <div className="sb-content flex min-w-0 flex-1 flex-col">
+          <ShellTopbar
+            crumbs={crumbs}
+            onOpenMenu={() => setMobileOpen(true)}
+            onOpenSearch={() => setPaletteOpen(true)}
+            searchShortcut={IS_MAC ? '⌘K' : 'Ctrl K'}
+            timeZone={restaurant?.timezone}
+            actions={
+              <>
+                <ThemeToggle mode={themeMode} onToggle={toggleTheme} />
+                <AttentionBell />
+              </>
+            }
+            orgName={restaurant?.name}
+            userName={profile?.full_name || profile?.email || 'Manager'}
+            userEmail={profile?.email ?? undefined}
+            userLine={isOwner ? 'Owner · Branch View' : 'Branch Manager'}
+            avatarUrl={restaurant?.logo_url}
+            initial={(profile?.full_name || 'M').slice(0, 1).toUpperCase()}
+            themeMode={themeMode}
+            onToggleTheme={toggleTheme}
+            onLogout={() => setConfirmLogout(true)}
+            accountItems={[
+              {
+                label: 'Restaurant Settings',
+                description: 'Tax, currency, receipts & permissions',
+                icon: Settings,
+                onClick: () => navigate('/manager/settings'),
+              },
+              {
+                label: 'Staff Management',
+                description: 'Roles, access & invitations',
+                icon: Users,
+                onClick: () => navigate('/manager/staff'),
+              },
+              {
+                label: 'Reports & Analytics',
+                description: 'Sales, profit & CSV exports',
+                icon: BarChart3,
+                onClick: () => navigate('/manager/reports'),
+              },
+              {
+                label: 'Command Palette',
+                description: `Quick jump anywhere (${IS_MAC ? '⌘K' : 'Ctrl K'})`,
+                icon: Keyboard,
+                onClick: () => setPaletteOpen(true),
+              },
+              {
+                label: 'Live Notifications',
+                description: 'Alerts, broadcasts & team pings',
+                icon: Bell,
+                onClick: () => navigate('/manager/notifications'),
+              },
+              {
+                label: 'My Profile',
+                description: 'Account details & password',
+                icon: UserCircle,
+                onClick: () => navigate('/manager/profile'),
+              },
+              ...(isOwner
+                ? [
+                    {
+                      label: 'Switch to Group HQ',
+                      description: 'Multi-branch Super Admin console',
+                      icon: Crown,
+                      onClick: () => {
+                        leaveBranch();
+                        navigate(HQ_HOME);
+                      },
+                    },
+                  ]
+                : []),
+            ]}
           />
-          <ShellSidebar
-            variant="drawer"
-            items={NAV_ITEMS}
-            homeTo="/manager"
-            badge={(to) => (to === '/manager/notifications' ? unreadCount : 0)}
-            onClose={() => setMobileOpen(false)}
-            onLogout={() => {
-              setMobileOpen(false);
-              setConfirmLogout(true);
-            }}
-            subtitle="Manager Console"
-            note="SomLink Technology · Trusted Hospitality Partner"
-            branchName={restaurant?.name}
-            branchMeta={`${restaurant?.currency ?? 'USD'} · ${restaurant?.timezone ?? 'Africa/Mogadishu'}`}
-          />
+          <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
+            <div key={location.pathname} className="sb-page-enter">
+              <Outlet />
+            </div>
+            <ShellFooter product="SomBill Hospitality OS" company="SomLink Technology" />
+          </main>
         </div>
-      )}
 
-      <div className="sb-content flex min-w-0 flex-1 flex-col">
-        <ShellTopbar
-          crumbs={crumbs}
-          onOpenMenu={() => setMobileOpen(true)}
-          onOpenSearch={() => setPaletteOpen(true)}
-          searchShortcut={IS_MAC ? '⌘K' : 'Ctrl K'}
-          timeZone={restaurant?.timezone}
-          actions={
-            <>
-              <ThemeToggle mode={themeMode} onToggle={toggleTheme} />
-              <AttentionBell />
-            </>
-          }
-          orgName={restaurant?.name}
-          userName={profile?.full_name || profile?.email || 'Manager'}
-          userEmail={profile?.email ?? undefined}
-          userLine={isOwner ? 'Owner · Branch View' : 'Branch Manager'}
-          avatarUrl={restaurant?.logo_url}
-          initial={(profile?.full_name || 'M').slice(0, 1).toUpperCase()}
+        <CommandPalette
+          open={paletteOpen}
+          onOpenChange={setPaletteOpen}
+          items={NAV_ITEMS}
           themeMode={themeMode}
           onToggleTheme={toggleTheme}
-          onLogout={() => setConfirmLogout(true)}
-          accountItems={[
-            {
-              label: 'Restaurant Settings',
-              description: 'Tax, currency, receipts & permissions',
-              icon: Settings,
-              onClick: () => navigate('/manager/settings'),
-            },
-            {
-              label: 'Staff Management',
-              description: 'Roles, access & invitations',
-              icon: Users,
-              onClick: () => navigate('/manager/staff'),
-            },
-            {
-              label: 'Reports & Analytics',
-              description: 'Sales, profit & CSV exports',
-              icon: BarChart3,
-              onClick: () => navigate('/manager/reports'),
-            },
-            {
-              label: 'Command Palette',
-              description: `Quick jump anywhere (${IS_MAC ? '⌘K' : 'Ctrl K'})`,
-              icon: Keyboard,
-              onClick: () => setPaletteOpen(true),
-            },
-            {
-              label: 'Live Notifications',
-              description: 'Alerts, broadcasts & team pings',
-              icon: Bell,
-              onClick: () => navigate('/manager/notifications'),
-            },
-            {
-              label: 'My Profile',
-              description: 'Account details & password',
-              icon: UserCircle,
-              onClick: () => navigate('/manager/profile'),
-            },
-            ...(isOwner
-              ? [
-                  {
-                    label: 'Switch to Group HQ',
-                    description: 'Multi-branch Super Admin console',
-                    icon: Crown,
-                    onClick: () => {
-                      leaveBranch();
-                      navigate(HQ_HOME);
-                    },
-                  },
-                ]
-              : []),
-          ]}
+          onSelect={(to) => {
+            setPaletteOpen(false);
+            navigate(to);
+          }}
         />
-        <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
-          <div key={location.pathname} className="sb-page-enter">
-            <Outlet />
-          </div>
-          <ShellFooter product="SomBill Hospitality OS" company="SomLink Technology" />
-        </main>
+        <ConfirmDialog
+          open={confirmLogout}
+          title="Sign out?"
+          message="You will need to sign in again to access the manager dashboard."
+          confirmLabel="Sign out"
+          onConfirm={doLogout}
+          onClose={() => setConfirmLogout(false)}
+        />
       </div>
-
-      <CommandPalette
-        open={paletteOpen}
-        onOpenChange={setPaletteOpen}
-        items={NAV_ITEMS}
-        themeMode={themeMode}
-        onToggleTheme={toggleTheme}
-        onSelect={(to) => {
-          setPaletteOpen(false);
-          navigate(to);
-        }}
-      />
-      <ConfirmDialog
-        open={confirmLogout}
-        title="Sign out?"
-        message="You will need to sign in again to access the manager dashboard."
-        confirmLabel="Sign out"
-        onConfirm={doLogout}
-        onClose={() => setConfirmLogout(false)}
-      />
-    </div>
+    </SbSkinProvider>
   );
 }

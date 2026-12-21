@@ -276,7 +276,7 @@ export const WebsitePricingPage: React.FC<Part2Props> = ({ exchangeRate, onNavig
                 <div>
                   <div className="flex items-center justify-between text-xs font-bold mb-2">
                     <span>Number of Branches / Locations</span>
-                    <span className="font-mono text-[#f97316] font-extrabold">
+                    <span className="font-mono text-[#F36A19] font-extrabold">
                       {numBranches} {numBranches === 1 ? 'Location' : 'Locations'}
                     </span>
                   </div>
@@ -287,7 +287,7 @@ export const WebsitePricingPage: React.FC<Part2Props> = ({ exchangeRate, onNavig
                     value={numBranches}
                     onChange={(e) => setNumBranches(Number(e.target.value))}
                     aria-label="Number of Branches"
-                    className="w-full accent-[#f97316] cursor-pointer"
+                    className="w-full accent-[#F36A19] cursor-pointer"
                   />
                   <div className="flex justify-between text-[11px] font-mono text-slate-400 mt-1">
                     <span>1 Branch</span>
@@ -300,7 +300,7 @@ export const WebsitePricingPage: React.FC<Part2Props> = ({ exchangeRate, onNavig
                 <div>
                   <div className="flex items-center justify-between text-xs font-bold mb-2">
                     <span>POS & Handheld Terminals (Per Branch)</span>
-                    <span className="font-mono text-[#f97316] font-extrabold">{terminalsPerBranch} Terminals</span>
+                    <span className="font-mono text-[#F36A19] font-extrabold">{terminalsPerBranch} Terminals</span>
                   </div>
                   <input
                     type="range"
@@ -309,7 +309,7 @@ export const WebsitePricingPage: React.FC<Part2Props> = ({ exchangeRate, onNavig
                     value={terminalsPerBranch}
                     onChange={(e) => setTerminalsPerBranch(Number(e.target.value))}
                     aria-label="Terminals Per Branch"
-                    className="w-full accent-[#f97316] cursor-pointer"
+                    className="w-full accent-[#F36A19] cursor-pointer"
                   />
                   <div className="flex justify-between text-[11px] font-mono text-slate-400 mt-1">
                     <span>1 Terminal</span>
@@ -397,7 +397,7 @@ export const WebsitePricingPage: React.FC<Part2Props> = ({ exchangeRate, onNavig
               className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 activeMatrixTab === t.id
                   ? 'btn-sombill-grad text-white'
-                  : 'bg-white/5 [.light-theme_&]:bg-white border border-white/10 [.light-theme_&]:border-slate-200 text-slate-300 [.light-theme_&]:text-slate-700 hover:border-[#f97316]'
+                  : 'bg-white/5 [.light-theme_&]:bg-white border border-white/10 [.light-theme_&]:border-slate-200 text-slate-300 [.light-theme_&]:text-slate-700 hover:border-[#F36A19]'
               }`}
             >
               {t.label}
@@ -408,7 +408,7 @@ export const WebsitePricingPage: React.FC<Part2Props> = ({ exchangeRate, onNavig
         <div className="stats-glass-card">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
             <div className="lg:col-span-7 space-y-5">
-              <div className="text-xs font-mono font-bold text-[#f97316]">{activeMatrix.badge}</div>
+              <div className="text-xs font-mono font-bold text-[#F36A19]">{activeMatrix.badge}</div>
               <h3 className="text-2xl font-extrabold text-white [.light-theme_&]:text-slate-900">
                 {activeMatrix.title}
               </h3>
@@ -433,7 +433,7 @@ export const WebsitePricingPage: React.FC<Part2Props> = ({ exchangeRate, onNavig
             </div>
             <div className="lg:col-span-5 pricing-card pricing-card-featured">
               <div className="space-y-4">
-                <div className="text-xs font-mono text-[#fb923c]">RECOMMENDED CONFIGURATION</div>
+                <div className="text-xs font-mono text-[#FC8321]">RECOMMENDED CONFIGURATION</div>
                 <div className="text-xl font-extrabold text-white [.light-theme_&]:text-slate-900">
                   {activeMatrix.recommendedTier}
                 </div>
@@ -487,7 +487,7 @@ export const WebsitePricingPage: React.FC<Part2Props> = ({ exchangeRate, onNavig
                 <th className="py-4 px-6 font-extrabold text-center text-slate-300 [.light-theme_&]:text-slate-700">
                   Starter
                 </th>
-                <th className="py-4 px-6 font-extrabold text-center text-[#f97316] bg-[#f97316]/10">Professional</th>
+                <th className="py-4 px-6 font-extrabold text-center text-[#F36A19] bg-[#F36A19]/10">Professional</th>
                 <th className="py-4 px-6 font-extrabold text-center text-white [.light-theme_&]:text-slate-900">
                   Enterprise
                 </th>
@@ -495,50 +495,50 @@ export const WebsitePricingPage: React.FC<Part2Props> = ({ exchangeRate, onNavig
             </thead>
             <tbody className="divide-y divide-white/10 [.light-theme_&]:divide-slate-200">
               <tr className="bg-white/5 [.light-theme_&]:bg-slate-50/70">
-                <td colSpan={4} className="py-2.5 px-6 font-mono font-bold text-[11px] text-[#f97316]">
+                <td colSpan={4} className="py-2.5 px-6 font-mono font-bold text-[11px] text-[#F36A19]">
                   1. POS & ORDER MANAGEMENT
                 </td>
               </tr>
               <tr>
                 <td className="py-3.5 px-6 font-medium">POS Terminal Licenses</td>
                 <td className="py-3.5 px-6 text-center text-slate-400">1 Terminal</td>
-                <td className="py-3.5 px-6 text-center font-bold bg-[#f97316]/5">Up to 4 Terminals</td>
-                <td className="py-3.5 px-6 text-center font-bold text-[#f97316]">Unlimited</td>
+                <td className="py-3.5 px-6 text-center font-bold bg-[#F36A19]/5">Up to 4 Terminals</td>
+                <td className="py-3.5 px-6 text-center font-bold text-[#F36A19]">Unlimited</td>
               </tr>
               <tr>
                 <td className="py-3.5 px-6 font-medium">Kitchen Display Screens (KDS)</td>
                 <td className="py-3.5 px-6 text-center text-slate-400">1 Screen</td>
-                <td className="py-3.5 px-6 text-center font-bold bg-[#f97316]/5">Unlimited Screens</td>
+                <td className="py-3.5 px-6 text-center font-bold bg-[#F36A19]/5">Unlimited Screens</td>
                 <td className="py-3.5 px-6 text-center font-bold">Unlimited Screens</td>
               </tr>
               <tr>
                 <td className="py-3.5 px-6 font-medium">Offline Mesh Sync (Local LAN)</td>
                 <td className="py-3.5 px-6 text-center text-emerald-400 font-bold">✓</td>
-                <td className="py-3.5 px-6 text-center text-emerald-400 font-bold bg-[#f97316]/5">✓</td>
+                <td className="py-3.5 px-6 text-center text-emerald-400 font-bold bg-[#F36A19]/5">✓</td>
                 <td className="py-3.5 px-6 text-center text-emerald-400 font-bold">✓</td>
               </tr>
 
               <tr className="bg-white/5 [.light-theme_&]:bg-slate-50/70">
-                <td colSpan={4} className="py-2.5 px-6 font-mono font-bold text-[11px] text-[#f97316]">
+                <td colSpan={4} className="py-2.5 px-6 font-mono font-bold text-[11px] text-[#F36A19]">
                   2. REGIONAL PAYMENTS & CURRENCIES
                 </td>
               </tr>
               <tr>
                 <td className="py-3.5 px-6 font-medium">ZAAD & e-Dahab USSD Push Integration</td>
                 <td className="py-3.5 px-6 text-center text-emerald-400 font-bold">✓</td>
-                <td className="py-3.5 px-6 text-center text-emerald-400 font-bold bg-[#f97316]/5">✓</td>
+                <td className="py-3.5 px-6 text-center text-emerald-400 font-bold bg-[#F36A19]/5">✓</td>
                 <td className="py-3.5 px-6 text-center text-emerald-400 font-bold">✓</td>
               </tr>
               <tr>
                 <td className="py-3.5 px-6 font-medium">Dual Currency Ledger (USD & SLSH)</td>
                 <td className="py-3.5 px-6 text-center text-emerald-400 font-bold">✓</td>
-                <td className="py-3.5 px-6 text-center text-emerald-400 font-bold bg-[#f97316]/5">✓</td>
+                <td className="py-3.5 px-6 text-center text-emerald-400 font-bold bg-[#F36A19]/5">✓</td>
                 <td className="py-3.5 px-6 text-center text-emerald-400 font-bold">✓</td>
               </tr>
               <tr>
                 <td className="py-3.5 px-6 font-medium">MOF 4.8% VAT & Z-Report Reconciliation</td>
                 <td className="py-3.5 px-6 text-center text-emerald-400 font-bold">✓</td>
-                <td className="py-3.5 px-6 text-center text-emerald-400 font-bold bg-[#f97316]/5">✓</td>
+                <td className="py-3.5 px-6 text-center text-emerald-400 font-bold bg-[#F36A19]/5">✓</td>
                 <td className="py-3.5 px-6 text-center text-emerald-400 font-bold">✓</td>
               </tr>
             </tbody>

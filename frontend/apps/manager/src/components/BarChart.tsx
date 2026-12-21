@@ -1,4 +1,6 @@
 import { useId, useMemo, useState } from 'react';
+import { Area, Bar, CartesianGrid, ComposedChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { useSbSkin } from '@sombill/shared-ui/skin/SbSkin';
 
 export interface ChartSeries {
   name: string;
@@ -16,8 +18,147 @@ function niceMax(v: number): number {
   return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p;
 }
 
-/** Grouped vertical bar chart rendered as responsive SVG. */
-export function BarChart({
+/**
+ * Sales chart. Under the Ember Glass skin the first series is drawn as a glowing area and the others as
+ * slim bars (Recharts); the classic skin keeps the original SVG bar chart (BarChartClassic).
+ */
+export function BarChart(props: {
+  data: ChartDatum[];
+  series: ChartSeries[];
+  format?: (n: number) => string;
+  height?: number;
+  emptyText?: string;
+}) {
+  const skin = useSbSkin();
+  return skin === 'ember' ? <EmberChart {...props} /> : <BarChartClassic {...props} />;
+}
+
+const EMBER_COLORS = ['#F36A19', '#BC0007', '#FC8321', '#E94312'];
+
+function EmberChart({
+  data,
+  series,
+  format = (n) => String(n),
+  height = 260,
+  emptyText = 'No data for this period',
+}: {
+  data: ChartDatum[];
+  series: ChartSeries[];
+  format?: (n: number) => string;
+  height?: number;
+  emptyText?: string;
+}) {
+  const id = useId().replace(/:/g, '');
+  const rows = useMemo(
+    () =>
+      data.map((d) => {
+        const row: Record<string, string | number> = { label: d.label };
+        series.forEach((_, i) => (row[`s${i}`] = d.values[i] ?? 0));
+        return row;
+      }),
+    [data, series],
+  );
+  const hasData = data.some((d) => d.values.some((v) => v !== 0));
+  if (!data.length || !hasData) {
+    return (
+      <div className="flex items-center justify-center text-sm text-slate-400" style={{ height }}>
+        {emptyText}
+      </div>
+    );
+  }
+  const totals = series.map((_, i) => data.reduce((sum, d) => sum + (d.values[i] ?? 0), 0));
+  return (
+    <div className="eg-chart w-full">
+      <div className="eg-chart-legend">
+        {series.map((s, i) => (
+          <span key={s.name} className="eg-chart-legend-item">
+            <i style={{ background: EMBER_COLORS[i % EMBER_COLORS.length] }} aria-hidden />
+            <span>{s.name}</span>
+            <b>{format(totals[i] ?? 0)}</b>
+          </span>
+        ))}
+      </div>
+      <div style={{ height }} role="img" aria-label={`Bar chart: ${series.map((s) => s.name).join(', ')}`}>
+        <ResponsiveContainer width="100%" height="100%">
+          <ComposedChart data={rows} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} barGap={3}>
+            <defs>
+              <linearGradient id={`${id}-area`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#F36A19" stopOpacity={0.45} />
+                <stop offset="100%" stopColor="#F36A19" stopOpacity={0} />
+              </linearGradient>
+              <linearGradient id={`${id}-bar`} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#D8170B" stopOpacity={0.95} />
+                <stop offset="100%" stopColor="#BC0007" stopOpacity={0.35} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid vertical={false} stroke="var(--eg-line, rgba(255,255,255,.08))" strokeDasharray="3 6" />
+            <XAxis
+              dataKey="label"
+              tickLine={false}
+              axisLine={false}
+              tick={{ fill: 'var(--eg-text-3, #8f7f79)', fontSize: 11 }}
+              minTickGap={18}
+            />
+            <YAxis
+              width={64}
+              tickLine={false}
+              axisLine={false}
+              tick={{ fill: 'var(--eg-text-3, #8f7f79)', fontSize: 11 }}
+              tickFormatter={(v: number) => format(v)}
+            />
+            <Tooltip
+              cursor={{ fill: 'rgba(252,131,33,0.07)' }}
+              content={({ active, payload, label }) =>
+                active && payload?.length ? (
+                  <div className="eg-chart-tip">
+                    <p className="eg-chart-tip-label">{label}</p>
+                    {payload.map((p) => {
+                      const idx = Number(String(p.dataKey).slice(1));
+                      return (
+                        <p key={String(p.dataKey)} className="eg-chart-tip-row">
+                          <span>
+                            <i style={{ background: EMBER_COLORS[idx % EMBER_COLORS.length] }} aria-hidden />
+                            {series[idx]?.name}
+                          </span>
+                          <b>{format(Number(p.value ?? 0))}</b>
+                        </p>
+                      );
+                    })}
+                  </div>
+                ) : null
+              }
+            />
+            {series.slice(1).map((s, j) => (
+              <Bar
+                key={s.name}
+                dataKey={`s${j + 1}`}
+                fill={`url(#${id}-bar)`}
+                radius={[6, 6, 2, 2]}
+                maxBarSize={18}
+                animationDuration={700}
+              />
+            ))}
+            {series[0] && (
+              <Area
+                type="monotone"
+                dataKey="s0"
+                stroke="#FC8321"
+                strokeWidth={2.5}
+                fill={`url(#${id}-area)`}
+                dot={false}
+                activeDot={{ r: 5, fill: '#FC8321', stroke: '#fff', strokeWidth: 2 }}
+                animationDuration={900}
+              />
+            )}
+          </ComposedChart>
+        </ResponsiveContainer>
+      </div>
+    </div>
+  );
+}
+
+/** Grouped vertical bar chart rendered as responsive SVG (classic skin). */
+export function BarChartClassic({
   data,
   series,
   format = (n) => String(n),

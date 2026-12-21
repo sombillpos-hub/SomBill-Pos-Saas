@@ -237,7 +237,7 @@ export const WebsiteHomePage: React.FC<SharedPageProps> = ({
               previewHovered ? { rotateX: 0, scale: 1, opacity: 1 } : { rotateX: 1.5, scale: 0.99, opacity: 1 }
             }
             transition={{ duration: 0.6, ease: APPLE_EASE }}
-            className="rounded-3xl p-[1.5px] bg-gradient-to-br from-[#dc2626]/45 via-[#f97316]/35 to-white/10 [.light-theme_&]:to-stone-300/60 shadow-[0_28px_80px_-20px_rgba(220,38,38,0.22)] [.light-theme_&]:shadow-[0_24px_70px_-24px_rgba(15,23,42,0.18)]"
+            className="rounded-3xl p-[1.5px] bg-gradient-to-br from-[#D8170B]/45 via-[#F36A19]/35 to-white/10 [.light-theme_&]:to-stone-300/60 shadow-[0_28px_80px_-20px_rgba(216,23,11,0.22)] [.light-theme_&]:shadow-[0_24px_70px_-24px_rgba(26,18,19,0.18)]"
           >
             <LivePosKdsDualSimulator
               lang={lang}
@@ -311,7 +311,7 @@ export const WebsiteHomePage: React.FC<SharedPageProps> = ({
                 className="text-base sm:text-lg text-slate-300 [.light-theme_&]:text-slate-600 max-w-3xl mx-auto leading-relaxed font-medium"
               >
                 Engineered for zero-downtime hospitality across East Africa — delivering instant{' '}
-                <span className="text-white [.light-theme_&]:text-slate-900 font-bold underline decoration-[#f97316]/60 decoration-2 underline-offset-4">
+                <span className="text-white [.light-theme_&]:text-slate-900 font-bold underline decoration-[#F36A19]/60 decoration-2 underline-offset-4">
                   <Typewriter
                     words={[
                       'ZAAD & e-Dahab Push Settlement',
@@ -389,7 +389,7 @@ export const WebsiteHomePage: React.FC<SharedPageProps> = ({
                         <div className="text-sm font-bold text-white [.light-theme_&]:text-slate-900 flex items-center gap-2">
                           <span>{v.name}</span>
                         </div>
-                        <div className="text-xs font-mono text-[#fb923c] mt-0.5">
+                        <div className="text-xs font-mono text-[#FC8321] mt-0.5">
                           {v.city} · {v.tag}
                         </div>
                       </div>
@@ -560,7 +560,7 @@ export const WebsiteHomePage: React.FC<SharedPageProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate({ type: 'product', slug: 'qr-ordering' })}
-                  className="btn-shimmer-sweep relative overflow-hidden px-5 py-3 rounded-xl bg-white/5 [.light-theme_&]:bg-white border border-white/15 [.light-theme_&]:border-slate-300 text-white [.light-theme_&]:text-slate-900 font-bold text-xs hover:border-[#f97316] transition-colors cursor-pointer"
+                  className="btn-shimmer-sweep relative overflow-hidden px-5 py-3 rounded-xl bg-white/5 [.light-theme_&]:bg-white border border-white/15 [.light-theme_&]:border-slate-300 text-white [.light-theme_&]:text-slate-900 font-bold text-xs hover:border-[#F36A19] transition-colors cursor-pointer"
                 >
                   Explore QR Code Ordering
                 </button>
@@ -685,7 +685,7 @@ export const WebsiteHomePage: React.FC<SharedPageProps> = ({
                     onNavigate({ type: 'product', slug: stage.slug });
                   }}
                   index={idx}
-                  className={isActive ? 'border-[#f97316] shadow-[0_0_30px_rgba(249,115,22,0.2)]' : ''}
+                  className={isActive ? 'border-[#F36A19] shadow-[0_0_30px_rgba(243,106,25,0.2)]' : ''}
                 />
               );
             })}
@@ -918,14 +918,14 @@ export const WebsiteHomePage: React.FC<SharedPageProps> = ({
             const rect = e.currentTarget.getBoundingClientRect();
             setCtaMouse({ x: e.clientX - rect.left, y: e.clientY - rect.top });
           }}
-          className="cta-glass-card p-6 sm:p-12 shadow-[0_30px_90px_rgba(220,38,38,0.28)]"
+          className="cta-glass-card p-6 sm:p-12 shadow-[0_30px_90px_rgba(216,23,11,0.28)]"
         >
           {/* Mouse-Following Spotlight (.cta-mouse-glow) */}
           <div
             className="cta-mouse-glow pointer-events-none absolute w-[550px] h-[550px] rounded-full transition-transform duration-150"
             style={{
               background:
-                'radial-gradient(circle, rgba(249, 115, 22, 0.22) 0%, rgba(220, 38, 38, 0.1) 45%, transparent 70%)',
+                'radial-gradient(circle, rgba(243, 106, 25, 0.22) 0%, rgba(216, 23, 11, 0.1) 45%, transparent 70%)',
               filter: 'blur(45px)',
               transform: `translate(${ctaMouse.x - 275}px, ${ctaMouse.y - 275}px)`,
             }}
@@ -936,9 +936,9 @@ export const WebsiteHomePage: React.FC<SharedPageProps> = ({
             <div className="lg:col-span-7 space-y-5">
               <div className="flex items-center gap-3">
                 <div className="animate-float-icon">
-                  <TintedIcon icon="rocket_launch" accentColor="#f97316" size="md" />
+                  <TintedIcon icon="rocket_launch" accentColor="#F36A19" size="md" />
                 </div>
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-mono text-[#fb923c]">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-mono text-[#FC8321]">
                   <span className="w-2 h-2 rounded-full bg-[#10b981] animate-pulse" />
                   <span>Fast-Track Branch Deployment · Same-Day Setup</span>
                 </div>
@@ -977,7 +977,7 @@ export const WebsiteHomePage: React.FC<SharedPageProps> = ({
                   <span>Free On-Site Network Assessment</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#f97316]" />
+                  <CheckCircle2 className="w-4 h-4 text-[#F36A19]" />
                   <span>Full Waiter & Chef Training</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
@@ -1002,7 +1002,7 @@ export const WebsiteHomePage: React.FC<SharedPageProps> = ({
                     <button
                       type="button"
                       onClick={() => setConsultSubmitted(false)}
-                      className="text-xs font-bold text-[#f97316] hover:underline"
+                      className="text-xs font-bold text-[#F36A19] hover:underline"
                     >
                       Submit another branch request
                     </button>
@@ -1026,7 +1026,7 @@ export const WebsiteHomePage: React.FC<SharedPageProps> = ({
                         value={venueName}
                         onChange={(e) => setVenueName(e.target.value)}
                         placeholder="e.g. Sultan Palace Lounge"
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 [.light-theme_&]:bg-slate-100 border border-white/10 [.light-theme_&]:border-slate-300 text-xs font-medium focus:outline-none focus:border-[#f97316]"
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-white/5 [.light-theme_&]:bg-slate-100 border border-white/10 [.light-theme_&]:border-slate-300 text-xs font-medium focus:outline-none focus:border-[#F36A19]"
                       />
                     </div>
 

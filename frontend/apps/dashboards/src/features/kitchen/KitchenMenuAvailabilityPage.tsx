@@ -10,9 +10,12 @@ import type { Product } from '@sombill/shared-types/types';
 import { Card, EmptyState, ErrorState, PageHeader, Skeleton, StatCard } from '@sombill/shared-ui/ui/Feedback';
 import { SearchInput } from '@sombill/shared-ui/ui/Filters';
 import { useToast } from '@sombill/shared-ui/ui/Toast';
+import { ProductPlate } from '@sombill/shared-ui/pos/PosComponents';
+import { useSbSkin } from '@sombill/shared-ui/skin/SbSkin';
 
 export default function KitchenMenuAvailabilityPage() {
   const r = useRestaurant();
+  const skin = useSbSkin();
   const toast = useToast();
   const [search, setSearch] = useState('');
   const [catId, setCatId] = useState<string>('all');
@@ -152,6 +155,10 @@ export default function KitchenMenuAvailabilityPage() {
                       alt={p.name}
                       className="h-12 w-12 shrink-0 rounded-xl object-cover shadow-sm"
                     />
+                  ) : skin === 'ember' ? (
+                    <span className="h-12 w-12 shrink-0">
+                      <ProductPlate name={p.name} />
+                    </span>
                   ) : (
                     <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-orange-600 [[data-sb-theme='obsidian']_&]:bg-orange-500/15 [[data-sb-theme='obsidian']_&]:text-orange-300">
                       <UtensilsCrossed className="h-5 w-5" />

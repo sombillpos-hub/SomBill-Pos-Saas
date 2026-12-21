@@ -32,7 +32,7 @@ import { fetchActiveOrders, fetchItemsFor, itemsByOrder } from '@sombill/api-cli
 import { formatDateTime, formatDuration, formatMoney, ORDER_STATUS_LABEL } from '@sombill/shared-utils/format';
 import { cn } from '@sombill/shared-utils/cn';
 import type { Order, OrderItem, RestaurantTable, TableStatusRow } from '@sombill/shared-types/types';
-import { Badge, Card, DashboardHero, EmptyState, ErrorState, Skeleton, StatCard } from '@sombill/shared-ui/ui/Feedback';
+import { Badge, Card, EmptyState, ErrorState, PageHeader, Skeleton, StatCard } from '@sombill/shared-ui/ui/Feedback';
 import { SearchInput } from '@sombill/shared-ui/ui/Filters';
 import { OrderStatusBadge, PaymentStatusBadge } from '@sombill/shared-ui/ui/StatusBadges';
 import { Button } from '@sombill/shared-ui/ui/Button';
@@ -43,33 +43,67 @@ import { fetchOrderBundle, printDocument } from '../services/data';
 import { BillDetail } from '../components/BillDetail';
 import { r2 } from '../features/payment';
 
-type FloorVisualState =
-  | 'free'
-  | 'occupied'
-  | 'in_kitchen'
-  | 'served'
-  | 'bill_requested'
-  | 'cleaning'
-  | 'merged';
+type FloorVisualState = 'free' | 'occupied' | 'in_kitchen' | 'served' | 'bill_requested' | 'cleaning' | 'merged';
 
 const FLOOR_STYLE: Record<FloorVisualState, string> = {
-  free: 'border-slate-200/90 bg-white/95 hover:border-emerald-400/70 [[data-sb-theme=\'obsidian\']_&]:border-white/10 [[data-sb-theme=\'obsidian\']_&]:bg-[#170b0e]/90 [[data-sb-theme=\'obsidian\']_&]:hover:border-emerald-400/50',
-  occupied: 'border-sky-300/80 bg-gradient-to-b from-sky-50/90 to-white hover:border-sky-500 [[data-sb-theme=\'obsidian\']_&]:border-sky-400/35 [[data-sb-theme=\'obsidian\']_&]:from-sky-950/40 [[data-sb-theme=\'obsidian\']_&]:to-[#170b0e]',
-  in_kitchen: 'border-amber-300/85 bg-gradient-to-b from-amber-50/90 to-white hover:border-amber-500 [[data-sb-theme=\'obsidian\']_&]:border-amber-400/40 [[data-sb-theme=\'obsidian\']_&]:from-amber-950/35 [[data-sb-theme=\'obsidian\']_&]:to-[#170b0e]',
-  served: 'border-emerald-300/85 bg-gradient-to-b from-emerald-50/90 to-white hover:border-emerald-500 [[data-sb-theme=\'obsidian\']_&]:border-emerald-400/40 [[data-sb-theme=\'obsidian\']_&]:from-emerald-950/35 [[data-sb-theme=\'obsidian\']_&]:to-[#170b0e]',
-  bill_requested: 'border-orange-400 bg-gradient-to-b from-orange-50 to-rose-50/70 ring-2 ring-orange-400/40 [[data-sb-theme=\'obsidian\']_&]:border-orange-400/70 [[data-sb-theme=\'obsidian\']_&]:from-orange-950/45 [[data-sb-theme=\'obsidian\']_&]:to-[#1a0a0d]',
-  cleaning: 'border-violet-300/85 bg-gradient-to-b from-violet-50/90 to-white hover:border-violet-500 [[data-sb-theme=\'obsidian\']_&]:border-violet-400/40 [[data-sb-theme=\'obsidian\']_&]:from-violet-950/35 [[data-sb-theme=\'obsidian\']_&]:to-[#170b0e]',
-  merged: 'border-indigo-300 border-dashed bg-gradient-to-b from-indigo-50/80 to-white hover:border-indigo-500 [[data-sb-theme=\'obsidian\']_&]:border-indigo-400/40 [[data-sb-theme=\'obsidian\']_&]:from-indigo-950/35 [[data-sb-theme=\'obsidian\']_&]:to-[#170b0e]',
+  free: "border-slate-200/90 bg-white/95 hover:border-emerald-400/70 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-[#170b0e]/90 [[data-sb-theme='obsidian']_&]:hover:border-emerald-400/50",
+  occupied:
+    "border-sky-300/80 bg-gradient-to-b from-sky-50/90 to-white hover:border-sky-500 [[data-sb-theme='obsidian']_&]:border-sky-400/35 [[data-sb-theme='obsidian']_&]:from-sky-950/40 [[data-sb-theme='obsidian']_&]:to-[#170b0e]",
+  in_kitchen:
+    "border-amber-300/85 bg-gradient-to-b from-amber-50/90 to-white hover:border-amber-500 [[data-sb-theme='obsidian']_&]:border-amber-400/40 [[data-sb-theme='obsidian']_&]:from-amber-950/35 [[data-sb-theme='obsidian']_&]:to-[#170b0e]",
+  served:
+    "border-emerald-300/85 bg-gradient-to-b from-emerald-50/90 to-white hover:border-emerald-500 [[data-sb-theme='obsidian']_&]:border-emerald-400/40 [[data-sb-theme='obsidian']_&]:from-emerald-950/35 [[data-sb-theme='obsidian']_&]:to-[#170b0e]",
+  bill_requested:
+    "border-orange-400 bg-gradient-to-b from-orange-50 to-rose-50/70 ring-2 ring-orange-400/40 [[data-sb-theme='obsidian']_&]:border-orange-400/70 [[data-sb-theme='obsidian']_&]:from-orange-950/45 [[data-sb-theme='obsidian']_&]:to-[#1a0a0d]",
+  cleaning:
+    "border-violet-300/85 bg-gradient-to-b from-violet-50/90 to-white hover:border-violet-500 [[data-sb-theme='obsidian']_&]:border-violet-400/40 [[data-sb-theme='obsidian']_&]:from-violet-950/35 [[data-sb-theme='obsidian']_&]:to-[#170b0e]",
+  merged:
+    "border-indigo-300 border-dashed bg-gradient-to-b from-indigo-50/80 to-white hover:border-indigo-500 [[data-sb-theme='obsidian']_&]:border-indigo-400/40 [[data-sb-theme='obsidian']_&]:from-indigo-950/35 [[data-sb-theme='obsidian']_&]:to-[#170b0e]",
 };
 
 const FLOOR_SVG_TONE: Record<FloorVisualState, { fill: string; stroke: string; chair: string; dot: string }> = {
-  free: { fill: 'rgba(16, 185, 129, 0.12)', stroke: 'rgba(16, 185, 129, 0.55)', chair: 'rgba(100, 116, 139, 0.32)', dot: '#10b981' },
-  occupied: { fill: 'rgba(14, 165, 233, 0.16)', stroke: 'rgba(14, 165, 233, 0.72)', chair: 'rgba(14, 165, 233, 0.45)', dot: '#0ea5e9' },
-  in_kitchen: { fill: 'rgba(245, 158, 11, 0.18)', stroke: 'rgba(245, 158, 11, 0.78)', chair: 'rgba(245, 158, 11, 0.48)', dot: '#f59e0b' },
-  served: { fill: 'rgba(16, 185, 129, 0.18)', stroke: 'rgba(16, 185, 129, 0.78)', chair: 'rgba(16, 185, 129, 0.48)', dot: '#10b981' },
-  bill_requested: { fill: 'rgba(249, 115, 22, 0.24)', stroke: 'rgba(234, 88, 12, 0.92)', chair: 'rgba(249, 115, 22, 0.6)', dot: '#f97316' },
-  cleaning: { fill: 'rgba(139, 92, 246, 0.16)', stroke: 'rgba(139, 92, 246, 0.72)', chair: 'rgba(139, 92, 246, 0.45)', dot: '#8b5cf6' },
-  merged: { fill: 'rgba(99, 102, 241, 0.16)', stroke: 'rgba(99, 102, 241, 0.72)', chair: 'rgba(99, 102, 241, 0.45)', dot: '#6366f1' },
+  free: {
+    fill: 'rgba(16, 185, 129, 0.12)',
+    stroke: 'rgba(16, 185, 129, 0.55)',
+    chair: 'rgba(100, 116, 139, 0.32)',
+    dot: '#10b981',
+  },
+  occupied: {
+    fill: 'rgba(14, 165, 233, 0.16)',
+    stroke: 'rgba(14, 165, 233, 0.72)',
+    chair: 'rgba(14, 165, 233, 0.45)',
+    dot: '#0ea5e9',
+  },
+  in_kitchen: {
+    fill: 'rgba(245, 158, 11, 0.18)',
+    stroke: 'rgba(245, 158, 11, 0.78)',
+    chair: 'rgba(245, 158, 11, 0.48)',
+    dot: '#f59e0b',
+  },
+  served: {
+    fill: 'rgba(16, 185, 129, 0.18)',
+    stroke: 'rgba(16, 185, 129, 0.78)',
+    chair: 'rgba(16, 185, 129, 0.48)',
+    dot: '#10b981',
+  },
+  bill_requested: {
+    fill: 'rgba(249, 115, 22, 0.24)',
+    stroke: 'rgba(234, 88, 12, 0.92)',
+    chair: 'rgba(249, 115, 22, 0.6)',
+    dot: '#f97316',
+  },
+  cleaning: {
+    fill: 'rgba(139, 92, 246, 0.16)',
+    stroke: 'rgba(139, 92, 246, 0.72)',
+    chair: 'rgba(139, 92, 246, 0.45)',
+    dot: '#8b5cf6',
+  },
+  merged: {
+    fill: 'rgba(99, 102, 241, 0.16)',
+    stroke: 'rgba(99, 102, 241, 0.72)',
+    chair: 'rgba(99, 102, 241, 0.45)',
+    dot: '#6366f1',
+  },
 };
 
 function CashierFloorTableSvg({
@@ -109,23 +143,15 @@ function CashierFloorTableSvg({
         </>
       )}
       {/* Tabletop */}
-      <rect
-        x={20}
-        y={15}
-        width={72}
-        height={38}
-        rx={12}
-        fill={tone.fill}
-        stroke={tone.stroke}
-        strokeWidth={2}
-      />
+      <rect x={20} y={15} width={72} height={38} rx={12} fill={tone.fill} stroke={tone.stroke} strokeWidth={2} />
       <text
         x={56}
         y={38}
         textAnchor="middle"
         className="fill-brand-navy font-mono text-[14px] font-black [[data-sb-theme='obsidian']_&]:fill-white"
       >
-        T{tableNumber}{mergedCount > 0 ? `+${mergedCount}` : ''}
+        T{tableNumber}
+        {mergedCount > 0 ? `+${mergedCount}` : ''}
       </text>
     </svg>
   );
@@ -334,7 +360,10 @@ export default function CashierTablesPage() {
       }
       if (sortBy === 'balance') {
         const bal = (orders: ExtendedOrder[]) =>
-          orders.reduce((s, o) => s + Math.max(Number(o.total) - Number(o.amount_paid) + Number(o.amount_refunded), 0), 0);
+          orders.reduce(
+            (s, o) => s + Math.max(Number(o.total) - Number(o.amount_paid) + Number(o.amount_refunded), 0),
+            0,
+          );
         const diff = bal(bOrders) - bal(aOrders);
         if (diff !== 0) return diff;
       }
@@ -364,10 +393,7 @@ export default function CashierTablesPage() {
   const selectedTable = (q.data?.statusRows ?? []).find((t) => t.id === selectedTableId) ?? null;
   const selectedRaw = selectedTable ? (q.data?.rawById.get(selectedTable.id) ?? null) : null;
   const tableOrders = selectedTable ? (q.data?.ordersByTable.get(selectedTable.id) ?? []) : [];
-  const activeOrder =
-    tableOrders.find((o) => o.id === selectedOrderId) ??
-    tableOrders[0] ??
-    null;
+  const activeOrder = tableOrders.find((o) => o.id === selectedOrderId) ?? tableOrders[0] ?? null;
 
   const bundle = useQuery(
     () => (activeOrder ? fetchOrderBundle(activeOrder.id) : Promise.resolve(null)),
@@ -548,7 +574,7 @@ export default function CashierTablesPage() {
 
   return (
     <div className="space-y-6">
-      <DashboardHero
+      <PageHeader
         eyebrow="Point of Sale · Live Dining Floor"
         title="Tables"
         description="Real-time waiter orders by table. Click any table to view rounds, add items, merge, split, transfer, print pre-bill, or take payment."
@@ -629,7 +655,7 @@ export default function CashierTablesPage() {
               'inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-xs font-bold transition',
               filter === id
                 ? 'border-brand-orange bg-gradient-to-r from-brand-red to-brand-orange text-white shadow-sm'
-                : 'border-slate-200 bg-white text-slate-700 hover:border-brand-orange [[data-sb-theme=\'obsidian\']_&]:border-white/15 [[data-sb-theme=\'obsidian\']_&]:bg-white/5 [[data-sb-theme=\'obsidian\']_&]:text-slate-200',
+                : "border-slate-200 bg-white text-slate-700 hover:border-brand-orange [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/5 [[data-sb-theme='obsidian']_&]:text-slate-200",
             )}
           >
             {label}
@@ -638,7 +664,7 @@ export default function CashierTablesPage() {
                 'rounded-full px-1.5 py-0.5 font-mono text-[11px]',
                 filter === id
                   ? 'bg-white/20 text-white'
-                  : 'bg-slate-100 text-slate-600 [[data-sb-theme=\'obsidian\']_&]:bg-white/10 [[data-sb-theme=\'obsidian\']_&]:text-slate-300',
+                  : "bg-slate-100 text-slate-600 [[data-sb-theme='obsidian']_&]:bg-white/10 [[data-sb-theme='obsidian']_&]:text-slate-300",
               )}
             >
               {cnt}
@@ -647,12 +673,7 @@ export default function CashierTablesPage() {
         ))}
 
         <div className="ml-auto flex flex-wrap items-center gap-2">
-          <SearchInput
-            value={search}
-            onChange={setSearch}
-            placeholder="Search table # or section"
-            className="w-48"
-          />
+          <SearchInput value={search} onChange={setSearch} placeholder="Search table # or section" className="w-48" />
           {sections.length > 1 && (
             <select
               className="input h-9 w-auto text-xs"
@@ -691,8 +712,8 @@ export default function CashierTablesPage() {
               className={cn(
                 'inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold transition',
                 viewMode === 'floor'
-                  ? 'bg-white text-brand-navy shadow-xs [[data-sb-theme=\'obsidian\']_&]:bg-white/15 [[data-sb-theme=\'obsidian\']_&]:text-white'
-                  : 'text-slate-500 hover:text-brand-navy [[data-sb-theme=\'obsidian\']_&]:text-slate-400',
+                  ? "bg-white text-brand-navy shadow-xs [[data-sb-theme='obsidian']_&]:bg-white/15 [[data-sb-theme='obsidian']_&]:text-white"
+                  : "text-slate-500 hover:text-brand-navy [[data-sb-theme='obsidian']_&]:text-slate-400",
               )}
             >
               <LayoutGrid className="h-3.5 w-3.5" /> Floor
@@ -704,8 +725,8 @@ export default function CashierTablesPage() {
               className={cn(
                 'inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold transition',
                 viewMode === 'list'
-                  ? 'bg-white text-brand-navy shadow-xs [[data-sb-theme=\'obsidian\']_&]:bg-white/15 [[data-sb-theme=\'obsidian\']_&]:text-white'
-                  : 'text-slate-500 hover:text-brand-navy [[data-sb-theme=\'obsidian\']_&]:text-slate-400',
+                  ? "bg-white text-brand-navy shadow-xs [[data-sb-theme='obsidian']_&]:bg-white/15 [[data-sb-theme='obsidian']_&]:text-white"
+                  : "text-slate-500 hover:text-brand-navy [[data-sb-theme='obsidian']_&]:text-slate-400",
               )}
             >
               <List className="h-3.5 w-3.5" /> List
@@ -722,7 +743,10 @@ export default function CashierTablesPage() {
         <Skeleton className="h-80 w-full" />
       ) : !filteredTables.length ? (
         <div className="card">
-          <EmptyState title="No tables match this filter" message="Try switching filter tabs or clearing your search." />
+          <EmptyState
+            title="No tables match this filter"
+            message="Try switching filter tabs or clearing your search."
+          />
         </div>
       ) : (
         <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_430px]">
@@ -844,7 +868,11 @@ export default function CashierTablesPage() {
             </div>
           ) : (
             <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-[#170b0e]">
-              <div className="divide-y divide-slate-100 [[data-sb-theme='obsidian']_&]:divide-white/10" role="list" aria-label="Floor tables">
+              <div
+                className="divide-y divide-slate-100 [[data-sb-theme='obsidian']_&]:divide-white/10"
+                role="list"
+                aria-label="Floor tables"
+              >
                 {filteredTables.map((t) => {
                   const vs = visualStateOf(t);
                   const raw = q.data?.rawById.get(t.id);
@@ -873,8 +901,8 @@ export default function CashierTablesPage() {
                         revealIfStacked(panelRef.current);
                       }}
                       className={cn(
-                        'flex cursor-pointer flex-wrap items-center justify-between gap-3 px-4 py-3 transition hover:bg-orange-50/50 [[data-sb-theme=\'obsidian\']_&]:hover:bg-white/[0.04]',
-                        selectedTableId === t.id && 'bg-orange-50/70 [[data-sb-theme=\'obsidian\']_&]:bg-orange-500/10',
+                        "flex cursor-pointer flex-wrap items-center justify-between gap-3 px-4 py-3 transition hover:bg-orange-50/50 [[data-sb-theme='obsidian']_&]:hover:bg-white/[0.04]",
+                        selectedTableId === t.id && "bg-orange-50/70 [[data-sb-theme='obsidian']_&]:bg-orange-500/10",
                       )}
                     >
                       <div className="flex items-center gap-3">
@@ -886,7 +914,8 @@ export default function CashierTablesPage() {
                         </span>
                         <div>
                           <p className="text-sm font-bold text-brand-navy [[data-sb-theme='obsidian']_&]:text-white">
-                            {t.name || `Table ${t.table_number}`} · <span className="font-normal text-slate-500">{t.section}</span>
+                            {t.name || `Table ${t.table_number}`} ·{' '}
+                            <span className="font-normal text-slate-500">{t.section}</span>
                           </p>
                           <p className="text-xs text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
                             {pri
@@ -944,7 +973,8 @@ export default function CashierTablesPage() {
                       <Sparkles className="h-3.5 w-3.5" /> Select any table
                     </div>
                     <p className="mt-1.5 text-sm leading-relaxed text-slate-600 [[data-sb-theme='obsidian']_&]:text-slate-300">
-                      Tap any table on the floor to inspect waiter rounds, add items, merge tables, split bills, transfer, print a pre-bill, or collect payment.
+                      Tap any table on the floor to inspect waiter rounds, add items, merge tables, split bills,
+                      transfer, print a pre-bill, or collect payment.
                     </p>
                   </div>
 
@@ -1341,11 +1371,7 @@ export default function CashierTablesPage() {
       >
         <label className="block">
           <span className="label">Destination free table</span>
-          <select
-            className="input h-12"
-            value={transferTarget}
-            onChange={(e) => setTransferTarget(e.target.value)}
-          >
+          <select className="input h-12" value={transferTarget} onChange={(e) => setTransferTarget(e.target.value)}>
             {freeOtherTables.map((t) => (
               <option key={t.id} value={t.id}>
                 Table {t.table_number} · {t.section} ({t.capacity} seats)
@@ -1578,14 +1604,7 @@ export default function CashierTablesPage() {
                   <span>
                     Remaining unassigned:{' '}
                     <b className="font-mono text-brand-red">
-                      {money(
-                        r2(
-                          Math.max(
-                            orderBalance - customAmounts.reduce((s, a) => s + (Number(a) || 0), 0),
-                            0,
-                          ),
-                        ),
-                      )}
+                      {money(r2(Math.max(orderBalance - customAmounts.reduce((s, a) => s + (Number(a) || 0), 0), 0)))}
                     </b>
                   </span>
                 </div>
@@ -1615,11 +1634,7 @@ export default function CashierTablesPage() {
                       </Button>
                     </div>
                   ))}
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={() => setCustomAmounts((prev) => [...prev, ''])}
-                  >
+                  <Button size="sm" variant="secondary" onClick={() => setCustomAmounts((prev) => [...prev, ''])}>
                     + Add another guest share
                   </Button>
                 </div>

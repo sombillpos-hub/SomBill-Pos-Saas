@@ -183,35 +183,35 @@ export const WebsiteProductDetailPage: React.FC<SharedPageProps & { slug: Produc
                   <thead>
                     <tr className="border-b border-white/10 text-slate-400 font-bold">
                       <th className="py-3 px-4">Feature & Metric</th>
-                      <th className="py-3 px-4 text-[#f97316] bg-[#f97316]/10 rounded-t-xl">SomBill NFC / QR OS</th>
+                      <th className="py-3 px-4 text-[#F36A19] bg-[#F36A19]/10 rounded-t-xl">SomBill NFC / QR OS</th>
                       <th className="py-3 px-4">Traditional Paper Menu</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/10">
                     <tr>
                       <td className="py-3 px-4 font-bold">Average Order Value</td>
-                      <td className="py-3 px-4 font-bold text-emerald-400 bg-[#f97316]/5">
+                      <td className="py-3 px-4 font-bold text-emerald-400 bg-[#F36A19]/5">
                         +28% via visual upsell prompts
                       </td>
                       <td className="py-3 px-4 text-slate-400">Flat baseline check size</td>
                     </tr>
                     <tr>
                       <td className="py-3 px-4 font-bold">Menu Reprint Cost</td>
-                      <td className="py-3 px-4 font-bold text-emerald-400 bg-[#f97316]/5">
+                      <td className="py-3 px-4 font-bold text-emerald-400 bg-[#F36A19]/5">
                         $0 (Instant cloud price updates)
                       </td>
                       <td className="py-3 px-4 text-slate-400">$1,200 – $3,500 / year</td>
                     </tr>
                     <tr>
                       <td className="py-3 px-4 font-bold">Bill Settlement Wait</td>
-                      <td className="py-3 px-4 font-bold text-emerald-400 bg-[#f97316]/5">
+                      <td className="py-3 px-4 font-bold text-emerald-400 bg-[#F36A19]/5">
                         0 minutes (Instant ZAAD/e-Dahab)
                       </td>
                       <td className="py-3 px-4 text-slate-400">9 – 14 minutes per table</td>
                     </tr>
                     <tr>
                       <td className="py-3 px-4 font-bold">Local Currency Support</td>
-                      <td className="py-3 px-4 font-bold text-[#f97316] bg-[#f97316]/5">
+                      <td className="py-3 px-4 font-bold text-[#F36A19] bg-[#F36A19]/5">
                         Live USD + SLSH Dual Display
                       </td>
                       <td className="py-3 px-4 text-slate-400">Static, outdated exchange rate</td>
@@ -265,7 +265,7 @@ export const WebsiteProductDetailPage: React.FC<SharedPageProps & { slug: Produc
                         <div className="text-[11px] text-slate-400">{b.meta}</div>
                       </div>
                       <div className="text-right font-mono tabular-nums">
-                        <div className="font-extrabold text-[#f97316]">
+                        <div className="font-extrabold text-[#F36A19]">
                           ${b.usd.toLocaleString('en-US', { minimumFractionDigits: 2 })}
                         </div>
                         <div className="text-[10px] text-slate-400">
@@ -334,7 +334,7 @@ export const WebsiteProductDetailPage: React.FC<SharedPageProps & { slug: Produc
                 >
                   <span>{faq.q}</span>
                   {openFaq === idx ? (
-                    <ChevronUp className="w-4 h-4 text-[#f97316]" />
+                    <ChevronUp className="w-4 h-4 text-[#F36A19]" />
                   ) : (
                     <ChevronDown className="w-4 h-4 text-slate-400" />
                   )}
@@ -360,7 +360,7 @@ export const WebsiteProductDetailPage: React.FC<SharedPageProps & { slug: Produc
 
         {/* Related Products */}
         <div className="pt-6 border-t border-white/10 space-y-4">
-          <h3 className="text-xs font-mono font-bold text-[#f97316] uppercase tracking-wider">
+          <h3 className="text-xs font-mono font-bold text-[#F36A19] uppercase tracking-wider">
             Related SomBill OS Modules
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

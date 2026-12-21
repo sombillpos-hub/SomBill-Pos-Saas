@@ -210,8 +210,8 @@ export const Footer = ({ onNavigate, onOpenDemoModal, onToast }) => {
                     icon: <FaTiktok size={14} />,
                     label: 'TikTok',
                     href: 'https://www.tiktok.com/@sombill01?_r=1&_t=ZS-9C9sK2wlVaO',
-                    sc: '#f97316',
-                    glow: 'rgba(249, 115, 22, 0.42)',
+                    sc: '#F36A19',
+                    glow: 'rgba(243, 106, 25, 0.42)',
                   },
                 ].map((soc) => (
                   <motion.a
@@ -239,7 +239,7 @@ export const Footer = ({ onNavigate, onOpenDemoModal, onToast }) => {
             {/* Column 2: Platform Navigation Links */}
             <div className="pf-link-col">
               <div className="pf-col-title">
-                <Zap size={13} color="#f97316" />
+                <Zap size={13} color="#F36A19" />
                 <span>PLATFORM</span>
               </div>
               <ul className="pf-link-list">
@@ -265,7 +265,7 @@ export const Footer = ({ onNavigate, onOpenDemoModal, onToast }) => {
             {/* Column 3: Hospitality Solutions Links */}
             <div className="pf-link-col">
               <div className="pf-col-title">
-                <Utensils size={13} color="#f97316" />
+                <Utensils size={13} color="#F36A19" />
                 <span>SOLUTIONS</span>
               </div>
               <ul className="pf-link-list">
@@ -291,7 +291,7 @@ export const Footer = ({ onNavigate, onOpenDemoModal, onToast }) => {
             {/* Column 4: Interactive Company Modal Triggers */}
             <div className="pf-link-col">
               <div className="pf-col-title">
-                <Globe size={13} color="#f97316" />
+                <Globe size={13} color="#F36A19" />
                 <span>COMPANY</span>
               </div>
               <ul className="pf-link-list">
@@ -314,7 +314,7 @@ export const Footer = ({ onNavigate, onOpenDemoModal, onToast }) => {
             {/* Column 5: Newsletter, Ecosystem Tags & Mini Highlights */}
             <div className="pf-nl-col">
               <div className="pf-col-title">
-                <Mail size={13} color="#f97316" />
+                <Mail size={13} color="#F36A19" />
                 <span>STAY UPDATED</span>
               </div>
               <p className="pf-nl-desc">
@@ -374,11 +374,11 @@ export const Footer = ({ onNavigate, onOpenDemoModal, onToast }) => {
           <div className="pf-bottom">
             <div className="pf-bottom-left">
               <span>
-                © {currentYear} <strong style={{ color: '#fb923c' }}>SomBill</strong>. All rights reserved.
+                © {currentYear} <strong style={{ color: '#FC8321' }}>SomBill</strong>. All rights reserved.
               </span>
               <span className="pf-dev-pill">SomBill Hospitality OS</span>
               <span className="inline-flex items-center gap-1 text-slate-400">
-                <MapPin size={12} className="text-[#f97316]" />
+                <MapPin size={12} className="text-[#F36A19]" />
                 <span>Hargeisa, Somaliland</span>
               </span>
             </div>

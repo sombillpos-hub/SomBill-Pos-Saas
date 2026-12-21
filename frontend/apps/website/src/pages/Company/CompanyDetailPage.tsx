@@ -88,7 +88,7 @@ export const WebsiteCompanyDetailPage: React.FC<Part2Props & { slug: CompanySlug
               <thead>
                 <tr className="border-b border-white/10">
                   <th className="py-3.5 px-4 font-bold">Operational Requirement</th>
-                  <th className="py-3.5 px-4 font-bold text-[#f97316] bg-[#f97316]/10">SomBill Hospitality OS</th>
+                  <th className="py-3.5 px-4 font-bold text-[#F36A19] bg-[#F36A19]/10">SomBill Hospitality OS</th>
                   <th className="py-3.5 px-4 font-bold text-slate-400">Generic Overseas Cloud POS</th>
                 </tr>
               </thead>
@@ -130,7 +130,7 @@ export const WebsiteCompanyDetailPage: React.FC<Part2Props & { slug: CompanySlug
             <div>
               <div className="flex justify-between text-xs font-bold mb-2">
                 <span>New Venues Referred / Installed Per Month</span>
-                <span className="font-mono text-[#f97316]">{referralsPerMonth} Venues / mo</span>
+                <span className="font-mono text-[#F36A19]">{referralsPerMonth} Venues / mo</span>
               </div>
               <input
                 type="range"
@@ -138,7 +138,7 @@ export const WebsiteCompanyDetailPage: React.FC<Part2Props & { slug: CompanySlug
                 max={20}
                 value={referralsPerMonth}
                 onChange={(e) => setReferralsPerMonth(Number(e.target.value))}
-                className="w-full accent-[#f97316]"
+                className="w-full accent-[#F36A19]"
               />
             </div>
             <div className="p-5 rounded-2xl bg-black/40 border border-white/10">

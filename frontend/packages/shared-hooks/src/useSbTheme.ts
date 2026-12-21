@@ -8,11 +8,13 @@ export const SB_THEME_KEY = 'sombill.theme';
 /** The value of <html data-sb-theme> for each mode. */
 const ATTRIBUTE: Record<SbThemeMode, string> = { light: 'light', dark: 'obsidian' };
 
-function readStoredMode(): SbThemeMode {
+function readStoredMode(fallback: SbThemeMode = 'light'): SbThemeMode {
   try {
-    return localStorage.getItem(SB_THEME_KEY) === 'dark' ? 'dark' : 'light';
+    const stored = localStorage.getItem(SB_THEME_KEY);
+    if (stored === 'dark' || stored === 'light') return stored;
+    return fallback;
   } catch {
-    return 'light';
+    return fallback;
   }
 }
 
@@ -24,12 +26,16 @@ function readStoredMode(): SbThemeMode {
  * - It lives on <html> so portalled UI (modals, toasts, popovers, the command palette) is themed too, and it is
  *   removed on unmount so other apps (Waiter, Cashier, sign-in) are unaffected.
  */
-export function useSbTheme(enabled = true): {
+export function useSbTheme(
+  enabled = true,
+  /** Theme used until the person picks one (Manager's Ember Glass skin starts dark). */
+  defaultMode: SbThemeMode = 'light',
+): {
   mode: SbThemeMode;
   setMode: (mode: SbThemeMode) => void;
   toggle: () => void;
 } {
-  const [mode, setModeState] = useState<SbThemeMode>(readStoredMode);
+  const [mode, setModeState] = useState<SbThemeMode>(() => readStoredMode(defaultMode));
 
   useLayoutEffect(() => {
     if (!enabled) return;

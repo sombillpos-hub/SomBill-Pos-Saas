@@ -31,6 +31,19 @@ const HERO_PHRASES_EN = [
   'Multi-Branch Hotels.',
 ];
 
+const HERO_RAIL = [
+  { name: 'Telesom ZAAD', meta: '*880#' },
+  { name: 'Dahabshiil e-Dahab', meta: 'USSD push' },
+  { name: 'EVC Plus', meta: '*770#' },
+  { name: 'Visa / Mastercard', meta: 'card' },
+  { name: 'USD ⇄ SLSH', meta: 'dual ledger' },
+  { name: 'Offline LAN Mesh', meta: '14ms' },
+  { name: 'NFC Table Pucks', meta: 'NTAG215' },
+  { name: '80mm Thermal', meta: 'ESC/POS' },
+  { name: 'Kitchen KDS', meta: 'live' },
+  { name: 'MOF VAT', meta: 'Z-Report' },
+];
+
 const HERO_PHRASES_SO = [
   'Makhaayadaha Casriga.',
   'Bixinta ZAAD & e-Dahab.',
@@ -54,7 +67,7 @@ export const HeroFlagshipSection: React.FC<HeroFlagshipSectionProps> = ({
   const mouseY = useMotionValue(260);
   const smoothX = useSpring(mouseX, { stiffness: 120, damping: 24, mass: 0.4 });
   const smoothY = useSpring(mouseY, { stiffness: 120, damping: 24, mass: 0.4 });
-  const spotlightBg = useMotionTemplate`radial-gradient(640px circle at ${smoothX}px ${smoothY}px, rgba(249, 115, 22, 0.13), rgba(220, 38, 38, 0.06) 38%, transparent 72%)`;
+  const spotlightBg = useMotionTemplate`radial-gradient(640px circle at ${smoothX}px ${smoothY}px, rgba(243, 106, 25, 0.13), rgba(216, 23, 11, 0.06) 38%, transparent 72%)`;
 
   useEffect(() => {
     setPhraseIndex(0);
@@ -83,6 +96,8 @@ export const HeroFlagshipSection: React.FC<HeroFlagshipSectionProps> = ({
       <div className="flagship-hero-grain pointer-events-none absolute inset-0" aria-hidden="true" />
       <div className="flagship-orb-primary pointer-events-none absolute" aria-hidden="true" />
       <div className="flagship-orb-secondary pointer-events-none absolute" aria-hidden="true" />
+      {/* Ember Horizon: SomBill's signature sunrise arc at the foot of the hero */}
+      <div className="ember-horizon" aria-hidden="true" />
 
       {/* 60fps Cursor-Reactive Spotlight */}
       <motion.div
@@ -135,9 +150,9 @@ export const HeroFlagshipSection: React.FC<HeroFlagshipSectionProps> = ({
                   <AnimatePresence mode="wait">
                     <motion.span
                       key={phrases[phraseIndex]}
-                      initial={{ opacity: 0, y: '48%', filter: 'blur(8px)' }}
-                      animate={{ opacity: 1, y: '0%', filter: 'blur(0px)' }}
-                      exit={{ opacity: 0, y: '-48%', filter: 'blur(8px)' }}
+                      initial={{ opacity: 0, y: '48%' }}
+                      animate={{ opacity: 1, y: '0%' }}
+                      exit={{ opacity: 0, y: '-48%' }}
                       transition={{ duration: 0.55, ease: EASE_OUT_EXPO }}
                       className="flagship-gradient-word block leading-[1.12]"
                     >
@@ -168,7 +183,7 @@ export const HeroFlagshipSection: React.FC<HeroFlagshipSectionProps> = ({
                   , shaashadaha jikada{' '}
                   <strong className="text-white [.light-theme_&]:text-stone-950 font-semibold">Kitchen KDS</strong>, iyo
                   lacag-bixinta tooska ah ee{' '}
-                  <strong className="text-[#fb923c] [.light-theme_&]:text-[#c2410c] font-bold">
+                  <strong className="text-[#FC8321] [.light-theme_&]:text-[#c2410c] font-bold">
                     Telesom ZAAD &amp; Dahabshiil e-Dahab
                   </strong>{' '}
                   — xitaa marka internetku go’o.
@@ -184,7 +199,7 @@ export const HeroFlagshipSection: React.FC<HeroFlagshipSectionProps> = ({
                   , real-time{' '}
                   <strong className="text-white [.light-theme_&]:text-stone-950 font-semibold">Kitchen KDS</strong>, and
                   native{' '}
-                  <strong className="text-[#fb923c] [.light-theme_&]:text-[#c2410c] font-bold">
+                  <strong className="text-[#FC8321] [.light-theme_&]:text-[#c2410c] font-bold">
                     Telesom ZAAD &amp; Dahabshiil e-Dahab
                   </strong>{' '}
                   checkout — engineered to stay 100% live even when internet drops.
@@ -218,7 +233,7 @@ export const HeroFlagshipSection: React.FC<HeroFlagshipSectionProps> = ({
                 onClick={() => onLaunchLiveApp('cashier')}
                 className="flagship-secondary-btn px-5 py-4 rounded-2xl font-bold text-sm sm:text-[15px] inline-flex items-center gap-2.5 cursor-pointer whitespace-nowrap"
               >
-                <PlayCircle className="w-4 h-4 text-[#f97316] shrink-0" />
+                <PlayCircle className="w-4 h-4 text-[#F36A19] shrink-0" />
                 <span>{lang === 'so' ? 'Tijaabi Live POS' : 'Launch Interactive Live POS'}</span>
               </motion.button>
             </motion.div>
@@ -245,7 +260,7 @@ export const HeroFlagshipSection: React.FC<HeroFlagshipSectionProps> = ({
                   onClick={() => onToast('100% Offline Local LAN Mesh — 14ms sync across POS, Watch & Kitchen KDS')}
                   className="flagship-telemetry-item cursor-pointer"
                 >
-                  <Wifi className="w-3.5 h-3.5 text-[#f97316] shrink-0" />
+                  <Wifi className="w-3.5 h-3.5 text-[#F36A19] shrink-0" />
                   <span>Offline LAN · 14ms</span>
                 </button>
 
@@ -290,18 +305,43 @@ export const HeroFlagshipSection: React.FC<HeroFlagshipSectionProps> = ({
           </motion.div>
         </div>
 
+        {/* Works-with rail: payment rails, hardware and compliance SomBill speaks natively */}
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.5, ease: EASE_OUT_EXPO }}
+          className="mt-12 lg:mt-14"
+        >
+          <div className="mb-3 text-center text-[10.5px] font-mono font-bold uppercase tracking-[0.24em] text-slate-400 [.light-theme_&]:text-stone-500">
+            {lang === 'so' ? 'Wuxuu si toos ah ula shaqeeyaa' : 'Works natively with'}
+          </div>
+          <div className="ember-rail">
+            {[0, 1].map((copy) => (
+              <div key={copy} className="ember-rail__track" aria-hidden={copy === 1}>
+                {HERO_RAIL.map((r) => (
+                  <span key={r.name} className="ember-rail__item">
+                    <span className="ember-rail__dot" />
+                    {r.name}
+                    <span className="ember-rail__meta">{r.meta}</span>
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </motion.div>
+
         {/* Minimalist Scroll Cue */}
         <motion.a
           href="#live-simulator"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.8, delay: 0.65 }}
-          className="mt-10 lg:mt-12 flex flex-col items-center justify-center gap-1 text-slate-400 [.light-theme_&]:text-stone-500 hover:text-[#f97316] transition-colors"
+          className="mt-10 lg:mt-12 flex flex-col items-center justify-center gap-1 text-slate-400 [.light-theme_&]:text-stone-500 hover:text-[#F36A19] transition-colors"
         >
           <span className="text-[10px] font-mono uppercase tracking-[0.2em]">
             {lang === 'so' ? 'Hoos u deg si aad u aragto 13-ka Module' : 'Explore Live Simulator & 13 Modules'}
           </span>
-          <ChevronDown className="w-4 h-4 text-[#f97316] animate-scroll-bounce" />
+          <ChevronDown className="w-4 h-4 text-[#F36A19] animate-scroll-bounce" />
         </motion.a>
       </div>
     </section>

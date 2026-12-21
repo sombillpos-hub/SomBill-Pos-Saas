@@ -1,6 +1,18 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeftRight, Banknote, CheckCircle2, CreditCard, Eye, Printer, Smartphone, Sparkles, Tag, Trash2, Users } from 'lucide-react';
+import {
+  ArrowLeftRight,
+  Banknote,
+  CheckCircle2,
+  CreditCard,
+  Eye,
+  Printer,
+  Smartphone,
+  Sparkles,
+  Tag,
+  Trash2,
+  Users,
+} from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { supabase, friendlyError } from '@sombill/api-client/supabase';
 import { formatMoney, ORDER_TYPE_LABEL } from '@sombill/shared-utils/format';
@@ -39,15 +51,30 @@ export interface PaymentResult {
 const ICON = { cash: Banknote, card: CreditCard, mobile: Smartphone };
 
 const QUICK_METHODS: Array<{ id: PosMethod; label: string; badge: string; tone: string }> = [
-  { id: 'zaad', label: 'Zaad', badge: 'Mobile Money', tone: 'border-red-300 bg-red-50/70 text-red-900 hover:border-red-500' },
+  {
+    id: 'zaad',
+    label: 'Zaad',
+    badge: 'Mobile Money',
+    tone: 'border-red-300 bg-red-50/70 text-red-900 hover:border-red-500',
+  },
   {
     id: 'somtel_money',
     label: 'e-Dahab',
     badge: 'Somtel Money',
     tone: 'border-emerald-300 bg-emerald-50/70 text-emerald-900 hover:border-emerald-500',
   },
-  { id: 'cash', label: 'Cash', badge: 'Exact Amount', tone: 'border-slate-300 bg-white text-brand-navy hover:border-brand-orange' },
-  { id: 'evc_plus', label: 'EVC Plus', badge: 'Mobile Money', tone: 'border-orange-300 bg-orange-50/70 text-orange-950 hover:border-orange-500' },
+  {
+    id: 'cash',
+    label: 'Cash',
+    badge: 'Exact Amount',
+    tone: 'border-slate-300 bg-white text-brand-navy hover:border-brand-orange',
+  },
+  {
+    id: 'evc_plus',
+    label: 'EVC Plus',
+    badge: 'Mobile Money',
+    tone: 'border-orange-300 bg-orange-50/70 text-orange-950 hover:border-orange-500',
+  },
 ];
 
 export function PaymentPanel({
@@ -242,7 +269,8 @@ export function PaymentPanel({
     const autoRef =
       quickMethod === 'cash'
         ? null
-        : quickRef.trim() || `${quickMethod.toUpperCase().slice(0, 4)}-${o.order_number}-${Date.now().toString().slice(-4)}`;
+        : quickRef.trim() ||
+          `${quickMethod.toUpperCase().slice(0, 4)}-${o.order_number}-${Date.now().toString().slice(-4)}`;
     const payload = [
       {
         method: quickMethod,
@@ -519,9 +547,7 @@ export function PaymentPanel({
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <p className="font-bold text-amber-900">
-                Provisional Cash Receipt · Order #{offlineReceipt.orderNumber}
-              </p>
+              <p className="font-bold text-amber-900">Provisional Cash Receipt · Order #{offlineReceipt.orderNumber}</p>
               <p className="text-xs text-amber-800">
                 {money(offlineReceipt.amount)} queued offline at {offlineReceipt.queuedAt} · auto-syncs when Wi-Fi
                 returns
@@ -608,7 +634,7 @@ export function PaymentPanel({
       {b.payable > 0 && (
         <>
           {/* Fast 1-Step Payment Box: Zaad / e-Dahab / Cash / EVC Plus -> Confirm */}
-          <div className="rounded-xl border border-orange-200 bg-orange-50/40 p-3.5">
+          <div className="rounded-xl border border-orange-200 bg-orange-50/40 p-3.5" data-sb="quick-pay">
             <div className="mb-2 flex items-center justify-between gap-2">
               <p className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-brand-navy">
                 <Sparkles className="h-4 w-4 text-brand-orange" /> Quick Pay &amp; Confirm ({money(b.payable)})
@@ -624,11 +650,12 @@ export function PaymentPanel({
                     type="button"
                     disabled={blocked || busy}
                     onClick={() => setQuickMethod(qm.id)}
+                    data-sb="quick-method"
+                    data-method={qm.id}
+                    aria-pressed={active}
                     className={cn(
                       'flex flex-col items-start rounded-xl border px-3 py-2 text-left transition',
-                      active
-                        ? 'border-brand-orange bg-white ring-2 ring-brand-orange/30'
-                        : qm.tone,
+                      active ? 'border-brand-orange bg-white ring-2 ring-brand-orange/30' : qm.tone,
                     )}
                   >
                     <span className="text-sm font-extrabold">{qm.label}</span>
@@ -713,9 +740,7 @@ export function PaymentPanel({
                 data-sb="pay-line"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <p className="font-semibold">
-                    {meta.id === 'somtel_money' ? 'Somtel Money (e-Dahab)' : meta.label}
-                  </p>
+                  <p className="font-semibold">{meta.id === 'somtel_money' ? 'Somtel Money (e-Dahab)' : meta.label}</p>
                   <button
                     type="button"
                     aria-label={`Remove ${meta.label} line`}
@@ -875,7 +900,7 @@ export function PaymentPanel({
         </>
       )}
       {b.payable <= 0 && !done && (
-        <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">
+        <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800" data-sb="pay-note">
           {b.pending > 0
             ? 'The remaining balance is covered by mobile money awaiting verification.'
             : 'Nothing is outstanding on this order.'}

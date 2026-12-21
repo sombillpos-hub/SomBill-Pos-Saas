@@ -7,6 +7,7 @@ import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime, useRealtimeHealth } from '@sombill/shared-hooks/useRealtime';
 import { useMediaQuery } from '@sombill/shared-hooks/useMediaQuery';
 import { useSbTheme } from '@sombill/shared-hooks/useSbTheme';
+import { SbSkinProvider, type SbSkin } from '../skin/SbSkin';
 import { supabase } from '@sombill/api-client/supabase';
 import { playNotificationChime, soundKindForType } from '@sombill/shared-utils/sound';
 import { Logo } from '@sombill/shared-ui/Logo';
@@ -46,6 +47,8 @@ export interface PosShellProps {
   showPing?: boolean;
   /** Account dropdown quick-action items. */
   accountItems?: AccountMenuItem[];
+  /** Themed shell only: visual skin. `ember` = SomBill Ember Glass (starts dark); default keeps the classic look. */
+  skin?: SbSkin;
 }
 
 const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent);
@@ -67,8 +70,9 @@ export function PosShell({
   appTone,
   showPing = false,
   accountItems,
+  skin = 'classic',
 }: PosShellProps) {
-  const theme = useSbTheme(themed);
+  const theme = useSbTheme(themed, skin === 'ember' ? 'dark' : 'light');
   const r = useRestaurant();
   const { profile, session, signOut } = useAuth();
   const toast = useToast();
@@ -217,7 +221,7 @@ export function PosShell({
     const unreadCount = unread.data ?? 0;
     const navBadge = (to: string) => (to.endsWith('/notifications') ? unreadCount : (badge?.(to) ?? 0));
     const note = 'Trusted Hospitality Partner · Powered by SomLink';
-    return (
+    const shell = (
       <div
         className="sb-app-root pos-root flex min-h-screen"
         data-collapsed={compact}
@@ -339,6 +343,7 @@ export function PosShell({
         <TeamPingModal open={pingOpen} onClose={() => setPingOpen(false)} restaurantId={r.id} />
       </div>
     );
+    return skin === 'ember' ? <SbSkinProvider skin="ember">{shell}</SbSkinProvider> : shell;
   }
 
   return (

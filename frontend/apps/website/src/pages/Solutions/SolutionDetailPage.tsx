@@ -118,7 +118,7 @@ export const WebsiteSolutionDetailPage: React.FC<SharedPageProps & { slug: Solut
           </div>
 
           <div className="pt-4 border-t border-white/10">
-            <h3 className="text-xs font-mono font-bold text-[#f97316] uppercase mb-4">
+            <h3 className="text-xs font-mono font-bold text-[#F36A19] uppercase mb-4">
               Core Modules Included for This Venue Type
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">

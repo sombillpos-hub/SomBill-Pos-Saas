@@ -1,0 +1,332 @@
+/* =============================================================================
+   SomBill "Ember Glass" layer
+   Loaded after globals.css. It adds to the existing design and removes nothing:
+   official logo palette, Inter/Outfit/JetBrains Mono, warm obsidian surfaces,
+   hairline glass edges, film grain and a signature ember horizon.
+   ========================================================================== */
+
+:root {
+  --sb-red: #bc0007;
+  --sb-red-2: #d8170b;
+  --sb-red-3: #e94312;
+  --sb-orange: #f36a19;
+  --sb-amber: #fc8321;
+  --sb-grad: linear-gradient(120deg, #bc0007 0%, #d8170b 22%, #e94312 48%, #f36a19 72%, #fc8321 100%);
+  --sb-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- Surfaces ---------- */
+.sombill-website-shell.dark-theme {
+  --bg-0: #0a0506;
+  --bg-1: #120809;
+  --bg-card: rgba(22, 11, 12, 0.72);
+  --bg-glass: rgba(20, 10, 11, 0.7);
+  --text-primary: #fbf4f1;
+  --text-secondary: #b5a7a3;
+  --border-subtle: rgba(255, 236, 228, 0.075);
+  --border-glow: rgba(252, 131, 33, 0.42);
+  --grad-primary: linear-gradient(135deg, #bc0007 0%, #e94312 55%, #fc8321 100%);
+  background:
+    radial-gradient(1200px 620px at 78% -8%, rgba(233, 67, 18, 0.16), transparent 62%),
+    radial-gradient(900px 560px at -6% 22%, rgba(188, 0, 7, 0.14), transparent 60%),
+    linear-gradient(180deg, #0a0506 0%, #0c0607 48%, #0a0506 100%);
+}
+.sombill-website-shell.light-theme {
+  --bg-0: #fbf7f4;
+  --bg-1: #fff1ea;
+  --grad-primary: linear-gradient(135deg, #bc0007 0%, #e94312 55%, #fc8321 100%);
+  background:
+    radial-gradient(1100px 560px at 80% -10%, rgba(252, 131, 33, 0.14), transparent 60%),
+    radial-gradient(800px 520px at -8% 24%, rgba(216, 23, 11, 0.07), transparent 60%),
+    #fbf7f4;
+}
+
+/* Film grain: gives the glass a printed, tactile finish instead of flat digital gradients. */
+.sombill-website-shell::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.sombill-website-shell.light-theme::after {
+  opacity: 0.035;
+  mix-blend-mode: multiply;
+}
+
+/* ---------- Typography ---------- */
+.sombill-website-shell {
+  font-family: 'Inter', 'Segoe UI', Arial, Tahoma, Geneva, Verdana, sans-serif;
+  font-feature-settings: 'cv11', 'ss01';
+  -webkit-font-smoothing: antialiased;
+}
+.sombill-website-shell h1,
+.sombill-website-shell h2,
+.sombill-website-shell h3,
+.sombill-website-shell .horn-god-headline {
+  font-family: 'Outfit', 'Inter', 'Segoe UI', sans-serif;
+  font-feature-settings: 'ss01';
+  text-wrap: balance;
+}
+.sombill-website-shell p {
+  text-wrap: pretty;
+}
+.sombill-website-shell .font-mono,
+.sombill-website-shell .tabular-nums {
+  font-family: 'JetBrains Mono', 'Fira Code', 'SF Mono', Consolas, 'Courier New', monospace;
+}
+
+/* Official logo gradient on every gradient headline word (replaces yellow/pink drift). */
+.sombill-website-shell .gradient-text,
+.sombill-website-shell .hero-highlight-word {
+  background-image: linear-gradient(100deg, #d8170b 0%, #e94312 25%, #f36a19 50%, #fc8321 70%, #e94312 85%, #d8170b 100%);
+  background-size: 240% 100%;
+}
+
+/* ---------- Glass cards: hairline edge + lit top + deep soft shadow ---------- */
+.dark-theme .premium-waali-card,
+.dark-theme .hero-stat-card,
+.dark-theme .dept-card-premium,
+.dark-theme .feature-card-premium,
+.dark-theme .course-card-premium,
+.dark-theme .course-card,
+.dark-theme .pricing-card,
+.dark-theme .testimonial-card,
+.dark-theme .card-3d,
+.dark-theme .instructor-card {
+  background-color: rgba(22, 11, 12, 0.72);
+  border-color: rgba(255, 236, 228, 0.08) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 220, 200, 0.07),
+    0 1px 0 rgba(0, 0, 0, 0.4),
+    0 30px 60px -34px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(252, 131, 33, 0.035);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  transition:
+    transform 0.45s var(--sb-ease),
+    box-shadow 0.45s var(--sb-ease),
+    border-color 0.45s var(--sb-ease);
+}
+.dark-theme .premium-waali-card:hover,
+.dark-theme .dept-card-premium:hover,
+.dark-theme .feature-card-premium:hover,
+.dark-theme .course-card-premium:hover,
+.dark-theme .pricing-card:hover,
+.dark-theme .card-3d:hover {
+  border-color: rgba(252, 131, 33, 0.28) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 220, 200, 0.1),
+    0 40px 80px -36px rgba(188, 0, 7, 0.45),
+    0 0 0 1px rgba(252, 131, 33, 0.12);
+}
+
+/* ---------- Buttons ---------- */
+.btn-sombill-grad,
+.flagship-primary {
+  background-image: var(--sb-grad) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 12px 32px -10px rgba(216, 23, 11, 0.65) !important;
+}
+
+/* ---------- Focus, selection, scrollbar ---------- */
+.sombill-website-shell :focus-visible {
+  outline: 2px solid var(--sb-amber);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+::selection {
+  background: rgba(243, 106, 25, 0.3);
+  color: inherit;
+}
+html {
+  scrollbar-color: #3a1a16 #0a0506;
+}
+html:not(.dark) {
+  scrollbar-color: #e9c9bb #fbf7f4;
+}
+::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-0, #0a0506);
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #5a1f14, #3a1612);
+  border-radius: 99px;
+  border: 3px solid var(--bg-0, #0a0506);
+}
+html:not(.dark) ::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #f2b89a, #e9c9bb);
+}
+
+/* ---------- Signature: Ember Horizon ----------
+   A glowing curved horizon at the foot of the hero: the sun rising over the Horn.
+   Rendered by <EmberHorizon /> in HeroFlagshipSection. */
+.ember-horizon {
+  position: absolute;
+  left: 50%;
+  bottom: -1px;
+  width: min(1600px, 140vw);
+  height: 220px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+}
+.ember-horizon::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 70px;
+  height: 900px;
+  border-radius: 50%;
+  border-top: 1.5px solid rgba(252, 131, 33, 0.85);
+  background: radial-gradient(60% 120px at 50% 0%, rgba(243, 106, 25, 0.28), transparent 75%);
+  box-shadow:
+    0 -14px 60px -6px rgba(233, 67, 18, 0.55),
+    inset 0 18px 50px -20px rgba(252, 131, 33, 0.45);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 78%, transparent 100%);
+}
+.ember-horizon::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 52px;
+  width: 280px;
+  height: 40px;
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgba(255, 196, 140, 0.95), rgba(252, 131, 33, 0.35) 55%, transparent);
+  filter: blur(6px);
+  animation: emberPulse 4.8s ease-in-out infinite;
+}
+.light-theme .ember-horizon::before {
+  border-top-color: rgba(233, 67, 18, 0.55);
+  background: radial-gradient(60% 120px at 50% 0%, rgba(252, 131, 33, 0.16), transparent 75%);
+  box-shadow: 0 -14px 50px -10px rgba(243, 106, 25, 0.28);
+}
+.light-theme .ember-horizon::after {
+  opacity: 0.55;
+}
+@keyframes emberPulse {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: translateX(-50%) scaleX(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(-50%) scaleX(1.25);
+  }
+}
+
+/* ---------- Signature: partner rail (payment rails strip under the hero) ---------- */
+.ember-rail {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+.ember-rail__track {
+  display: flex;
+  gap: 18px;
+  flex-shrink: 0;
+  animation: emberRail 38s linear infinite;
+}
+.ember-rail:hover .ember-rail__track {
+  animation-play-state: paused;
+}
+.ember-rail__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--text-primary);
+  background: rgba(255, 236, 228, 0.035);
+  border: 1px solid rgba(255, 236, 228, 0.08);
+}
+.light-theme .ember-rail__item {
+  background: rgba(255, 255, 255, 0.75);
+  border-color: rgba(188, 0, 7, 0.1);
+}
+.ember-rail__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--sb-grad);
+  box-shadow: 0 0 12px rgba(252, 131, 33, 0.8);
+}
+.ember-rail__meta {
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+@keyframes emberRail {
+  to {
+    transform: translateX(calc(-100% - 18px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ember-rail__track,
+  .ember-horizon::after {
+    animation: none;
+  }
+}
+
+/* Rotating hero word: official gradient (dark + light). */
+.sombill-website-shell .flagship-gradient-word {
+  background-image: linear-gradient(100deg, #e94312 0%, #f36a19 35%, #fc8321 60%, #ffb27a 80%, #e94312 100%);
+}
+.sombill-website-shell.light-theme .flagship-gradient-word {
+  background-image: linear-gradient(100deg, #bc0007 0%, #d8170b 30%, #e94312 60%, #f36a19 100%);
+}
+
+/* Small phones: logo, language, theme and the menu button must all fit inside the pill. */
+@media (max-width: 440px) {
+  .nb-logo-btn .flex-col > span:nth-child(2) {
+    display: none;
+  }
+  .nb-logo-btn {
+    gap: 8px;
+  }
+  .nb-lang-hyper {
+    transform: scale(0.88);
+    transform-origin: right center;
+    margin-left: -6px;
+  }
+  .nb-theme-crazy {
+    width: 52px !important;
+  }
+  .nb-actions {
+    gap: 4px !important;
+  }
+}
+
+/* Phones: the rotating hero phrase stays on one line inside its fixed-height slot. */
+@media (max-width: 640px) {
+  .sombill-website-shell .flagship-gradient-word {
+    white-space: nowrap;
+    font-size: min(1em, 7.4vw);
+    line-height: 1.5 !important;
+  }
+}

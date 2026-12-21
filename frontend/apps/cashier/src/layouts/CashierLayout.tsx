@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ReceiptText, RotateCcw, Timer, UserCircle } from 'lucide-react';
 import '@fontsource-variable/outfit';
 import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/inter';
 import { useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
@@ -67,6 +68,7 @@ function CashierShell() {
       }
       onLogout={() => cart.clear()}
       themed
+      skin="ember"
       appTone="cashier"
       accountItems={[
         {

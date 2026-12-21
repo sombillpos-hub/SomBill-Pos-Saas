@@ -49,8 +49,20 @@ describe('cashier POS shell (terminal design)', () => {
     ];
   });
 
-  it('is light by default, switches to dark with the toggle, remembers it, and is removed on unmount', async () => {
+  it('is dark (Ember skin) by default, and the mode and skin are removed on unmount', async () => {
+    const view = renderWithProviders(<AppRoutes />, '/cashier');
+    await screen.findByRole('navigation', { name: 'Cashier navigation' });
+    expect(theme()).toBe('obsidian');
+    expect(document.documentElement.getAttribute('data-sb-skin')).toBe('ember');
+    expect(screen.getByRole('button', { name: 'Dark mode' })).toHaveAttribute('aria-pressed', 'true');
+    view.unmount();
+    expect(theme()).toBeNull();
+    expect(document.documentElement.getAttribute('data-sb-skin')).toBeNull();
+  });
+
+  it('switches to dark with the toggle from a saved light mode, remembers it, and is removed on unmount', async () => {
     const user = userEvent.setup();
+    localStorage.setItem('sombill.theme', 'light');
     const first = renderWithProviders(<AppRoutes />, '/cashier');
     await screen.findByRole('navigation', { name: 'Cashier navigation' });
     expect(theme()).toBe('light');

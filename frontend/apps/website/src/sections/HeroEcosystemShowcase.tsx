@@ -37,7 +37,7 @@ const DISH_TILES = [
     priceUsd: '$9.50',
     priceSlsh: '112,100 SLSH',
     icon: Flame,
-    accent: '#f97316',
+    accent: '#F36A19',
   },
   {
     id: 'fresh-mango',
@@ -133,8 +133,8 @@ export const HeroEcosystemShowcase: React.FC<HeroEcosystemShowcaseProps> = ({ on
         <svg className="eco-svg-beams" viewBox="0 0 640 540" preserveAspectRatio="none" aria-hidden="true">
           <defs>
             <linearGradient id="sombillBeam" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#dc2626" />
-              <stop offset="40%" stopColor="#f97316" />
+              <stop offset="0%" stopColor="#D8170B" />
+              <stop offset="40%" stopColor="#F36A19" />
               <stop offset="75%" stopColor="#fbbf24" />
               <stop offset="100%" stopColor="#10b981" />
             </linearGradient>
@@ -187,7 +187,7 @@ export const HeroEcosystemShowcase: React.FC<HeroEcosystemShowcaseProps> = ({ on
               <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 text-emerald-400">
                 🟢 Offline LAN 14ms
               </span>
-              <span className="px-2 py-0.5 rounded-full bg-[#f97316]/15 border border-[#f97316]/35 text-[#fb923c] hidden sm:inline-block">
+              <span className="px-2 py-0.5 rounded-full bg-[#F36A19]/15 border border-[#F36A19]/35 text-[#FC8321] hidden sm:inline-block">
                 1 USD = 11,800 SLSH
               </span>
               <span className="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300">
@@ -217,7 +217,7 @@ export const HeroEcosystemShowcase: React.FC<HeroEcosystemShowcaseProps> = ({ on
                     }}
                     className={`flex flex-col items-center justify-center py-2 px-1 rounded-lg transition-all cursor-pointer ${
                       isActive
-                        ? 'bg-gradient-to-br from-[#dc2626] to-[#f97316] text-white shadow-[0_4px_14px_rgba(249,115,22,0.45)]'
+                        ? 'bg-gradient-to-br from-[#D8170B] to-[#F36A19] text-white shadow-[0_4px_14px_rgba(243,106,25,0.45)]'
                         : 'text-slate-400 hover:text-white hover:bg-white/[0.05]'
                     }`}
                   >
@@ -238,7 +238,7 @@ export const HeroEcosystemShowcase: React.FC<HeroEcosystemShowcaseProps> = ({ on
                   </div>
                   <div className="text-[9px] font-mono text-slate-400 mt-0.5">Waiter: Ahmed M. · 4 Guests Seated</div>
                 </div>
-                <span className="px-2 py-0.5 rounded-full bg-[#f97316]/20 border border-[#f97316]/45 text-[9px] font-mono font-bold text-[#fb923c] shrink-0">
+                <span className="px-2 py-0.5 rounded-full bg-[#F36A19]/20 border border-[#F36A19]/45 text-[9px] font-mono font-bold text-[#FC8321] shrink-0">
                   🔥 Kitchen KDS Synced
                 </span>
               </div>
@@ -272,14 +272,14 @@ export const HeroEcosystemShowcase: React.FC<HeroEcosystemShowcaseProps> = ({ on
                           <DishIcon className="w-3.5 h-3.5" />
                         </span>
                         {isPulsing && (
-                          <span className="px-1.5 py-0.5 rounded bg-[#f97316] text-[8px] font-mono font-extrabold text-white uppercase">
+                          <span className="px-1.5 py-0.5 rounded bg-[#F36A19] text-[8px] font-mono font-extrabold text-white uppercase">
                             +1 Tap
                           </span>
                         )}
                       </div>
                       <div className="text-[11px] font-bold text-white truncate">{dish.name}</div>
                       <div className="flex items-center justify-between mt-0.5">
-                        <span className="text-[10.5px] font-mono font-extrabold text-[#fb923c]">{dish.priceUsd}</span>
+                        <span className="text-[10.5px] font-mono font-extrabold text-[#FC8321]">{dish.priceUsd}</span>
                         <span className="text-[8.5px] font-mono text-slate-400">
                           {dish.priceSlsh.replace(' SLSH', '')}
                         </span>
@@ -341,13 +341,13 @@ export const HeroEcosystemShowcase: React.FC<HeroEcosystemShowcaseProps> = ({ on
                   </div>
                   <div className="flex justify-between">
                     <span>VAT (4.8%)</span>
-                    <span className="text-[#fb923c]">$1.19</span>
+                    <span className="text-[#FC8321]">$1.19</span>
                   </div>
                 </div>
               </div>
 
               {/* Dual-Currency Total Box */}
-              <div className="p-2 rounded-lg bg-gradient-to-br from-[#dc2626]/20 via-[#f97316]/15 to-transparent border border-[#f97316]/40">
+              <div className="p-2 rounded-lg bg-gradient-to-br from-[#D8170B]/20 via-[#F36A19]/15 to-transparent border border-[#F36A19]/40">
                 <div className="flex items-baseline justify-between">
                   <span className="text-[9px] font-mono uppercase text-slate-300 font-bold">Total Due</span>
                   <span className="text-sm font-mono font-extrabold text-white">$26.00</span>
@@ -365,7 +365,7 @@ export const HeroEcosystemShowcase: React.FC<HeroEcosystemShowcaseProps> = ({ on
                 className={`w-full py-2 px-2 rounded-lg text-[9.5px] font-mono font-extrabold text-center transition-all duration-300 cursor-pointer ${
                   paymentPaid
                     ? 'bg-emerald-500/25 border border-emerald-400 text-emerald-300 shadow-[0_0_20px_rgba(16,185,129,0.4)]'
-                    : 'bg-gradient-to-r from-[#dc2626] to-[#f97316] text-white border border-[#fbbf24]/50 shadow-[0_0_20px_rgba(249,115,22,0.45)]'
+                    : 'bg-gradient-to-r from-[#D8170B] to-[#F36A19] text-white border border-[#fbbf24]/50 shadow-[0_0_20px_rgba(243,106,25,0.45)]'
                 }`}
               >
                 {paymentPaid ? '✓ PAID IN 2.8s · Receipt Printed' : '📲 Pushing ZAAD *880# / e-Dahab...'}
@@ -391,7 +391,7 @@ export const HeroEcosystemShowcase: React.FC<HeroEcosystemShowcaseProps> = ({ on
             {/* Header */}
             <div className="flex items-center justify-between gap-1">
               <div className="flex items-center gap-1">
-                <Smartphone className="w-3 h-3 text-[#f97316]" />
+                <Smartphone className="w-3 h-3 text-[#F36A19]" />
                 <span className="text-[9.5px] font-extrabold text-white truncate">Table #04 · QR Menu</span>
               </div>
               <span className="px-1.5 py-0.5 rounded bg-white/10 text-[8.5px] font-mono font-bold text-[#fbbf24] shrink-0">
@@ -403,11 +403,11 @@ export const HeroEcosystemShowcase: React.FC<HeroEcosystemShowcaseProps> = ({ on
             <div className="p-2 rounded-xl bg-white/[0.04] border border-white/10 space-y-1">
               <div className="flex justify-between text-[9.5px] font-bold text-slate-200">
                 <span>2x Mixed Grill</span>
-                <span className="font-mono text-[#fb923c]">$21.50</span>
+                <span className="font-mono text-[#FC8321]">$21.50</span>
               </div>
               <div className="flex justify-between text-[9.5px] font-bold text-slate-200">
                 <span>1x Mojito</span>
-                <span className="font-mono text-[#fb923c]">$4.50</span>
+                <span className="font-mono text-[#FC8321]">$4.50</span>
               </div>
               <div className="pt-1 border-t border-white/10 flex items-center gap-1 text-[8.5px] font-mono font-bold text-emerald-400">
                 <CheckCircle2 className="w-3 h-3 shrink-0" />
@@ -423,7 +423,7 @@ export const HeroEcosystemShowcase: React.FC<HeroEcosystemShowcaseProps> = ({ on
                 setPaymentPaid(true);
                 onToast?.('📲 Guest Mobile Tap & Pay ($26.00) initiated via ZAAD / e-Dahab!');
               }}
-              className="w-full py-1.5 px-2 rounded-xl bg-gradient-to-r from-[#dc2626] via-[#f97316] to-[#f59e0b] text-white font-extrabold text-[10px] shadow-[0_6px_18px_rgba(249,115,22,0.45)] cursor-pointer"
+              className="w-full py-1.5 px-2 rounded-xl bg-gradient-to-r from-[#D8170B] via-[#F36A19] to-[#f59e0b] text-white font-extrabold text-[10px] shadow-[0_6px_18px_rgba(243,106,25,0.45)] cursor-pointer"
             >
               Tap &amp; Pay · $26.00
             </button>
@@ -445,8 +445,8 @@ export const HeroEcosystemShowcase: React.FC<HeroEcosystemShowcaseProps> = ({ on
             {/* Watch Screen UI (Live Ring Bell Alert) */}
             <div className="rounded-[20px] bg-[#070204] border border-white/10 p-2.5 space-y-2">
               {/* Pulsing Red/Orange Header */}
-              <div className="flex items-center justify-between px-2 py-1 rounded-full bg-[#dc2626]/25 border border-[#f97316]/50">
-                <div className="flex items-center gap-1 text-[8.5px] font-mono font-extrabold text-[#fb923c]">
+              <div className="flex items-center justify-between px-2 py-1 rounded-full bg-[#D8170B]/25 border border-[#F36A19]/50">
+                <div className="flex items-center gap-1 text-[8.5px] font-mono font-extrabold text-[#FC8321]">
                   <Bell size={11} className="watch-bell-shake text-[#ef4444]" />
                   <span>CALL ALERT · NOW</span>
                 </div>
@@ -478,7 +478,7 @@ export const HeroEcosystemShowcase: React.FC<HeroEcosystemShowcaseProps> = ({ on
                     setPaymentPaid(true);
                     onToast?.('⌚ Waiter Smart Watch: Dispatched Instant Folio Bill to Table #04!');
                   }}
-                  className="py-1 px-1.5 rounded-full bg-[#f97316]/25 hover:bg-[#f97316]/40 border border-[#f97316]/60 text-[9px] font-mono font-extrabold text-[#fb923c] cursor-pointer transition-colors"
+                  className="py-1 px-1.5 rounded-full bg-[#F36A19]/25 hover:bg-[#F36A19]/40 border border-[#F36A19]/60 text-[9px] font-mono font-extrabold text-[#FC8321] cursor-pointer transition-colors"
                 >
                   Bill
                 </button>
@@ -500,16 +500,16 @@ export const HeroEcosystemShowcase: React.FC<HeroEcosystemShowcaseProps> = ({ on
           <div className="eco-nfc-disc">
             <span className="nfc-wave-3" aria-hidden="true" />
             <div className="flex flex-col items-center justify-center relative z-10">
-              <Wifi className="w-5 h-5 text-[#f97316]" />
+              <Wifi className="w-5 h-5 text-[#F36A19]" />
               <span className="text-[7.5px] font-mono font-extrabold text-amber-300 tracking-wider mt-0.5">NFC</span>
             </div>
           </div>
-          <div className="px-3 py-1.5 rounded-full bg-[#120609]/95 border border-[#f97316]/45 shadow-lg backdrop-blur-md">
+          <div className="px-3 py-1.5 rounded-full bg-[#120609]/95 border border-[#F36A19]/45 shadow-lg backdrop-blur-md">
             <div
               style={{
                 fontSize: '0.7rem',
                 fontWeight: 700,
-                color: '#fb923c',
+                color: '#FC8321',
               }}
             >
               NFC Puck · Instant Menu
@@ -544,7 +544,7 @@ export const HeroEcosystemShowcase: React.FC<HeroEcosystemShowcaseProps> = ({ on
             <div
               style={{
                 fontSize: '0.66rem',
-                color: '#fb923c',
+                color: '#FC8321',
                 fontWeight: 700,
               }}
             >

@@ -181,7 +181,7 @@ export const WebsiteResourceDetailPage: React.FC<Part2Props & { slug: ResourceSl
                   className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     slug === tab.id
                       ? 'flagship-primary-btn text-white'
-                      : 'bg-white/[0.05] [.light-theme_&]:bg-white border border-white/10 [.light-theme_&]:border-stone-200 text-slate-300 [.light-theme_&]:text-stone-700 hover:border-[#f97316]'
+                      : 'bg-white/[0.05] [.light-theme_&]:bg-white border border-white/10 [.light-theme_&]:border-stone-200 text-slate-300 [.light-theme_&]:text-stone-700 hover:border-[#F36A19]'
                   }`}
                 >
                   {tab.label}
@@ -196,7 +196,7 @@ export const WebsiteResourceDetailPage: React.FC<Part2Props & { slug: ResourceSl
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search guides, docs, topics..."
-                className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-white/[0.06] [.light-theme_&]:bg-white border border-white/12 [.light-theme_&]:border-stone-300 text-xs font-medium text-white [.light-theme_&]:text-stone-900 focus:outline-none focus:border-[#f97316]"
+                className="w-full pl-9 pr-4 py-2.5 rounded-xl bg-white/[0.06] [.light-theme_&]:bg-white border border-white/12 [.light-theme_&]:border-stone-300 text-xs font-medium text-white [.light-theme_&]:text-stone-900 focus:outline-none focus:border-[#F36A19]"
               />
             </div>
           </div>
@@ -220,12 +220,12 @@ export const WebsiteResourceDetailPage: React.FC<Part2Props & { slug: ResourceSl
                 type="button"
                 onClick={() => setSelectedArticleId(post.id)}
                 className={`dept-card-premium w-full text-left !p-5 transition-all cursor-pointer ${
-                  selectedArticle.id === post.id ? '!border-[#f97316]' : ''
+                  selectedArticle.id === post.id ? '!border-[#F36A19]' : ''
                 }`}
                 style={{ '--card-accent': getAccentByIndex(idx) } as React.CSSProperties}
               >
                 <div className="flex items-center gap-2 text-[11px] text-slate-400 mb-1.5 relative z-10">
-                  <span className="font-bold text-[#f97316]">{post.category}</span>
+                  <span className="font-bold text-[#F36A19]">{post.category}</span>
                   <span>·</span>
                   <span>{post.date}</span>
                   <span>·</span>
@@ -241,7 +241,7 @@ export const WebsiteResourceDetailPage: React.FC<Part2Props & { slug: ResourceSl
 
           <div className="lg:col-span-7 stats-glass-card space-y-6">
             <div className="flex items-center gap-2 text-xs text-slate-400">
-              <span className="font-bold text-[#f97316]">{selectedArticle.category}</span>
+              <span className="font-bold text-[#F36A19]">{selectedArticle.category}</span>
               <span>·</span>
               <span>{selectedArticle.date}</span>
               <span>·</span>
@@ -303,7 +303,7 @@ export const WebsiteResourceDetailPage: React.FC<Part2Props & { slug: ResourceSl
               {docChapters[activeDocChapter].body}
             </p>
             <div className="p-5 rounded-2xl bg-black/30 [.light-theme_&]:bg-slate-50 border border-white/10 [.light-theme_&]:border-slate-200 space-y-3">
-              <div className="text-xs font-mono font-bold text-[#f97316] uppercase">
+              <div className="text-xs font-mono font-bold text-[#F36A19] uppercase">
                 Implementation Verification Checklist
               </div>
               <ul className="space-y-2 text-xs text-slate-300 [.light-theme_&]:text-slate-700">
@@ -329,10 +329,10 @@ export const WebsiteResourceDetailPage: React.FC<Part2Props & { slug: ResourceSl
                 type="button"
                 onClick={() => setActiveTutorialIdx(idx)}
                 className={`dept-card-premium w-full text-left !p-5 transition-all cursor-pointer ${
-                  activeTutorialIdx === idx ? '!border-[#f97316]' : ''
+                  activeTutorialIdx === idx ? '!border-[#F36A19]' : ''
                 }`}
               >
-                <div className="flex items-center justify-between text-xs text-[#f97316] font-bold mb-1 relative z-10">
+                <div className="flex items-center justify-between text-xs text-[#F36A19] font-bold mb-1 relative z-10">
                   <span>{vid.role}</span>
                   <span className="font-mono">{vid.duration}</span>
                 </div>
@@ -344,7 +344,7 @@ export const WebsiteResourceDetailPage: React.FC<Part2Props & { slug: ResourceSl
           </div>
           <div className="lg:col-span-7 stats-glass-card space-y-6">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-mono text-[#fb923c]">
+              <span className="text-xs font-mono text-[#FC8321]">
                 INTERACTIVE TRAINING MODULE · {videoTutorials[activeTutorialIdx].duration}
               </span>
               <button
@@ -365,7 +365,7 @@ export const WebsiteResourceDetailPage: React.FC<Part2Props & { slug: ResourceSl
                   key={i}
                   className="p-4 rounded-xl bg-white/5 [.light-theme_&]:bg-slate-50 border border-white/10 [.light-theme_&]:border-slate-200 flex items-center gap-3 text-xs"
                 >
-                  <span className="w-6 h-6 rounded-full bg-gradient-to-r from-[#dc2626] to-[#f97316] text-white font-mono font-bold flex items-center justify-center shrink-0">
+                  <span className="w-6 h-6 rounded-full bg-gradient-to-r from-[#D8170B] to-[#F36A19] text-white font-mono font-bold flex items-center justify-center shrink-0">
                     {i + 1}
                   </span>
                   <span>{st}</span>

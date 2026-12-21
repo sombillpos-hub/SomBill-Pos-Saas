@@ -9,6 +9,7 @@ import type { Customer, Product } from '@sombill/shared-types/types';
 import { Button } from '@sombill/shared-ui/ui/Button';
 import { Input } from '@sombill/shared-ui/ui/Field';
 import { Modal } from '@sombill/shared-ui/ui/Modal';
+import { useSbSkin } from '../skin/SbSkin';
 import { useToast } from '@sombill/shared-ui/ui/Toast';
 
 // Shared building blocks for the Waiter and Cashier POS screens.
@@ -33,6 +34,33 @@ export function CatChip({ active, onClick, children }: { active: boolean; onClic
   );
 }
 
+/** Ember skin: two-letter monogram for products without a photo. */
+function plateInitials(name: string) {
+  const words = name
+    .replace(/[^\p{L}\p{N} ]/gu, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+  const a = words[0]?.[0] ?? '?';
+  const b = words.length > 1 ? (words[words.length - 1]?.[0] ?? '') : (words[0]?.[1] ?? '');
+  return (a + b).toUpperCase();
+}
+
+/** Ember skin: stable 0-5 tone per product name so the grid reads like a colour-coded menu board. */
+function plateHue(name: string) {
+  let h = 0;
+  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+  return String(h % 6);
+}
+
+/** Ember skin: colour-coded monogram plate shown in place of a missing product photo. */
+export function ProductPlate({ name }: { name: string }) {
+  return (
+    <span className="eg-plate" data-hue={plateHue(name)} aria-hidden>
+      {plateInitials(name)}
+    </span>
+  );
+}
+
 export function ProductCard({
   p,
   money,
@@ -47,6 +75,7 @@ export function ProductCard({
   disabled: boolean;
 }) {
   const unavailable = !p.is_available;
+  const skin = useSbSkin();
   return (
     <button
       type="button"
@@ -65,6 +94,8 @@ export function ProductCard({
       <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-100">
         {p.image_url ? (
           <img src={p.image_url} alt="" className="h-full w-full object-cover" loading="lazy" />
+        ) : skin === 'ember' ? (
+          <ProductPlate name={p.name} />
         ) : (
           <ImageOff className="h-5 w-5 text-slate-300" />
         )}
@@ -288,13 +319,7 @@ const QUICK_MODIFIERS = [
 ] as const;
 
 /** 1-tap size variants + kitchen/bar modifier chips that toggle cleanly inside an item's preparation notes. */
-export function QuickModifierChips({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (next: string) => void;
-}) {
+export function QuickModifierChips({ value, onChange }: { value: string; onChange: (next: string) => void }) {
   const parts = value
     .split(',')
     .map((p) => p.trim())
@@ -302,9 +327,7 @@ export function QuickModifierChips({
 
   const selectSize = (sizeTag: string) => {
     const isSame = parts.some((p) => p.toLowerCase() === sizeTag.toLowerCase());
-    const withoutSizes = parts.filter(
-      (p) => !SIZE_VARIANTS.some((s) => s.toLowerCase() === p.toLowerCase()),
-    );
+    const withoutSizes = parts.filter((p) => !SIZE_VARIANTS.some((s) => s.toLowerCase() === p.toLowerCase()));
     const next = isSame ? withoutSizes : [sizeTag, ...withoutSizes];
     onChange(next.join(', '));
   };

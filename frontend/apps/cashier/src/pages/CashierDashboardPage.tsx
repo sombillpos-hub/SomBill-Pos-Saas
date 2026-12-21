@@ -31,6 +31,8 @@ import { OrderStatusBadge, PaymentStatusBadge } from '@sombill/shared-ui/ui/Stat
 import { Button } from '@sombill/shared-ui/ui/Button';
 import { computeCashierStats } from '../features/stats';
 import { useOpenShift } from '../hooks/useShift';
+import { useSbSkin } from '@sombill/shared-ui/skin/SbSkin';
+import { EmberReceiptTape } from '../components/EmberReceiptTape';
 
 const SLSH_PER_USD = 11800;
 
@@ -41,32 +43,37 @@ export default function CashierDashboardPage() {
   const [range, setRange] = useState<DateRange>(() => presetRange('today', r.timezone));
   const [status, setStatus] = useState<'' | PaymentStatus>('');
   const shift = useOpenShift();
-  const q = useQuery(async () => {
-    const { fromIso, toIso } = rangeToIso(range, r.timezone);
-    const [orders, payments] = await Promise.all([
-      fetchAll<Order>((a, b) =>
-        supabase
-          .from('orders')
-          .select('*')
-          .eq('restaurant_id', r.id)
-          .gte('created_at', fromIso)
-          .lt('created_at', toIso)
-          .order('created_at', { ascending: false })
-          .range(a, b),
-      ),
-      fetchAll<Payment>((a, b) =>
-        supabase
-          .from('payments')
-          .select('*')
-          .eq('restaurant_id', r.id)
-          .gte('created_at', fromIso)
-          .lt('created_at', toIso)
-          .order('created_at', { ascending: false })
-          .range(a, b),
-      ),
-    ]);
-    return { orders, payments };
-  }, [r.id, range.from, range.to], { cacheKey: `cashier:dash:${r.id}:${range.from}:${range.to}`, staleMs: 10_000 });
+  const skin = useSbSkin();
+  const q = useQuery(
+    async () => {
+      const { fromIso, toIso } = rangeToIso(range, r.timezone);
+      const [orders, payments] = await Promise.all([
+        fetchAll<Order>((a, b) =>
+          supabase
+            .from('orders')
+            .select('*')
+            .eq('restaurant_id', r.id)
+            .gte('created_at', fromIso)
+            .lt('created_at', toIso)
+            .order('created_at', { ascending: false })
+            .range(a, b),
+        ),
+        fetchAll<Payment>((a, b) =>
+          supabase
+            .from('payments')
+            .select('*')
+            .eq('restaurant_id', r.id)
+            .gte('created_at', fromIso)
+            .lt('created_at', toIso)
+            .order('created_at', { ascending: false })
+            .range(a, b),
+        ),
+      ]);
+      return { orders, payments };
+    },
+    [r.id, range.from, range.to],
+    { cacheKey: `cashier:dash:${r.id}:${range.from}:${range.to}`, staleMs: 10_000 },
+  );
   useRealtime(['orders', 'payments'], r.id, () => void q.reload(), { debounceMs: 400 });
   const stats = useMemo(() => computeCashierStats(q.data?.orders ?? [], q.data?.payments ?? []), [q.data]);
   const loading = q.loading && !q.data;
@@ -114,36 +121,55 @@ export default function CashierDashboardPage() {
           </>
         }
         aside={
-          <div className="space-y-2.5">
-            <div className="flex items-baseline justify-between gap-4">
-              <span className="text-xs font-semibold uppercase tracking-wider text-slate-600 [[data-sb-theme='obsidian']_&]:text-white/75">
-                Collected
-              </span>
-              <span className="font-mono text-lg font-bold tabular-nums text-orange-600 [[data-sb-theme='obsidian']_&]:text-amber-300">
-                {collectPct}%
-              </span>
-            </div>
-            <div className="h-2 overflow-hidden rounded-full bg-slate-200/80 [[data-sb-theme='obsidian']_&]:bg-white/15">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-red-500 via-orange-400 to-amber-300 transition-all duration-500"
-                style={{ width: `${collectPct}%` }}
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-3 pt-1 text-xs">
-              <div>
-                <p className="text-slate-500 [[data-sb-theme='obsidian']_&]:text-white/70">Shift status</p>
-                <p className="mt-0.5 font-mono font-bold text-brand-navy [[data-sb-theme='obsidian']_&]:text-white">
-                  {shift.shift ? 'Open' : 'Closed'}
-                </p>
+          skin === 'ember' ? (
+            <EmberReceiptTape
+              venue={r.name}
+              cashier={profile?.full_name || 'Cashier'}
+              shiftOpen={!!shift.shift}
+              collectPct={collectPct}
+              stamp={formatDateTime(new Date().toISOString(), r.timezone)}
+              lines={[
+                { label: 'Gross sales', value: money(stats.grossSales) },
+                { label: 'Cash', value: money(stats.cash) },
+                { label: 'Card', value: money(stats.card) },
+                { label: 'Mobile money', value: money(stats.mobile) },
+                { label: 'Awaiting verify', value: money(stats.pendingVerification), tone: 'warn' },
+                { label: 'Refunds', value: money(stats.refunds), tone: 'muted' },
+              ]}
+              total={{ label: 'NET COLLECTED', value: money(stats.net) }}
+            />
+          ) : (
+            <div className="space-y-2.5">
+              <div className="flex items-baseline justify-between gap-4">
+                <span className="text-xs font-semibold uppercase tracking-wider text-slate-600 [[data-sb-theme='obsidian']_&]:text-white/75">
+                  Collected
+                </span>
+                <span className="font-mono text-lg font-bold tabular-nums text-orange-600 [[data-sb-theme='obsidian']_&]:text-amber-300">
+                  {collectPct}%
+                </span>
               </div>
-              <div>
-                <p className="text-slate-500 [[data-sb-theme='obsidian']_&]:text-white/70">Awaiting verify</p>
-                <p className="mt-0.5 font-mono font-bold tabular-nums text-orange-600 [[data-sb-theme='obsidian']_&]:text-amber-300">
-                  {money(stats.pendingVerification)}
-                </p>
+              <div className="h-2 overflow-hidden rounded-full bg-slate-200/80 [[data-sb-theme='obsidian']_&]:bg-white/15">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-red-500 via-orange-400 to-amber-300 transition-all duration-500"
+                  style={{ width: `${collectPct}%` }}
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3 pt-1 text-xs">
+                <div>
+                  <p className="text-slate-500 [[data-sb-theme='obsidian']_&]:text-white/70">Shift status</p>
+                  <p className="mt-0.5 font-mono font-bold text-brand-navy [[data-sb-theme='obsidian']_&]:text-white">
+                    {shift.shift ? 'Open' : 'Closed'}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-slate-500 [[data-sb-theme='obsidian']_&]:text-white/70">Awaiting verify</p>
+                  <p className="mt-0.5 font-mono font-bold tabular-nums text-orange-600 [[data-sb-theme='obsidian']_&]:text-amber-300">
+                    {money(stats.pendingVerification)}
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
+          )
         }
       />
 
@@ -234,7 +260,9 @@ export default function CashierDashboardPage() {
               loading={loading}
               label="Mobile money (verified)"
               value={<span data-testid="stat-mobile">{money(stats.mobile)}</span>}
-              sub={dualSlsh(stats.mobile) ? `EVC · Zaad · Somtel · ${dualSlsh(stats.mobile)}` : 'EVC Plus · Zaad · Somtel'}
+              sub={
+                dualSlsh(stats.mobile) ? `EVC · Zaad · Somtel · ${dualSlsh(stats.mobile)}` : 'EVC Plus · Zaad · Somtel'
+              }
               tone="orange"
               icon={<Smartphone className="h-5 w-5" />}
             />

@@ -1,0 +1,218 @@
+/* Ember Glass additions for the sign-in screens (additive; nothing in auth.css is changed). */
+
+/* Fan of the five SomBill workspaces in the showcase's empty top-right corner. */
+.eg-fan {
+  position: absolute;
+  z-index: 1;
+  top: 34px;
+  right: 26px;
+  width: 300px;
+  height: 104px;
+  perspective: 900px;
+  pointer-events: none;
+}
+.eg-fan-card {
+  --r: 0deg;
+  --x: 0px;
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  width: 92px;
+  height: 74px;
+  margin-left: -46px;
+  padding: 7px 8px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 220, 200, 0.22);
+  background:
+    radial-gradient(120% 80% at 100% 0%, rgba(252, 131, 33, 0.28), transparent 60%),
+    linear-gradient(160deg, rgba(40, 10, 10, 0.92), rgba(16, 4, 6, 0.95));
+  box-shadow:
+    0 18px 30px -14px rgba(0, 0, 0, 0.85),
+    0 1px 0 rgba(255, 230, 215, 0.18) inset;
+  transform-origin: 50% 260%;
+  transform: translateX(var(--x)) rotate(var(--r));
+  animation: eg-fan-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.eg-fan-card b {
+  font:
+    800 0.62rem/1 'Outfit',
+    var(--sb-font-sans, sans-serif);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffd9bf;
+}
+.eg-fan-card[data-i='0'] {
+  --r: -22deg;
+  --x: -40px;
+  animation-delay: 0.05s;
+}
+.eg-fan-card[data-i='1'] {
+  --r: -11deg;
+  --x: -20px;
+  animation-delay: 0.12s;
+}
+.eg-fan-card[data-i='2'] {
+  --r: 0deg;
+  --x: 0px;
+  z-index: 2;
+  animation-delay: 0.19s;
+}
+.eg-fan-card[data-i='3'] {
+  --r: 11deg;
+  --x: 20px;
+  z-index: 1;
+  animation-delay: 0.26s;
+}
+.eg-fan-card[data-i='4'] {
+  --r: 22deg;
+  --x: 40px;
+  animation-delay: 0.33s;
+}
+@keyframes eg-fan-in {
+  from {
+    opacity: 0;
+    transform: translateX(0) rotate(0deg) translateY(20px);
+  }
+}
+.eg-fan-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 36px;
+}
+.eg-fan-bars i {
+  flex: 1;
+  border-radius: 3px 3px 1px 1px;
+  background: linear-gradient(180deg, #fc8321, #bc0007);
+}
+.eg-fan-receipt {
+  display: grid;
+  gap: 4px;
+  padding: 6px 7px;
+  border-radius: 4px;
+  background: #fbf5ec;
+}
+.eg-fan-receipt i {
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(60, 30, 20, 0.25);
+}
+.eg-fan-receipt i:nth-child(2) {
+  width: 70%;
+}
+.eg-fan-receipt em {
+  font: 800 0.62rem/1 var(--sb-font-mono, 'JetBrains Mono', monospace);
+  font-style: normal;
+  color: #bc0007;
+  text-align: right;
+}
+.eg-fan-radar {
+  justify-self: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1px dashed rgba(252, 131, 33, 0.5);
+  background:
+    radial-gradient(circle at 30% 35%, #34d399 0 3px, transparent 4px),
+    radial-gradient(circle at 70% 30%, #fc8321 0 3px, transparent 4px),
+    radial-gradient(circle at 60% 72%, #fbbf24 0 3px, transparent 4px),
+    conic-gradient(from 0deg, rgba(252, 131, 33, 0.55), transparent 70deg), #120606;
+}
+.eg-fan-chit {
+  justify-self: center;
+  padding: 10px 8px 8px;
+  border-radius: 3px 3px 6px 6px;
+  font: 800 0.6rem/1 var(--sb-font-mono, 'JetBrains Mono', monospace);
+  color: #1a0d09;
+  background: #fbf5ec;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.6);
+}
+.eg-fan-orbit {
+  position: relative;
+  justify-self: center;
+  width: 46px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px dashed rgba(252, 131, 33, 0.5);
+  background: radial-gradient(circle, #e94312 0 8px, transparent 9px);
+}
+.eg-fan-orbit i {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #fc8321;
+  box-shadow: 0 0 8px #fc8321;
+}
+.eg-fan-orbit i:nth-child(1) {
+  left: -3px;
+  top: 14px;
+}
+.eg-fan-orbit i:nth-child(2) {
+  right: 2px;
+  top: 2px;
+}
+.eg-fan-orbit i:nth-child(3) {
+  right: 10px;
+  bottom: -3px;
+}
+
+/* Ember horizon glowing over the bottom of the showcase. */
+.eg-auth-horizon {
+  position: absolute;
+  z-index: 0;
+  left: -30%;
+  right: -30%;
+  bottom: -62%;
+  height: 90%;
+  border-radius: 50%;
+  border-top: 1.5px solid rgba(252, 131, 33, 0.55);
+  background: radial-gradient(60% 40% at 50% 0%, rgba(233, 67, 18, 0.35), transparent 70%);
+  box-shadow: 0 -20px 60px -20px rgba(252, 131, 33, 0.55);
+  pointer-events: none;
+}
+.au-showcase > .au-features,
+.au-showcase > .au-showcase-copy {
+  position: relative;
+  z-index: 1;
+}
+
+/* Sign-in button sheen and warmer focus. */
+.auth-viewport .au-primary {
+  position: relative;
+  overflow: hidden;
+}
+.auth-viewport .au-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.28) 45%, transparent 60%);
+  transform: translateX(-100%);
+  animation: eg-auth-sheen 4s ease-in-out 1.2s infinite;
+  pointer-events: none;
+}
+@keyframes eg-auth-sheen {
+  55%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+.auth-viewport .au-control:focus-within {
+  box-shadow:
+    0 0 0 3px rgba(252, 131, 33, 0.22),
+    0 0 24px -6px rgba(233, 67, 18, 0.6) !important;
+}
+@media (max-width: 1180px) {
+  .eg-fan {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eg-fan-card,
+  .auth-viewport .au-primary::after {
+    animation: none;
+  }
+}

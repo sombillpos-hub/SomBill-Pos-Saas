@@ -33,7 +33,7 @@ export const PageFlagshipHero: React.FC<PageFlagshipHeroProps> = ({
   const mouseY = useMotionValue(180);
   const smoothX = useSpring(mouseX, { stiffness: 120, damping: 24, mass: 0.4 });
   const smoothY = useSpring(mouseY, { stiffness: 120, damping: 24, mass: 0.4 });
-  const spotlightBg = useMotionTemplate`radial-gradient(580px circle at ${smoothX}px ${smoothY}px, rgba(249, 115, 22, 0.11), rgba(220, 38, 38, 0.05) 40%, transparent 72%)`;
+  const spotlightBg = useMotionTemplate`radial-gradient(580px circle at ${smoothX}px ${smoothY}px, rgba(243, 106, 25, 0.11), rgba(216, 23, 11, 0.05) 40%, transparent 72%)`;
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();

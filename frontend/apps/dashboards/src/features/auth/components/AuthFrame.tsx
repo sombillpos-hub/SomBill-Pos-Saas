@@ -67,6 +67,48 @@ function LangSwitch({ auth }: { auth: AuthLang }) {
   );
 }
 
+/** Ember signature for the sign-in showcase: a fanned stack of the five SomBill workspaces, drawn as mini glass screens. */
+function WorkspaceFan() {
+  const bars = [38, 62, 48, 80, 66, 92];
+  return (
+    <div className="eg-fan" aria-hidden>
+      <div className="eg-fan-card" data-i="0">
+        <b>Group HQ</b>
+        <span className="eg-fan-orbit">
+          <i />
+          <i />
+          <i />
+        </span>
+      </div>
+      <div className="eg-fan-card" data-i="1">
+        <b>Manager</b>
+        <span className="eg-fan-bars">
+          {bars.map((h, i) => (
+            <i key={i} style={{ height: `${h}%` }} />
+          ))}
+        </span>
+      </div>
+      <div className="eg-fan-card" data-i="2">
+        <b>Cashier</b>
+        <span className="eg-fan-receipt">
+          <i />
+          <i />
+          <i />
+          <em>$29.40</em>
+        </span>
+      </div>
+      <div className="eg-fan-card" data-i="3">
+        <b>Waiter</b>
+        <span className="eg-fan-radar" />
+      </div>
+      <div className="eg-fan-card" data-i="4">
+        <b>Kitchen</b>
+        <span className="eg-fan-chit">#106 · 2m</span>
+      </div>
+    </div>
+  );
+}
+
 /** Two-column glass card on the obsidian backdrop. The form panel is passed as children. */
 export function AuthFrame({ auth, children }: { auth: AuthLang; children: ReactNode }) {
   const { t, lang, dir } = auth;
@@ -88,6 +130,8 @@ export function AuthFrame({ auth, children }: { auth: AuthLang; children: ReactN
             <span className="au-orbit-ring au-orbit-ring--sm" />
           </div>
           <Squircle />
+          <WorkspaceFan />
+          <span className="eg-auth-horizon" aria-hidden />
           <div className="au-showcase-copy">
             <p className="au-product">
               SomBill <span>POS</span>
@@ -100,6 +144,7 @@ export function AuthFrame({ auth, children }: { auth: AuthLang; children: ReactN
               <span>Cashier</span>
               <span>Waiter</span>
               <span>Group HQ</span>
+              <span>Kitchen</span>
             </div>
           </div>
           <ul className="au-features">

@@ -155,7 +155,7 @@ export const AiMenuVoiceStudio: React.FC<AiMenuVoiceStudioProps> = ({
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 relative z-10">
           <div className="space-y-3 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full flagship-status-pill">
-              <Sparkles className="w-3.5 h-3.5 text-[#f97316]" />
+              <Sparkles className="w-3.5 h-3.5 text-[#F36A19]" />
               <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-200 [.light-theme_&]:text-stone-700">
                 {lang === 'so' ? 'AI Menu & Codka Dalabka · 2026' : '2026 AI Vision & Voice Hospitality Studio'}
               </span>
@@ -221,7 +221,7 @@ export const AiMenuVoiceStudio: React.FC<AiMenuVoiceStudioProps> = ({
               <div className="lg:col-span-5 spatial-capsule p-5 space-y-4 text-white">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold flex items-center gap-2">
-                    <FileText className="w-4 h-4 text-[#f97316]" />
+                    <FileText className="w-4 h-4 text-[#F36A19]" />
                     Raw Paper / WhatsApp Menu Text
                   </span>
                   <span className="text-[10px] font-mono text-slate-400">Editable</span>
@@ -245,14 +245,14 @@ export const AiMenuVoiceStudio: React.FC<AiMenuVoiceStudioProps> = ({
                     rows={6}
                     value={rawMenu}
                     onChange={(e) => setRawMenu(e.target.value)}
-                    className="w-full rounded-xl p-3.5 bg-black/45 border border-white/12 text-xs font-mono text-slate-100 leading-relaxed focus:outline-none focus:border-[#f97316]"
+                    className="w-full rounded-xl p-3.5 bg-black/45 border border-white/12 text-xs font-mono text-slate-100 leading-relaxed focus:outline-none focus:border-[#F36A19]"
                   />
                   {isScanning && (
                     <motion.div
                       initial={{ top: '0%' }}
                       animate={{ top: '92%' }}
                       transition={{ duration: 0.55, ease: 'easeInOut' }}
-                      className="pointer-events-none absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-[#f97316] to-transparent shadow-[0_0_20px_#f97316]"
+                      className="pointer-events-none absolute inset-x-0 h-1 bg-gradient-to-r from-transparent via-[#F36A19] to-transparent shadow-[0_0_20px_#F36A19]"
                     />
                   )}
                 </div>
@@ -282,7 +282,7 @@ export const AiMenuVoiceStudio: React.FC<AiMenuVoiceStudioProps> = ({
                         type="button"
                         onClick={() => setPreviewLang(code)}
                         className={`px-2 py-0.5 rounded-md font-bold uppercase cursor-pointer transition-colors ${
-                          previewLang === code ? 'bg-[#f97316] text-white' : 'text-slate-400 hover:text-white'
+                          previewLang === code ? 'bg-[#F36A19] text-white' : 'text-slate-400 hover:text-white'
                         }`}
                       >
                         {code}
@@ -309,7 +309,7 @@ export const AiMenuVoiceStudio: React.FC<AiMenuVoiceStudioProps> = ({
                           <div className="text-[10px] text-slate-400 truncate mt-0.5">{item.bomTag}</div>
                         </div>
                         <div className="text-right shrink-0">
-                          <div className="text-xs font-mono font-extrabold text-[#fb923c]">
+                          <div className="text-xs font-mono font-extrabold text-[#FC8321]">
                             ${item.priceUsd.toFixed(2)}
                           </div>
                           <div className="text-[9.5px] font-mono text-slate-400">
@@ -343,7 +343,7 @@ export const AiMenuVoiceStudio: React.FC<AiMenuVoiceStudioProps> = ({
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold flex items-center gap-2">
-                      <Volume2 className="w-4 h-4 text-[#f97316]" />
+                      <Volume2 className="w-4 h-4 text-[#F36A19]" />
                       Speak or Tap a Waiter Voice Command
                     </span>
                     <span className="text-[10px] font-mono text-emerald-400">EN + SO NLP</span>
@@ -355,14 +355,14 @@ export const AiMenuVoiceStudio: React.FC<AiMenuVoiceStudioProps> = ({
                     className={`w-full py-5 rounded-2xl border flex flex-col items-center justify-center gap-2 transition-all cursor-pointer ${
                       isListening
                         ? 'bg-red-500/20 border-red-500/60 shadow-[0_0_32px_rgba(239,68,68,0.35)]'
-                        : 'bg-white/[0.04] border-white/12 hover:border-[#f97316]/60'
+                        : 'bg-white/[0.04] border-white/12 hover:border-[#F36A19]/60'
                     }`}
                   >
                     <div
                       className={`w-12 h-12 rounded-full flex items-center justify-center ${
                         isListening
                           ? 'bg-red-500 text-white animate-pulse'
-                          : 'bg-gradient-to-br from-[#dc2626] to-[#f97316] text-white shadow-lg'
+                          : 'bg-gradient-to-br from-[#D8170B] to-[#F36A19] text-white shadow-lg'
                       }`}
                     >
                       {isListening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
@@ -381,7 +381,7 @@ export const AiMenuVoiceStudio: React.FC<AiMenuVoiceStudioProps> = ({
                         onClick={() => runVoiceParse(phrase)}
                         className={`w-full text-left px-3 py-2 rounded-xl text-[11px] border transition-all cursor-pointer ${
                           transcript === phrase
-                            ? 'bg-[#f97316]/15 border-[#f97316]/50 text-white font-semibold'
+                            ? 'bg-[#F36A19]/15 border-[#F36A19]/50 text-white font-semibold'
                             : 'bg-white/[0.03] border-white/[0.07] text-slate-300 hover:border-white/25'
                         }`}
                       >
@@ -397,7 +397,7 @@ export const AiMenuVoiceStudio: React.FC<AiMenuVoiceStudioProps> = ({
                 <div className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
                     <div>
-                      <div className="text-[10px] font-mono uppercase text-[#fb923c] font-bold">
+                      <div className="text-[10px] font-mono uppercase text-[#FC8321] font-bold">
                         Parsed Live POS Ticket · {voiceOrder.tableLabel}
                       </div>
                       <div className="text-xs text-slate-300 mt-0.5 italic">“{transcript}”</div>
@@ -414,7 +414,7 @@ export const AiMenuVoiceStudio: React.FC<AiMenuVoiceStudioProps> = ({
                         className="rounded-xl p-3 bg-white/[0.03] border border-white/[0.08] flex items-center justify-between gap-3"
                       >
                         <div className="flex items-center gap-2.5">
-                          <span className="w-7 h-7 rounded-lg bg-[#f97316]/20 text-[#fb923c] font-mono font-extrabold text-xs flex items-center justify-center">
+                          <span className="w-7 h-7 rounded-lg bg-[#F36A19]/20 text-[#FC8321] font-mono font-extrabold text-xs flex items-center justify-center">
                             {item.qty}x
                           </span>
                           <div>

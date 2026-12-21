@@ -18,7 +18,7 @@ export interface Card3DSurfaceProps {
  */
 export const Card3DSurface: React.FC<Card3DSurfaceProps> = ({
   children,
-  accentColor = '#f97316',
+  accentColor = '#F36A19',
   className = '',
   onClick,
   tiltMax = 6,

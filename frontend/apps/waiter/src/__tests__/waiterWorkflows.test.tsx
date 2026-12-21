@@ -461,7 +461,7 @@ describe('Dashboard', () => {
     db.tables.table_status_v = tableStatus();
     const u = user();
     renderWithProviders(<App />, '/waiter');
-    const card = async (label: string) => (await screen.findByText(label)).closest('.card') as HTMLElement;
+    const card = async (label: string) => (await screen.findByText(label)).closest('.card, .eg-kpi') as HTMLElement;
     await waitFor(async () => expect(within(await card('My active orders')).getByText('3')).toBeInTheDocument());
     expect(within(await card('Ready to serve')).getByText('1')).toBeInTheDocument();
     expect(within(await card('Pending in kitchen')).getByText('1')).toBeInTheDocument();

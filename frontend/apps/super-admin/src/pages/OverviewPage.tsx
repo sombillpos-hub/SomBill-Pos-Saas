@@ -105,6 +105,7 @@ export default function OverviewPage() {
         occupancyPct={tTotal > 0 ? Math.round((tOcc / tTotal) * 100) : null}
         fx={fx}
         loading={today.loading}
+        branchRows={today.cur}
       />
 
       <div className="flex flex-wrap items-center justify-between gap-3">

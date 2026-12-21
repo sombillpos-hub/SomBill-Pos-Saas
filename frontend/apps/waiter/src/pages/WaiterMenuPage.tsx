@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ImageOff, Plus } from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
+import { ProductPlate } from '@sombill/shared-ui/pos/PosComponents';
+import { useSbSkin } from '@sombill/shared-ui/skin/SbSkin';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import { fetchCategories, fetchProducts } from '@sombill/api-client/queries';
@@ -16,6 +18,7 @@ import { useToast } from '@sombill/shared-ui/ui/Toast';
 import { useCart } from '@sombill/shared-hooks/cart';
 
 export default function WaiterMenuPage() {
+  const skin = useSbSkin();
   const r = useRestaurant();
   const cart = useCart();
   const toast = useToast();
@@ -60,7 +63,12 @@ export default function WaiterMenuPage() {
         }
       />
       <div className="card sb-bento-panel mb-5 flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between">
-        <SearchInput value={search} onChange={setSearch} placeholder="Search menu" className="w-full lg:w-80 shrink-0" />
+        <SearchInput
+          value={search}
+          onChange={setSearch}
+          placeholder="Search menu"
+          className="w-full lg:w-80 shrink-0"
+        />
         <div className="flex flex-wrap items-center gap-2">
           {[{ id: '', name: 'All' }, ...cats].map((c) => {
             const active = catId === c.id;
@@ -109,6 +117,8 @@ export default function WaiterMenuPage() {
               >
                 {p.image_url ? (
                   <img src={p.image_url} alt="" className="h-full w-full object-cover" loading="lazy" />
+                ) : skin === 'ember' ? (
+                  <ProductPlate name={p.name} />
                 ) : (
                   <ImageOff className="h-6 w-6 text-slate-300" />
                 )}
@@ -179,6 +189,8 @@ export default function WaiterMenuPage() {
           <div className="mx-auto mb-4 flex h-40 w-40 items-center justify-center overflow-hidden rounded-xl bg-slate-100">
             {detail.image_url ? (
               <img src={detail.image_url} alt={detail.name} className="h-full w-full object-cover" />
+            ) : skin === 'ember' ? (
+              <ProductPlate name={detail.name} />
             ) : (
               <ImageOff className="h-8 w-8 text-slate-300" />
             )}

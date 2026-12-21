@@ -80,7 +80,7 @@ export const AiHospitalityArchitect: React.FC<AiHospitalityArchitectProps> = ({
       <div className="ai-studio-shell relative overflow-hidden rounded-[28px] p-6 sm:p-10 lg:p-12">
         {/* Ambient Accent Glow */}
         <div
-          className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#f97316]/15 blur-[100px]"
+          className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#F36A19]/15 blur-[100px]"
           aria-hidden="true"
         />
 
@@ -89,7 +89,7 @@ export const AiHospitalityArchitect: React.FC<AiHospitalityArchitectProps> = ({
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="space-y-3 max-w-2xl">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full flagship-status-pill">
-                <Brain className="w-3.5 h-3.5 text-[#f97316]" />
+                <Brain className="w-3.5 h-3.5 text-[#F36A19]" />
                 <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-200 [.light-theme_&]:text-stone-700">
                   {lang === 'so' ? 'SomBill AI Architect · 2026' : 'SomBill AI Hospitality Architect · Live Engine'}
                 </span>
@@ -122,13 +122,13 @@ export const AiHospitalityArchitect: React.FC<AiHospitalityArchitectProps> = ({
           <div className="space-y-3">
             <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
-                <Sparkles className="w-4 h-4 text-[#f97316] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Sparkles className="w-4 h-4 text-[#F36A19] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
                   placeholder="e.g. 40-table Mandi restaurant in Hargeisa with 2 branches..."
-                  className="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-white/[0.06] [.light-theme_&]:bg-white border border-white/12 [.light-theme_&]:border-stone-300 text-sm text-white [.light-theme_&]:text-stone-950 placeholder:text-slate-400 focus:outline-none focus:border-[#f97316] transition-colors"
+                  className="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-white/[0.06] [.light-theme_&]:bg-white border border-white/12 [.light-theme_&]:border-stone-300 text-sm text-white [.light-theme_&]:text-stone-950 placeholder:text-slate-400 focus:outline-none focus:border-[#F36A19] transition-colors"
                 />
               </div>
               <button
@@ -150,8 +150,8 @@ export const AiHospitalityArchitect: React.FC<AiHospitalityArchitectProps> = ({
                   onClick={() => runArchitect(preset.prompt)}
                   className={`px-3 py-1.5 rounded-xl text-[11px] font-semibold border transition-all cursor-pointer ${
                     prompt === preset.prompt
-                      ? 'bg-[#f97316]/15 border-[#f97316]/60 text-[#fb923c] [.light-theme_&]:text-[#c2410c]'
-                      : 'bg-white/[0.04] [.light-theme_&]:bg-white border-white/10 [.light-theme_&]:border-stone-200 text-slate-300 [.light-theme_&]:text-stone-600 hover:border-[#f97316]/50'
+                      ? 'bg-[#F36A19]/15 border-[#F36A19]/60 text-[#FC8321] [.light-theme_&]:text-[#c2410c]'
+                      : 'bg-white/[0.04] [.light-theme_&]:bg-white border-white/10 [.light-theme_&]:border-stone-200 text-slate-300 [.light-theme_&]:text-stone-600 hover:border-[#F36A19]/50'
                   }`}
                 >
                   {preset.label}
@@ -174,7 +174,7 @@ export const AiHospitalityArchitect: React.FC<AiHospitalityArchitectProps> = ({
               <div className="lg:col-span-7 spatial-terminal p-5 sm:p-6 space-y-5 text-white">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3.5">
                   <div>
-                    <div className="text-[10px] font-mono uppercase tracking-widest text-[#fb923c] font-bold">
+                    <div className="text-[10px] font-mono uppercase tracking-widest text-[#FC8321] font-bold">
                       {blueprint.format} · {blueprint.city}
                     </div>
                     <h3 className="text-base sm:text-lg font-extrabold text-white mt-0.5">
@@ -194,7 +194,7 @@ export const AiHospitalityArchitect: React.FC<AiHospitalityArchitectProps> = ({
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {[
                     { icon: Monitor, label: 'Touch POS', val: `${blueprint.posTerminals}x`, accent: '#ef4444' },
-                    { icon: ChefHat, label: 'Kitchen KDS', val: `${blueprint.kdsStations.length * blueprint.branches}x`, accent: '#f97316' },
+                    { icon: ChefHat, label: 'Kitchen KDS', val: `${blueprint.kdsStations.length * blueprint.branches}x`, accent: '#F36A19' },
                     { icon: Nfc, label: 'NFC Pucks', val: `${blueprint.nfcPucks}x`, accent: '#f59e0b' },
                     { icon: Printer, label: '80mm Printers', val: `${blueprint.thermalPrinters}x`, accent: '#10b981' },
                   ].map((hw) => {
@@ -249,7 +249,7 @@ export const AiHospitalityArchitect: React.FC<AiHospitalityArchitectProps> = ({
                     </span>
                   </div>
 
-                  <div className="rounded-2xl p-4 bg-gradient-to-br from-[#dc2626]/20 via-[#f97316]/12 to-black/40 border border-[#f97316]/35">
+                  <div className="rounded-2xl p-4 bg-gradient-to-br from-[#D8170B]/20 via-[#F36A19]/12 to-black/40 border border-[#F36A19]/35">
                     <div className="text-[11px] text-slate-300 font-medium">Estimated Monthly Profit &amp; Waste Recovery</div>
                     <div className="text-3xl sm:text-4xl font-mono font-extrabold text-white mt-1">
                       +${blueprint.monthlySavingsUsd.toLocaleString('en-US')}
@@ -267,7 +267,7 @@ export const AiHospitalityArchitect: React.FC<AiHospitalityArchitectProps> = ({
                     </div>
                     <div className="flex items-center justify-between py-2 border-b border-white/10">
                       <span className="text-slate-400">Estimated Subscription</span>
-                      <span className="font-mono font-bold text-[#fb923c]">${blueprint.monthlyPlanUsd}/mo</span>
+                      <span className="font-mono font-bold text-[#FC8321]">${blueprint.monthlyPlanUsd}/mo</span>
                     </div>
                     <div className="flex items-center gap-2 pt-1 text-[11px] text-emerald-400">
                       <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
@@ -293,7 +293,7 @@ export const AiHospitalityArchitect: React.FC<AiHospitalityArchitectProps> = ({
                     onClick={() => onLaunchLiveApp(blueprint.suggestedConsole)}
                     className="py-3 px-4 rounded-xl bg-white/[0.08] hover:bg-white/14 border border-white/15 text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
-                    <PlayCircle className="w-3.5 h-3.5 text-[#f97316]" />
+                    <PlayCircle className="w-3.5 h-3.5 text-[#F36A19]" />
                     <span>Live Console</span>
                   </button>
                 </div>

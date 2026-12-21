@@ -407,6 +407,8 @@ export default function WaiterTablesPage() {
 
                   {/* Bottom Full-Width Tinted Status Footer */}
                   <div
+                    data-sb="table-footer"
+                    data-state={t.status}
                     className={cn(
                       'flex w-full items-center justify-center gap-1.5 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em]',
                       acc.footerBg,

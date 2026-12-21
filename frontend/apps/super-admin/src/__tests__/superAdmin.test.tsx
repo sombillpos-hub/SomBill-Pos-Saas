@@ -150,15 +150,19 @@ describe('Super Admin HQ', () => {
     seed();
   });
 
-  it('sends the owner to HQ from the root, and is light by default with a working dark toggle', async () => {
+  it('sends the owner to HQ from the root, and is dark (Ember skin) by default with a working light toggle', async () => {
     const user = userEvent.setup();
     const first = renderWithProviders(<AppRoutes />, '/');
     await screen.findByRole('navigation', { name: 'Super Admin navigation' }, { timeout: 5000 });
+    expect(theme()).toBe('obsidian');
+    expect(document.documentElement.getAttribute('data-sb-skin')).toBe('ember');
+    await user.click(screen.getByRole('button', { name: 'Dark mode' }));
     expect(theme()).toBe('light');
     await user.click(screen.getByRole('button', { name: 'Dark mode' }));
     expect(theme()).toBe('obsidian');
     first.unmount();
     expect(theme()).toBeNull();
+    expect(document.documentElement.getAttribute('data-sb-skin')).toBeNull();
   });
 
   it('has the four navigation groups and every link points inside HQ', async () => {

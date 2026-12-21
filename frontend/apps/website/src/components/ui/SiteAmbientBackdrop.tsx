@@ -30,7 +30,7 @@ export const SiteAmbientBackdrop: React.FC<SiteAmbientBackdropProps> = ({ darkMo
             distance: 165,
             links: {
               opacity: darkMode ? 0.52 : 0.42,
-              color: darkMode ? '#fb923c' : '#ea580c',
+              color: darkMode ? '#FC8321' : '#E94312',
             },
           },
         },
@@ -46,13 +46,13 @@ export const SiteAmbientBackdrop: React.FC<SiteAmbientBackdropProps> = ({ darkMo
         },
         color: {
           value: darkMode
-            ? ['#ef4444', '#f97316', '#fbbf24', '#f8fafc']
-            : ['#dc2626', '#ea580c', '#d97706', '#475569'],
+            ? ['#ef4444', '#F36A19', '#fbbf24', '#f8fafc']
+            : ['#D8170B', '#E94312', '#d97706', '#475569'],
         },
         links: {
           enable: true,
           distance: 145,
-          color: darkMode ? '#f97316' : '#ea580c',
+          color: darkMode ? '#F36A19' : '#E94312',
           opacity: darkMode ? 0.24 : 0.22,
           width: 1.1,
         },

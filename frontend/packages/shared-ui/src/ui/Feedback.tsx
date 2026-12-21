@@ -31,6 +31,7 @@ import {
 import { cn } from '@sombill/shared-utils/cn';
 import { AnimatedValue } from './AnimatedValue';
 import { Button } from './Button';
+import { useSbSkin } from '../skin/SbSkin';
 
 export function Skeleton({ className }: { className?: string }) {
   return <div className={cn('sb-skeleton-shimmer rounded-md', className)} aria-hidden />;
@@ -190,6 +191,40 @@ export function StatCard({
   tag?: string;
 }) {
   const pillLabel = tag ?? STAT_TAG[tone];
+  const skin = useSbSkin();
+  if (skin === 'ember') {
+    return (
+      <div data-tone={tone} className={cn('eg-kpi group', featured && 'eg-kpi--featured')}>
+        <span className="eg-kpi-glow" aria-hidden />
+        <div className="eg-kpi-top">
+          {icon ? (
+            <span className="eg-kpi-ico" aria-hidden>
+              {icon}
+            </span>
+          ) : (
+            <span />
+          )}
+          <span className="eg-kpi-tag" title={pillLabel}>
+            <i aria-hidden />
+            {pillLabel}
+          </span>
+        </div>
+        {loading ? (
+          <Skeleton className="mt-4 h-9 w-28" />
+        ) : (
+          <p data-sb="stat-value" className="eg-kpi-value">
+            <AnimatedValue value={value} />
+          </p>
+        )}
+        <p className="eg-kpi-label">{label}</p>
+        <div className="eg-kpi-foot">
+          <p className="eg-kpi-sub">{sub && !loading ? sub : 'Synced live'}</p>
+          <ArrowUpRight className="eg-kpi-arrow h-3.5 w-3.5" aria-hidden />
+        </div>
+        <span className="eg-kpi-line" aria-hidden />
+      </div>
+    );
+  }
   return (
     <motion.div
       transition={{ type: 'spring', stiffness: 320, damping: 24 }}
@@ -360,6 +395,41 @@ export function PageHeader({
   icon?: ReactNode;
 }) {
   const resolvedIcon = icon ?? resolveHeaderIcon(title);
+  const skin = useSbSkin();
+  if (skin === 'ember') {
+    // Ember Glass: the banner lives only on each dashboard's first page (DashboardHero). Other pages get a calm title row.
+    return (
+      <motion.header
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+        className="eg-page-head"
+        aria-label={title}
+      >
+        <span className="eg-page-head-mesh" aria-hidden />
+        <span className="eg-page-head-arc" aria-hidden />
+        <span className="eg-page-head-mark" aria-hidden>
+          {resolvedIcon}
+        </span>
+        <span className="eg-page-head-scan" aria-hidden />
+        <div className="eg-page-head-main">
+          <span className="eg-page-head-ico" aria-hidden>
+            <span className="eg-page-head-ring" />
+            {resolvedIcon}
+          </span>
+          <div className="min-w-0">
+            <div className="eg-page-head-eyebrow">
+              <span className="eg-page-head-dot" aria-hidden />
+              {eyebrow ?? 'SomBill Hospitality OS'}
+            </div>
+            <h1 className="eg-page-head-title">{title}</h1>
+            {description && <p className="eg-page-head-desc">{description}</p>}
+          </div>
+        </div>
+        {actions && <div className="no-print eg-page-head-actions">{actions}</div>}
+      </motion.header>
+    );
+  }
   return (
     <motion.section
       initial={{ opacity: 0, y: 12 }}
@@ -403,6 +473,35 @@ export function DashboardHero({
   aside?: ReactNode;
   actions?: ReactNode;
 }) {
+  const skin = useSbSkin();
+  if (skin === 'ember') {
+    return (
+      <motion.section
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+        onMouseMove={handleBannerMouseMove}
+        className="eg-hero group"
+        aria-label={title}
+      >
+        <span className="eg-hero-mesh" aria-hidden />
+        <span className="eg-hero-horizon" aria-hidden />
+        <span className="eg-hero-spot" aria-hidden />
+        <div className="eg-hero-main">
+          {eyebrow && (
+            <div className="eg-hero-eyebrow">
+              <span className="eg-live-dot" aria-hidden />
+              <span>{eyebrow}</span>
+            </div>
+          )}
+          <h1 className="eg-hero-title">{title}</h1>
+          {description && <p className="eg-hero-desc">{description}</p>}
+          {actions && <div className="no-print eg-hero-actions">{actions}</div>}
+        </div>
+        {aside && <div className="eg-hero-aside">{aside}</div>}
+      </motion.section>
+    );
+  }
   return (
     <motion.section
       initial={{ opacity: 0, y: 14 }}

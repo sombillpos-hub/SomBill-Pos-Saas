@@ -30,6 +30,8 @@ import {
   fetchOrdersBetween,
 } from '@sombill/api-client/orderData';
 
+import { useSbSkin } from '@sombill/shared-ui/skin/SbSkin';
+import { EmberFloorRadar } from '../components/EmberFloorRadar';
 const SLSH_PER_USD = 11800;
 
 export default function WaiterDashboardPage() {
@@ -39,32 +41,38 @@ export default function WaiterDashboardPage() {
   const navigate = useNavigate();
   const toast = useToast();
   const [shiftBusy, setShiftBusy] = useState(false);
+  const skin = useSbSkin();
   const [, tick] = useState(0);
   useEffect(() => {
     const t = setInterval(() => tick((x) => x + 1), 60000);
     return () => clearInterval(t);
   }, []);
 
-  const q = useQuery(async () => {
-    const { fromIso, toIso } = rangeToIso(presetRange('today', r.timezone), r.timezone);
-    const [active, today, tables, notes, shift] = await Promise.all([
-      fetchActiveOrders(r.id),
-      fetchOrdersBetween(r.id, fromIso, toIso, uid, true),
-      fetchTableStatus(r.id),
-      fetchNotifications(uid, 8),
-      fetchOpenShift(r.id, uid),
-    ]);
-    const mine = active.filter((o) => o.waiter_id === uid || o.waiter_id === null);
-    return {
-      mine,
-      tablesById: new Map(tables.map((t) => [t.id, t.table_number])),
-      shift,
-      notes,
-      completedToday: today.filter((o) => o.status === 'completed'),
-      available: tables.filter((t) => t.status === 'available').length,
-      occupied: tables.filter((t) => t.status !== 'available' && t.status !== 'cleaning').length,
-    };
-  }, [r.id, uid], { cacheKey: `waiter:dash:${r.id}:${uid}`, staleMs: 10_000 });
+  const q = useQuery(
+    async () => {
+      const { fromIso, toIso } = rangeToIso(presetRange('today', r.timezone), r.timezone);
+      const [active, today, tables, notes, shift] = await Promise.all([
+        fetchActiveOrders(r.id),
+        fetchOrdersBetween(r.id, fromIso, toIso, uid, true),
+        fetchTableStatus(r.id),
+        fetchNotifications(uid, 8),
+        fetchOpenShift(r.id, uid),
+      ]);
+      const mine = active.filter((o) => o.waiter_id === uid || o.waiter_id === null);
+      return {
+        mine,
+        tables,
+        tablesById: new Map(tables.map((t) => [t.id, t.table_number])),
+        shift,
+        notes,
+        completedToday: today.filter((o) => o.status === 'completed'),
+        available: tables.filter((t) => t.status === 'available').length,
+        occupied: tables.filter((t) => t.status !== 'available' && t.status !== 'cleaning').length,
+      };
+    },
+    [r.id, uid],
+    { cacheKey: `waiter:dash:${r.id}:${uid}`, staleMs: 10_000 },
+  );
   useRealtime(['orders', 'payments', 'restaurant_tables'], r.id, () => void q.reload());
   useRealtime(['notifications'], r.id, () => void q.reload(), { filter: `user_id=eq.${uid}` });
 
@@ -134,53 +142,93 @@ export default function WaiterDashboardPage() {
           </>
         }
         aside={
-          <div className="min-w-[260px] rounded-2xl border border-orange-500/20 bg-white/85 p-4 backdrop-blur-md [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/[0.08]">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <Timer className="h-4 w-4 text-orange-600 [[data-sb-theme='obsidian']_&]:text-orange-300" />
-                <div>
-                  <p className="text-xs font-bold text-brand-navy [[data-sb-theme='obsidian']_&]:text-white">
-                    {d?.shift ? `On shift · ${formatDuration(d.shift.started_at)}` : 'Not on shift'}
-                  </p>
-                  <p className="text-[11px] text-slate-500 [[data-sb-theme='obsidian']_&]:text-white/70">
-                    {d?.shift
-                      ? `Started ${formatDateTime(d.shift.started_at, r.timezone)}`
-                      : 'Start your shift to begin'}
-                  </p>
+          skin === 'ember' ? (
+            <EmberFloorRadar
+              tables={d?.tables ?? []}
+              occupancyPct={floorPct}
+              ready={ready.length}
+              inKitchen={pending.length}
+              shiftSlot={
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <Timer className="h-4 w-4 text-orange-600 [[data-sb-theme='obsidian']_&]:text-orange-300" />
+                    <div>
+                      <p className="text-xs font-bold text-brand-navy [[data-sb-theme='obsidian']_&]:text-white">
+                        {d?.shift ? `On shift · ${formatDuration(d.shift.started_at)}` : 'Not on shift'}
+                      </p>
+                      <p className="text-[11px] text-slate-500 [[data-sb-theme='obsidian']_&]:text-white/70">
+                        {d?.shift
+                          ? `Started ${formatDateTime(d.shift.started_at, r.timezone)}`
+                          : 'Start your shift to begin'}
+                      </p>
+                    </div>
+                  </div>
+                  <Button
+                    size="sm"
+                    variant={d?.shift ? 'secondary' : 'primary'}
+                    loading={shiftBusy}
+                    onClick={() => void toggleShift()}
+                  >
+                    {d?.shift ? 'End shift' : 'Start shift'}
+                  </Button>
+                </div>
+              }
+            />
+          ) : (
+            <div className="min-w-[260px] rounded-2xl border border-orange-500/20 bg-white/85 p-4 backdrop-blur-md [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/[0.08]">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <Timer className="h-4 w-4 text-orange-600 [[data-sb-theme='obsidian']_&]:text-orange-300" />
+                  <div>
+                    <p className="text-xs font-bold text-brand-navy [[data-sb-theme='obsidian']_&]:text-white">
+                      {d?.shift ? `On shift · ${formatDuration(d.shift.started_at)}` : 'Not on shift'}
+                    </p>
+                    <p className="text-[11px] text-slate-500 [[data-sb-theme='obsidian']_&]:text-white/70">
+                      {d?.shift
+                        ? `Started ${formatDateTime(d.shift.started_at, r.timezone)}`
+                        : 'Start your shift to begin'}
+                    </p>
+                  </div>
+                </div>
+                <Button
+                  size="sm"
+                  variant={d?.shift ? 'secondary' : 'primary'}
+                  loading={shiftBusy}
+                  onClick={() => void toggleShift()}
+                >
+                  {d?.shift ? 'End shift' : 'Start shift'}
+                </Button>
+              </div>
+              <div className="mt-3.5 border-t border-slate-200/80 pt-3 [[data-sb-theme='obsidian']_&]:border-white/10">
+                <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-500 [[data-sb-theme='obsidian']_&]:text-white/70">
+                  <span>Floor Occupancy</span>
+                  <span className="font-mono text-sm font-extrabold text-orange-600 [[data-sb-theme='obsidian']_&]:text-amber-300">
+                    {floorPct}%
+                  </span>
+                </div>
+                <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-200/80 [[data-sb-theme='obsidian']_&]:bg-white/10">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-[#b91c1c] via-[#dc2626] to-[#f97316] transition-all duration-500"
+                    style={{ width: `${Math.min(100, floorPct)}%` }}
+                  />
+                </div>
+                <div className="mt-2.5 flex items-center justify-between text-xs text-slate-600 [[data-sb-theme='obsidian']_&]:text-white/75">
+                  <span>
+                    Pickup ready{' '}
+                    <b className="font-mono text-brand-navy [[data-sb-theme='obsidian']_&]:text-white">
+                      {ready.length}
+                    </b>
+                  </span>
+                  <span>
+                    In kitchen{' '}
+                    <b className="font-mono text-brand-navy [[data-sb-theme='obsidian']_&]:text-white">
+                      {pending.length}
+                    </b>
+                  </span>
                 </div>
               </div>
-              <Button
-                size="sm"
-                variant={d?.shift ? 'secondary' : 'primary'}
-                loading={shiftBusy}
-                onClick={() => void toggleShift()}
-              >
-                {d?.shift ? 'End shift' : 'Start shift'}
-              </Button>
             </div>
-            <div className="mt-3.5 border-t border-slate-200/80 pt-3 [[data-sb-theme='obsidian']_&]:border-white/10">
-              <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-500 [[data-sb-theme='obsidian']_&]:text-white/70">
-                <span>Floor Occupancy</span>
-                <span className="font-mono text-sm font-extrabold text-orange-600 [[data-sb-theme='obsidian']_&]:text-amber-300">
-                  {floorPct}%
-                </span>
-              </div>
-              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-200/80 [[data-sb-theme='obsidian']_&]:bg-white/10">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-[#b91c1c] via-[#dc2626] to-[#f97316] transition-all duration-500"
-                  style={{ width: `${Math.min(100, floorPct)}%` }}
-                />
-              </div>
-              <div className="mt-2.5 flex items-center justify-between text-xs text-slate-600 [[data-sb-theme='obsidian']_&]:text-white/75">
-                <span>
-                  Pickup ready <b className="font-mono text-brand-navy [[data-sb-theme='obsidian']_&]:text-white">{ready.length}</b>
-                </span>
-                <span>
-                  In kitchen <b className="font-mono text-brand-navy [[data-sb-theme='obsidian']_&]:text-white">{pending.length}</b>
-                </span>
-              </div>
-            </div>
-          </div>
+          )
         }
       />
       {q.error && !d ? (

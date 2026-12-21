@@ -352,7 +352,7 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
 
   return (
     <div
-      className={`sombill-website-shell relative min-h-screen flex flex-col selection:bg-[#f97316]/25 selection:text-[#f97316] ${
+      className={`sombill-website-shell relative min-h-screen flex flex-col selection:bg-[#F36A19]/25 selection:text-[#F36A19] ${
         darkMode ? 'dark-theme' : 'light-theme'
       }`}
     >
@@ -381,7 +381,7 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
             <div
               className="w-[260px] h-[260px] rounded-full transition-transform duration-150"
               style={{
-                background: 'radial-gradient(circle, rgba(249, 115, 22, 0.12) 0%, transparent 70%)',
+                background: 'radial-gradient(circle, rgba(243, 106, 25, 0.12) 0%, transparent 70%)',
                 transform: `translate(${navMouse.x - 130}px, ${navMouse.y - 130}px)`,
               }}
             />
@@ -401,12 +401,12 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
               <div className="flex flex-col text-left">
                 <span className="text-[21px] font-black tracking-tight text-white [.light-theme_&]:text-slate-900 leading-none">
                   Som
-                  <span className="bg-gradient-to-r from-[#dc2626] via-[#ea580c] to-[#f59e0b] bg-clip-text text-transparent">
+                  <span className="bg-gradient-to-r from-[#D8170B] via-[#E94312] to-[#f59e0b] bg-clip-text text-transparent">
                     Bill
                   </span>
                 </span>
                 <span className="inline-flex items-center gap-1.5 text-[9.5px] font-extrabold uppercase tracking-[0.16em] text-orange-400 [.light-theme_&]:text-orange-700 mt-1">
-                  <span className="h-1.5 w-1.5 rounded-full bg-orange-500 shadow-[0_0_6px_rgba(249,115,22,0.8)]" aria-hidden="true" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-orange-500 shadow-[0_0_6px_rgba(243,106,25,0.8)]" aria-hidden="true" />
                   Hospitality OS
                 </span>
               </div>
@@ -471,7 +471,7 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
                     {item.hasDropdown && (
                       <ChevronDown
                         className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                          openMegaMenu === item.id ? 'rotate-180 text-[#f97316]' : ''
+                          openMegaMenu === item.id ? 'rotate-180 text-[#F36A19]' : ''
                         }`}
                       />
                     )}
@@ -480,8 +480,8 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
                         layoutId="nb-underline"
                         className="absolute left-3 right-3 -bottom-0.5 h-[2px] rounded-full"
                         style={{
-                          background: 'linear-gradient(90deg, #dc2626, #f97316)',
-                          boxShadow: '0 0 12px rgba(249, 115, 22, 0.8)',
+                          background: 'linear-gradient(90deg, #D8170B, #F36A19)',
+                          boxShadow: '0 0 12px rgba(243, 106, 25, 0.8)',
                         }}
                         transition={{ type: 'spring', stiffness: 380, damping: 30 }}
                       />
@@ -556,7 +556,7 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
                         size={12}
                         style={{
                           color: '#fff',
-                          filter: 'drop-shadow(0 0 4px #f97316)',
+                          filter: 'drop-shadow(0 0 4px #F36A19)',
                         }}
                       />
                     ) : (
@@ -597,7 +597,7 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
                 href={SITE_CONFIG.signInUrl}
                 className="nb-login-btn hidden sm:inline-flex"
               >
-                <LogIn className="w-3.5 h-3.5 shrink-0 text-[#ea580c] [.light-theme_&]:text-[#dc2626]" aria-hidden="true" />
+                <LogIn className="w-3.5 h-3.5 shrink-0 text-[#E94312] [.light-theme_&]:text-[#D8170B]" aria-hidden="true" />
                 <span>{lang === 'so' ? 'Gal (Log In)' : 'Log In'}</span>
               </a>
 
@@ -787,9 +787,9 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
                   </div>
                 </div>
 
-                <div className="col-span-4 rounded-2xl bg-gradient-to-br from-[#1f090e] to-[#080305] border border-[#f97316]/30 text-white p-5 flex flex-col justify-between">
+                <div className="col-span-4 rounded-2xl bg-gradient-to-br from-[#1f090e] to-[#080305] border border-[#F36A19]/30 text-white p-5 flex flex-col justify-between">
                   <div className="space-y-2">
-                    <div className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[#fb923c] uppercase">
+                    <div className="inline-flex items-center gap-1.5 text-[11px] font-mono text-[#FC8321] uppercase">
                       <span className="w-2 h-2 rounded-full bg-[#10b981] animate-pulse" />
                       <span>Live Interactive Sandbox</span>
                     </div>
@@ -926,14 +926,14 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
                     setDemoSubmitted(false);
                     setDemoModalOpen(true);
                   }}
-                  className="sm:hidden px-3 py-1.5 rounded-lg bg-[#f97316]/15 text-[#f97316] text-xs font-bold"
+                  className="sm:hidden px-3 py-1.5 rounded-lg bg-[#F36A19]/15 text-[#F36A19] text-xs font-bold"
                 >
                   {lang === 'so' ? 'Dalbo Demo' : 'Request Demo'}
                 </button>
               </div>
 
               <div>
-                <div className="text-[11px] font-mono font-bold uppercase text-[#f97316] mb-2">
+                <div className="text-[11px] font-mono font-bold uppercase text-[#F36A19] mb-2">
                   Products (13 Modules)
                 </div>
                 <div className="grid grid-cols-2 gap-1.5">
@@ -951,7 +951,7 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
               </div>
 
               <div>
-                <div className="text-[11px] font-mono font-bold uppercase text-[#f97316] mb-2">
+                <div className="text-[11px] font-mono font-bold uppercase text-[#F36A19] mb-2">
                   Solutions (7 Venue Types)
                 </div>
                 <div className="grid grid-cols-2 gap-1.5">
@@ -969,7 +969,7 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
               </div>
 
               <div>
-                <div className="text-[11px] font-mono font-bold uppercase text-[#f97316] mb-2">Resources & Company</div>
+                <div className="text-[11px] font-mono font-bold uppercase text-[#F36A19] mb-2">Resources & Company</div>
                 <div className="grid grid-cols-2 gap-1.5">
                   {resourceItems.map((r) => (
                     <button
@@ -1146,7 +1146,7 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
             >
               {/* Top 3px Signature Gradient Accent Beam */}
               <div
-                className="h-1 w-full bg-gradient-to-r from-[#dc2626] via-[#f97316] to-[#fbbf24]"
+                className="h-1 w-full bg-gradient-to-r from-[#D8170B] via-[#F36A19] to-[#fbbf24]"
                 aria-hidden="true"
               />
 
@@ -1157,7 +1157,7 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
                     <img src="/images/sombill-logo.jpeg" alt="SomBill" className="w-full h-full object-cover" />
                   </div>
                   <div>
-                    <div className="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-[#fb923c] [.light-theme_&]:text-[#ea580c]">
+                    <div className="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-[#FC8321] [.light-theme_&]:text-[#E94312]">
                       <Sparkles className="w-3 h-3" aria-hidden="true" />
                       14-Day Pilot &amp; Live Walkthrough
                     </div>
@@ -1258,7 +1258,7 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                       <div>
                         <label className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400 [.light-theme_&]:text-slate-600 mb-1.5">
-                          <User className="w-3 h-3 text-[#f97316]" aria-hidden="true" />
+                          <User className="w-3 h-3 text-[#F36A19]" aria-hidden="true" />
                           Your Full Name <span className="text-red-500">*</span>
                         </label>
                         <input
@@ -1272,7 +1272,7 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
                       </div>
                       <div>
                         <label className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400 [.light-theme_&]:text-slate-600 mb-1.5">
-                          <Mail className="w-3 h-3 text-[#f97316]" aria-hidden="true" />
+                          <Mail className="w-3 h-3 text-[#F36A19]" aria-hidden="true" />
                           Email Address
                         </label>
                         <input
@@ -1288,7 +1288,7 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                       <div>
                         <label className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400 [.light-theme_&]:text-slate-600 mb-1.5">
-                          <Building2 className="w-3 h-3 text-[#f97316]" aria-hidden="true" />
+                          <Building2 className="w-3 h-3 text-[#F36A19]" aria-hidden="true" />
                           Restaurant / Hotel <span className="text-red-500">*</span>
                         </label>
                         <input
@@ -1340,7 +1340,7 @@ export const SomBillWebsite: React.FC<SomBillWebsiteProps> = ({
                       </div>
                       <div>
                         <label className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400 [.light-theme_&]:text-slate-600 mb-1.5">
-                          <Phone className="w-3 h-3 text-[#f97316]" aria-hidden="true" />
+                          <Phone className="w-3 h-3 text-[#F36A19]" aria-hidden="true" />
                           WhatsApp / Phone <span className="text-red-500">*</span>
                         </label>
                         <input

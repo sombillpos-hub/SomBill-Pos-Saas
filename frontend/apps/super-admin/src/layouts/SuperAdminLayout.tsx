@@ -2,10 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Building2, FileSearch, Radio, Settings, Sparkles } from 'lucide-react';
 import { useHotkeys } from 'react-hotkeys-hook';
+import '@fontsource-variable/inter';
 import '@fontsource-variable/outfit';
 import '@fontsource-variable/jetbrains-mono';
 import { useAuth } from '@sombill/shared-hooks/AuthContext';
 import { useSbTheme } from '@sombill/shared-hooks/useSbTheme';
+import { SbSkinProvider } from '@sombill/shared-ui/skin/SbSkin';
 import { ConfirmDialog } from '@sombill/shared-ui/ui/ConfirmDialog';
 import { AmbientBackdrop } from '@sombill/shared-ui/shell/AmbientBackdrop';
 import { ShellSidebar } from '@sombill/shared-ui/shell/ShellSidebar';
@@ -24,14 +26,16 @@ const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(naviga
 
 export function SuperAdminLayout() {
   return (
-    <HqProvider>
-      <Shell />
-    </HqProvider>
+    <SbSkinProvider skin="ember">
+      <HqProvider>
+        <Shell />
+      </HqProvider>
+    </SbSkinProvider>
   );
 }
 
 function Shell() {
-  const { mode: themeMode, toggle: toggleTheme } = useSbTheme();
+  const { mode: themeMode, toggle: toggleTheme } = useSbTheme(true, 'dark');
   const { profile, signOut, leaveBranch } = useAuth();
   const { org, live, alerts, branches } = useHq();
   const location = useLocation();

@@ -42,19 +42,23 @@ describe('manager shell (Obsidian Ruby design)', () => {
     authState.role = 'manager';
   });
 
-  it('is light by default and removes the theme attribute when the manager layout unmounts', async () => {
+  it('is dark (Ember Glass) by default and removes the theme and skin attributes when the layout unmounts', async () => {
     const view = renderWithProviders(<AppRoutes />, '/dashboard');
     await screen.findByRole('navigation', { name: 'Main navigation' });
-    expect(theme()).toBe('light');
-    expect(screen.getByRole('button', { name: 'Dark mode' })).toHaveAttribute('aria-pressed', 'false');
+    expect(theme()).toBe('obsidian');
+    expect(document.documentElement.getAttribute('data-sb-skin')).toBe('ember');
+    expect(screen.getByRole('button', { name: 'Dark mode' })).toHaveAttribute('aria-pressed', 'true');
     view.unmount();
     expect(theme()).toBeNull();
+    expect(document.documentElement.getAttribute('data-sb-skin')).toBeNull();
   });
 
   it('switches to the dark theme with the toggle, remembers it and switches back', async () => {
     const user = userEvent.setup();
+    localStorage.setItem('sombill.theme', 'light');
     const first = renderWithProviders(<AppRoutes />, '/dashboard');
     await screen.findByRole('navigation', { name: 'Main navigation' });
+    expect(theme()).toBe('light');
     await user.click(screen.getByRole('button', { name: 'Dark mode' }));
     expect(theme()).toBe('obsidian');
     expect(screen.getByRole('button', { name: 'Dark mode' })).toHaveAttribute('aria-pressed', 'true');
@@ -70,15 +74,16 @@ describe('manager shell (Obsidian Ruby design)', () => {
     expect(localStorage.getItem('sombill.theme')).toBe('light');
   });
 
-  it('falls back to light when the saved value is unknown', async () => {
+  it('falls back to the dark default when the saved value is unknown', async () => {
     localStorage.setItem('sombill.theme', 'purple');
     renderWithProviders(<AppRoutes />, '/dashboard');
     await screen.findByRole('navigation', { name: 'Main navigation' });
-    expect(theme()).toBe('light');
+    expect(theme()).toBe('obsidian');
   });
 
   it('offers the theme switch in the command palette', async () => {
     const user = userEvent.setup();
+    localStorage.setItem('sombill.theme', 'light');
     renderWithProviders(<AppRoutes />, '/dashboard');
     await screen.findByRole('navigation', { name: 'Main navigation' });
     await user.keyboard('{Control>}k{/Control}');

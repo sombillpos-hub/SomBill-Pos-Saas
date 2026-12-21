@@ -57,7 +57,7 @@ import {
 
 export const SOMBILL_ACCENTS = [
   '#ef4444', // Crimson
-  '#f97316', // Orange
+  '#F36A19', // Orange
   '#f59e0b', // Amber
   '#f43f5e', // Rose
   '#10b981', // Emerald
@@ -173,7 +173,7 @@ export const PremiumParticles: React.FC<{ id?: string }> = ({ id = 'sombill-hero
                 distance: 155,
                 links: {
                   opacity: 0.42,
-                  color: '#f97316',
+                  color: '#F36A19',
                 },
               },
             },
@@ -188,12 +188,12 @@ export const PremiumParticles: React.FC<{ id?: string }> = ({ id = 'sombill-hero
               },
             },
             color: {
-              value: ['#dc2626', '#f97316', '#fbbf24', '#ffffff'],
+              value: ['#D8170B', '#F36A19', '#fbbf24', '#ffffff'],
             },
             links: {
               enable: true,
               distance: 135,
-              color: '#f97316',
+              color: '#F36A19',
               opacity: 0.18,
               width: 1,
             },
@@ -657,7 +657,7 @@ export const DeptSolutionCard: React.FC<{
         </div>
 
         <div>
-          <h3 className="text-lg sm:text-[1.2rem] font-extrabold text-white [.light-theme_&]:text-stone-950 leading-snug tracking-tight group-hover:text-[#f97316] transition-colors">
+          <h3 className="text-lg sm:text-[1.2rem] font-extrabold text-white [.light-theme_&]:text-stone-950 leading-snug tracking-tight group-hover:text-[#F36A19] transition-colors">
             {title}
           </h3>
           <p className="text-xs sm:text-[13.5px] text-slate-300 [.light-theme_&]:text-stone-600 mt-2 leading-relaxed">
@@ -743,7 +743,7 @@ export const FeatureCardPremium: React.FC<{
           )}
         </div>
 
-        <h3 className="text-base sm:text-[17px] font-extrabold text-white [.light-theme_&]:text-stone-950 tracking-tight leading-snug group-hover:text-[#f97316] transition-colors">
+        <h3 className="text-base sm:text-[17px] font-extrabold text-white [.light-theme_&]:text-stone-950 tracking-tight leading-snug group-hover:text-[#F36A19] transition-colors">
           {title}
         </h3>
         <p className="text-xs sm:text-[13.5px] text-slate-300 [.light-theme_&]:text-stone-600 leading-relaxed">{desc}</p>
@@ -873,7 +873,7 @@ export const CourseShowcaseCard: React.FC<{
             </span>
           </div>
 
-          <h3 className="font-extrabold text-[15px] text-white [.light-theme_&]:text-stone-950 group-hover:text-[#f97316] transition-colors leading-snug">
+          <h3 className="font-extrabold text-[15px] text-white [.light-theme_&]:text-stone-950 group-hover:text-[#F36A19] transition-colors leading-snug">
             {title}
           </h3>
           <p className="text-[11.5px] text-slate-300 [.light-theme_&]:text-stone-600 line-clamp-2 leading-relaxed">
@@ -892,7 +892,7 @@ export const CourseShowcaseCard: React.FC<{
           >
             {tags[1] || tags[0] || 'Real-Time'}
           </span>
-          <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#f97316] shrink-0 group-hover:translate-x-1 transition-transform">
+          <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#F36A19] shrink-0 group-hover:translate-x-1 transition-transform">
             {actionLabel}
           </span>
         </div>
@@ -933,7 +933,7 @@ export const PricingTierCard: React.FC<{
   onCtaClick,
   index = 0,
 }) => {
-  const color = popular ? '#f97316' : getAccentByIndex(index);
+  const color = popular ? '#F36A19' : getAccentByIndex(index);
   return (
     <Card3DSurface
       accentColor={color}
@@ -942,7 +942,7 @@ export const PricingTierCard: React.FC<{
       className="p-6 sm:p-7 rounded-[26px]"
     >
       {popular && (
-        <div className="absolute top-3.5 right-4 z-20 px-3 py-1 rounded-full bg-gradient-to-r from-[#dc2626] to-[#f97316] text-white text-[10px] font-mono font-extrabold uppercase tracking-wider shadow-[0_8px_20px_rgba(234,88,12,0.45)]">
+        <div className="absolute top-3.5 right-4 z-20 px-3 py-1 rounded-full bg-gradient-to-r from-[#D8170B] to-[#F36A19] text-white text-[10px] font-mono font-extrabold uppercase tracking-wider shadow-[0_8px_20px_rgba(233,67,18,0.45)]">
           MOST POPULAR
         </div>
       )}
@@ -977,7 +977,7 @@ export const PricingTierCard: React.FC<{
             <span className="text-4xl font-extrabold flagship-gradient-word">{priceDisplay}</span>
             <span className="text-xs text-slate-400 [.light-theme_&]:text-stone-500">{periodSub}</span>
           </div>
-          <div className="text-[11px] font-mono font-bold text-[#f97316] mt-1">{secondaryCurrencySub}</div>
+          <div className="text-[11px] font-mono font-bold text-[#F36A19] mt-1">{secondaryCurrencySub}</div>
         </div>
 
         <div className="h-[1px] w-full bg-white/10 [.light-theme_&]:bg-stone-200" />
@@ -1026,15 +1026,15 @@ export const ProfilePartnerCard: React.FC<{
   isInitials?: boolean;
 }> = ({ iconOrInitials, name, role, bio, tags, statLeft, statRight, isInitials = false }) => {
   return (
-    <Card3DSurface accentColor="#f97316" tiltMax={6} className="p-6 rounded-[24px]">
+    <Card3DSurface accentColor="#F36A19" tiltMax={6} className="p-6 rounded-[24px]">
       <div className="space-y-4">
         <div className="flex items-start justify-between gap-3">
           {isInitials ? (
-            <div className="icon-cube-3d w-14 h-14 rounded-2xl bg-gradient-to-br from-[#dc2626] via-[#f97316] to-[#120609] border border-[#f97316]/60 shadow-[0_12px_26px_-8px_rgba(249,115,22,0.6)] flex items-center justify-center text-white font-mono font-extrabold text-lg">
+            <div className="icon-cube-3d w-14 h-14 rounded-2xl bg-gradient-to-br from-[#D8170B] via-[#F36A19] to-[#120609] border border-[#F36A19]/60 shadow-[0_12px_26px_-8px_rgba(243,106,25,0.6)] flex items-center justify-center text-white font-mono font-extrabold text-lg">
               {iconOrInitials}
             </div>
           ) : (
-            <TintedIcon icon={iconOrInitials} accentColor="#f97316" size="lg" />
+            <TintedIcon icon={iconOrInitials} accentColor="#F36A19" size="lg" />
           )}
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/12 border border-emerald-500/35 text-[10px] font-mono font-bold text-emerald-500">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -1043,10 +1043,10 @@ export const ProfilePartnerCard: React.FC<{
         </div>
 
         <div>
-          <h3 className="text-lg font-extrabold text-white [.light-theme_&]:text-stone-950 group-hover:text-[#f97316] transition-colors">
+          <h3 className="text-lg font-extrabold text-white [.light-theme_&]:text-stone-950 group-hover:text-[#F36A19] transition-colors">
             {name}
           </h3>
-          <div className="text-xs font-mono font-bold text-[#f97316] mt-0.5">{role}</div>
+          <div className="text-xs font-mono font-bold text-[#F36A19] mt-0.5">{role}</div>
           <p className="text-xs text-slate-300 [.light-theme_&]:text-stone-600 mt-2 leading-relaxed">{bio}</p>
         </div>
 
@@ -1064,7 +1064,7 @@ export const ProfilePartnerCard: React.FC<{
 
       <div className="pt-4 mt-4 border-t border-white/10 [.light-theme_&]:border-stone-200 flex items-center justify-between text-[11px] font-mono">
         <span className="text-slate-300 [.light-theme_&]:text-stone-700 font-bold">{statLeft}</span>
-        <span className="text-[#f97316] font-extrabold">{statRight}</span>
+        <span className="text-[#F36A19] font-extrabold">{statRight}</span>
       </div>
     </Card3DSurface>
   );
@@ -1102,7 +1102,7 @@ export const TestimonialCardPremium: React.FC<{
 
       <div className="pt-5 mt-5 border-t border-white/10 [.light-theme_&]:border-stone-200 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="icon-cube-3d w-10 h-10 rounded-full bg-gradient-to-tr from-[#dc2626] to-[#f97316] text-white font-mono font-extrabold text-xs flex items-center justify-center shadow-[0_8px_20px_-4px_rgba(234,88,12,0.55)]">
+          <div className="icon-cube-3d w-10 h-10 rounded-full bg-gradient-to-tr from-[#D8170B] to-[#F36A19] text-white font-mono font-extrabold text-xs flex items-center justify-center shadow-[0_8px_20px_-4px_rgba(233,67,18,0.55)]">
             {initials}
           </div>
           <div>
@@ -1111,7 +1111,7 @@ export const TestimonialCardPremium: React.FC<{
           </div>
         </div>
 
-        <span className="px-3 py-1 rounded-full bg-[#f97316]/15 border border-[#f97316]/35 text-[11px] font-mono font-bold text-[#f97316]">
+        <span className="px-3 py-1 rounded-full bg-[#F36A19]/15 border border-[#F36A19]/35 text-[11px] font-mono font-bold text-[#F36A19]">
           {companyBadge}
         </span>
       </div>
@@ -1138,7 +1138,7 @@ export const LiveActivityItem: React.FC<{
           <TintedIcon icon={icon} accentColor={color} size="sm" />
           <div className="text-xs sm:text-[13px] min-w-0 leading-snug">
             <span className="font-extrabold text-white [.light-theme_&]:text-stone-950">{venue}</span>{' '}
-            <span className="font-bold text-[#f97316]">{actionHighlight}</span>{' '}
+            <span className="font-bold text-[#F36A19]">{actionHighlight}</span>{' '}
             <span className="text-slate-300 [.light-theme_&]:text-stone-600">{detail}</span>
           </div>
         </div>
@@ -1160,7 +1160,7 @@ export const StatsGlassBanner: React.FC<{
   }[];
 }> = ({ items }) => {
   return (
-    <Card3DSurface accentColor="#f97316" tiltMax={2.5} className="p-6 sm:p-8 rounded-[26px]">
+    <Card3DSurface accentColor="#F36A19" tiltMax={2.5} className="p-6 sm:p-8 rounded-[26px]">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
         {items.map((item, idx) => (
           <div
@@ -1393,7 +1393,7 @@ export const PremiumFaqSection: React.FC<{
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="text-xs font-mono font-bold text-[#fb923c] hover:underline cursor-pointer shrink-0"
+              className="text-xs font-mono font-bold text-[#FC8321] hover:underline cursor-pointer shrink-0"
             >
               Clear
             </button>
@@ -1473,13 +1473,13 @@ export const PremiumFaqSection: React.FC<{
       <div className="faq-support-callout">
         <div className="flex items-center gap-4">
           <div className="faq-avatar-stack">
-            <span className="faq-avatar-circle" style={{ background: 'linear-gradient(135deg, #dc2626, #f97316)' }}>
+            <span className="faq-avatar-circle" style={{ background: 'linear-gradient(135deg, #D8170B, #F36A19)' }}>
               SB
             </span>
-            <span className="faq-avatar-circle" style={{ background: 'linear-gradient(135deg, #f97316, #fbbf24)' }}>
+            <span className="faq-avatar-circle" style={{ background: 'linear-gradient(135deg, #F36A19, #fbbf24)' }}>
               AI
             </span>
-            <span className="faq-avatar-circle" style={{ background: 'linear-gradient(135deg, #b91c1c, #dc2626)' }}>
+            <span className="faq-avatar-circle" style={{ background: 'linear-gradient(135deg, #b91c1c, #D8170B)' }}>
               24
             </span>
             <span className="faq-online-dot" aria-hidden="true" />
@@ -1497,7 +1497,7 @@ export const PremiumFaqSection: React.FC<{
 
         <div className="flex flex-wrap items-center gap-3">
           <button type="button" onClick={handleAskAi} className="faq-callout-btn-ghost">
-            <MessageSquare size={15} className="text-[#fb923c]" />
+            <MessageSquare size={15} className="text-[#FC8321]" />
             <span>Ask SomBill AI</span>
           </button>
 
