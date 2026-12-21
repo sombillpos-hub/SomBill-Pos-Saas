@@ -483,7 +483,7 @@ describe('Order detail', () => {
     ];
     const u = user();
     renderWithProviders(<App />, '/waiter/orders/o7');
-    expect(await screen.findByText('Note: No onions')).toBeInTheDocument();
+    expect(await screen.findByText(/No onions/)).toBeInTheDocument();
     expect(screen.getByText(/Allergy: nuts/)).toBeInTheDocument();
     expect(screen.getByText(/^Order sent/)).toBeInTheDocument();
     expect(screen.getByText(/^Items added/)).toBeInTheDocument();

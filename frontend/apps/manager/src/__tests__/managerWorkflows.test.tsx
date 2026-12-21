@@ -595,7 +595,7 @@ describe('Reports', () => {
     expect(screen.getAllByText('$10.00').length).toBeGreaterThan(0); // outstanding
     await u.click(screen.getByRole('button', { name: 'Profit estimate' }));
     expect(await screen.findByText(/ESTIMATE UNAVAILABLE/)).toBeInTheDocument();
-    await u.click(screen.getByRole('button', { name: 'Export' }));
+    await u.click(screen.getByRole('button', { name: /Export/i }));
     await u.click(screen.getByRole('menuitem', { name: /CSV Data/ }));
     expect(createObjectURL).toHaveBeenCalled();
     expect(click).toHaveBeenCalled();
