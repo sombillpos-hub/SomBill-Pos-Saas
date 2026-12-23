@@ -240,6 +240,7 @@ export function PosShell({
           subtitle={appLabel}
           note={note}
           branchName={r.name}
+          brandLogoUrl={r.logo_url}
           branchMeta={
             appTone === 'cashier' ? 'Counter terminal' : appTone === 'kitchen' ? 'Kitchen pass' : 'Floor service'
           }
@@ -287,7 +288,7 @@ export function PosShell({
             userName={profile?.full_name || profile?.email || undefined}
             userEmail={profile?.email ?? undefined}
             userRole={appLabel}
-            avatarUrl={r.logo_url ?? null}
+            avatarUrl={profile?.avatar_url || r.logo_url || null}
             initial={(profile?.full_name || profile?.email || 'U').slice(0, 1).toUpperCase()}
             accountItems={accountItems}
             onLogout={() => setConfirmLogout(true)}

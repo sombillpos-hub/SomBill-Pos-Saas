@@ -107,6 +107,7 @@ export function AppLayout() {
           subtitle="Manager Console"
           note="SomLink Technology · Trusted Hospitality Partner"
           branchName={restaurant?.name}
+          brandLogoUrl={restaurant?.logo_url}
           branchMeta={`${restaurant?.currency ?? 'USD'} · ${restaurant?.timezone ?? 'Africa/Mogadishu'}`}
         />
 
@@ -131,6 +132,7 @@ export function AppLayout() {
               subtitle="Manager Console"
               note="SomLink Technology · Trusted Hospitality Partner"
               branchName={restaurant?.name}
+              brandLogoUrl={restaurant?.logo_url}
               branchMeta={`${restaurant?.currency ?? 'USD'} · ${restaurant?.timezone ?? 'Africa/Mogadishu'}`}
             />
           </div>
@@ -153,7 +155,7 @@ export function AppLayout() {
             userName={profile?.full_name || profile?.email || 'Manager'}
             userEmail={profile?.email ?? undefined}
             userLine={isOwner ? 'Owner · Branch View' : 'Branch Manager'}
-            avatarUrl={restaurant?.logo_url}
+            avatarUrl={profile?.avatar_url || restaurant?.logo_url}
             initial={(profile?.full_name || 'M').slice(0, 1).toUpperCase()}
             themeMode={themeMode}
             onToggleTheme={toggleTheme}

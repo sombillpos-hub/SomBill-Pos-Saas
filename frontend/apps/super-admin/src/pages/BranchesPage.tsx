@@ -8,6 +8,7 @@ import { Modal } from '@sombill/shared-ui/ui/Modal';
 import { Input, Select } from '@sombill/shared-ui/ui/Field';
 import { useToast } from '@sombill/shared-ui/ui/Toast';
 import { friendlyError, supabase } from '@sombill/api-client/supabase';
+import { uploadFile } from '@sombill/api-client/storage';
 import { formatDuration, formatMoney, formatNumber } from '@sombill/shared-utils/format';
 import { createBranch, staffAction, updateBranch } from '../services/hq';
 import { useHq } from '../features/HqContext';
@@ -80,6 +81,8 @@ export default function BranchesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [adding, setAdding] = useState(false);
   const [form, setForm] = useState(EMPTY);
+  const [branchLogoFile, setBranchLogoFile] = useState<File | null>(null);
+  const [branchLogoPreview, setBranchLogoPreview] = useState<string | null>(null);
 
   // Multi-Branch Business Group modal state
   const [groupOpen, setGroupOpen] = useState(false);
@@ -245,6 +248,14 @@ export default function BranchesPage() {
         phone: form.phone.trim(),
         taxRate: pct / 100,
       });
+      if (branchId && branchLogoFile) {
+        try {
+          const uploadedUrl = await uploadFile('branding', branchId, 'logo', branchLogoFile);
+          await supabase.from('restaurants').update({ logo_url: uploadedUrl }).eq('id', branchId);
+        } catch {
+          // Non-fatal: branch still created cleanly; manager can upload logo in Settings anytime
+        }
+      }
       if (hasManager && branchId) {
         await staffAction({
           action: 'create',
@@ -262,6 +273,8 @@ export default function BranchesPage() {
       }
       setAdding(false);
       setForm(EMPTY);
+      setBranchLogoFile(null);
+      setBranchLogoPreview(null);
       await after();
     } catch (e) {
       setError(friendlyError(e));
@@ -484,6 +497,56 @@ export default function BranchesPage() {
             wrapClassName="sm:col-span-2"
             hint="e.g. Africa/Mogadishu"
           />
+          <div className="sm:col-span-2">
+            <span className="label">Business Logo (Optional)</span>
+            <div className="flex items-center gap-3 rounded-xl border border-slate-200 p-2.5 [[data-sb-theme='obsidian']_&]:border-white/10">
+              {branchLogoPreview ? (
+                <img src={branchLogoPreview} alt="Logo preview" className="h-11 w-11 rounded-xl object-cover" />
+              ) : (
+                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-500/15 text-brand-orange">
+                  <Building2 className="h-5 w-5" />
+                </span>
+              )}
+              <div className="min-w-0 flex-1 text-xs">
+                <p className="font-semibold">
+                  {branchLogoFile ? branchLogoFile.name : 'Upload business logo (appears on Dashboard, Receipts & PDF Reports)'}
+                </p>
+                <div className="mt-1 flex items-center gap-2">
+                  <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-orange-500/35 bg-orange-500/10 px-2.5 py-1 text-[11px] font-bold text-brand-orange hover:bg-orange-500/20">
+                    Choose Logo
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0] ?? null;
+                        setBranchLogoFile(f);
+                        if (f) {
+                          const r = new FileReader();
+                          r.onload = () => setBranchLogoPreview(String(r.result ?? ''));
+                          r.readAsDataURL(f);
+                        } else {
+                          setBranchLogoPreview(null);
+                        }
+                      }}
+                    />
+                  </label>
+                  {branchLogoFile && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setBranchLogoFile(null);
+                        setBranchLogoPreview(null);
+                      }}
+                      className="text-[11px] font-semibold text-red-500 hover:underline"
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
           <div className="mt-2 border-t border-slate-200 pt-3 [[data-sb-theme='obsidian']_&]:border-white/10 sm:col-span-2">
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
               Assign Branch Manager Login (Optional)

@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
   BellRing,
+  Camera,
   Check,
   CheckCircle2,
   Copy,
@@ -17,10 +18,12 @@ import {
   ShieldCheck,
   Smartphone,
   Sun,
+  Trash2,
   UserCheck,
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import { uploadFile } from '@sombill/api-client/storage';
 import { useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
 import { supabase, unwrap, friendlyError } from '@sombill/api-client/supabase';
 import { nullIfEmpty, passwordSchema, PHONE_RE } from '@sombill/shared-types/schemas';
@@ -98,6 +101,89 @@ export default function ProfilePage() {
   const toast = useToast();
   const navigate = useNavigate();
   const [confirmLogout, setConfirmLogout] = useState(false);
+  const [avatarBusy, setAvatarBusy] = useState(false);
+
+  const compressImageToDataUrl = (file: File): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Could not read image file.'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Invalid image file.'));
+        img.onload = () => {
+          const max = 256;
+          const scale = Math.min(1, max / Math.max(img.width, img.height));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return reject(new Error('Canvas unavailable.'));
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', 0.82));
+        };
+        img.src = String(reader.result ?? '');
+      };
+      reader.readAsDataURL(file);
+    });
+
+  const handleAvatarUpload = async (file: File | null) => {
+    if (!file || !session?.user.id) return;
+    if (!file.type.startsWith('image/')) {
+      toast.error('Please select a JPG, PNG, or WebP image.');
+      return;
+    }
+    if (file.size > 4 * 1024 * 1024) {
+      toast.error('Image must be under 4 MB.');
+      return;
+    }
+    setAvatarBusy(true);
+    try {
+      let avatarUrl: string;
+      try {
+        avatarUrl = await uploadFile('branding', r.id, 'avatars', file);
+      } catch {
+        // Fallback for non-manager staff when storage RLS is manager-scoped: compact 256px JPEG data URL
+        avatarUrl = await compressImageToDataUrl(file);
+      }
+      unwrap(
+        await supabase
+          .from('profiles')
+          .update({ avatar_url: avatarUrl })
+          .eq('id', session.user.id)
+          .select('id')
+          .single(),
+      );
+      toast.success('Profile photo updated!');
+      await reload();
+    } catch (e) {
+      toast.error(friendlyError(e));
+    } finally {
+      setAvatarBusy(false);
+    }
+  };
+
+  const handleAvatarRemove = async () => {
+    if (!session?.user.id) return;
+    setAvatarBusy(true);
+    try {
+      unwrap(
+        await supabase
+          .from('profiles')
+          .update({ avatar_url: null })
+          .eq('id', session.user.id)
+          .select('id')
+          .single(),
+      );
+      toast.success('Profile photo removed.');
+      await reload();
+    } catch (e) {
+      toast.error(friendlyError(e));
+    } finally {
+      setAvatarBusy(false);
+    }
+  };
 
   // 2FA / MFA state (Supabase TOTP)
   const [mfaLoading, setMfaLoading] = useState(true);
@@ -293,14 +379,67 @@ export default function ProfilePage() {
           <div className="bg-gradient-to-br from-[#dc2626] via-[#ea580c] to-[#f97316] p-5 text-white">
             <div className="flex items-center justify-between gap-3">
               <div className="flex min-w-0 items-center gap-3.5">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/25 bg-white/15 text-lg font-extrabold text-white shadow-md backdrop-blur-sm">
-                  {(profile?.full_name || session?.user.email || 'U').slice(0, 1).toUpperCase()}
-                </div>
+                <label
+                  className="group relative flex h-14 w-14 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-2 border-white/35 bg-white/15 text-lg font-extrabold text-white shadow-md backdrop-blur-sm transition hover:border-white"
+                  title="Upload your profile photo"
+                >
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    className="hidden"
+                    disabled={avatarBusy}
+                    onChange={(e) => {
+                      const f = e.target.files?.[0] ?? null;
+                      e.target.value = '';
+                      void handleAvatarUpload(f);
+                    }}
+                  />
+                  {profile?.avatar_url ? (
+                    <img
+                      src={profile.avatar_url}
+                      alt={profile.full_name || 'Profile photo'}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <span>{(profile?.full_name || session?.user.email || 'U').slice(0, 1).toUpperCase()}</span>
+                  )}
+                  <span className="absolute inset-0 flex items-center justify-center bg-black/45 opacity-0 transition group-hover:opacity-100">
+                    <Camera className="h-4 w-4 text-white" />
+                  </span>
+                </label>
                 <div className="min-w-0">
                   <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/80">Employee Pass</p>
                   <p className="truncate text-lg font-extrabold tracking-tight text-white">
                     {profile?.full_name || session?.user.email || 'Staff'}
                   </p>
+                  <div className="mt-1 flex items-center gap-2">
+                    <label className="inline-flex cursor-pointer items-center gap-1 rounded-md bg-white/15 px-2 py-0.5 text-[10px] font-bold text-white hover:bg-white/25">
+                      <Camera className="h-3 w-3" />
+                      {avatarBusy ? 'Saving…' : profile?.avatar_url ? 'Change photo' : 'Upload photo'}
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        className="hidden"
+                        disabled={avatarBusy}
+                        onChange={(e) => {
+                          const f = e.target.files?.[0] ?? null;
+                          e.target.value = '';
+                          void handleAvatarUpload(f);
+                        }}
+                      />
+                    </label>
+                    {profile?.avatar_url && (
+                      <button
+                        type="button"
+                        disabled={avatarBusy}
+                        onClick={() => void handleAvatarRemove()}
+                        className="inline-flex items-center gap-0.5 rounded-md bg-black/20 px-1.5 py-0.5 text-[10px] font-bold text-white/90 hover:bg-black/35"
+                        title="Remove photo"
+                      >
+                        <Trash2 className="h-3 w-3" /> Remove
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
               <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-emerald-700 shadow-sm">

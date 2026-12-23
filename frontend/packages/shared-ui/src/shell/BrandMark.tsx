@@ -1,49 +1,72 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
-const LOGO_SRC = '/branding/sombill-logo.jpg';
+const DEFAULT_LOGO_SRC = '/branding/sombill-logo.jpg';
 
 /**
- * SomBill brand lockup for the dark shell: floating logo with a radial flame glow that spins on hover.
- * Uses the official logo from /branding when it exists (a wide wordmark replaces the text, a square mark sits beside
- * it) and falls back to a flame tile with the "SomBill" wordmark until the file is supplied.
+ * Brand lockup for the dashboard shell: displays the business's own uploaded logo & name
+ * when configured, falling back cleanly to the official SomBill logo & wordmark.
  */
 export function BrandMark({
   to,
   collapsed,
   subtitle,
   crown,
+  logoUrl,
+  brandName,
 }: {
   to: string;
   collapsed?: boolean;
   subtitle?: string;
   /** Gold revolving crown badge (Super Admin). */
   crown?: boolean;
+  /** Optional custom business logo URL. */
+  logoUrl?: string | null;
+  /** Optional custom business name (replaces "SomBill" in tenant workspaces). */
+  brandName?: string;
 }) {
+  const src = logoUrl || DEFAULT_LOGO_SRC;
   const [state, setState] = useState<'loading' | 'mark' | 'wordmark' | 'missing'>('loading');
+  useEffect(() => {
+    setState('loading');
+  }, [src]);
+
   const showImage = state !== 'missing';
+  const customTitle =
+    brandName && brandName.trim() && !/^sombill(\s+(pos|group hq))?$/i.test(brandName.trim())
+      ? brandName.trim()
+      : null;
+
   return (
-    <Link to={to} className="sb-brand" aria-label="SomBill home">
+    <Link to={to} className="sb-brand" aria-label={customTitle ? `${customTitle} home` : 'SomBill home'}>
       <span className="sb-brand-mark" aria-hidden>
         <span className="sb-brand-glow" />
-        {state === 'missing' && <span className="sb-brand-tile">S</span>}
+        {state === 'missing' && (
+          <span className="sb-brand-tile">{(customTitle || 'S').slice(0, 1).toUpperCase()}</span>
+        )}
         {showImage && state !== 'wordmark' && (
           <img
-            src={LOGO_SRC}
-            alt="SomBill"
+            src={src}
+            alt={customTitle || 'SomBill'}
             className="sb-brand-img rounded-xl object-cover shadow-md ring-1 ring-white/15"
             style={state === 'loading' ? { opacity: 0, position: 'absolute' } : undefined}
             onLoad={() => setState('mark')}
             onError={() => setState('missing')}
           />
         )}
-        {state === 'wordmark' && <img src={LOGO_SRC} alt="" className="sb-brand-img" style={{ width: 'auto' }} />}
+        {state === 'wordmark' && <img src={src} alt="" className="sb-brand-img" style={{ width: 'auto' }} />}
         {crown && <span className="sb-brand-crown">👑</span>}
       </span>
       {!collapsed && state !== 'wordmark' && (
-        <span className="sb-brand-stack">
-          <span className="sb-brand-text">
-            Som<b>Bill</b>
+        <span className="sb-brand-stack min-w-0">
+          <span className="sb-brand-text truncate">
+            {customTitle ? (
+              <b>{customTitle}</b>
+            ) : (
+              <>
+                Som<b>Bill</b>
+              </>
+            )}
           </span>
           {subtitle && <span className="sb-brand-sub">{subtitle}</span>}
         </span>

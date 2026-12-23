@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronDown, Download, FileSpreadsheet, FileText, Sparkles, Table } from 'lucide-react';
+import { useOptionalAuth } from '@sombill/shared-hooks/AuthCtx';
 import { downloadCsv, type CsvValue } from '@sombill/shared-utils/csv';
 import {
   downloadExcel,
@@ -30,6 +31,8 @@ export interface ExportMenuProps {
   subtitle?: string;
   /** Optional branch/restaurant name shown in metadata. */
   branchName?: string;
+  /** Optional business logo URL for branded PDF exports. */
+  logoUrl?: string | null;
   /** Column headers. */
   headers: string[];
   /** Data rows, or lazy getter for async/large datasets. */
@@ -67,6 +70,7 @@ export function ExportMenu({
   title,
   subtitle,
   branchName,
+  logoUrl,
   headers,
   rows,
   summaryRow,
@@ -85,6 +89,9 @@ export function ExportMenu({
   const [pos, setPos] = useState<PopoverPos | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const authRestaurant = useOptionalAuth()?.restaurant ?? null;
+  const effectiveBranchName = branchName ?? authRestaurant?.name;
+  const effectiveLogoUrl = logoUrl !== undefined ? logoUrl : (authRestaurant?.logo_url ?? null);
 
   const computePos = useCallback(() => {
     const btn = triggerRef.current;
@@ -151,7 +158,8 @@ export function ExportMenu({
           filename,
           title,
           subtitle,
-          branchName,
+          branchName: effectiveBranchName,
+          logoUrl: effectiveLogoUrl,
           headers,
           rows: resolvedRows,
           summaryRow,
@@ -163,7 +171,8 @@ export function ExportMenu({
           filename,
           title,
           subtitle,
-          branchName,
+          branchName: effectiveBranchName,
+          logoUrl: effectiveLogoUrl,
           headers,
           rows: resolvedRows,
           summaryRow,

@@ -36,6 +36,8 @@ interface Props {
   /** Optional branch / workspace context card shown below the brand header. */
   branchName?: string;
   branchMeta?: string;
+  /** Optional custom business logo URL shown in the sidebar brand mark. */
+  brandLogoUrl?: string | null;
 }
 
 function SidebarToggleIcon({ collapsed }: { collapsed: boolean }) {
@@ -114,6 +116,8 @@ export function ShellSidebar({
   navLabel = 'Main navigation',
   badge,
   crown,
+  branchName,
+  brandLogoUrl,
 }: Props) {
   const { t } = useDashboardLang();
   const [closedGroups, setClosedGroups] = useState<Record<string, boolean>>({});
@@ -147,7 +151,14 @@ export function ShellSidebar({
       data-collapsed={collapsed}
     >
       <div className="sb-sidebar-head">
-        <BrandMark to={homeTo} collapsed={collapsed} subtitle={subtitle} crown={crown} />
+        <BrandMark
+          to={homeTo}
+          collapsed={collapsed}
+          subtitle={subtitle}
+          crown={crown}
+          logoUrl={brandLogoUrl}
+          brandName={branchName}
+        />
         {variant === 'fixed' && onToggleCollapse && (
           <button
             type="button"

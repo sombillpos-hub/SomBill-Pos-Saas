@@ -27,6 +27,8 @@ export interface ReportExportOptions {
   title: string;
   subtitle?: string;
   branchName?: string;
+  /** Optional business logo URL (rendered in the PDF header badge when available). */
+  logoUrl?: string | null;
   sheetName?: string;
   headers: string[];
   rows: CsvValue[][];
@@ -91,9 +93,10 @@ export async function downloadExcel(opts: ReportExportOptions): Promise<void> {
     .join('  •  ');
 
   const safeRows = rows.map((row) => headers.map((_, idx) => safeExcelCell(row[idx])));
+  const brandHeader = branchName && branchName.trim() ? branchName.trim() : 'SomBill POS';
   const sheetData: Array<Array<string | number | boolean>> = [
-    [`SomBill POS — ${title}`],
-    [metaLine],
+    [`${brandHeader} — ${title}`],
+    [`${metaLine}  •  Powered by SomBill POS`],
   ];
 
   const merges: Array<{ s: { r: number; c: number }; e: { r: number; c: number } }> = [];
@@ -337,12 +340,42 @@ function autoExtractChartData(headers: string[], rows: CsvValue[][]): ExportChar
  * lazy-loaded `jsPDF` + `jspdf-autotable` and triggers an instant `.pdf` download.
  * Zero browser print chrome, zero URL margins, consistent across all browsers & devices.
  */
+async function loadLogoDataUrl(url?: string | null): Promise<string | null> {
+  if (!url || typeof window === 'undefined' || typeof Image === 'undefined') return null;
+  if (url.startsWith('data:image/')) return url;
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    const timer = window.setTimeout(() => resolve(null), 2500);
+    img.onload = () => {
+      window.clearTimeout(timer);
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 96;
+        canvas.height = 96;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return resolve(null);
+        ctx.drawImage(img, 0, 0, 96, 96);
+        resolve(canvas.toDataURL('image/png'));
+      } catch {
+        resolve(null);
+      }
+    };
+    img.onerror = () => {
+      window.clearTimeout(timer);
+      resolve(null);
+    };
+    img.src = url;
+  });
+}
+
 export async function downloadPdfReport(opts: ReportExportOptions): Promise<void> {
   const {
     filename,
     title,
     subtitle,
     branchName,
+    logoUrl,
     headers,
     rows,
     summaryRow,
@@ -354,7 +387,11 @@ export async function downloadPdfReport(opts: ReportExportOptions): Promise<void
     orientation,
   } = opts;
 
-  const [{ jsPDF }, { default: autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
+  const [{ jsPDF }, { default: autoTable }, logoDataUrl] = await Promise.all([
+    import('jspdf'),
+    import('jspdf-autotable'),
+    loadLogoDataUrl(logoUrl),
+  ]);
 
   const autoOrientation = orientation ?? (headers.length >= 7 ? 'landscape' : 'portrait');
   const doc = new jsPDF({
@@ -412,26 +449,47 @@ export async function downloadPdfReport(opts: ReportExportOptions): Promise<void
   doc.rect(PW * 0.8, 0, PW * 0.2, 3.5, 'F');
 
   // Vector SomBill Brand Emblem
+  const brandTitle = branchName && branchName.trim() ? pdfText(branchName.trim()) : 'SomBill';
+  const brandInitials = brandTitle
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase() ?? '')
+    .join('') || 'SB';
+
   doc.setFillColor(...PALETTE.crimson);
   doc.roundedRect(ML, 20, 32, 32, 8, 8, 'F');
-  doc.setFillColor(...PALETTE.ember);
-  doc.roundedRect(ML + 3, 23, 26, 26, 6, 6, 'F');
-  doc.setFillColor(...PALETTE.champagne);
-  doc.circle(ML + 26, 26, 2.5, 'F');
-  doc.setTextColor(...PALETTE.white);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(12);
-  doc.text('SB', ML + 16, 40.5, { align: 'center' });
+  if (logoDataUrl) {
+    try {
+      doc.addImage(logoDataUrl, 'PNG', ML + 2, 22, 28, 28);
+    } catch {
+      doc.setFillColor(...PALETTE.ember);
+      doc.roundedRect(ML + 3, 23, 26, 26, 6, 6, 'F');
+      doc.setTextColor(...PALETTE.white);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      doc.text(brandInitials, ML + 16, 40.5, { align: 'center' });
+    }
+  } else {
+    doc.setFillColor(...PALETTE.ember);
+    doc.roundedRect(ML + 3, 23, 26, 26, 6, 6, 'F');
+    doc.setFillColor(...PALETTE.champagne);
+    doc.circle(ML + 26, 26, 2.5, 'F');
+    doc.setTextColor(...PALETTE.white);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(12);
+    doc.text(brandInitials, ML + 16, 40.5, { align: 'center' });
+  }
 
-  // Brand lockup
+  // Brand lockup (Business Brand Name + Powered by SomBill)
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(15);
   doc.setTextColor(...PALETTE.white);
-  doc.text('SomBill', ML + 42, 34);
+  doc.text(brandTitle, ML + 42, 34, { maxWidth: CW - 230 });
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(7);
   doc.setTextColor(...PALETTE.champagne);
-  doc.text('HOSPITALITY OS  ·  POWERED BY SOMLINK', ML + 42, 46);
+  doc.text('POWERED BY SOMBILL HOSPITALITY OS', ML + 42, 46);
 
   // Role badge pill
   const badgeText = pdfText(roleBadge).toUpperCase();
