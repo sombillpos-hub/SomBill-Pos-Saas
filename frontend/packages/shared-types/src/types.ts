@@ -38,6 +38,15 @@ export type TaxCategory = 'standard' | 'exempt';
 // ---------------------------------------------------------------------
 // Structured JSONB Shapes
 // ---------------------------------------------------------------------
+export interface BranchSubscriptionSettings {
+  plan: PlanCode;
+  status: LicenseStatus;
+  expires_at: string | null;
+  grace_days: number;
+  monthly_fee_usd: number;
+  ai_enabled: boolean;
+}
+
 export interface RestaurantSettings {
   tables: { cleaning_enabled: boolean; allow_multiple_orders: boolean };
   orders: { require_cancel_reason: boolean; default_order_type: OrderType };
@@ -55,6 +64,7 @@ export interface RestaurantSettings {
     cashier_refund_limit: number;
     cashier_max_discount_percent: number;
   };
+  subscription?: BranchSubscriptionSettings;
 }
 
 export interface OrganizationSettings {

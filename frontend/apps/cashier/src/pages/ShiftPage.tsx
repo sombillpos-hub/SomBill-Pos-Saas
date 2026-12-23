@@ -632,35 +632,61 @@ export default function ShiftPage() {
                   {(() => {
                     const variance = Number(x.cash_difference ?? 0);
                     return (
-                      <ExportMenu
-                        size="sm"
-                        label="Export"
-                        filename={`cashier_shift_${x.id.slice(0, 8)}`}
-                        title="Closed Shift Z-Report"
-                        subtitle={`${formatDateTime(x.opened_at, r.timezone)} -> ${formatDateTime(x.closed_at, r.timezone)}`}
-                        branchName={r.name}
-                        roleBadge="CASHIER POS LEDGER"
-                        kpis={[
-                          { label: 'Opening Cash', value: money(x.opening_cash ?? 0), tone: 'cyan' },
-                          { label: 'Expected Cash', value: money(x.expected_cash ?? 0), tone: 'ember' },
-                          { label: 'Counted Cash', value: money(x.counted_cash ?? 0), tone: 'emerald' },
-                          {
-                            label: 'Variance',
-                            value: `${variance > 0 ? '+' : ''}${money(variance)}`,
-                            tone: variance === 0 ? 'emerald' : 'crimson',
-                          },
-                        ]}
-                        headers={['Reconciliation Field', 'Value']}
-                        rows={[
-                          ['Shift Opened', formatDateTime(x.opened_at, r.timezone)],
-                          ['Shift Closed', formatDateTime(x.closed_at, r.timezone)],
-                          ['Opening Cash', money(x.opening_cash ?? 0)],
-                          ['Expected Cash', money(x.expected_cash ?? 0)],
-                          ['Counted Cash', money(x.counted_cash ?? 0)],
-                          ['Cash Difference', `${variance > 0 ? '+' : ''}${money(variance)}`],
-                          ['Status', variance === 0 ? 'Balanced' : 'Variance'],
-                        ]}
-                      />
+                      <div className="flex items-center gap-1.5">
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          icon={<MessageCircle className="h-3.5 w-3.5 text-emerald-600" />}
+                          onClick={() => {
+                            const msg = formatWhatsAppZReport({
+                              restaurantName: r.name,
+                              currency: r.currency,
+                              timezone: r.timezone,
+                              cashierName: staff.nameOf(x.cashier_id) || 'Cashier',
+                              shiftLabel: x.shift_label,
+                              openedAt: x.opened_at,
+                              openingCash: Number(x.opening_cash ?? 0),
+                              cashSales: Math.max(0, Number(x.expected_cash ?? 0) - Number(x.opening_cash ?? 0)),
+                              mobileSales: 0,
+                              cardSales: 0,
+                              refunds: 0,
+                              expectedCash: Number(x.expected_cash ?? 0),
+                            });
+                            openWhatsApp(readBranchWhatsAppPhone(r.id), msg);
+                          }}
+                        >
+                          WhatsApp
+                        </Button>
+                        <ExportMenu
+                          size="sm"
+                          label="Z-Report"
+                          filename={`cashier_shift_${x.id.slice(0, 8)}`}
+                          title="Closed Shift Z-Report"
+                          subtitle={`${formatDateTime(x.opened_at, r.timezone)} -> ${formatDateTime(x.closed_at, r.timezone)}`}
+                          branchName={r.name}
+                          roleBadge="CASHIER POS LEDGER"
+                          kpis={[
+                            { label: 'Opening Cash', value: money(x.opening_cash ?? 0), tone: 'cyan' },
+                            { label: 'Expected Cash', value: money(x.expected_cash ?? 0), tone: 'ember' },
+                            { label: 'Counted Cash', value: money(x.counted_cash ?? 0), tone: 'emerald' },
+                            {
+                              label: 'Variance',
+                              value: `${variance > 0 ? '+' : ''}${money(variance)}`,
+                              tone: variance === 0 ? 'emerald' : 'crimson',
+                            },
+                          ]}
+                          headers={['Reconciliation Field', 'Value']}
+                          rows={[
+                            ['Shift Opened', formatDateTime(x.opened_at, r.timezone)],
+                            ['Shift Closed', formatDateTime(x.closed_at, r.timezone)],
+                            ['Opening Cash', money(x.opening_cash ?? 0)],
+                            ['Expected Cash', money(x.expected_cash ?? 0)],
+                            ['Counted Cash', money(x.counted_cash ?? 0)],
+                            ['Cash Difference', `${variance > 0 ? '+' : ''}${money(variance)}`],
+                            ['Status', variance === 0 ? 'Balanced' : 'Variance'],
+                          ]}
+                        />
+                      </div>
                     );
                   })()}
                 </li>

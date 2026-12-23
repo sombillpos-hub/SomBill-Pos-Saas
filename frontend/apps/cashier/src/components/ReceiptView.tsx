@@ -60,10 +60,23 @@ export function ReceiptView({ d, paperWidth = 80 }: { d: ReceiptData; paperWidth
   }).format(d.printedAt);
 
   const verifyCode = `SB-${d.order.order_number}-${d.receiptNumber ?? 'BILL'}`;
+  const slshRate = (() => {
+    try {
+      const raw = d.restaurant.id ? localStorage.getItem(`sombill.owner.pulse.v1.${d.restaurant.id}`) : null;
+      if (raw) {
+        const parsed = JSON.parse(raw) as { slshRate?: number };
+        if (typeof parsed.slshRate === 'number' && parsed.slshRate > 0) return parsed.slshRate;
+      }
+    } catch {
+      /* ignore */
+    }
+    return 11800;
+  })();
   const slshApprox =
     d.restaurant.currency === 'USD' && Number(d.order.total) > 0
-      ? Math.round(Number(d.order.total) * 11800).toLocaleString('en-US')
+      ? Math.round(Number(d.order.total) * slshRate).toLocaleString('en-US')
       : null;
+  const logoSrc = d.restaurant.logo_url || '/branding/sombill-logo.png';
 
   const statusLabel =
     d.kind === 'bill'
@@ -95,9 +108,9 @@ export function ReceiptView({ d, paperWidth = 80 }: { d: ReceiptData; paperWidth
       <div className="text-center">
         {logoOk && (
           <img
-            src="/branding/sombill-logo.png"
-            alt="SomBill"
-            className="mx-auto mb-1.5 h-10 w-auto object-contain grayscale contrast-125"
+            src={logoSrc}
+            alt={d.restaurant.name}
+            className="mx-auto mb-1.5 h-11 max-w-[44mm] object-contain grayscale contrast-125"
             onError={() => setLogoOk(false)}
           />
         )}
@@ -214,7 +227,7 @@ export function ReceiptView({ d, paperWidth = 80 }: { d: ReceiptData; paperWidth
       {/* Dual-Currency SLSH Reference */}
       {slshApprox && (
         <p className="mb-2 text-center text-[10px] font-bold tracking-wide text-neutral-800">
-          ≈ {slshApprox} SLSH <span className="font-normal">(1 USD = 11,800)</span>
+          ≈ {slshApprox} SLSH <span className="font-normal">(1 USD = {slshRate.toLocaleString('en-US')})</span>
         </p>
       )}
 

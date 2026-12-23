@@ -7,7 +7,10 @@ export interface ReceiptData {
   restaurant: Pick<
     Restaurant,
     'name' | 'address' | 'phone' | 'currency' | 'timezone' | 'tax_label' | 'receipt_header' | 'receipt_footer'
-  >;
+  > & {
+    id?: string;
+    logo_url?: string | null;
+  };
   order: Pick<
     Order,
     | 'order_number'

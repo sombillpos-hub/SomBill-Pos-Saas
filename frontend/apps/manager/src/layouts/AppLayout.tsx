@@ -21,6 +21,13 @@ import { ThemeToggle } from '@sombill/shared-ui/shell/ThemeToggle';
 import { AttentionBell } from '../components/AttentionBell';
 import { SbSkinProvider } from '@sombill/shared-ui/skin/SbSkin';
 import { AiCopilotWidget } from '@sombill/shared-ui/ai/AiCopilotWidget';
+import {
+  SubscriptionBanner,
+  SubscriptionLockScreen,
+  evaluateBranchSubscription,
+  isAiEnabledForRestaurant,
+} from '@sombill/shared-ui/shell/SubscriptionGuard';
+import { NetworkStatusBanner } from '@sombill/shared-ui/shell/NetworkStatusBanner';
 import '@fontsource-variable/inter';
 
 const COLLAPSE_KEY = 'sombill.sidebar.collapsed';
@@ -89,6 +96,10 @@ export function AppLayout() {
     await signOut();
     navigate('/login', { replace: true });
   };
+  const subStatus = evaluateBranchSubscription(restaurant);
+  if (!isOwner && restaurant && subStatus.locked) {
+    return <SubscriptionLockScreen restaurant={restaurant} onSignOut={() => void doLogout()} />;
+  }
 
   return (
     <SbSkinProvider skin="ember">
@@ -213,6 +224,8 @@ export function AppLayout() {
             ]}
           />
           <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
+            <NetworkStatusBanner />
+            <SubscriptionBanner restaurant={restaurant} />
             <div key={location.pathname} className="sb-page-enter">
               <Outlet />
             </div>
@@ -239,7 +252,9 @@ export function AppLayout() {
           onConfirm={doLogout}
           onClose={() => setConfirmLogout(false)}
         />
-        <AiCopilotWidget restaurantId={restaurant?.id} workspaceLabel={restaurant?.name} />
+        {isAiEnabledForRestaurant(restaurant) && (
+          <AiCopilotWidget restaurantId={restaurant?.id} workspaceLabel={restaurant?.name} />
+        )}
       </div>
     </SbSkinProvider>
   );

@@ -26,6 +26,7 @@ export interface PrintableReceiptInput {
   paperWidth?: 80 | 58;
   restaurant: {
     name: string;
+    logo_url?: string | null;
     address?: string | null;
     phone?: string | null;
     currency: string;
@@ -98,9 +99,14 @@ export async function downloadReceiptPdf(d: PrintableReceiptInput): Promise<void
   const totalQty = activeItems.reduce((s, i) => s + Number(i.quantity || 0), 0);
 
   // Estimate height generously so nothing ever clips on continuous thermal paper
+  const hasLogo = Boolean(d.restaurant.logo_url);
   const estHeight = Math.max(
-    135,
-    108 + activeItems.length * 10.5 + activePayments.length * 14 + (d.restaurant.receipt_header ? 10 : 0),
+    140,
+    112 +
+      (hasLogo ? 14 : 0) +
+      activeItems.length * 10.5 +
+      activePayments.length * 14 +
+      (d.restaurant.receipt_header ? 10 : 0),
   );
 
   const doc = new jsPDF({
@@ -123,6 +129,44 @@ export async function downloadReceiptPdf(d: PrintableReceiptInput): Promise<void
   // Top solid accent bar
   doc.setFillColor(15, 15, 15);
   doc.rect(pad, 3, cw, 1.2, 'F');
+
+  // Optional Business Logo centered on thermal header
+  if (d.restaurant.logo_url && typeof window !== 'undefined') {
+    try {
+      const dataUrl = await new Promise<string | null>((resolve) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        const timer = window.setTimeout(() => resolve(null), 2000);
+        img.onload = () => {
+          window.clearTimeout(timer);
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.naturalWidth || 128;
+            canvas.height = img.naturalHeight || 128;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return resolve(null);
+            ctx.drawImage(img, 0, 0);
+            resolve(canvas.toDataURL('image/png'));
+          } catch {
+            resolve(null);
+          }
+        };
+        img.onerror = () => {
+          window.clearTimeout(timer);
+          resolve(null);
+        };
+        img.src = d.restaurant.logo_url!;
+      });
+      if (dataUrl) {
+        const logoH = 11;
+        const logoW = 11;
+        doc.addImage(dataUrl, 'PNG', cx - logoW / 2, y - 1, logoW, logoH, undefined, 'FAST');
+        y += logoH + 3;
+      }
+    } catch {
+      /* ignore logo load errors */
+    }
+  }
 
   // Restaurant Header
   doc.setFont('courier', 'bold');

@@ -277,6 +277,7 @@ export function AppRoutes() {
             <Route path="recycle-bin" element={<HqRecycleBinPage />} />
             <Route path="system" element={<HqSystemPage />} />
             <Route path="settings" element={<HqSettingsPage />} />
+            <Route path="profile" element={<ProfilePage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
           <Route path="/dashboard/super-admin" element={<SuperAdminLayout />}>
@@ -296,6 +297,7 @@ export function AppRoutes() {
             <Route path="recycle-bin" element={<HqRecycleBinPage />} />
             <Route path="system" element={<HqSystemPage />} />
             <Route path="settings" element={<HqSettingsPage />} />
+            <Route path="profile" element={<ProfilePage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Route>

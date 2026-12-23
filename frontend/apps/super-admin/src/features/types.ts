@@ -56,6 +56,7 @@ export interface Branch {
   tax_label: string;
   tax_inclusive: boolean;
   receipt_footer: string | null;
+  logo_url?: string | null;
   settings: Record<string, unknown>;
 }
 

@@ -24,7 +24,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { uploadFile } from '@sombill/api-client/storage';
-import { useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
+import { useAuth } from '@sombill/shared-hooks/AuthContext';
 import { supabase, unwrap, friendlyError } from '@sombill/api-client/supabase';
 import { nullIfEmpty, passwordSchema, PHONE_RE } from '@sombill/shared-types/schemas';
 import { formatDateTime, ROLE_LABEL } from '@sombill/shared-utils/format';
@@ -96,8 +96,15 @@ function detectDevice(): { browser: string; os: string } {
 }
 
 export default function ProfilePage() {
-  const r = useRestaurant();
-  const { profile, membership, session, reload, signOut } = useAuth();
+  const { profile, membership, restaurant, organization, session, reload, signOut } = useAuth();
+  const r = restaurant ?? {
+    id: organization?.id ?? 'hq',
+    name: organization?.name ?? 'SomBill Group HQ',
+    timezone: 'Africa/Mogadishu',
+    currency: 'USD',
+    address: null,
+    phone: null,
+  };
   const toast = useToast();
   const navigate = useNavigate();
   const [confirmLogout, setConfirmLogout] = useState(false);

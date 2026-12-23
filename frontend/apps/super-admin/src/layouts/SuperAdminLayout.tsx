@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Building2, FileSearch, Radio, Settings, Sparkles } from 'lucide-react';
+import { Building2, FileSearch, Radio, Settings, Sparkles, UserCircle } from 'lucide-react';
 import { useHotkeys } from 'react-hotkeys-hook';
 import '@fontsource-variable/inter';
 import '@fontsource-variable/outfit';
@@ -191,6 +191,12 @@ function Shell() {
               description: 'Group currency, FX & governance',
               icon: Settings,
               onClick: () => navigate(`${HQ}/settings`),
+            },
+            {
+              label: 'My Profile',
+              description: 'Profile photo, details & password',
+              icon: UserCircle,
+              onClick: () => navigate(`${HQ}/profile`),
             },
           ]}
         />

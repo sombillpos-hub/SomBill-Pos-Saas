@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Building2, CheckCircle2, Copy, KeyRound, Layers, Pencil, Plus, Trash2, Zap } from 'lucide-react';
+import { Building2, CheckCircle2, Copy, ImagePlus, KeyRound, Layers, Pencil, Plus, Trash2, Zap } from 'lucide-react';
 import { Badge, Card, EmptyState, ErrorState, PageHeader, TableSkeleton } from '@sombill/shared-ui/ui/Feedback';
 import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import { Button } from '@sombill/shared-ui/ui/Button';
@@ -83,6 +83,9 @@ export default function BranchesPage() {
   const [form, setForm] = useState(EMPTY);
   const [branchLogoFile, setBranchLogoFile] = useState<File | null>(null);
   const [branchLogoPreview, setBranchLogoPreview] = useState<string | null>(null);
+  const [editLogoFile, setEditLogoFile] = useState<File | null>(null);
+  const [editLogoPreview, setEditLogoPreview] = useState<string | null>(null);
+  const [editLogoRemoved, setEditLogoRemoved] = useState(false);
 
   // Multi-Branch Business Group modal state
   const [groupOpen, setGroupOpen] = useState(false);
@@ -288,15 +291,25 @@ export default function BranchesPage() {
     if (editForm.name.trim().length < 2) return setError('Branch name is too short.');
     setBusy(true);
     try {
+      let nextLogoUrl: string | null | undefined = undefined;
+      if (editLogoFile) {
+        nextLogoUrl = await uploadFile('branding', edit.id, 'logo', editLogoFile);
+      } else if (editLogoRemoved) {
+        nextLogoUrl = null;
+      }
       await updateBranch(edit.id, {
         name: editForm.name.trim(),
         address: editForm.address.trim() || null,
         phone: editForm.phone.trim() || null,
         email: editForm.email.trim() || null,
         timezone: editForm.timezone.trim(),
+        ...(nextLogoUrl !== undefined ? { logo_url: nextLogoUrl } : {}),
       });
       toast.success('Branch updated.');
       setEdit(null);
+      setEditLogoFile(null);
+      setEditLogoPreview(null);
+      setEditLogoRemoved(false);
       await after();
     } catch (e) {
       setError(friendlyError(e));
@@ -392,14 +405,24 @@ export default function BranchesPage() {
                   return (
                     <tr key={b.id}>
                       <td>
-                        <p className="flex items-center gap-2 font-semibold">
-                          <i className="sa-dot" style={{ background: branchColor(i) }} aria-hidden />
-                          {b.name}
-                        </p>
-                        <p className="text-xs text-slate-500">
-                          {b.address || b.timezone}
-                          {b.phone ? ` · ${b.phone}` : ''}
-                        </p>
+                        <div className="flex items-center gap-2.5">
+                          {b.logo_url ? (
+                            <img
+                              src={b.logo_url}
+                              alt={`${b.name} logo`}
+                              className="h-8 w-8 shrink-0 rounded-lg border border-slate-200 bg-white object-contain p-0.5 [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/10"
+                            />
+                          ) : (
+                            <i className="sa-dot shrink-0" style={{ background: branchColor(i) }} aria-hidden />
+                          )}
+                          <div className="min-w-0">
+                            <p className="truncate font-semibold">{b.name}</p>
+                            <p className="truncate text-xs text-slate-500">
+                              {b.address || b.timezone}
+                              {b.phone ? ` · ${b.phone}` : ''}
+                            </p>
+                          </div>
+                        </div>
                       </td>
                       <td>
                         {b.currency} ·{' '}
@@ -424,6 +447,9 @@ export default function BranchesPage() {
                           onClick={() => {
                             setError(null);
                             setEdit(b);
+                            setEditLogoFile(null);
+                            setEditLogoPreview(b.logo_url ?? null);
+                            setEditLogoRemoved(false);
                             setEditForm({
                               name: b.name,
                               address: b.address ?? '',
@@ -635,6 +661,66 @@ export default function BranchesPage() {
             value={editForm.timezone}
             onChange={(e) => setEditForm({ ...editForm, timezone: e.target.value })}
           />
+          <div className="sm:col-span-2">
+            <label className="mb-1.5 block text-xs font-semibold text-slate-700 [[data-sb-theme='obsidian']_&]:text-slate-300">
+              Business Logo (Dashboard, Receipts & PDF Reports)
+            </label>
+            <div className="flex items-center gap-3 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 px-3 py-2.5 [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/[0.03]">
+              {editLogoPreview ? (
+                <img
+                  src={editLogoPreview}
+                  alt="Branch logo preview"
+                  className="h-11 w-11 shrink-0 rounded-lg border border-slate-200 bg-white object-contain p-1 [[data-sb-theme='obsidian']_&]:border-white/15"
+                />
+              ) : (
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-slate-200/70 text-slate-500 [[data-sb-theme='obsidian']_&]:bg-white/10 [[data-sb-theme='obsidian']_&]:text-slate-400">
+                  <ImagePlus className="h-5 w-5" />
+                </div>
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-medium text-slate-700 [[data-sb-theme='obsidian']_&]:text-slate-200">
+                  {editLogoFile
+                    ? editLogoFile.name
+                    : editLogoPreview
+                      ? 'Current business logo active'
+                      : 'No business logo uploaded yet'}
+                </p>
+                <div className="mt-1 flex items-center gap-3">
+                  <label className="cursor-pointer text-[11px] font-bold text-orange-600 hover:underline [[data-sb-theme='obsidian']_&]:text-orange-400">
+                    {editLogoPreview ? 'Change logo' : 'Upload logo'}
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                      className="sr-only"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0] ?? null;
+                        if (f) {
+                          setEditLogoFile(f);
+                          setEditLogoRemoved(false);
+                          const reader = new FileReader();
+                          reader.onload = () => setEditLogoPreview(String(reader.result ?? ''));
+                          reader.readAsDataURL(f);
+                        }
+                      }}
+                    />
+                  </label>
+                  {editLogoPreview && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditLogoFile(null);
+                        setEditLogoPreview(null);
+                        setEditLogoRemoved(true);
+                      }}
+                      className="text-[11px] font-semibold text-red-500 hover:underline"
+                    >
+                      Remove logo
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
         {error && (
           <p role="alert" className="mt-3 text-sm font-medium text-red-600">

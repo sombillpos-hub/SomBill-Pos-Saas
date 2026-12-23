@@ -36,7 +36,7 @@ export async function listBranches(orgId: string): Promise<Branch[]> {
   const rows = unwrap(
     await supabase
       .from('restaurants')
-      .select('id,name,address,phone,email,currency,timezone,tax_rate,tax_label,tax_inclusive,receipt_footer,settings')
+      .select('id,name,address,phone,email,currency,timezone,tax_rate,tax_label,tax_inclusive,receipt_footer,logo_url,settings')
       .eq('organization_id', orgId)
       .order('name'),
   ) as Branch[];
@@ -62,7 +62,7 @@ export async function createBranch(
 
 export async function updateBranch(
   id: string,
-  patch: Partial<Pick<Branch, 'name' | 'address' | 'phone' | 'email' | 'timezone'>>,
+  patch: Partial<Pick<Branch, 'name' | 'address' | 'phone' | 'email' | 'timezone' | 'logo_url'>>,
 ): Promise<void> {
   unwrap(await supabase.from('restaurants').update(patch).eq('id', id).select('id').single());
 }

@@ -36,6 +36,7 @@ import { ConfirmDialog } from '@sombill/shared-ui/ui/ConfirmDialog';
 import { useToast } from '@sombill/shared-ui/ui/Toast';
 import { ProductFormModal } from '../../components/ProductFormModal';
 import { RecipeModal } from '../../components/RecipeModal';
+import { StarterMenuModal } from '../../components/StarterMenuModal';
 import { AiMenuScannerModal } from '@sombill/shared-ui/ai/AiMenuScannerModal';
 
 const PAGE_GRID = 24;
@@ -55,6 +56,7 @@ export default function ProductsPage() {
   const money = (n: number | null) => (n === null ? '—' : formatMoney(n, r.currency));
   const [search, setSearch] = useState('');
   const [aiScanOpen, setAiScanOpen] = useState(false);
+  const [starterOpen, setStarterOpen] = useState(false);
   const [categoryId, setCategoryId] = useState('');
   const [view, setView] = useState<'active' | 'unavailable' | 'archived'>('active');
   const [displayMode, setDisplayMode] = useState<'grid' | 'table'>('grid');
@@ -328,6 +330,13 @@ export default function ProductsPage() {
                 ])
               }
             />
+            <Button
+              variant="secondary"
+              icon={<UtensilsCrossed className="h-4 w-4" />}
+              onClick={() => setStarterOpen(true)}
+            >
+              Starter Templates
+            </Button>
             <Button
               variant="orange"
               icon={<Sparkles className="h-4 w-4" />}
@@ -813,6 +822,16 @@ export default function ProductsPage() {
                 }
               : undefined
           }
+        />
+      )}
+      {starterOpen && q.data && (
+        <StarterMenuModal
+          open={starterOpen}
+          onClose={() => setStarterOpen(false)}
+          restaurantId={r.id}
+          existingCategories={q.data.categories}
+          existingProducts={q.data.products}
+          onImported={q.reload}
         />
       )}
       {historyFor && <PriceHistoryModal product={historyFor} onClose={() => setHistoryFor(null)} />}

@@ -20,6 +20,11 @@ import { CommandPalette } from '@sombill/shared-ui/shell/CommandPalette';
 import { PosDock } from '@sombill/shared-ui/shell/PosDock';
 import { OfflineBanner } from '@sombill/shared-ui/shell/OfflineBanner';
 import { AmbientBackdrop } from '@sombill/shared-ui/shell/AmbientBackdrop';
+import {
+  SubscriptionBanner,
+  SubscriptionLockScreen,
+  evaluateBranchSubscription,
+} from '@sombill/shared-ui/shell/SubscriptionGuard';
 import type { AccountMenuItem, Crumb } from '@sombill/shared-ui/shell/ShellTopbar';
 import type { PosNavItem as NavItem } from '@sombill/shared-types/navItem';
 import type { AppNotification } from '@sombill/shared-types/types';
@@ -74,7 +79,7 @@ export function PosShell({
 }: PosShellProps) {
   const theme = useSbTheme(themed, skin === 'ember' ? 'dark' : 'light');
   const r = useRestaurant();
-  const { profile, session, signOut } = useAuth();
+  const { profile, session, signOut, isOwner } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
   const location = useLocation();
@@ -217,6 +222,11 @@ export function PosShell({
     </nav>
   );
 
+  const subStatus = evaluateBranchSubscription(r);
+  if (!isOwner && subStatus.locked) {
+    return <SubscriptionLockScreen restaurant={r} onSignOut={() => void doLogout()} />;
+  }
+
   if (themed) {
     const unreadCount = unread.data ?? 0;
     const navBadge = (to: string) => (to.endsWith('/notifications') ? unreadCount : (badge?.(to) ?? 0));
@@ -308,6 +318,7 @@ export function PosShell({
             {topbarExtra}
           </PosTopbar>
           <main className="min-w-0 flex-1 p-4 sm:p-6">
+            <SubscriptionBanner restaurant={r} />
             <div key={location.pathname} className="sb-page-enter">
               <Outlet />
             </div>
