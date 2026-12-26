@@ -15,6 +15,7 @@ import {
   Scale,
 } from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
+import { useDashboardLang } from '@sombill/shared-hooks/useDashboardLang';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import { useStaffDirectory } from '@sombill/shared-hooks/useStaffDirectory';
@@ -46,6 +47,7 @@ const PAGE = 25;
 
 export default function InventoryPage() {
   const r = useRestaurant();
+  const { t } = useDashboardLang();
   const navigate = useNavigate();
   const toast = useToast();
   const money = (n: number) => formatMoney(n, r.currency);
@@ -279,7 +281,7 @@ export default function InventoryPage() {
                   setPage(1);
                 }}
               >
-                <option value="">All categories</option>
+                <option value="">{t('All categories')}</option>
                 {cats.map((c) => (
                   <option key={c} value={c}>
                     {c}
@@ -295,9 +297,9 @@ export default function InventoryPage() {
                   setPage(1);
                 }}
               >
-                <option value="all">All active items</option>
-                <option value="low">Low stock only</option>
-                <option value="archived">Archived</option>
+                <option value="all">{t('All active items')}</option>
+                <option value="low">{t('Low stock only')}</option>
+                <option value="archived">{t('Archived')}</option>
               </select>
             </div>
             <DataTable

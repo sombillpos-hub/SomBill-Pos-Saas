@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from 'lucide-react';
 import { cn } from '@sombill/shared-utils/cn';
+import { useDashboardLang } from '@sombill/shared-hooks/useDashboardLang';
 import { EmptyState, ErrorState, TableSkeleton } from './Feedback';
 
 export interface Column<T> {
@@ -44,6 +45,7 @@ export function DataTable<T>({
   onRowClick,
   footer,
 }: Props<T>) {
+  const { t } = useDashboardLang();
   if (error) return <ErrorState message={error} onRetry={onRetry} />;
   if (loading) return <TableSkeleton cols={Math.min(columns.length, 6)} />;
   if (!rows.length) return <>{empty ?? <EmptyState title="Nothing here yet" />}</>;
@@ -75,7 +77,7 @@ export function DataTable<T>({
                       )}
                       onClick={() => onSort({ key: c.key, dir: active && sort!.dir === 'asc' ? 'desc' : 'asc' })}
                     >
-                      {c.header}
+                      {t(c.header)}
                       {active ? (
                         sort!.dir === 'asc' ? (
                           <ChevronUp className="h-3.5 w-3.5" />
@@ -85,7 +87,7 @@ export function DataTable<T>({
                       ) : null}
                     </button>
                   ) : (
-                    c.header
+                    t(c.header)
                   )}
                 </th>
               );

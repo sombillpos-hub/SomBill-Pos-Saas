@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { FilePenLine, X } from 'lucide-react';
 import { cn } from '@sombill/shared-utils/cn';
+import { useDashboardLang } from '@sombill/shared-hooks/useDashboardLang';
 
 interface ModalProps {
   open: boolean;
@@ -40,6 +41,7 @@ export function Modal({
   hideHeader = false,
   className,
 }: ModalProps) {
+  const { t } = useDashboardLang();
   const titleId = useId();
   const panel = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -104,9 +106,9 @@ export function Modal({
               </span>
               <div className="min-w-0">
                 <h2 id={titleId} className="sb-modal-title text-lg font-extrabold tracking-tight text-brand-navy">
-                  {title}
+                  {t(title)}
                 </h2>
-                {description && <p className="sb-modal-desc mt-0.5 text-xs font-medium text-slate-500">{description}</p>}
+                {description && <p className="sb-modal-desc mt-0.5 text-xs font-medium text-slate-500">{t(description)}</p>}
               </div>
             </div>
             <button

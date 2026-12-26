@@ -1,12 +1,17 @@
 import {
+  Children,
+  cloneElement,
   forwardRef,
+  isValidElement,
   useId,
   type InputHTMLAttributes,
+  type ReactElement,
   type ReactNode,
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from 'react';
 import { cn } from '@sombill/shared-utils/cn';
+import { useDashboardLang } from '@sombill/shared-hooks/useDashboardLang';
 
 interface WrapProps {
   label?: string;
@@ -19,21 +24,22 @@ interface WrapProps {
 }
 
 export function FieldWrap({ label, error, hint, children, className, htmlFor, required }: WrapProps) {
+  const { t } = useDashboardLang();
   return (
     <div className={className}>
       {label && (
         <label htmlFor={htmlFor} className="label">
-          {label}
+          {t(label)}
           {required && <span className="text-brand-red"> *</span>}
         </label>
       )}
       {children}
       {error ? (
         <p role="alert" className="mt-1 text-xs font-medium text-red-600">
-          {error}
+          {t(error)}
         </p>
       ) : hint ? (
-        <p className="mt-1 text-xs text-slate-500">{hint}</p>
+        <p className="mt-1 text-xs text-slate-500">{t(hint)}</p>
       ) : null}
     </div>
   );
@@ -46,9 +52,10 @@ type InputProps = InputHTMLAttributes<HTMLInputElement> & {
   wrapClassName?: string;
 };
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
-  { label, error, hint, wrapClassName, className, id, required, ...rest },
+  { label, error, hint, wrapClassName, className, id, required, placeholder, ...rest },
   ref,
 ) {
+  const { t } = useDashboardLang();
   const auto = useId();
   const fid = id ?? rest.name ?? auto;
   return (
@@ -56,6 +63,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       <input
         ref={ref}
         id={fid}
+        placeholder={placeholder ? t(placeholder) : undefined}
         aria-invalid={Boolean(error)}
         className={cn('input', error && 'border-red-400', className)}
         {...rest}
@@ -74,18 +82,28 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
   { label, error, hint, wrapClassName, className, id, children, required, ...rest },
   ref,
 ) {
+  const { t } = useDashboardLang();
   const auto = useId();
   const fid = id ?? rest.name ?? auto;
+  const translatedChildren = Children.map(children, (child) => {
+    if (isValidElement(child) && child.type === 'option') {
+      const opt = child as ReactElement<{ children?: ReactNode }>;
+      if (typeof opt.props.children === 'string') {
+        return cloneElement(opt, undefined, t(opt.props.children));
+      }
+    }
+    return child;
+  });
   return (
     <FieldWrap label={label} error={error} hint={hint} className={wrapClassName} htmlFor={fid} required={required}>
       <select
         ref={ref}
         id={fid}
         aria-invalid={Boolean(error)}
-        className={cn('input pr-8', error && 'border-red-400', className)}
+        className={cn('input pe-8', error && 'border-red-400', className)}
         {...rest}
       >
-        {children}
+        {translatedChildren}
       </select>
     </FieldWrap>
   );
@@ -98,9 +116,10 @@ type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
   wrapClassName?: string;
 };
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function Textarea(
-  { label, error, hint, wrapClassName, className, id, ...rest },
+  { label, error, hint, wrapClassName, className, id, placeholder, ...rest },
   ref,
 ) {
+  const { t } = useDashboardLang();
   const auto = useId();
   const fid = id ?? rest.name ?? auto;
   return (
@@ -109,6 +128,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
         ref={ref}
         id={fid}
         rows={3}
+        placeholder={placeholder ? t(placeholder) : undefined}
         aria-invalid={Boolean(error)}
         className={cn('input', error && 'border-red-400', className)}
         {...rest}
@@ -121,6 +141,7 @@ export const Checkbox = forwardRef<
   HTMLInputElement,
   InputHTMLAttributes<HTMLInputElement> & { label: string; description?: string }
 >(function Checkbox({ label, description, id, ...rest }, ref) {
+  const { t } = useDashboardLang();
   const auto = useId();
   const fid = id ?? rest.name ?? auto;
   return (
@@ -137,11 +158,11 @@ export const Checkbox = forwardRef<
       />
       <span>
         <span className="block text-sm font-semibold text-slate-800 [[data-sb-theme='obsidian']_&]:text-slate-100">
-          {label}
+          {t(label)}
         </span>
         {description && (
           <span className="mt-0.5 block text-xs text-slate-500 [[data-sb-theme='obsidian']_&]:text-slate-400">
-            {description}
+            {t(description)}
           </span>
         )}
       </span>

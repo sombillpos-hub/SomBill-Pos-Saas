@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Search } from 'lucide-react';
 import { cn } from '@sombill/shared-utils/cn';
 import { presetRange, type DateRange, type RangePreset } from '@sombill/shared-utils/dates';
+import { useDashboardLang } from '@sombill/shared-hooks/useDashboardLang';
 
 export function SearchInput({
   value,
@@ -14,23 +15,25 @@ export function SearchInput({
   placeholder?: string;
   className?: string;
 }) {
+  const { t } = useDashboardLang();
   const [local, setLocal] = useState(value);
   useEffect(() => setLocal(value), [value]);
   useEffect(() => {
-    const t = setTimeout(() => {
+    const tmr = setTimeout(() => {
       if (local !== value) onChange(local);
     }, 300);
-    return () => clearTimeout(t);
+    return () => clearTimeout(tmr);
   }, [local, value, onChange]);
+  const translatedPlaceholder = t(placeholder);
   return (
     <div className={cn('group relative min-w-0', className)}>
-      <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 transition-colors group-focus-within:text-brand-orange" />
+      <Search className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 transition-colors group-focus-within:text-brand-orange" />
       <input
         type="search"
-        className="input pl-10"
-        placeholder={placeholder}
+        className="input ps-10"
+        placeholder={translatedPlaceholder}
         value={local}
-        aria-label={placeholder}
+        aria-label={translatedPlaceholder}
         onChange={(e) => setLocal(e.target.value)}
         maxLength={100}
       />
@@ -58,6 +61,7 @@ export function DateRangeFilter({
   timeZone: string;
   maxDays?: number;
 }) {
+  const { t } = useDashboardLang();
   const active =
     PRESETS.find(([p]) => {
       const r = presetRange(p, timeZone);
@@ -83,10 +87,10 @@ export function DateRangeFilter({
       >
         {PRESETS.map(([k, l]) => (
           <option key={k} value={k}>
-            {l}
+            {t(l)}
           </option>
         ))}
-        <option value="custom">Custom range</option>
+        <option value="custom">{t('Custom range')}</option>
       </select>
       <input
         type="date"
@@ -118,6 +122,7 @@ export function Tabs<T extends string>({
   value: T;
   onChange: (v: T) => void;
 }) {
+  const { t: tr } = useDashboardLang();
   return (
     <div
       role="tablist"
@@ -136,7 +141,7 @@ export function Tabs<T extends string>({
             className="sb-tab inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition-all duration-200"
           >
             {t.icon}
-            <span>{t.label}</span>
+            <span>{tr(t.label)}</span>
             {t.count !== undefined && (
               <span className="sb-tab-count rounded-full px-2 py-0.5 font-mono text-[10.5px] font-extrabold tabular-nums">
                 {t.count}

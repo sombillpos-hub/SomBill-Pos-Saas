@@ -3,6 +3,7 @@ import { AlertTriangle, Lock, LogOut, ShieldAlert, ShieldCheck, X } from 'lucide
 import { Modal } from './Modal';
 import { Button } from './Button';
 import { Textarea } from './Field';
+import { useDashboardLang } from '@sombill/shared-hooks/useDashboardLang';
 
 interface Props {
   open: boolean;
@@ -25,6 +26,7 @@ export function ConfirmDialog({
   onConfirm,
   onClose,
 }: Props) {
+  const { t } = useDashboardLang();
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -121,7 +123,7 @@ export function ConfirmDialog({
         {/* Adaptive Porcelain / Obsidian Body */}
         <div className="bg-white px-6 pb-6 pt-5 text-center [[data-sb-theme='obsidian']_&]:bg-[#14090b]">
           <p className="mx-auto max-w-[34ch] text-sm font-medium leading-relaxed text-slate-600 [[data-sb-theme='obsidian']_&]:text-slate-300">
-            {message}
+            {t(message)}
           </p>
 
           {/* Contextual Security / Audit Strip */}
@@ -182,7 +184,7 @@ export function ConfirmDialog({
               data-tone={isCritical ? 'ruby' : 'amber'}
             >
               {isSignOut && <LogOut className="h-4 w-4" aria-hidden />}
-              {confirmLabel}
+              {t(confirmLabel)}
             </Button>
           </div>
         </div>
