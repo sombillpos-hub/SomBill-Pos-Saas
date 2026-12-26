@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { CheckCircle2, ChefHat, Clock, History, XCircle } from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
+import { useDashboardLang } from '@sombill/shared-hooks/useDashboardLang';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import { fetchOrdersInRange, fetchTables } from '@sombill/api-client/queries';
@@ -14,6 +15,7 @@ import { OrderStatusBadge } from '@sombill/shared-ui/ui/StatusBadges';
 
 export default function KitchenOrderHistoryPage() {
   const r = useRestaurant();
+  const { t } = useDashboardLang();
   const [range, setRange] = useState<DateRange>(() => presetRange('today', r.timezone));
   const [search, setSearch] = useState('');
   const [tab, setTab] = useState<'served' | 'cancelled'>('served');
@@ -134,8 +136,8 @@ export default function KitchenOrderHistoryPage() {
             value={tab}
             onChange={setTab}
             tabs={[
-              { id: 'served', label: `Served (${served.length})` },
-              { id: 'cancelled', label: `Cancelled (${cancelled.length})` },
+              { id: 'served', label: `${t('Served')} (${served.length})` },
+              { id: 'cancelled', label: `${t('Cancelled')} (${cancelled.length})` },
             ]}
           />
         </div>

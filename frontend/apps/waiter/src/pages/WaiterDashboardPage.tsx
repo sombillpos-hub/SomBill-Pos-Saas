@@ -13,6 +13,7 @@ import {
   Utensils,
 } from 'lucide-react';
 import { useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
+import { useDashboardLang } from '@sombill/shared-hooks/useDashboardLang';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import { supabase, friendlyError } from '@sombill/api-client/supabase';
@@ -37,6 +38,7 @@ const SLSH_PER_USD = 11800;
 export default function WaiterDashboardPage() {
   const r = useRestaurant();
   const { session, profile } = useAuth();
+  const { lang } = useDashboardLang();
   const uid = session?.user.id ?? '';
   const navigate = useNavigate();
   const toast = useToast();
@@ -108,7 +110,13 @@ export default function WaiterDashboardPage() {
     <div>
       <DashboardHero
         eyebrow={`${r.name} · Floor Service`}
-        title={`Hello, ${profile?.full_name?.split(' ')[0] || 'there'}`}
+        title={
+          lang === 'ar'
+            ? `مرحباً، ${profile?.full_name?.split(' ')[0] || 'نادل'}`
+            : lang === 'so'
+              ? `Salaan, ${profile?.full_name?.split(' ')[0] || 'saaxiib'}`
+              : `Hello, ${profile?.full_name?.split(' ')[0] || 'there'}`
+        }
         description="Take table orders, monitor kitchen readiness, and request bills in real time across the dining floor."
         actions={
           <>

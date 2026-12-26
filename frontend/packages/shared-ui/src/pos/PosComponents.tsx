@@ -5,6 +5,7 @@ import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { supabase, unwrap, friendlyError } from '@sombill/api-client/supabase';
 import { customerSchema, nullIfEmpty } from '@sombill/shared-types/schemas';
 import { cn } from '@sombill/shared-utils/cn';
+import { useDashboardLang } from '@sombill/shared-hooks/useDashboardLang';
 import type { Customer, Product } from '@sombill/shared-types/types';
 import { Button } from '@sombill/shared-ui/ui/Button';
 import { Input } from '@sombill/shared-ui/ui/Field';
@@ -76,6 +77,7 @@ export function ProductCard({
 }) {
   const unavailable = !p.is_available;
   const skin = useSbSkin();
+  const { t } = useDashboardLang();
   return (
     <button
       type="button"
@@ -105,7 +107,7 @@ export function ProductCard({
         <span data-sb="price" className="mt-1 block text-sm font-bold tabular-nums text-brand-navy">
           {money(p.price)}
         </span>
-        {unavailable && <span className="text-xs font-semibold text-red-600">Unavailable</span>}
+        {unavailable && <span className="text-xs font-semibold text-red-600">{t('Unavailable')}</span>}
       </span>
       {qty > 0 && (
         <span

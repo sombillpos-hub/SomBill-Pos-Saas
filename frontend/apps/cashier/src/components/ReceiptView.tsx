@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useDashboardLang } from '@sombill/shared-hooks/useDashboardLang';
 import { ORDER_TYPE_LABEL, PAYMENT_METHOD_LABEL } from '@sombill/shared-utils/format';
 import { totals, type ReceiptData } from '../features/receiptModel';
 
@@ -46,7 +47,17 @@ function ReceiptBarcode({ code }: { code: string }) {
  * Industry-standard 80mm (72mm printable) or 58mm (52mm printable) thermal POS receipt.
  * Used for both on-screen live preview and continuous thermal paper printing.
  */
-export function ReceiptView({ d, paperWidth = 80 }: { d: ReceiptData; paperWidth?: 80 | 58 }) {
+export function ReceiptView({
+  d,
+  paperWidth = 80,
+  bilingual,
+}: {
+  d: ReceiptData;
+  paperWidth?: 80 | 58;
+  bilingual?: boolean;
+}) {
+  const { lang } = useDashboardLang();
+  const isAr = bilingual ?? lang === 'ar';
   const [logoOk, setLogoOk] = useState(true);
   const m = (n: number) => fmt(n, d.restaurant.currency);
   const t = totals(d);
@@ -80,12 +91,22 @@ export function ReceiptView({ d, paperWidth = 80 }: { d: ReceiptData; paperWidth
 
   const statusLabel =
     d.kind === 'bill'
-      ? 'PROFORMA · UNPAID'
+      ? isAr
+        ? 'فاتورة أولية · غير مدفوعة'
+        : 'PROFORMA · UNPAID'
       : t.balance <= 0
-        ? 'PAID IN FULL'
+        ? isAr
+          ? 'مدفوع بالكامل · PAID'
+          : 'PAID IN FULL'
         : netPaid > 0
-          ? 'PARTIAL PAYMENT'
-          : 'UNPAID';
+          ? isAr
+            ? 'دفع جزئي · PARTIAL'
+            : 'PARTIAL PAYMENT'
+          : isAr
+            ? 'غير مدفوع · UNPAID'
+            : 'UNPAID';
+
+  const L = (en: string, ar: string) => (isAr ? `${ar} · ${en}` : en);
 
   const Row = ({ l, r, b, muted }: { l: string; r: string; b?: boolean; muted?: boolean }) => (
     <div className={`flex justify-between gap-2 ${b ? 'font-bold' : ''} ${muted ? 'text-neutral-700' : ''}`}>
@@ -128,36 +149,36 @@ export function ReceiptView({ d, paperWidth = 80 }: { d: ReceiptData; paperWidth
       <div className="my-2.5 rounded-[2px] bg-black px-2 py-1.5 text-center text-white">
         <p className="text-[10.5px] font-black tracking-[0.14em] uppercase">
           {d.kind === 'receipt'
-            ? 'OFFICIAL TAX RECEIPT'
+            ? L('OFFICIAL TAX RECEIPT', 'فاتورة ضريبية رسمية')
             : d.kind === 'bill'
-              ? 'PROFORMA CUSTOMER BILL'
-              : 'TRANSACTION VOUCHER'}
+              ? L('PROFORMA CUSTOMER BILL', 'فاتورة طلب أولية')
+              : L('TRANSACTION VOUCHER', 'إيصال معاملة')}
         </p>
         {d.kind === 'bill' && (
           <p className="mt-0.5 text-[8.5px] font-semibold tracking-wider text-neutral-300 uppercase">
-            Not a tax receipt · Present to cashier
+            {isAr ? 'ليست فاتورة ضريبية · تُقدم للكاشير' : 'Not a tax receipt · Present to cashier'}
           </p>
         )}
         {d.reprint && d.reprint > 1 && (
           <p className="mt-0.5 text-[9px] font-extrabold tracking-widest text-neutral-200 uppercase">
-            *** REPRINT COPY #{d.reprint} ***
+            {isAr ? `*** نسخة معاد طباعتها #${d.reprint} ***` : `*** REPRINT COPY #${d.reprint} ***`}
           </p>
         )}
       </div>
 
       {/* Structured Receipt Metadata Box */}
       <div className="space-y-0.5 rounded-[2px] border border-black/80 px-2 py-1.5 text-[10.5px]">
-        {d.receiptNumber !== null && <Row l="Receipt #" r={`#${String(d.receiptNumber).padStart(5, '0')}`} b />}
-        <Row l="Order #" r={`#${d.order.order_number}`} b />
-        <Row l="Date & Time" r={when} />
-        <Row l="Cashier" r={d.cashierName} />
+        {d.receiptNumber !== null && <Row l={L('Receipt #', 'الإيصال')} r={`#${String(d.receiptNumber).padStart(5, '0')}`} b />}
+        <Row l={L('Order #', 'الطلب')} r={`#${d.order.order_number}`} b />
+        <Row l={L('Date & Time', 'التاريخ')} r={when} />
+        <Row l={L('Cashier', 'الكاشير')} r={d.cashierName} />
         <Row
           l={
             d.tableNumber
               ? ((d.order as { merged_table_numbers?: number[] }).merged_table_numbers?.length ?? 0) > 0
-                ? 'Tables'
-                : 'Table'
-              : 'Service'
+                ? L('Tables', 'الطاولات')
+                : L('Table', 'الطاولة')
+              : L('Service', 'الخدمة')
           }
           r={
             d.tableNumber
@@ -169,9 +190,9 @@ export function ReceiptView({ d, paperWidth = 80 }: { d: ReceiptData; paperWidth
           }
           b
         />
-        <Row l="Items" r={`${activeItems.length} lines · ${totalQty} qty`} />
+        <Row l={L('Items', 'الأصناف')} r={`${activeItems.length} · ${totalQty} qty`} />
         <div className="mt-1 flex items-center justify-between border-t border-dotted border-black/60 pt-1">
-          <span className="text-[10px] font-bold uppercase">Status</span>
+          <span className="text-[10px] font-bold uppercase">{L('Status', 'الحالة')}</span>
           <span className="rounded-[2px] border border-black px-1.5 py-0.5 text-[9.5px] font-black tracking-wider uppercase">
             {statusLabel}
           </span>
@@ -180,8 +201,8 @@ export function ReceiptView({ d, paperWidth = 80 }: { d: ReceiptData; paperWidth
 
       {/* Itemized Table Header */}
       <div className="my-2 flex justify-between border-y-[1.5px] border-black py-1 text-[10px] font-black uppercase tracking-wider">
-        <span>QTY · ITEM</span>
-        <span>AMOUNT</span>
+        <span>{L('QTY · ITEM', 'الكمية · الصنف')}</span>
+        <span>{L('AMOUNT', 'المبلغ')}</span>
       </div>
 
       {/* Line Items */}
@@ -211,8 +232,8 @@ export function ReceiptView({ d, paperWidth = 80 }: { d: ReceiptData; paperWidth
       {/* Financial Summary */}
       <hr className="my-2 border-dashed border-black" />
       <div className="space-y-0.5 text-[11px]">
-        <Row l="Subtotal" r={m(Number(d.order.subtotal))} />
-        {Number(d.order.discount_amount) > 0 && <Row l="Discount" r={`−${m(Number(d.order.discount_amount))}`} />}
+        <Row l={L('Subtotal', 'المجموع الفرعي')} r={m(Number(d.order.subtotal))} />
+        {Number(d.order.discount_amount) > 0 && <Row l={L('Discount', 'الخصم')} r={`−${m(Number(d.order.discount_amount))}`} />}
         <Row
           l={`${d.restaurant.tax_label} ${(Number(d.order.tax_rate) * 100).toFixed(0)}%${d.order.tax_inclusive ? ' (incl.)' : ''}`}
           r={m(Number(d.order.tax_amount))}
@@ -221,7 +242,7 @@ export function ReceiptView({ d, paperWidth = 80 }: { d: ReceiptData; paperWidth
 
       {/* High-Contrast GRAND TOTAL Bar */}
       <div className="my-2 rounded-[2px] bg-black px-2 py-2 text-[14.5px] text-white">
-        <Row l="GRAND TOTAL" r={m(Number(d.order.total))} b />
+        <Row l={L('GRAND TOTAL', 'الإجمالي')} r={m(Number(d.order.total))} b />
       </div>
 
       {/* Dual-Currency SLSH Reference */}
@@ -257,9 +278,9 @@ export function ReceiptView({ d, paperWidth = 80 }: { d: ReceiptData; paperWidth
               </div>
             ))}
           <hr className="my-1.5 border-dotted border-black" />
-          <Row l="Total paid" r={m(netPaid)} b />
-          {t.pending > 0 && <Row l="Awaiting verification" r={m(t.pending)} />}
-          <Row l="Balance due" r={t.balance <= 0 ? `${m(0)} (SETTLED)` : m(t.balance)} b />
+          <Row l={L('Total paid', 'المدفوع')} r={m(netPaid)} b />
+          {t.pending > 0 && <Row l={L('Awaiting verification', 'بانتظار التأكيد')} r={m(t.pending)} />}
+          <Row l={L('Balance due', 'المتبقي')} r={t.balance <= 0 ? `${m(0)} (SETTLED)` : m(t.balance)} b />
         </div>
       )}
 
@@ -269,7 +290,7 @@ export function ReceiptView({ d, paperWidth = 80 }: { d: ReceiptData; paperWidth
         <ReceiptBarcode code={verifyCode} />
         <p className="mt-1 text-[9px] font-bold tracking-[0.14em] uppercase">REF: {verifyCode}</p>
         <p className="mt-2 text-[11px] font-extrabold">
-          {d.restaurant.receipt_footer || 'Thank you for dining with us!'}
+          {d.restaurant.receipt_footer || (isAr ? 'شكراً لزيارتكم · Thank you for dining with us!' : 'Thank you for dining with us!')}
         </p>
         <p className="mt-1 text-[9px] tracking-wide text-neutral-700">
           Powered by SomBill Hospitality OS · SomLink

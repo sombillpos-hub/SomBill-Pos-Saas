@@ -15,12 +15,14 @@ import {
   Printer,
   Receipt,
   RotateCcw,
+  ShieldCheck,
   TrendingUp,
   UserCheck,
   Users,
   Utensils,
 } from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
+import { useDashboardLang } from '@sombill/shared-hooks/useDashboardLang';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import { useStaffDirectory } from '@sombill/shared-hooks/useStaffDirectory';
@@ -40,6 +42,7 @@ import {
   waiterPerformance,
 } from '@sombill/shared-utils/reports';
 import {
+  fetchAudit,
   fetchCategories,
   fetchExpensesInRange,
   fetchInventory,
@@ -83,6 +86,7 @@ const REPORTS = [
   ['refunds', 'Refunds', 'Finance & Audit', RotateCcw],
   ['expenses', 'Expenses', 'Finance & Audit', Receipt],
   ['profit', 'Profit estimate', 'Finance & Audit', TrendingUp],
+  ['audit', 'Branch audit log', 'Finance & Audit', ShieldCheck],
   ['inventory', 'Inventory', 'Operations & Stock', Boxes],
   ['movements', 'Stock movements', 'Operations & Stock', Activity],
   ['shifts', 'Cashier shifts & variance', 'Operations & Stock', Clock],
@@ -102,6 +106,7 @@ interface Built {
 
 export default function ReportsPage() {
   const r = useRestaurant();
+  const { t } = useDashboardLang();
   const tz = r.timezone;
   const staff = useStaffDirectory(r.id);
   const toast = useToast();
@@ -121,7 +126,7 @@ export default function ReportsPage() {
 
   const q = useQuery(async () => {
     const { fromIso, toIso } = rangeToIso(range, tz);
-    const [orders, payments, items, expenses, products, categories, inventory, tables, movements, shifts] =
+    const [orders, payments, items, expenses, products, categories, inventory, tables, movements, shifts, audit] =
       await Promise.all([
         fetchOrdersInRange(r.id, fromIso, toIso),
         fetchPaymentsInRange(r.id, fromIso, toIso),
@@ -151,8 +156,9 @@ export default function ReportsPage() {
             .order('opened_at', { ascending: false })
             .range(a, b),
         ),
+        fetchAudit(r.id, { limit: 200 }),
       ]);
-    return { orders, payments, items, expenses, products, categories, inventory, tables, movements, shifts };
+    return { orders, payments, items, expenses, products, categories, inventory, tables, movements, shifts, audit };
   }, [r.id, range.from, range.to, tz]);
   useRealtime(['orders', 'payments', 'inventory_items', 'refunds', 'cashier_shifts'], r.id, () => void q.reload());
 
@@ -511,6 +517,27 @@ export default function ReportsPage() {
           note: 'Tracks every Cashier register shift (Morning, Evening, Night), expected drawer cash, physical count, variance, and Manager sign-off.',
         };
       }
+      case 'audit': {
+        const edits = d.audit.filter((a) => /update|edit/i.test(a.action)).length;
+        const deletes = d.audit.filter((a) => /delete|void|cancel|archive|refund/i.test(a.action)).length;
+        return {
+          cards: [
+            { label: 'Audit events', value: d.audit.length, sub: 'Latest 200 branch actions' },
+            { label: 'Edits & updates', value: edits, tone: 'orange' },
+            { label: 'Voids, refunds & deletes', value: deletes, tone: 'red' },
+          ],
+          headers: ['Time', 'Staff / Actor', 'Action', 'Record Type', 'Reason / Note'],
+          rows: d.audit.map((a) => [
+            formatDateTime(a.created_at, tz),
+            a.actor_id ? staff.nameOf(a.actor_id) : 'System',
+            a.action,
+            a.entity_type,
+            a.reason ?? '',
+          ]),
+          align: ['left', 'left', 'left', 'left', 'left'],
+          note: 'Immutable branch audit trail showing who created, edited, voided, refunded, or deleted transactions.',
+        };
+      }
       case 'profit': {
         const p = profitEstimate(d.orders, d.items, s.refunds, d.expenses);
         return {
@@ -615,7 +642,7 @@ export default function ReportsPage() {
             return (
               <div key={group}>
                 <p className="mb-2 px-2.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-400 [[data-sb-theme='obsidian']_&]:text-slate-500">
-                  {group}
+                  {t(group)}
                 </p>
                 <div className="space-y-1.5">
                   {items.map(([id, label, , Icon]) => {
@@ -639,7 +666,7 @@ export default function ReportsPage() {
                             active ? 'text-white' : 'text-slate-400 [[data-sb-theme="obsidian"]_&]:text-slate-500',
                           )}
                         />
-                        <span className="truncate">{label}</span>
+                        <span className="truncate">{t(label)}</span>
                       </button>
                     );
                   })}

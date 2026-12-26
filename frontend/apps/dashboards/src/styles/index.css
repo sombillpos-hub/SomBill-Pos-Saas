@@ -6,6 +6,9 @@
   html {
     -webkit-text-size-adjust: 100%;
   }
+  html[lang='ar'] body {
+    font-family: 'Cairo', 'Tajawal', 'Noto Sans Arabic', 'Inter Variable', system-ui, sans-serif;
+  }
   body {
     @apply bg-brand-bg text-brand-text;
     font-feature-settings: 'tnum' 1;
@@ -29,6 +32,15 @@
   }
   .th {
     @apply whitespace-nowrap px-4 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500;
+  }
+  html[dir='rtl'] .th {
+    text-align: right;
+  }
+  html[dir='rtl'] .sb-account-item .text-left {
+    text-align: right;
+  }
+  html[dir='rtl'] .sb-brand-stack {
+    text-align: right;
   }
   .td {
     @apply px-4 py-3.5 text-sm text-brand-text align-middle;

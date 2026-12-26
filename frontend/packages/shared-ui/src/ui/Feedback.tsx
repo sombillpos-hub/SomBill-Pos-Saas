@@ -29,6 +29,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { cn } from '@sombill/shared-utils/cn';
+import { useDashboardLang } from '@sombill/shared-hooks/useDashboardLang';
 import { AnimatedValue } from './AnimatedValue';
 import { Button } from './Button';
 import { useSbSkin } from '../skin/SbSkin';
@@ -62,6 +63,7 @@ export function EmptyState({
   action?: ReactNode;
   icon?: ReactNode;
 }) {
+  const { t } = useDashboardLang();
   return (
     <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
       <div className="sb-empty-orbit" aria-hidden>
@@ -69,24 +71,25 @@ export function EmptyState({
         <span className="sb-empty-orbit-ring sb-empty-orbit-ring--inner" />
         <span className="sb-empty-orbit-core">{icon ?? <Inbox className="h-6 w-6" />}</span>
       </div>
-      <h3 className="text-base font-bold tracking-tight text-brand-navy">{title}</h3>
-      {message && <p className="mt-1.5 max-w-sm text-sm text-slate-500">{message}</p>}
+      <h3 className="text-base font-bold tracking-tight text-brand-navy">{t(title)}</h3>
+      {message && <p className="mt-1.5 max-w-sm text-sm text-slate-500">{t(message)}</p>}
       {action && <div className="mt-5">{action}</div>}
     </div>
   );
 }
 
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  const { t } = useDashboardLang();
   return (
     <div role="alert" className="flex flex-col items-center justify-center px-6 py-12 text-center">
       <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-brand-red">
         <AlertCircle className="h-6 w-6" />
       </div>
-      <h3 className="text-base font-semibold text-brand-navy">Could not load data</h3>
+      <h3 className="text-base font-semibold text-brand-navy">{t('Could not load data')}</h3>
       <p className="mt-1 max-w-md text-sm text-slate-500">{message}</p>
       {onRetry && (
         <Button variant="secondary" className="mt-4" onClick={onRetry} icon={<RefreshCw className="h-4 w-4" />}>
-          Try again
+          {t('Try again')}
         </Button>
       )}
     </div>
@@ -141,6 +144,7 @@ export function Card({
   action?: ReactNode;
   bodyClassName?: string;
 }) {
+  const { t } = useDashboardLang();
   return (
     <section className={cn('card sb-bento-panel min-w-0 rounded-2xl', className)}>
       {(title || action) && (
@@ -151,7 +155,7 @@ export function Card({
                 className="h-2 w-2 rounded-full bg-gradient-to-br from-[#dc2626] to-[#f97316] shadow-xs"
                 aria-hidden
               />
-              {title}
+              {t(title)}
             </h2>
           )}
           {action}
@@ -190,7 +194,9 @@ export function StatCard({
   /** Optional short badge pill shown in the top-right beside the action arrow. */
   tag?: string;
 }) {
-  const pillLabel = tag ?? STAT_TAG[tone];
+  const { t } = useDashboardLang();
+  const pillLabel = t(tag ?? STAT_TAG[tone]);
+  const translatedLabel = t(label);
   const skin = useSbSkin();
   if (skin === 'ember') {
     return (
@@ -216,9 +222,9 @@ export function StatCard({
             <AnimatedValue value={value} />
           </p>
         )}
-        <p className="eg-kpi-label">{label}</p>
+        <p className="eg-kpi-label">{translatedLabel}</p>
         <div className="eg-kpi-foot">
-          <p className="eg-kpi-sub">{sub && !loading ? sub : 'Synced live'}</p>
+          <p className="eg-kpi-sub">{sub && !loading ? sub : t('Synced live')}</p>
           <ArrowUpRight className="eg-kpi-arrow h-3.5 w-3.5" aria-hidden />
         </div>
         <span className="eg-kpi-line" aria-hidden />
@@ -394,6 +400,10 @@ export function PageHeader({
   /** Optional 54×54 radiant crimson-orange squircle icon shown beside the title. */
   icon?: ReactNode;
 }) {
+  const { t } = useDashboardLang();
+  const translatedTitle = t(title);
+  const translatedDesc = description ? t(description) : undefined;
+  const translatedEyebrow = typeof eyebrow === 'string' ? t(eyebrow) : eyebrow;
   const resolvedIcon = icon ?? resolveHeaderIcon(title);
   const skin = useSbSkin();
   if (skin === 'ember') {
@@ -404,7 +414,7 @@ export function PageHeader({
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
         className="eg-page-head"
-        aria-label={title}
+        aria-label={translatedTitle}
       >
         <span className="eg-page-head-mesh" aria-hidden />
         <span className="eg-page-head-arc" aria-hidden />
@@ -420,10 +430,10 @@ export function PageHeader({
           <div className="min-w-0">
             <div className="eg-page-head-eyebrow">
               <span className="eg-page-head-dot" aria-hidden />
-              {eyebrow ?? 'SomBill Hospitality OS'}
+              {translatedEyebrow ?? 'SomBill Hospitality OS'}
             </div>
-            <h1 className="eg-page-head-title">{title}</h1>
-            {description && <p className="eg-page-head-desc">{description}</p>}
+            <h1 className="eg-page-head-title">{translatedTitle}</h1>
+            {translatedDesc && <p className="eg-page-head-desc">{translatedDesc}</p>}
           </div>
         </div>
         {actions && <div className="no-print eg-page-head-actions">{actions}</div>}
@@ -473,6 +483,10 @@ export function DashboardHero({
   aside?: ReactNode;
   actions?: ReactNode;
 }) {
+  const { t } = useDashboardLang();
+  const translatedTitle = t(title);
+  const translatedDesc = description ? t(description) : undefined;
+  const translatedEyebrow = typeof eyebrow === 'string' ? t(eyebrow) : eyebrow;
   const skin = useSbSkin();
   if (skin === 'ember') {
     return (
@@ -482,20 +496,20 @@ export function DashboardHero({
         transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
         onMouseMove={handleBannerMouseMove}
         className="eg-hero group"
-        aria-label={title}
+        aria-label={translatedTitle}
       >
         <span className="eg-hero-mesh" aria-hidden />
         <span className="eg-hero-horizon" aria-hidden />
         <span className="eg-hero-spot" aria-hidden />
         <div className="eg-hero-main">
-          {eyebrow && (
+          {translatedEyebrow && (
             <div className="eg-hero-eyebrow">
               <span className="eg-live-dot" aria-hidden />
-              <span>{eyebrow}</span>
+              <span>{translatedEyebrow}</span>
             </div>
           )}
-          <h1 className="eg-hero-title">{title}</h1>
-          {description && <p className="eg-hero-desc">{description}</p>}
+          <h1 className="eg-hero-title">{translatedTitle}</h1>
+          {translatedDesc && <p className="eg-hero-desc">{translatedDesc}</p>}
           {actions && <div className="no-print eg-hero-actions">{actions}</div>}
         </div>
         {aside && <div className="eg-hero-aside">{aside}</div>}

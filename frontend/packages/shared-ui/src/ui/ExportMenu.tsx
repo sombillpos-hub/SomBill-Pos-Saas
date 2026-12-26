@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { createPortal } from 'react-dom';
 import { ChevronDown, Download, FileSpreadsheet, FileText, Sparkles, Table } from 'lucide-react';
 import { useOptionalAuth } from '@sombill/shared-hooks/AuthCtx';
+import { useDashboardLang } from '@sombill/shared-hooks/useDashboardLang';
 import { downloadCsv, type CsvValue } from '@sombill/shared-utils/csv';
 import {
   downloadExcel,
@@ -89,6 +90,7 @@ export function ExportMenu({
   const [pos, setPos] = useState<PopoverPos | null>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const { t } = useDashboardLang();
   const authRestaurant = useOptionalAuth()?.restaurant ?? null;
   const effectiveBranchName = branchName ?? authRestaurant?.name;
   const effectiveLogoUrl = logoUrl !== undefined ? logoUrl : (authRestaurant?.logo_url ?? null);
@@ -358,7 +360,7 @@ export function ExportMenu({
         }`}
       >
         <Download className="h-4 w-4 shrink-0 text-orange-600 [[data-sb-theme='obsidian']_&]:text-orange-400" aria-hidden />
-        <span>{busy ? (busy === 'pdf' ? 'Building PDF…' : busy === 'excel' ? 'Building Excel…' : 'Exporting…') : label}</span>
+        <span>{busy ? (busy === 'pdf' ? 'Building PDF…' : busy === 'excel' ? 'Building Excel…' : 'Exporting…') : t(label)}</span>
         <ChevronDown className={`h-3.5 w-3.5 opacity-60 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
       </button>
 

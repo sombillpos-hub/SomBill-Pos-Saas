@@ -19,6 +19,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
+import { useDashboardLang } from '@sombill/shared-hooks/useDashboardLang';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import { fetchAll, supabase } from '@sombill/api-client/supabase';
@@ -39,6 +40,7 @@ const SLSH_PER_USD = 11800;
 export default function CashierDashboardPage() {
   const r = useRestaurant();
   const { profile } = useAuth();
+  const { lang } = useDashboardLang();
   const money = (n: number) => formatMoney(n, r.currency);
   const [range, setRange] = useState<DateRange>(() => presetRange('today', r.timezone));
   const [status, setStatus] = useState<'' | PaymentStatus>('');
@@ -94,7 +96,13 @@ export default function CashierDashboardPage() {
             <Sparkles className="h-3.5 w-3.5" aria-hidden /> {r.name} · Counter Terminal
           </>
         }
-        title={`Hello, ${profile?.full_name?.split(' ')[0] ?? 'cashier'}`}
+        title={
+          lang === 'ar'
+            ? `مرحباً، ${profile?.full_name?.split(' ')[0] ?? 'كاشير'}`
+            : lang === 'so'
+              ? `Salaan, ${profile?.full_name?.split(' ')[0] ?? 'cashier'}`
+              : `Hello, ${profile?.full_name?.split(' ')[0] ?? 'cashier'}`
+        }
         description="Live sales, drawer collections, mobile money verification, and active counter orders."
         actions={
           <>

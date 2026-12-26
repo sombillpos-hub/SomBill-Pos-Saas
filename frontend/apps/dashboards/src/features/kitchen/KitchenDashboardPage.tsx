@@ -10,6 +10,7 @@ import {
   UtensilsCrossed,
 } from 'lucide-react';
 import { useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
+import { useDashboardLang } from '@sombill/shared-hooks/useDashboardLang';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import { fetchActiveOrders, fetchItemsFor, itemsByOrder } from '@sombill/api-client/orderData';
@@ -29,6 +30,7 @@ import { readKdsSla } from './kdsSla';
 export default function KitchenDashboardPage() {
   const r = useRestaurant();
   const { profile } = useAuth();
+  const { lang, t } = useDashboardLang();
   const navigate = useNavigate();
   const toast = useToast();
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -95,8 +97,8 @@ export default function KitchenDashboardPage() {
   return (
     <div className="space-y-6">
       <DashboardHero
-        eyebrow={`${r.name} · Kitchen Line`}
-        title={`Hello, ${firstName}`}
+        eyebrow={`${r.name} · ${t('Kitchen')}`}
+        title={lang === 'ar' ? `مرحباً، ${firstName}` : lang === 'so' ? `Salaan, ${firstName}` : `Hello, ${firstName}`}
         description="Accept new tickets, track cooking, and tell waiters the moment food is ready for pickup."
         actions={
           <>
@@ -137,7 +139,7 @@ export default function KitchenDashboardPage() {
             <div className="min-w-[260px] space-y-3 rounded-2xl border border-orange-500/20 bg-white/85 p-4 backdrop-blur-md [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.05]">
               <div>
                 <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-orange-700 [[data-sb-theme='obsidian']_&]:text-orange-300/80">
-                  Oldest Ticket
+                  {t('Oldest Ticket')}
                 </p>
                 <p className="mt-1 font-mono text-2xl font-extrabold tabular-nums text-orange-600 [[data-sb-theme='obsidian']_&]:text-amber-300">
                   {oldest ? formatDuration(oldest.created_at) : '0m'}
@@ -154,7 +156,7 @@ export default function KitchenDashboardPage() {
                     {newTickets.length}
                   </p>
                   <p className="text-[10px] uppercase tracking-wider text-slate-500 [[data-sb-theme='obsidian']_&]:text-white/55">
-                    New
+                    {t('New')}
                   </p>
                 </div>
                 <div className="rounded-xl border border-slate-200/80 bg-slate-50/95 px-2.5 py-2 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-black/25">
@@ -162,7 +164,7 @@ export default function KitchenDashboardPage() {
                     {cookingTickets.length}
                   </p>
                   <p className="text-[10px] uppercase tracking-wider text-slate-500 [[data-sb-theme='obsidian']_&]:text-white/55">
-                    Cooking
+                    {t('Cooking')}
                   </p>
                 </div>
                 <div className="rounded-xl border border-slate-200/80 bg-slate-50/95 px-2.5 py-2 [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-black/25">
@@ -170,7 +172,7 @@ export default function KitchenDashboardPage() {
                     {readyTickets.length}
                   </p>
                   <p className="text-[10px] uppercase tracking-wider text-slate-500 [[data-sb-theme='obsidian']_&]:text-white/55">
-                    Ready
+                    {t('Ready')}
                   </p>
                 </div>
               </div>
@@ -226,7 +228,7 @@ export default function KitchenDashboardPage() {
                   onClick={() => navigate('/kitchen/live')}
                   className="inline-flex items-center gap-1 text-xs font-bold text-brand-red hover:underline"
                 >
-                  Live Orders <ArrowRight className="h-3.5 w-3.5" />
+                  {t('Live Orders')} <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               }
             >

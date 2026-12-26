@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Check, Lock, UtensilsCrossed, X } from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
+import { useDashboardLang } from '@sombill/shared-hooks/useDashboardLang';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import { fetchCategories, fetchProducts } from '@sombill/api-client/queries';
@@ -15,6 +16,7 @@ import { useSbSkin } from '@sombill/shared-ui/skin/SbSkin';
 
 export default function KitchenMenuAvailabilityPage() {
   const r = useRestaurant();
+  const { t } = useDashboardLang();
   const skin = useSbSkin();
   const toast = useToast();
   const [search, setSearch] = useState('');
@@ -75,8 +77,8 @@ export default function KitchenMenuAvailabilityPage() {
           loading={q.loading && !q.data}
           tone="green"
           label="In stock"
-          value={soldOutCount === 0 ? 'All items' : inStockCount}
-          sub={`${inStockCount} of ${products.length} available`}
+          value={soldOutCount === 0 ? t('All items') : inStockCount}
+          sub={`${inStockCount} / ${products.length}`}
           icon={<Check className="h-5 w-5" />}
         />
         <StatCard
@@ -110,7 +112,7 @@ export default function KitchenMenuAvailabilityPage() {
                   : "border border-slate-200 bg-white text-slate-600 hover:border-orange-300 [[data-sb-theme='obsidian']_&]:border-white/15 [[data-sb-theme='obsidian']_&]:bg-white/[0.05] [[data-sb-theme='obsidian']_&]:text-slate-300"
               }`}
             >
-              All
+              {t('All')}
             </button>
             {categories.map((c) => (
               <button
@@ -194,7 +196,7 @@ export default function KitchenMenuAvailabilityPage() {
                   <span
                     className={`text-[10px] font-bold ${p.is_available ? 'text-emerald-600' : 'text-red-600'}`}
                   >
-                    {p.is_available ? 'In stock' : 'Sold out'}
+                    {p.is_available ? t('In stock') : t('Sold out')}
                   </span>
                 </div>
               </div>

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Bell, ChevronDown, ChevronRight, Layers, Lock, LogOut, MapPin, Menu, Moon, Search, ShieldCheck, Sun } from 'lucide-react';
 import type { SbThemeMode } from '@sombill/shared-hooks/useSbTheme';
 import { useRealtimeHealth } from '@sombill/shared-hooks/useRealtime';
+import { useDashboardLang, type DashboardLang } from '@sombill/shared-hooks/useDashboardLang';
 import { ConnectionBadge } from './ConnectionBadge';
 import { ThemeToggle } from './ThemeToggle';
 import type { AccountMenuItem, Crumb } from './ShellTopbar';
@@ -57,6 +58,7 @@ export function PosTopbar({
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const health = useRealtimeHealth();
+  const { lang, setLang, t } = useDashboardLang();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -142,13 +144,33 @@ export function PosTopbar({
             <span className="sb-search-ico" aria-hidden>
               <Search className="h-3.5 w-3.5 shrink-0" />
             </span>
-            <span className="sb-search-text">Search…</span>
+            <span className="sb-search-text">{t('Search…')}</span>
             <kbd className="sb-kbd" aria-hidden>
               {searchShortcut}
             </kbd>
           </button>
         )}
         {health !== 'live' && <ConnectionBadge />}
+        <div
+          className="hidden items-center rounded-xl border border-slate-200/80 bg-white/75 p-0.5 text-[11px] font-bold shadow-xs sm:inline-flex [[data-sb-theme='obsidian']_&]:border-white/10 [[data-sb-theme='obsidian']_&]:bg-white/[0.04]"
+          role="group"
+          aria-label="Dashboard language"
+        >
+          {(['en', 'so', 'ar'] as DashboardLang[]).map((code) => (
+            <button
+              key={code}
+              type="button"
+              onClick={() => setLang(code)}
+              className={
+                lang === code
+                  ? 'rounded-lg bg-brand-orange px-2 py-1 text-white shadow-xs transition-all'
+                  : 'rounded-lg px-2 py-1 text-slate-500 transition-colors hover:text-brand-navy [[data-sb-theme="obsidian"]_&]:text-slate-400 [[data-sb-theme="obsidian"]_&]:hover:text-white'
+              }
+            >
+              {code.toUpperCase()}
+            </button>
+          ))}
+        </div>
         {children}
         <ThemeToggle mode={themeMode} onToggle={onToggleTheme} />
         <Link
@@ -158,7 +180,7 @@ export function PosTopbar({
         >
           {unread > 0 && <span className="sb-bell-ping" aria-hidden />}
           <Bell className="h-[16px] w-[16px] shrink-0" aria-hidden />
-          <span className="hidden text-[12.5px] font-bold tracking-tight sm:inline">Alerts</span>
+          <span className="hidden text-[12.5px] font-bold tracking-tight sm:inline">{t('Alerts')}</span>
           {unread > 0 && <span className="sb-bell-badge">{unread > 9 ? '9+' : unread}</span>}
         </Link>
 
@@ -219,7 +241,7 @@ export function PosTopbar({
                   )}
                   <span className="sb-account-sync" data-state={health}>
                     <i aria-hidden />{' '}
-                    {health === 'live' ? 'Live sync' : health === 'connecting' ? 'Connecting…' : 'Offline'}
+                    {health === 'live' ? t('Live sync') : health === 'connecting' ? t('Connecting…') : t('Offline')}
                   </span>
                 </div>
               </div>
@@ -244,7 +266,7 @@ export function PosTopbar({
                           <Icon className="h-4 w-4" />
                         </span>
                         <span className="min-w-0 flex-1 text-left">
-                          <span className="block text-[13px] font-semibold leading-tight">{item.label}</span>
+                          <span className="block text-[13px] font-semibold leading-tight">{t(item.label)}</span>
                           {item.description && (
                             <span className="sb-account-item-desc block truncate text-[11px]">{item.description}</span>
                           )}

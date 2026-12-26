@@ -9,7 +9,8 @@ import { friendlyError, supabase, unwrap } from '@sombill/api-client/supabase';
 import { formatDuration, ORDER_STATUS_LABEL } from '@sombill/shared-utils/format';
 import { downloadKitchenTicketPdf } from '@sombill/shared-utils/receiptPdf';
 import { isSoundMuted, playNotificationChime, setSoundMuted } from '@sombill/shared-utils/sound';
-import type { Order, OrderStatus, OrderType } from '@sombill/shared-types/types';
+import { useDashboardLang } from '@sombill/shared-hooks/useDashboardLang';
+import type { Order, OrderStatus, OrderType, PreparationStation } from '@sombill/shared-types/types';
 import { ErrorState, PageHeader, Skeleton, StatCard } from '@sombill/shared-ui/ui/Feedback';
 import { Button } from '@sombill/shared-ui/ui/Button';
 import { useToast } from '@sombill/shared-ui/ui/Toast';
@@ -44,16 +45,44 @@ const LANES: Array<{
 ];
 
 type TypeFilter = 'all' | OrderType | 'qr';
+type StationFilter = 'all' | Exclude<PreparationStation, 'none'>;
+
+const STATION_OPTIONS: Array<{ id: StationFilter; label: string }> = [
+  { id: 'all', label: 'All Stations' },
+  { id: 'kitchen', label: 'Kitchen_Station' },
+  { id: 'grill', label: 'Grill' },
+  { id: 'bar', label: 'Bar' },
+  { id: 'bakery', label: 'Bakery' },
+];
 
 export default function KitchenLiveOrdersPage() {
   const r = useRestaurant();
+  const { lang, t } = useDashboardLang();
   const sla = readKdsSla(r.id);
   const toast = useToast();
   const [filter, setFilter] = useState<TypeFilter>('all');
+  const [stationFilter, setStationFilter] = useState<StationFilter>(() => {
+    try {
+      const saved = localStorage.getItem(`sombill.kds.station.${r.id}`);
+      if (saved === 'kitchen' || saved === 'grill' || saved === 'bar' || saved === 'bakery') return saved;
+    } catch {
+      /* ignore */
+    }
+    return 'all';
+  });
   const [muted, setMuted] = useState(() => isSoundMuted());
   const [busyId, setBusyId] = useState<string | null>(null);
   const [seenCount, setSeenCount] = useState<number | null>(null);
   const [, tick] = useState(0);
+
+  const changeStation = (next: StationFilter) => {
+    setStationFilter(next);
+    try {
+      localStorage.setItem(`sombill.kds.station.${r.id}`, next);
+    } catch {
+      /* ignore */
+    }
+  };
 
   useEffect(() => {
     const t = setInterval(() => tick((x) => x + 1), 15000);
@@ -105,10 +134,19 @@ export default function KitchenLiveOrdersPage() {
   };
 
   const allOrders = q.data?.orders ?? [];
+  const stationItemsFor = (o: Order) => {
+    const raw = (q.data?.items.get(o.id) ?? []).filter((i) => !i.is_voided);
+    if (stationFilter === 'all') return raw;
+    return raw.filter((i) => {
+      const st = i.product_id ? q.data?.stations.get(i.product_id) : undefined;
+      return st === stationFilter;
+    });
+  };
   const filtered = allOrders.filter((o) => {
-    if (filter === 'all') return true;
-    if (filter === 'qr') return Boolean(o.notes?.toLowerCase().includes('qr'));
-    return o.order_type === filter;
+    if (filter === 'qr' && !o.notes?.toLowerCase().includes('qr')) return false;
+    if (filter !== 'all' && filter !== 'qr' && o.order_type !== filter) return false;
+    if (stationFilter !== 'all' && stationItemsFor(o).length === 0) return false;
+    return true;
   });
 
   const byLane = (s: OrderStatus) => filtered.filter((o) => o.status === s);
@@ -122,6 +160,26 @@ export default function KitchenLiveOrdersPage() {
         icon={<Flame className="h-6 w-6" />}
         actions={
           <div className="flex flex-wrap items-center gap-2">
+            <div
+              className="inline-flex flex-wrap rounded-xl border border-white/15 bg-white/10 p-1 backdrop-blur-md"
+              role="group"
+              aria-label="Kitchen station filter"
+            >
+              {STATION_OPTIONS.map((st) => (
+                <button
+                  key={st.id}
+                  type="button"
+                  onClick={() => changeStation(st.id)}
+                  className={`rounded-lg px-2.5 py-1 text-xs font-bold transition ${
+                    stationFilter === st.id
+                      ? 'bg-amber-500 text-white shadow'
+                      : 'text-white/75 hover:text-white'
+                  }`}
+                >
+                  {t(st.label)}
+                </button>
+              ))}
+            </div>
             <div className="inline-flex rounded-xl border border-white/15 bg-white/10 p-1 backdrop-blur-md">
               {(
                 [
@@ -141,7 +199,7 @@ export default function KitchenLiveOrdersPage() {
                       : 'text-white/75 hover:text-white'
                   }`}
                 >
-                  {label}
+                  {t(label)}
                 </button>
               ))}
             </div>
@@ -155,7 +213,7 @@ export default function KitchenLiveOrdersPage() {
                 setSoundMuted(next);
               }}
             >
-              {muted ? 'Muted' : 'Sound on'}
+              {muted ? t('Muted') : t('Sound on')}
             </Button>
           </div>
         }
@@ -210,7 +268,7 @@ export default function KitchenLiveOrdersPage() {
                 <header className="mb-3 flex items-center justify-between px-1">
                   <span className="inline-flex items-center gap-2 text-xs font-extrabold tracking-wider text-slate-700">
                     <span className={`h-2 w-2 rounded-full ${lane.dot}`} />
-                    {lane.label}
+                    {t(lane.label)}
                   </span>
                   <span className="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-xs font-bold text-slate-700">
                     {list.length}
@@ -220,11 +278,11 @@ export default function KitchenLiveOrdersPage() {
                 <div className="flex-1 space-y-3">
                   {!list.length ? (
                     <div className="flex h-36 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 px-4 text-center text-xs text-slate-400">
-                      <p>{lane.emptyText}</p>
+                      <p>{t(lane.emptyText)}</p>
                     </div>
                   ) : (
                     list.map((o) => {
-                      const lines = (q.data?.items.get(o.id) ?? []).filter((i) => !i.is_voided);
+                      const lines = stationItemsFor(o);
                       const tableNum = o.table_id ? q.data?.tables.get(o.table_id) : null;
                       const mins = Math.floor((Date.now() - new Date(o.created_at).getTime()) / 60000);
                       const isLate = mins >= sla.urgentMinutes && o.status !== 'ready';
@@ -285,9 +343,12 @@ export default function KitchenLiveOrdersPage() {
                                 variant="secondary"
                                 className="flex-1"
                                 icon={<Printer className="h-3.5 w-3.5" />}
-                                onClick={() =>
+                                  onClick={() =>
                                   void downloadKitchenTicketPdf({
-                                    restaurantName: r.name,
+                                    restaurantName:
+                                      stationFilter === 'all'
+                                        ? r.name
+                                        : `${r.name} · ${stationFilter.toUpperCase()}`,
                                     timezone: r.timezone,
                                     orderNumber: o.order_number,
                                     orderType: o.order_type,
@@ -303,7 +364,7 @@ export default function KitchenLiveOrdersPage() {
                                   })
                                 }
                               >
-                                Print KOT
+                                {t('Print KOT')}
                               </Button>
                               {lane.next && (
                                 <Button
@@ -313,10 +374,15 @@ export default function KitchenLiveOrdersPage() {
                                   icon={<Check className="h-3.5 w-3.5" />}
                                   onClick={() => void advance(o, lane.next!)}
                                 >
-                                  {lane.nextLabel}
+                                  {t(lane.nextLabel!)}
                                 </Button>
                               )}
                             </div>
+                            {lang === 'ar' && stationFilter !== 'all' && (
+                              <p className="text-[10px] font-semibold text-orange-400">
+                                قسم: {t(STATION_OPTIONS.find((s) => s.id === stationFilter)?.label ?? 'All Stations')}
+                              </p>
+                            )}
                           </div>
                         </article>
                       );

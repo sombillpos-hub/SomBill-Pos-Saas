@@ -233,7 +233,7 @@ export function ShellTopbar({
                 )}
                 <span className="sb-account-sync" data-state={health}>
                   <i aria-hidden />{' '}
-                  {health === 'live' ? 'Live sync' : health === 'connecting' ? 'Connecting…' : 'Offline'}
+                  {health === 'live' ? t('Live sync') : health === 'connecting' ? t('Connecting…') : t('Offline')}
                 </span>
               </div>
             </div>
@@ -258,7 +258,7 @@ export function ShellTopbar({
                         <Icon className="h-4 w-4" />
                       </span>
                       <span className="min-w-0 flex-1 text-left">
-                        <span className="block text-[13px] font-semibold leading-tight">{item.label}</span>
+                        <span className="block text-[13px] font-semibold leading-tight">{t(item.label)}</span>
                         {item.description && (
                           <span className="sb-account-item-desc block truncate text-[11px]">{item.description}</span>
                         )}

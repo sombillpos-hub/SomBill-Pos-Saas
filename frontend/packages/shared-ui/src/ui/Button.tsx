@@ -1,6 +1,7 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { Loader2 } from 'lucide-react';
 import { cn } from '@sombill/shared-utils/cn';
+import { useDashboardLang } from '@sombill/shared-hooks/useDashboardLang';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'navy' | 'orange';
 type Size = 'sm' | 'md';
@@ -26,6 +27,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   { variant = 'primary', size = 'md', loading, icon, className, children, disabled, type = 'button', ...rest },
   ref,
 ) {
+  const { t } = useDashboardLang();
+  const renderedChildren = typeof children === 'string' ? t(children) : children;
   return (
     <button
       ref={ref}
@@ -41,7 +44,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       {...rest}
     >
       {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : icon}
-      {children}
+      {renderedChildren}
     </button>
   );
 });

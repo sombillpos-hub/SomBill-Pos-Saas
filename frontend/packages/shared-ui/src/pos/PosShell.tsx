@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import { Bell, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Radio, Wifi, WifiOff, X } from 'lucide-react';
 import { cn } from '@sombill/shared-utils/cn';
 import { useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
+import { useDashboardLang } from '@sombill/shared-hooks/useDashboardLang';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime, useRealtimeHealth } from '@sombill/shared-hooks/useRealtime';
 import { useMediaQuery } from '@sombill/shared-hooks/useMediaQuery';
@@ -84,6 +85,7 @@ export function PosShell({
   const navigate = useNavigate();
   const location = useLocation();
   const health = useRealtimeHealth();
+  const { t } = useDashboardLang();
   const uid = session?.user.id;
   const [collapsed, setCollapsed] = useState(() => {
     try {
@@ -312,7 +314,7 @@ export function PosShell({
                 aria-label="Ping team"
               >
                 <Radio className="h-3.5 w-3.5" aria-hidden />
-                <span className="hidden sm:inline">Ping Team</span>
+                <span className="hidden sm:inline">{t('Ping Team')}</span>
               </button>
             )}
             {topbarExtra}
