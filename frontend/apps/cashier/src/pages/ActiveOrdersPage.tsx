@@ -14,6 +14,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
+import { useDashboardLang } from '@sombill/shared-hooks/useDashboardLang';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import { useStaffDirectory } from '@sombill/shared-hooks/useStaffDirectory';
@@ -40,6 +41,7 @@ type ExtendedOrder = Order & { merged_table_numbers?: number[] };
 export default function ActiveOrdersPage() {
   const r = useRestaurant();
   const { session } = useAuth();
+  const { t } = useDashboardLang();
   const navigate = useNavigate();
   const toast = useToast();
   const cart = useCart();
@@ -404,10 +406,10 @@ export default function ActiveOrdersPage() {
             value={prep}
             onChange={(e) => setPrep(e.target.value as OrderStatus | '')}
           >
-            <option value="">All preparation statuses</option>
+            <option value="">{t('All preparation statuses')}</option>
             {(['new', 'accepted', 'preparing', 'ready', 'served'] as OrderStatus[]).map((s) => (
               <option key={s} value={s}>
-                {ORDER_STATUS_LABEL[s]}
+                {t(ORDER_STATUS_LABEL[s])}
               </option>
             ))}
           </select>
@@ -417,10 +419,10 @@ export default function ActiveOrdersPage() {
             value={pay}
             onChange={(e) => setPay(e.target.value as PaymentStatus | '')}
           >
-            <option value="">All payment statuses</option>
-            <option value="unpaid">Unpaid</option>
-            <option value="partial">Partially paid</option>
-            <option value="paid">Paid</option>
+            <option value="">{t('All payment statuses')}</option>
+            <option value="unpaid">{t('Unpaid')}</option>
+            <option value="partial">{t('Partially paid')}</option>
+            <option value="paid">{t('Paid')}</option>
           </select>
           <select
             className="input h-11"
@@ -428,10 +430,10 @@ export default function ActiveOrdersPage() {
             value={type}
             onChange={(e) => setType(e.target.value as OrderType | '')}
           >
-            <option value="">All order types</option>
+            <option value="">{t('All order types')}</option>
             {(['dine_in', 'takeaway', 'delivery'] as OrderType[]).map((s) => (
               <option key={s} value={s}>
-                {ORDER_TYPE_LABEL[s]}
+                {t(ORDER_TYPE_LABEL[s])}
               </option>
             ))}
           </select>

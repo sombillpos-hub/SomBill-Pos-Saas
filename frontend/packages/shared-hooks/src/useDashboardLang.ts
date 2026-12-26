@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { EXTRA_TRANSLATIONS } from './dashboardTranslations';
 
 export type DashboardLang = 'en' | 'so' | 'ar';
 
@@ -782,7 +783,7 @@ const DICT: Record<string, { so: string; ar: string }> = {
 
 export function translateDashboardLabel(label: string, lang: DashboardLang): string {
   if (lang === 'en' || !label) return label;
-  const exact = DICT[label]?.[lang];
+  const exact = DICT[label]?.[lang] ?? EXTRA_TRANSLATIONS[label]?.[lang];
   if (exact) return exact;
 
   // Dynamic pattern fallbacks for common modal/card titles like "Edit Biryani", "Order #102", "Table 4"

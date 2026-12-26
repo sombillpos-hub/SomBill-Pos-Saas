@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowRightLeft, Banknote, Printer, RotateCcw, Smartphone, Wallet } from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
+import { useDashboardLang } from '@sombill/shared-hooks/useDashboardLang';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import { useStaffDirectory } from '@sombill/shared-hooks/useStaffDirectory';
@@ -30,6 +31,7 @@ export const txStatus = (p: Payment) =>
 
 export default function TransactionsPage() {
   const r = useRestaurant();
+  const { t } = useDashboardLang();
   const staff = useStaffDirectory(r.id);
   const [range, setRange] = useState<DateRange>(() => presetRange('today', r.timezone));
   const [method, setMethod] = useState<'' | PaymentMethod>('');
@@ -360,7 +362,7 @@ export default function TransactionsPage() {
               setPage(1);
             }}
           >
-            <option value="">All methods</option>
+            <option value="">{t('All methods')}</option>
             {(Object.keys(PAYMENT_METHOD_LABEL) as PaymentMethod[]).map((m) => (
               <option key={m} value={m}>
                 {PAYMENT_METHOD_LABEL[m]}
@@ -376,11 +378,11 @@ export default function TransactionsPage() {
               setPage(1);
             }}
           >
-            <option value="">All statuses</option>
-            <option value="succeeded">Completed</option>
-            <option value="pending">Pending verification</option>
-            <option value="failed">Failed / rejected</option>
-            <option value="refund">Refunds</option>
+            <option value="">{t('All statuses')}</option>
+            <option value="succeeded">{t('Completed')}</option>
+            <option value="pending">{t('Pending verification')}</option>
+            <option value="failed">{t('Failed / rejected')}</option>
+            <option value="refund">{t('Refunds')}</option>
           </select>
           <DateRangeFilter
             value={range}

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Card, PageHeader } from '@sombill/shared-ui/ui/Feedback';
+import { useDashboardLang } from '@sombill/shared-hooks/useDashboardLang';
 import { ExportMenu } from '@sombill/shared-ui/ui/ExportMenu';
 import { AuditTable } from '../components/AuditTable';
 import { useHq } from '../features/HqContext';
@@ -8,6 +9,7 @@ import type { Risk } from '../features/types';
 
 export default function AuditPage() {
   const { branches } = useHq();
+  const { t } = useDashboardLang();
   const [days, setDays] = useState(7);
   const [risk, setRisk] = useState<'all' | Risk>('all');
   const [state, setState] = useState<'open' | 'all' | 'cleared'>('open');
@@ -41,10 +43,10 @@ export default function AuditPage() {
               value={days}
               onChange={(e) => setDays(Number(e.target.value))}
             >
-              <option value={1}>Last 24 hours</option>
-              <option value={7}>Last 7 days</option>
-              <option value={30}>Last 30 days</option>
-              <option value={90}>Last 90 days</option>
+              <option value={1}>{t('Last 24 hours')}</option>
+              <option value={7}>{t('Last 7 days')}</option>
+              <option value={30}>{t('Last 30 days')}</option>
+              <option value={90}>{t('Last 90 days')}</option>
             </select>
             <select
               className="input h-10"
@@ -52,10 +54,10 @@ export default function AuditPage() {
               value={risk}
               onChange={(e) => setRisk(e.target.value as 'all' | Risk)}
             >
-              <option value="all">All risks</option>
-              <option value="high">High</option>
-              <option value="medium">Medium</option>
-              <option value="low">Low</option>
+              <option value="all">{t('All risks')}</option>
+              <option value="high">{t('High')}</option>
+              <option value="medium">{t('Medium')}</option>
+              <option value="low">{t('Low')}</option>
             </select>
             <select
               className="input h-10"
@@ -63,9 +65,9 @@ export default function AuditPage() {
               value={state}
               onChange={(e) => setState(e.target.value as 'open' | 'all' | 'cleared')}
             >
-              <option value="open">Not cleared</option>
-              <option value="cleared">Cleared</option>
-              <option value="all">Everything</option>
+              <option value="open">{t('Not cleared')}</option>
+              <option value="cleared">{t('Cleared')}</option>
+              <option value="all">{t('Everything')}</option>
             </select>
             <ExportMenu
               filename={`audit-${days}d`}
