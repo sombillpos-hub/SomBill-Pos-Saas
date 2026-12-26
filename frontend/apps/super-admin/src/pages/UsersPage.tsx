@@ -8,6 +8,7 @@ import { ConfirmDialog } from '@sombill/shared-ui/ui/ConfirmDialog';
 import { Input, Select } from '@sombill/shared-ui/ui/Field';
 import { useToast } from '@sombill/shared-ui/ui/Toast';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
+import { useDashboardLang } from '@sombill/shared-hooks/useDashboardLang';
 import { friendlyError } from '@sombill/api-client/supabase';
 import { formatDate } from '@sombill/shared-utils/format';
 import type { AppRole } from '@sombill/shared-types/types';
@@ -26,6 +27,7 @@ const ROLE_LABEL: Record<AppRole, string> = {
 /** Everyone who works in the group, with role changes, suspension, password reset and invitations. Runs through the same secure function the branch managers use. */
 export default function UsersPage() {
   const { org, branches, scopeIds } = useHq();
+  const { t } = useDashboardLang();
   const toast = useToast();
   const q = useQuery(() => staffList(branches.map((b) => b.id)), [branches.length]);
   const [search, setSearch] = useState('');
@@ -183,10 +185,10 @@ export default function UsersPage() {
           value={role}
           onChange={(e) => setRole(e.target.value as 'all' | AppRole)}
         >
-          <option value="all">All roles</option>
+          <option value="all">{t('All roles')}</option>
           {ROLES.map((r) => (
             <option key={r} value={r}>
-              {ROLE_LABEL[r]}
+              {t(ROLE_LABEL[r])}
             </option>
           ))}
         </select>
@@ -196,9 +198,9 @@ export default function UsersPage() {
           value={status}
           onChange={(e) => setStatus(e.target.value as 'all' | 'active' | 'suspended')}
         >
-          <option value="all">Any status</option>
-          <option value="active">Active</option>
-          <option value="suspended">Suspended</option>
+          <option value="all">{t('Any status')}</option>
+          <option value="active">{t('Active')}</option>
+          <option value="suspended">{t('Suspended')}</option>
         </select>
       </div>
       <Card bodyClassName="p-0">
@@ -213,13 +215,13 @@ export default function UsersPage() {
             <table className="sa-table min-w-full">
               <thead>
                 <tr>
-                  <th scope="col">Name</th>
-                  <th scope="col">Branch</th>
-                  <th scope="col">Role</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Last sign-in</th>
+                  <th scope="col">{t('Name')}</th>
+                  <th scope="col">{t('Branch')}</th>
+                  <th scope="col">{t('Role')}</th>
+                  <th scope="col">{t('Status')}</th>
+                  <th scope="col">{t('Last sign-in')}</th>
                   <th scope="col" className="text-right">
-                    Actions
+                    {t('Actions')}
                   </th>
                 </tr>
               </thead>

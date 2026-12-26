@@ -12,6 +12,7 @@ import { uploadFile } from '@sombill/api-client/storage';
 import { formatDuration, formatMoney, formatNumber } from '@sombill/shared-utils/format';
 import { createBranch, staffAction, updateBranch } from '../services/hq';
 import { useHq } from '../features/HqContext';
+import { useDashboardLang } from '@sombill/shared-hooks/useDashboardLang';
 import { useSummary } from '../hooks/hq';
 import { useEnterBranch } from '../components/useEnterBranch';
 import { branchColor } from '../features/lib/colors';
@@ -75,6 +76,7 @@ function emptyGroupBranch(idx: number): GroupBranchDraft {
 
 export default function BranchesPage() {
   const { org, branches, branchesLoading, branchesError, reloadBranches, refreshLive } = useHq();
+  const { t } = useDashboardLang();
   const summary = useSummary('today');
   const enter = useEnterBranch();
   const toast = useToast();
@@ -383,19 +385,19 @@ export default function BranchesPage() {
             <table className="sa-table min-w-full">
               <thead>
                 <tr>
-                  <th scope="col">Branch</th>
-                  <th scope="col">Currency · tax</th>
+                  <th scope="col">{t('Branch')}</th>
+                  <th scope="col">{t('Currency · tax')}</th>
                   <th scope="col" className="text-right">
-                    Today
+                    {t('Today')}
                   </th>
                   <th scope="col" className="text-right">
-                    Orders
+                    {t('Orders')}
                   </th>
-                  <th scope="col">Tables</th>
-                  <th scope="col">Registers · staff</th>
-                  <th scope="col">Last order</th>
+                  <th scope="col">{t('Tables')}</th>
+                  <th scope="col">{t('Registers · staff')}</th>
+                  <th scope="col">{t('Last order')}</th>
                   <th scope="col" className="text-right">
-                    Actions
+                    {t('Actions')}
                   </th>
                 </tr>
               </thead>

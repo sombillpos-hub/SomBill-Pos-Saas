@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CheckCircle2, CreditCard, Hourglass, Printer, Receipt } from 'lucide-react';
 import { useRestaurant } from '@sombill/shared-hooks/AuthContext';
+import { useDashboardLang } from '@sombill/shared-hooks/useDashboardLang';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import { useStaffDirectory } from '@sombill/shared-hooks/useStaffDirectory';
@@ -40,6 +41,7 @@ export function sectionOf(o: Order, pendingOrders: Set<string>): Section {
 
 export default function CashierBillsPage() {
   const r = useRestaurant();
+  const { t } = useDashboardLang();
   const navigate = useNavigate();
   const staff = useStaffDirectory(r.id);
   const [params, setParams] = useSearchParams();
@@ -190,7 +192,7 @@ export default function CashierBillsPage() {
             value={tableId}
             onChange={(e) => setTableId(e.target.value)}
           >
-            <option value="">All tables</option>
+            <option value="">{t('All tables')}</option>
             {(q.data?.tables ?? []).map((t) => (
               <option key={t.id} value={t.id}>
                 Table {t.table_number}

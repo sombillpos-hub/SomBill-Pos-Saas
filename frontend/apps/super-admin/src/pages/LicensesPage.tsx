@@ -15,6 +15,7 @@ import { Modal } from '@sombill/shared-ui/ui/Modal';
 import { Input, Select } from '@sombill/shared-ui/ui/Field';
 import { useToast } from '@sombill/shared-ui/ui/Toast';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
+import { useDashboardLang } from '@sombill/shared-hooks/useDashboardLang';
 import { supabase, unwrap, friendlyError } from '@sombill/api-client/supabase';
 import { DEFAULT_SUBSCRIPTION, normalizeSettings } from '@sombill/shared-config/settings';
 import { formatDate, formatMoney } from '@sombill/shared-utils/format';
@@ -60,6 +61,7 @@ function addDaysIso(baseDate: string | null | undefined, addDays: number): strin
 /** Plan, limits, usage, and per-branch subscription/expiry/AI feature controls. */
 export default function LicensesPage() {
   const { org, branches, reloadBranches } = useHq();
+  const { t } = useDashboardLang();
   const toast = useToast();
   const staff = useQuery(() => staffList(branches.map((b) => b.id)), [branches.length]);
   const active = new Set((staff.data ?? []).filter((s) => s.status === 'active').map((s) => s.user_id)).size;
@@ -159,13 +161,13 @@ export default function LicensesPage() {
             <table className="sa-table min-w-full">
               <thead>
                 <tr>
-                  <th scope="col">Business / Branch</th>
-                  <th scope="col">Plan & Fee</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Expiry Date</th>
-                  <th scope="col">SomBill AI</th>
+                  <th scope="col">{t('Business / Branch')}</th>
+                  <th scope="col">{t('Plan & Fee')}</th>
+                  <th scope="col">{t('Status')}</th>
+                  <th scope="col">{t('Expiry Date')}</th>
+                  <th scope="col">{t('SomBill AI')}</th>
                   <th scope="col" className="text-right">
-                    Quick Actions
+                    {t('Quick Actions')}
                   </th>
                 </tr>
               </thead>

@@ -3,6 +3,7 @@ import { revealIfStacked } from '@sombill/shared-hooks/useMediaQuery';
 import { useNavigate } from 'react-router-dom';
 import { CheckCircle2, Clock, Eye, History, LayoutGrid, PlusCircle, Receipt, RefreshCw, Sparkles, Users } from 'lucide-react';
 import { useAuth, useRestaurant } from '@sombill/shared-hooks/AuthContext';
+import { useDashboardLang } from '@sombill/shared-hooks/useDashboardLang';
 import { useQuery } from '@sombill/shared-hooks/useQuery';
 import { useRealtime } from '@sombill/shared-hooks/useRealtime';
 import { useStaffDirectory } from '@sombill/shared-hooks/useStaffDirectory';
@@ -203,6 +204,7 @@ export default function WaiterTablesPage() {
     }
   };
   const allTables = q.data?.tables ?? [];
+  const { t: tr } = useDashboardLang();
   const totalSeats = allTables.reduce((s, t) => s + Number(t.capacity || 0), 0);
   const occupiedCount = allTables.filter((t) => t.status !== 'available' && t.status !== 'cleaning').length;
 
@@ -292,7 +294,7 @@ export default function WaiterTablesPage() {
               value={section}
               onChange={(e) => setSection(e.target.value)}
             >
-              <option value="">All sections</option>
+              <option value="">{tr('All sections')}</option>
               {sections.map((s) => (
                 <option key={s} value={s}>
                   {s}
