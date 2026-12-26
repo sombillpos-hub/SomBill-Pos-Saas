@@ -4,8 +4,8 @@ const env = import.meta.env as Record<string, string | undefined>;
 const digits = (s: string) => s.replace(/\D/g, '');
 
 export const authConfig = {
-  supportEmail: env.VITE_SUPPORT_EMAIL || 'support@sombill.com',
-  supportWhatsapp: digits(env.VITE_SUPPORT_WHATSAPP || '+252 63 440 8910'),
+  supportEmail: env.VITE_SUPPORT_EMAIL || 'hrsombill@gmail.com',
+  supportWhatsapp: digits(env.VITE_SUPPORT_WHATSAPP || '+252 63 8486667'),
   /** A customer-facing menu page. The link is hidden until a URL is configured. */
   publicMenuUrl: env.VITE_PUBLIC_MENU_URL || '',
   /** Needs the Google provider enabled in Supabase Auth. Hidden otherwise, so there is never a dead button. */
